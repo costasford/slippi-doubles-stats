@@ -34,7 +34,10 @@ blanks from fields already in every replay, without touching the game or the
 replay format.
 
 **Status: an independent project.** Not affiliated with or endorsed by
-Project Slippi.
+Project Slippi. Found a wrong credit or a replay it cannot read? See
+[CONTRIBUTING.md](CONTRIBUTING.md) -- and please never attach a replay to an
+issue: it carries every player's name and connect code
+([SECURITY.md](SECURITY.md) says what the page does with one).
 
 ## Why upstream can't do this today
 

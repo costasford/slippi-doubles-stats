@@ -1,0 +1,14 @@
+name: An idea or a question
+description: A stat you would like to see, or something about the figures you want explained.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Refer to players by port and character, never by name or tag, and attach no replays.
+  - type: textarea
+    id: what
+    attributes:
+      label: The idea or question
+    validations:
+      required: true

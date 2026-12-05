@@ -1,0 +1,50 @@
+name: A hit, KO or punish credited to the wrong player
+description: The page or the CLI named the wrong attacker, move or punish.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please do not attach the replay, and do not post an unblurred screenshot.** A replay carries every player's
+        name and connect code, and issues here are public. Refer to players by port (P1-P4) and character. If a
+        screenshot helps, tick "Hide names and codes" on the page first. If the replay is needed, say so and we will
+        find a private way that all the players agree to.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The web page
+        - The CLI
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: The page's footer says "Built from abc1234". For the CLI, `git rev-parse --short HEAD`. If neither, the date you used it.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: The game
+      description: Stage, characters by port, and the Slippi version that recorded it if you know it.
+      placeholder: "Battlefield; P1 Fox, P2 Falco, P3 Sheik, P4 Marth; Slippi 3.18"
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When in the game
+      description: The in-game clock the page shows (or the frame, from the CLI).
+      placeholder: "6:42"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What the page said, and what happened
+      description: Who it credited (by port), and who you saw land the hit, or which move it named and which it was.
+    validations:
+      required: true

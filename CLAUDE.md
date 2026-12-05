@@ -1,5 +1,8 @@
 # Working notes for this repository
 
+*(For people reading this: it is the working method of the AI assistant this project is built with, written to it.
+To report a problem or contribute, read `CONTRIBUTING.md`.)*
+
 `OUTSTANDING.md` is the state of the work: what stands, what is left, what has been
 measured and rejected. Read it before proposing anything. This file is the *method*.
 

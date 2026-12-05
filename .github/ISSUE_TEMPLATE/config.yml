@@ -1,0 +1,6 @@
+# Every issue goes through a form, so that each one opens with the privacy warning below.
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/costasford/slippi-doubles-stats/blob/main/SECURITY.md
+    about: Read this first; do not put the details in a public issue.

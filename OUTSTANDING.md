@@ -29686,6 +29686,27 @@ highlighting, focusing and scrolling to its card; at desktop width the punishes 
 nothing scrolls. **Not checked**: a real phone (iOS Safari or Android Chrome), its file picker, and a screen reader
 on the cards (a table restyled as blocks may lose its table semantics in some browsers).
 
+### Issue forms, SECURITY.md and CONTRIBUTING.md — built
+
+(4 Dec 2026, items 3 and 4 of the plan's "Project health", under the owner's "keep building the plan out".) Three
+issue forms in `.github/ISSUE_TEMPLATE/` -- a wrong credit (where, build, the game by port and character, the clock,
+what it said), the page or CLI broke, an idea or question -- each opening with the warning not to attach a replay or
+an unblurred screenshot and to name players by port; blank issues off (`config.yml`), its one contact link
+SECURITY.md. They use the repository's existing labels (`bug`, `question`, read through `gh api` the same day) and
+create none; the forms parse as YAML (checked with Python's `yaml`) but GitHub renders them only once pushed, so how
+they look is **not checked**. `SECURITY.md` says what the page does with a replay -- read in a worker, nothing
+uploaded or stored, `web/src` making no network request of its own (grepped the same day: no `fetch`, storage,
+cookies or `innerHTML` in `web/src`, no network call in `src/`, the page's only outside URLs links) -- and how to
+report: GitHub's private vulnerability reporting is **off** (`gh api .../private-vulnerability-reporting`, 4 Dec
+2026, `{"enabled":false}`), so it asks for an issue saying only that there is a report. Turning it on is a repository
+setting, left to the owner (Settings, "Code security"). `CONTRIBUTING.md` (about 40 lines): reports first, the
+privacy rules (the harness files' `file` field is the replay's file name, read off `validate-instance-truth.mjs` and
+`validate-precision.mjs`), the gates, the sources policy, and the method's two documents. On outside code pull
+requests it takes the plan's recommendation (its section 5) under the owner's instruction: issues welcome now, code
+PRs by arrangement, since a change to crediting is checked on replay sets that cannot be shared. A line atop
+`CLAUDE.md` tells people it is the assistant's method and points them to `CONTRIBUTING.md`; the README links both
+files.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

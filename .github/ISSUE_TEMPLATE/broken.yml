@@ -1,0 +1,35 @@
+name: The page or CLI broke
+description: A replay that could not be read, an error, or something that does not display right.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please do not attach the replay**: it carries every player's name and connect code, and issues here are
+        public. The error text and the details below are usually enough.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The web page
+        - The CLI
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: The page's footer says "Built from abc1234". For the CLI, `git rev-parse --short HEAD`.
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device, or Node version
+      placeholder: "Firefox 133 on Windows; or Node 20.11"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The error text as shown (with any player names taken out), and what you were doing. For a replay that could not be read, the Slippi version that recorded it and whether it is singles or doubles.
+    validations:
+      required: true
