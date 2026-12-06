@@ -35,7 +35,8 @@
 > | Set highlights in the session view | "this is me" built 5 Dec 2026, the page storing the marked codes alone (7a, "The owner's yeses of 5 Dec 2026 — built") | the 5 Dec review called it a maybe; the owner's word took the definite yeses | the owner's word (7a, "The session view — built") |
 > | Whole-stock assists and a per-player Assists row | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
 > | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
-> | A held-out set, a modern public fixture, a sample replay on the page | every figure is in-sample; the one doubles fixture is Slippi 1.2.0 | each needs games recorded with players who agree to it | the owner's games |
+> | ~~A held-out set, a modern public fixture, a sample replay on the page~~ *a sample replay and a modern public fixture built 5 Dec 2026: three of the owner's games, names and codes made up (7a, "Three sample replays on the page — built")* | every figure is in-sample | ~~each needs games recorded with players who agree to it~~ the samples carry no real name or code | -- |
+> | A held-out set | every figure is in-sample | needs games no rule was built on | the owner's games |
 > | Publishing to npm | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a push or a phone can make | the issue forms' rendering; the phone layout on a real phone and with a screen reader | not pushed; no device here | the next push, a phone (7a, "Issue forms ..."; "The page on a phone — built") |
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, 7 rows off and not read (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
@@ -30040,6 +30041,38 @@ no console error.
 loads, reads `slp/doubles.slp` and `slp/pummel.slp`, shows the doubles report's panels and its 2v1 section,
 makes a session, hides the file names, and logs no error. `.github/workflows/pages.yml` runs it after
 `check-build.mjs`, before the upload, so a page that does not work is not deployed. Locally 4.4 s (5 Dec 2026).
+
+### Three sample replays on the page — built
+
+(5 Dec 2026.) Asked which replay would make the best sample, the shortlist (`.cache/debug/sample/shortlist.mjs`, over
+the 296 teams games of two teams of two in `D:/Slippi/2026-10`: Slippi 3.16 or later, complete, every player coded,
+2.5 to 5.3 minutes, decided on stocks, ranked by characters, stage, two-player punishes and size; it printed game
+facts and counts only) put first a game of 19 Oct 2026 on Battlefield, Fox and Falco against Jigglypuff and Marth,
+won on the last stock. The owner: "go with your pick and make it 3 sample replays". The three are that game and the
+two strongest of the same evening, the same four players: `Game_20261019T190110.slp` (Battlefield, 4.2 min),
+`Game_20261019T190533.slp` (Battlefield, 3.1 min) and `Game_20261019T193213.slp` (Pokémon Stadium, 3.8 min), 25.4 MB
+together. *(The shortlist's note to the owner said the third was on Battlefield too; it is on Stadium.)*
+
+- **What was replaced.** `scripts/anonymise-replay.mjs` writes each player's display name and connect code as made-up
+  ones, the same player the same across all three ("Demo 1" to "Demo 4", DEMO#1 to DEMO#4, in port order), and clears
+  their Slippi UID and nametag -- the four identity fields of Game Start, read off the Slippi wiki's SPEC.md at 3a85ce8
+  (0x161, 0x1A5, 0x221, 0x249) -- and rewrites the metadata's `names.netplay` and `names.code` the same way (and
+  `consoleNick`, which these three do not carry). Every other byte is copied as it was. The Session ID,
+  `mode.teams-` and a time, holds no name and was kept.
+- **What was checked.** The script searches each written file for every original field's bytes (20 a game: the four
+  display names and codes and UIDs, the metadata's eight strings) and, everywhere but the numeric frame events, for
+  every tag, case ignored: none found. Searched over the whole file, one 2-letter tag fell 8 times in one game, every
+  one in pre-frame, post-frame or item events, the letters by chance in their floats; no tag of 3 or more fell
+  anywhere. It parses each file back and reads the made-up identities in Game Start and the metadata. And every stat
+  of each sample equals its original's, path by path over `statsFromReplay`'s output, 0 paths different in each
+  (`.cache/debug/sample/same-stats.mjs`).
+- **On the page.** "Try three sample games", shown until a replay is read, fetches the three from beside the page
+  (`web/public/samples/`) and reads them as dropped files (`SAMPLES`, `trySamples` in `web/src/App.tsx`); checked in
+  the browser pane under the Pages base path, the three read and the session pooled, no console error.
+- **As a fixture.** `web/scripts/check-build.mjs` reads the three beside `slp/`, the only modern doubles fixtures (the
+  one doubles fixture there is Slippi 1.2.0): 15 kills and 110, 73 and 99 punishes, every check passed, none holding
+  a labelled hit. The smoke test clicks the button, reads three games and the session, and asks for the made-up names
+  (`web/e2e/smoke.spec.ts`, its second test; both passed).
 
 ### The repository checked before publication — built
 

@@ -228,6 +228,10 @@ button.link {
   max-width: 70ch;
 }
 
+.sample-offer {
+  margin: 10px 0 0;
+}
+
 .matrix td.friendly {
   background: var(--highlight);
 }

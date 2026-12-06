@@ -37,7 +37,11 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 // for -- a labelled entry, an item's KO -- named by their place in the list alone: a replay's file name can carry its
 // players' connect codes.
 const extras = (process.env.SDS_CHECK_REPLAYS ?? "").split(";").filter(Boolean);
-const replays = [...fs.readdirSync(fixtures).filter((f) => f.endsWith(".slp")).map((name) => ({ name, file: path.join(fixtures, name) })), ...extras.map((file, i) => ({ name: `extra replay ${i + 1}`, file }))];
+// The page's three sample games too (web/public/samples/, since 5 Dec 2026): Slippi 3.19.1 teams games, the fixtures'
+// only modern doubles, their players' names and codes made up (scripts/anonymise-replay.mjs).
+const samples = path.join(here, "../public/samples");
+const slpIn = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith(".slp")).map((name) => ({ name, file: path.join(dir, name) }));
+const replays = [...slpIn(fixtures), ...slpIn(samples), ...extras.map((file, i) => ({ name: `extra replay ${i + 1}`, file }))];
 for (const { name, file } of replays) {
   const bytes = fs.readFileSync(file);
   replies.length = 0;

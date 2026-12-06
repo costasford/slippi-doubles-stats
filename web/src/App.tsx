@@ -14,6 +14,13 @@ import { MeContext, loadMe, markMe, saveMe } from "./lib/me";
 // "repository" says the same. The footer links it, which is how the page offers its source.
 const SOURCE_URL = "https://github.com/costasford/slippi-doubles-stats";
 
+// Three sample games for a visitor with no replays to hand: an evening of teams, the owner's own, chosen 5 Dec 2026
+// ("go with your pick and make it 3 sample replays"), every player's name and code replaced by a made-up one
+// ("Demo 1" to "Demo 4", DEMO#1 to DEMO#4) and their Slippi IDs cleared by scripts/anonymise-replay.mjs, every stat
+// the same as the original's (OUTSTANDING.md 7a, "Three sample replays on the page — built"). Served beside the page
+// from web/public/samples/ and read as a dropped file is.
+const SAMPLES = ["Game_20261019T190110.slp", "Game_20261019T190533.slp", "Game_20261019T193213.slp"];
+
 interface Entry {
   id: number;
   fileName: string;
@@ -62,6 +69,24 @@ export function App() {
     queue.current?.add(added);
   }, []);
 
+  const [sampleState, setSampleState] = useState<"idle" | "loading" | "error">("idle");
+  const trySamples = async () => {
+    setSampleState("loading");
+    try {
+      const files = await Promise.all(
+        SAMPLES.map(async (name) => {
+          const response = await fetch(`${import.meta.env.BASE_URL}samples/${name}`);
+          if (!response.ok) throw new Error(`${name}: ${response.status}`);
+          return new File([await response.blob()], name);
+        }),
+      );
+      addFiles(files);
+      setSampleState("idle");
+    } catch {
+      setSampleState("error");
+    }
+  };
+
   const stop = () => {
     const dropped = new Set(queue.current?.stop() ?? []);
     setEntries((list) => list.filter((e) => !dropped.has(e.id)));
@@ -105,6 +130,19 @@ export function App() {
         )}
       </header>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />
+      {entries.length === 0 && (
+        <p className="sample-offer small">
+          No replays to hand?{" "}
+          <button type="button" onClick={trySamples} disabled={sampleState === "loading"}>
+            {sampleState === "loading" ? "Fetching the samples…" : "Try three sample games"}
+          </button>{" "}
+          <span className="muted">
+            {sampleState === "error"
+              ? "The samples couldn't be fetched. Try again, or drop your own."
+              : "One evening of teams, about 25 MB, the players' names and codes replaced with made-up ones."}
+          </span>
+        </p>
+      )}
       {(entries.length > 0 || skipped.length > 0) && (
         <div className="queue-bar small" role="status" aria-live="polite">
           <span>

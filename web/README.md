@@ -20,6 +20,12 @@ and are tagged "You" in every game and in the session view (`src/lib/me.ts`). It
 the codes you mark, in this browser's local storage, until "Forget". A player with no code cannot be marked: a
 session matches players by code alone.
 
+"Try three sample games", shown until a replay is read, fetches three teams games served beside the page
+(`public/samples/`, about 25 MB) and reads them as dropped files: one evening of the owner's, Slippi 3.19.1, every
+player's name and code replaced with a made-up one ("Demo 1" to "Demo 4", DEMO#1 to DEMO#4) and their Slippi IDs
+cleared by `../scripts/anonymise-replay.mjs`, every stat the same as the original's. `npm run check` reads them as
+fixtures too.
+
 In a teams game of two teams of two, the stats table's "2v1" rows give each player's stretches fighting both
 opponents alone while their partner was out -- from the partner's stock loss until they can act again on the
 respawn platform -- with the damage dealt and taken in them and how each ended (`../src/outnumbered.mjs`).
@@ -44,9 +50,9 @@ npm run dev            # http://localhost:5173
 
 ```
 npm run build          # typecheck, then a static site in web/dist
-npm run check          # the built worker against src/, on every fixture in ../slp
+npm run check          # the built worker against src/, on every fixture in ../slp and the samples
 npm run preview        # serve web/dist locally
-npm run smoke          # the built page in Chromium: a fixture read and its report shown (e2e/smoke.spec.ts;
+npm run smoke          # the built page in Chromium: a fixture, then the samples, read and shown (e2e/smoke.spec.ts;
                        # once, npx playwright install chromium)
 ```
 

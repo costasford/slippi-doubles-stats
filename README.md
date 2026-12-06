@@ -2,8 +2,8 @@
 
 **Use it in your browser: <https://costasford.github.io/slippi-doubles-stats/>**
 — drop your Slippi replays (`.slp`) and read each game's stats, KOs and
-punishes. Everything is computed on your own computer; the replays are never
-uploaded.
+punishes, or try its three sample games. Everything is computed on your own
+computer; the replays are never uploaded.
 
 Melee doubles stats from Slippi replays: who hit whom on every hit, and the
 punishes, combos, KOs and damage built on that. Upstream `@slippi/slippi-js`

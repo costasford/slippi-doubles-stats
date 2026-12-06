@@ -34,3 +34,22 @@ test("a doubles replay is read and its report shown, with no error in the page",
 
   expect(errors).toEqual([]);
 });
+
+// The three sample games ship with the page (web/public/samples/) and read as dropped files do, under their made-up
+// names: the button is a visitor's first click when they have no replay to hand.
+test("the sample games are fetched, read and pooled, under made-up names", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try three sample games" }).click();
+  await expect(page.getByRole("status")).toContainText("Read 3 replays", { timeout: 90_000 });
+  await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(3);
+  await expect(page.getByText("DEMO#1").first()).toBeVisible();
+  await page.locator(".session-tab").click();
+  await expect(page.getByRole("heading", { name: /Session/ })).toBeVisible();
+  for (const n of [1, 2, 3, 4]) await expect(page.getByText(`Demo ${n}`).first()).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
