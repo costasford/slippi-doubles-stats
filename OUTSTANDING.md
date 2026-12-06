@@ -36,7 +36,7 @@
 > | ~~Whole-stock assists and a per-player Assists row~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
 > | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | ~~A held-out set, a modern public fixture, a sample replay on the page~~ *a sample replay and a modern public fixture built 5 Dec 2026: three of the owner's games, names and codes made up (7a, "Three sample replays on the page — built")* | every figure is in-sample | ~~each needs games recorded with players who agree to it~~ the samples carry no real name or code | -- |
-> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of 43,373 scored hits (7a, "A held-out set: the November replays — measured")* | the five not yet read | -- | the five read (the same section) |
+> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of 43,373 scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")* | -- | -- |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, 7 rows off and not read (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
@@ -30099,7 +30099,7 @@ against 100% in-sample; on a 3.16+ replay like these the page reads the record f
 all five. The record and a valid `lastHitBy` never disagreed (0). The glass's frames: 1,499, the record moving on
 none, a fresh freeze on 2 -- not read.
 
-The five, not yet read (`instance-errors.json` and `instance-open-labelled.json` in the arm):
+The five, ~~not yet read~~ *read and built since, the same day: "The November five, read — built", below* (`instance-errors.json` and `instance-open-labelled.json` in the arm):
 - wrong, move timing: walk `Game_20261117T231751` f1946, victim port 4, 6 damage, credited to port 3 (13.1 away)
   where port 2 (5.2 away) landed it;
 - wrong, signature-contested: `Game_20261130T101021` f2459, victim port 1, 6 damage, credited to port 2 where port 4
@@ -30107,6 +30107,65 @@ The five, not yet read (`instance-errors.json` and `instance-open-labelled.json`
 - open: `Game_20261104T142047` f2453, a Sheik's 12 in her state 359, no hitbox out by the windows;
   `Game_20261113T222439` f3893, a Peach's 6.35, in state 78 having been in 217 the frame before;
   `Game_20261121T211913` f6711, a Ganondorf's 7, in state 85 having been in 355.
+
+### The November five, read — built
+
+(5 Dec 2026, on c0bacf4.) The held-out set's two errors and three open hits (above), each read on its frames off the
+blinded resolver (`.cache/debug/held/ask.mjs`, `frame-dump.mjs`), each a thing the game does that a rule did not
+read. All five in `src/resolveAttacker.mjs`, each with its switch:
+
+| hit | what the game did | what the rule read | built |
+|---|---|---|---|
+| `Game_20261117T231751` f1946 | a Nana pummelling a Jigglypuff took a Marth's down aerial, 11.96, into DamageN2; the Jigglypuff, let go unfrozen, took the Ice Climbers' 6, the record naming their port | the grab release rule searched Popo alone for the holder, found him dashing, declined; move timing named the Marth | a Nana a holder too (`resolveViaGrabRelease`; release-nana, `SDS_NO_RELEASE_NANA=1`) |
+| `Game_20261130T101021` f2459 | a Young Link and a Jigglypuff back-threw a Samus and a Marth on the same frames; the Samus let go, her body, its `lastAttackLanded` turning to 1, took the Jigglypuff for 6, the record naming the Young Link | `throwerOf` took the nearer of two throwing that way, the Jigglypuff, the victim itself (10.1 against 11.7), and the contested signature named the Samus | of two, the thrower whose counter is the thrown fighter's (`throwerOf`; thrower-of-sync, `SDS_NO_THROWER_OF_SYNC=1`) |
+| `Game_20261104T142047` f2453 | a Sheik's Vanish took a Peach for 12 on its first listing and, three frames later, a Marth rising into it for 12, freezing 7 | the Vanish rule asks its owner's record to turn to 20 on the frame; it stood at 20, and the hit was left open | a second landing read where the record cannot turn (`vanishLanded`; vanish-second, `SDS_NO_VANISH_SECOND=1`) |
+| `Game_20261113T222439` f3893 | a Peach holding a Sheik had her own turnip fall on the Sheik, 6.35 halved; the Peach went into DamageN1 unhurt, the record naming her | `knockedLooseHolder` vetoed any holder knocked loose unhurt, and nothing else could be named | the veto stands aside where an item of the holder's was listed (`knockedLooseHolder`; knocked-loose-own-item, `SDS_NO_KNOCKED_LOOSE_OWN_ITEM=1`) |
+| `Game_20261121T211913` f6711 | a Samus caught in a Ganondorf's dive took 7 and froze 4 as a Sheik's needle hit him for 3, on his catch's frame 2 | the dive's transfer was read with a striker's share, none of the Sheik's fitting, and the hit was left open | the dive's own zap read as a throw's own hitbox is (`diveCaptureTransfer` through `ownHitOnLaunch`; dive-own-hit, `SDS_NO_DIVE_OWN_HIT=1`) |
+
+The readings, and how far each is checked:
+- *release-nana.* Nothing new about the game: the release is the same `ftCo_800DCFD4` whoever holds, and the rule
+  had asked Popo's slot alone. Its holder search now takes the followers' slots too, and the release is credited to
+  the Ice Climbers' port.
+- *thrower-of-sync.* A thrown fighter's animation counter is her thrower's, frame for frame -- an inference from the
+  paired states, checked before it was used: 6,626 of 6,704 frames with one fighter in a Thrown state and one in its
+  throw, over 60 teams games of the second set, equal; the other 78 whole frames apart
+  (`.cache/debug/held/thrown-sync.mjs`). At f2459 the Samus's counter and the Young Link's stood at 12 to 16
+  together, the Jigglypuff's and the Marth's at 10.3 to 13.8. Where the counter names none or several, nearness as
+  before.
+- *vanish-second.* Read off the decomp: `ftColl_800763C0` writes the record only where the attacker's last victim
+  (`x2094`) is empty or the fighter now hit, and `x2094` keeps an earlier victim until she has been out of hitstun
+  two of her own steps (CLAUDE.md, "`lastAttackLanded` moves on a landing, but not on every one"). So where this
+  Vanish's record turned to 20 on an earlier frame since its first listing, one other fighter hurt then and credited
+  to the Sheik, who is still in hitstun (flags byte 4, `0x02`) on the frame before, a record standing at 20 is what
+  a second landing leaves; that fighter is passed over as the hurt one beside it. Netting it found a cost, below,
+  and with it a guard: not where another fighter shows a landing of his own on the frame (`anotherLanded`: a fresh
+  unhurt freeze with his record turning).
+- *knocked-loose-own-item.* `x221C_b0` asks whether the hit's attacker GObj is the holder's own fighter. An item's
+  hit has the item as its attacker, so the holder's own shot or turnip knocks him loose as another's hit would, and
+  the game credits him as its owner. "The credited hit was not theirs" holds for his fighter's hitboxes alone. The
+  veto stands aside where an item of his own was listed on the frame or the one before (`itemOfTheirsOut`); the
+  answering rules keep their own tests of it.
+- *dive-own-hit.* SpecialHiCatch (Ganondorf's and Captain Falcon's 355) zaps a 1 on its frames 2, 6, 10 and 14
+  (`src/data/framedata-disc.json`, off the disc), electric. Run in the diver's animation before any hitbox is
+  checked, it lands on the frame he is launched, as a throw's own hitbox does (2e, "A throw's own hitbox, and its
+  release, on the frame its thrower is hit"), the transfer the dive's slot-1 on top: 1 + 6 = 7, and the zap's whole 1,
+  electric, the credited hit, freezes floor(1/3 + 3) x 1.5 = 4, the freeze posted. Asked where no striker's share fits
+  or no striker is read.
+
+Measured, every set as one arm (`node scripts/every-set.mjs held-b --baseline hurt-field-melee --tree
+.cache/debug/held/tree-b`, the five unguarded, its steps 5,149 s in all; `.cache/arms/held-b`): two answers changed in all of it.
+- main, `20260730T160709` f5400: right by move timing, right by dive-own-hit, the same player;
+- the second set, `20261014T153301` f8392: right by move timing, **wrong** by item-signature, the Sheik's. Each
+  change asked alone, vanish-second gave it. The Vanish had taken a Mario four frames before, still in hitstun, and lay
+  23 from a Young Link a Falco's down aerial took for 12, the Falco frozen 7 afresh, his record turning 0 to 17 -- the
+  Vanish's figure too. The guard above was built from it, and the hit answers right again (`ask.mjs`). The guard
+  only narrows vanish-second, where an unguarded answer is the only one it can change, so the every-set net with it
+  is the one change on main.
+- the older replays (`--records` and the four ranges, the off-gate hits too) and both stale probes: nothing changed.
+
+The November set itself, the guard in (`SDS_ANSWERS` to `.cache/arms/held-c-nov`, 83 s; `.cache/held-c-nov.txt`):
+the five changed, all to right, and nothing else -- 43,373 of 43,373 scored hits right. It is no longer held out: these
+five were read off it.
 
 ### The repository checked before publication — built
 

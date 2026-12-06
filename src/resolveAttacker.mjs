@@ -2452,19 +2452,55 @@ function vanishLanded(frames, frameNumber, item, victimIndex, playerIndices, cha
   const victim = frames[frameNumber]?.players[victimIndex]?.post;
   const ownerNow = frames[frameNumber]?.players[item.owner]?.post;
   const ownerWas = frames[frameNumber - 1]?.players[item.owner]?.post;
-  if (!victim || !ownerNow || !ownerWas || ownerNow.lastAttackLanded !== UP_B_MOVE_ID || ownerWas.lastAttackLanded === UP_B_MOVE_ID) return null;
+  if (!victim || !ownerNow || !ownerWas || ownerNow.lastAttackLanded !== UP_B_MOVE_ID) return null;
+  let first = frameNumber;
+  while (first > frameNumber - vanishHitboxFrames() && (frames[first - 1]?.items ?? []).some((it) => it.spawnId === item.spawnId)) first--;
+  // A second landing of the same Vanish (vanish-second, 5 Dec 2026). Its owner's record turns only where his last
+  // victim (x2094) is empty or the fighter now hit (ftColl_800763C0; CLAUDE.md, "lastAttackLanded moves on a landing,
+  // but not on every one"), and x2094 holds an earlier victim until she has been out of hitstun two of her own steps.
+  // So where this Vanish landed earlier on another fighter -- the record turning to 20 on a frame since its first
+  // listing, that fighter hurt on it and credited to him -- who is still in hitstun on the frame before, the record
+  // standing at 20 is what a second landing leaves, and she, on its hit list already, cannot be its victim now. The
+  // November held-out set (Game_20261104T142047 f2453): a Sheik's Vanish took a Peach for 12 on its first listing and,
+  // three frames later, a Marth rising into it for 12, freezing 7; the Peach, in DamageFlyTop, hurt again beside it by
+  // the Marth's own hit, and the record, standing, had this refuse it, and the hit was left open.
+  // SDS_NO_VANISH_SECOND=1 turns it off.
+  let earlier = null;
+  if (ownerWas.lastAttackLanded === UP_B_MOVE_ID) {
+    if (process.env.SDS_NO_VANISH_SECOND === "1") return null;
+    for (let t = frameNumber - 1; t >= first && earlier == null; t--) {
+      const a = frames[t]?.players[item.owner]?.post;
+      const b = frames[t - 1]?.players[item.owner]?.post;
+      if (!a || !b || a.lastAttackLanded !== UP_B_MOVE_ID) break;
+      if (b.lastAttackLanded === UP_B_MOVE_ID) continue;
+      const hit = playerIndices.filter((j) => {
+        if (j === item.owner || j === victimIndex) return false;
+        const now = frames[t]?.players[j]?.post;
+        const was = frames[t - 1]?.players[j]?.post;
+        const still = frames[frameNumber - 1]?.players[j]?.post;
+        return !!now && !!was && !!still && hitDamage(now, was) > 0.001 && now.lastHitBy === item.owner && still.stateFlags != null && (flagByte(still.stateFlags, 4) & 0x02) !== 0;
+      });
+      if (hit.length !== 1) return null;
+      earlier = hit[0];
+    }
+    if (earlier == null) return null;
+    // And not beside another fighter's own landing on the frame -- a fresh, unhurt freeze with his record turning
+    // (anotherLanded): a second landing is read here only where the record cannot speak, so where another hitter's
+    // does, the hit is his. Found netting this over every set (20261014T153301 f8392): the Vanish had taken a Mario
+    // four frames before, still in hitstun, and lay 23 from a Young Link whom a Falco's down aerial took for 12, the
+    // Falco frozen 7 afresh, his record turning 0 to 17 -- the Vanish's 12 too, and this gave it to the Sheik.
+    if (anotherLanded(frames, frameNumber, item.owner, [victimIndex], playerIndices)) return null;
+  }
   if (Math.hypot(item.positionX - victim.positionX, item.positionY - victim.positionY) > VANISH_REACH) return null;
   const hurtBeside = ["players", "followers"].some((group) =>
     playerIndices.some((j) => {
-      if (j === item.owner || (group === "players" && j === victimIndex)) return false;
+      if (j === item.owner || (group === "players" && j === victimIndex) || (group === "players" && j === earlier)) return false;
       const a = frames[frameNumber]?.[group]?.[j]?.post;
       const b = frames[frameNumber - 1]?.[group]?.[j]?.post;
       return !!a && !!b && hitDamage(a, b) > 0.001 && Math.hypot(item.positionX - a.positionX, item.positionY - a.positionY) <= VANISH_REACH;
     }),
   );
   if (hurtBeside) return null;
-  let first = frameNumber;
-  while (first > frameNumber - vanishHitboxFrames() && (frames[first - 1]?.items ?? []).some((it) => it.spawnId === item.spawnId)) first--;
   if (frameNumber - first >= vanishHitboxFrames()) return null;
   const spawn = staleMoves.spawnOf(frames, frameNumber, playerIndices, characterByIndex, item.spawnId);
   const f = staleMoves.factorAt(frames, spawn?.owner === item.owner ? spawn.frame : first, frameNumber, playerIndices, characterByIndex, item.owner, UP_B_MOVE_ID);
@@ -4162,12 +4198,26 @@ function diveCaptureTransfer(frames, frameNumber, victimIndex, playerIndices, ch
   const factors = written != null ? [written] : old;
   const transfers = slot.flatMap((d) => factors.map((f) => Math.fround(d * f)));
   if (!transfers.length) return undefined;
+  // The dive's own hitbox, out on the frame its diver is launched (dive-own-hit, 5 Dec 2026), read as a throw's is
+  // (ownHitOnLaunch): SpecialHiCatch's zaps, a 1 on its frames 2, 6, 10 and 14 off the disc (src/data/framedata-disc.json,
+  // Ganondorf's and Captain Falcon's 355), run in the diver's animation before any hitbox is checked, the transfer the
+  // dive's slot-1 staled as above. The November held-out set (Game_20261121T211913 f6711): a Samus caught in a
+  // Ganondorf's dive took 7 and froze 4 as a Sheik's needle hit him for 3 on his catch's frame 2 -- the zap's 1, whose
+  // whole 1, electric, freezes 4, and the transfer's 6 -- the record naming the Ganondorf, the zap's knockback the
+  // log's largest; the striker's reading found no share of the Sheik's, and the hit was left open.
+  // SDS_NO_DIVE_OWN_HIT=1 turns it off.
+  const ownDive = () => {
+    if (process.env.SDS_NO_DIVE_OWN_HIT === "1") return undefined;
+    const animation = throwerAnimation(frames, frameNumber, diver);
+    const own = animation ? ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, characterByIndex, diver, infoFor(characterByIndex.get(diver)), { damages: transfers, stales: false }, animation) : undefined;
+    return own ? { ...own, method: "dive-own-hit" } : own;
+  };
   const struck = resolveAttacker(frame, diver, playerIndices, characterByIndex, frames, frameNumber);
   const striker = struck?.index != null && struck.index !== victimIndex && struck.index !== diver ? struck.index : null;
-  if (striker == null || thirdLanded(frames, frameNumber, victimIndex, playerIndices, diver, striker)) return undefined;
+  if (striker == null || thirdLanded(frames, frameNumber, victimIndex, playerIndices, diver, striker)) return ownDive();
   const strikes = strikerHits(frames, frameNumber, playerIndices, characterByIndex, striker, hitDamage(frame.players[diver].post, prev.players[diver].post), HELD_DAMAGE_SCALE, sideForBoxes(vNow, vWas), true);
   const fits = (rest) => transfers.some((t) => Math.abs(rest - t) < EXACT_DAMAGE_TOLERANCE);
-  return strikerShareFits(strikes, hitDamage(vNow, vWas), vNow, fits) ? { index: striker, method: "transfer" } : undefined;
+  return strikerShareFits(strikes, hitDamage(vNow, vWas), vNow, fits) ? { index: striker, method: "transfer" } : ownDive();
 }
 
 // The throw's own hitbox, out on the frame its thrower is launched. A throw that hits the fighter it holds before letting
@@ -7199,6 +7249,25 @@ function throwerOf(frames, frameNumber, flyerIdx, playerIndices, group = "player
       // the thrown body read first (resolveViaThrownBody; SDS_EXPERIMENTS=thrower-of-nearer, .cache/full-tbf2): f975
       // fixed with it, and no answer anywhere changed by it alone. SDS_NO_THROWER_OF_NEARER=1 turns it off. Not for a
       // Nana's flight, which disambiguateByGrabProximity, reading the players' positions, would measure from her Popo.
+      // First by the animation's clock (thrower-of-sync, 5 Dec 2026): a thrown fighter's counter is her thrower's, frame
+      // for frame -- 6,626 of 6,704 frames with one fighter in a Thrown state and one in its throw, over 60 teams games of
+      // the second set (.cache/debug/held/thrown-sync.mjs), the other 78 whole frames apart -- so of two throwing the same
+      // way, the one whose counter is hers. The November held-out set (Game_20261130T101021 f2459): a Young Link and a
+      // Jigglypuff back-throwing a Samus and a Marth on the same frames, the Young Link's release let the Samus go and her
+      // body, her lastAttackLanded turning to 1, took the Jigglypuff for 6, the record naming the Young Link; the Samus
+      // 10.1 from the Jigglypuff and 11.7 from him, nearness named the Jigglypuff, the victim, and the contested
+      // signature named the Samus. Her counter and his stood at 12 to 16 together, the Jigglypuff's and the Marth's at
+      // 10.3 to 13.8. Where the clock names none or several, nearness as before. SDS_NO_THROWER_OF_SYNC=1 turns it off.
+      if (by.length > 1 && process.env.SDS_NO_THROWER_OF_SYNC !== "1") {
+        const counter = frames[t][group]?.[flyerIdx]?.post?.actionStateCounter;
+        const synced = by.filter((i) =>
+          [
+            [frames[t].players[i]?.post, false],
+            [frames[t].followers?.[i]?.post, true],
+          ].some(([post, follower]) => pairHolds(pair, post, follower) && counter != null && Math.abs(post.actionStateCounter - counter) < 0.01),
+        );
+        if (synced.length === 1) by = synced;
+      }
       if (by.length > 1 && group === "players" && process.env.SDS_NO_THROWER_OF_NEARER !== "1") by = disambiguateByGrabProximity(by, frames[t], flyerIdx);
       return by.length === 1 ? by[0] : null;
     }
@@ -7800,10 +7869,17 @@ function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) 
   // down frame by frame, is not a new hit.
   if (!noFreshHitlag(now, before)) return null;
   let holder = null;
+  let holderGroup = "players";
   let nearest = Infinity;
-  for (const otherIdx of playerIndices) {
+  // A Nana holding the victim too (release-nana, 5 Dec 2026): the held fighter is let go the same way when her holder is
+  // a Nana knocked out of the hold, credited to the Ice Climbers' port. The November held-out set's first error
+  // (Game_20261117T231751 f1946): a Nana pummelling a Jigglypuff took a Marth's down aerial, 11.96, into DamageN2, and the
+  // Jigglypuff, let go unfrozen, took the Ice Climbers' 6, the record naming their port; this searched Popo alone, found
+  // him dashing, declined, and move timing named the Marth. SDS_NO_RELEASE_NANA=1 turns it off.
+  const groups = process.env.SDS_NO_RELEASE_NANA === "1" ? ["players"] : ["players", "followers"];
+  for (const group of groups) for (const otherIdx of playerIndices) {
     if (otherIdx === victimIndex) continue;
-    const was = frames[frameNumber - 1]?.players[otherIdx]?.post;
+    const was = frames[frameNumber - 1]?.[group]?.[otherIdx]?.post;
     if (!was || !inRange(was.actionStateId, GRABBING_RANGE)) continue;
     // Holding somebody, by the game's own bit where the replay carries it (holdingSomebody): a fighter reaching for a
     // grab (Catch, CatchDash) holds nobody, and can be nearer than the holder. 20220409T000443 f5296: a Pikachu held by
@@ -7821,10 +7897,11 @@ function resolveViaGrabRelease(frames, frameNumber, victimIndex, playerIndices) 
     if (dist < nearest) {
       nearest = dist;
       holder = otherIdx;
+      holderGroup = group;
     }
   }
   if (holder === null) return null;
-  const holderNow = frames[frameNumber]?.players[holder]?.post;
+  const holderNow = frames[frameNumber]?.[holderGroup]?.[holder]?.post;
   if (!holderNow || inRange(holderNow.actionStateId, GRABBING_RANGE)) return null;
   return { index: holder, method: "release" };
 }
@@ -16128,6 +16205,14 @@ function resolveAttackerUncached(frame, victimIndex, playerIndices, characterByI
 // 197,509 / 6, 10 open, the ledger's 20250416T211607 f2216 fixed (a Fox's jab, the holder beside it named before);
 // replays 3000-5356 f6634 fixed; replays 1-600 20221211T212540 f5495 wrong to open (a needle beside a back throw's own
 // 5, read by no rule); nothing else changed for it. SDS_NO_KNOCKED_LOOSE_HOLDER=1 turns it off.
+// *Not where the hit was the holder's own item (knocked-loose-own-item, 5 Dec 2026).* x221C_b0 asks whether the hit's
+// attacker GObj is the holder's own fighter: an item's is the item, so the holder's own shot or turnip knocks him loose
+// as another fighter's hit would, and the game credits him, its owner. "The credited hit was not theirs" holds for his
+// fighter hitboxes alone. The November held-out set (Game_20261113T222439 f3893): a Peach holding a Sheik in
+// CaptureWaitLw, her own turnip falling on the Sheik, 6.35 halved, the Peach into DamageN1 unhurt and the record naming
+// her; this vetoed her, and nothing else could be named. So the veto stands aside where an item of the holder's own was
+// listed on the frame or the one before (itemOfTheirsOut), the answering rules keeping their own tests of it.
+// SDS_NO_KNOCKED_LOOSE_OWN_ITEM=1 turns it off.
 function knockedLooseHolder(frames, frameNumber, victimIndex, playerIndices, characterByIndex) {
   const vWas = frames[frameNumber - 1]?.players[victimIndex]?.post;
   if (!vWas || !frames[frameNumber]?.players[victimIndex]?.post) return null;
@@ -16141,7 +16226,9 @@ function knockedLooseHolder(frames, frameNumber, victimIndex, playerIndices, cha
     if (!was || !now || (held ? !inRange(was.actionStateId, HOLDING_LINKED) : was.actionStateId !== thrownBy)) return false;
     return inRange(now.actionStateId, DAMAGE_RANGE) && !(hitDamage(now, was) > 0.001) && infoFor(characterByIndex?.get(h))?.name !== "Ice Climbers";
   });
-  return holders.length === 1 ? holders[0] : null;
+  if (holders.length !== 1) return null;
+  if (process.env.SDS_NO_KNOCKED_LOOSE_OWN_ITEM !== "1" && itemOfTheirsOut(frames, frameNumber, holders[0])) return null;
+  return holders[0];
 }
 
 function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
