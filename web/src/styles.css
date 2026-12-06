@@ -789,3 +789,23 @@ details.more summary {
   cursor: pointer;
   font: inherit;
 }
+
+/* Touch targets (5 Dec 2026): on a touch screen the "?" hints (17 px), the "show" and "Trade" links (22 px tall) and
+   "This is me" (20 px tall) were under the 24 px minimum of WCAG 2.2's 2.5.8, measured in the browser pane's phone
+   emulation on the sample games. Each takes a hit area 6 px wider on every side, the look unchanged. */
+@media (pointer: coarse) {
+  .hint-toggle,
+  button.link,
+  .me-toggle,
+  .me-note button.linkish {
+    position: relative;
+  }
+  .hint-toggle::after,
+  button.link::after,
+  .me-toggle::after,
+  .me-note button.linkish::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
