@@ -30097,7 +30097,7 @@ a new folder in place, `D:/Slippi/2026-11`: 397 replays of 2 to 30 Nov 2026, 251
 What it says: the rules alone, which the older replays depend on, answer 99.99% of hits right on games they never saw,
 against 100% in-sample; on a 3.16+ replay like these the page reads the record first, so its own answers are right on
 all five. The record and a valid `lastHitBy` never disagreed (0). The glass's frames: 1,499, the record moving on
-none, a fresh freeze on 2 -- not read.
+none, a fresh freeze on 2 -- ~~not read~~ *read 6 Dec 2026: each the charged fighter's own landing as the glass charged him, the shape section 3's "The frames counted as no hit, against the record and the freeze" read on six frames before. A Luigi below the stage in his up special, 356, landing 18.20 on a Jigglypuff (`Game_20261130T091515` f3504), and a Fox below it in his, 356, landing 12.74 on a Marth (`Game_20261130T095735` f553): each froze as his victim did, 9 and 7, `floor(d/3 + 3)` of what she took, her `lastHitBy` naming him. The point on each is the glass's own charge, its count of 60 frames beyond the camera bounds run off position alone (`attachGlassCharges`), not the damage. A third such tick, a Dr. Mario at x 177.7 past Pokemon Stadium's 170, came three frames into the freeze of his own landing, 11.40 on a Pikachu, a countdown the harness does not count as fresh (`Game_20261116T210238` f2399). Nothing to build (`.cache/debug/held/tick-cadence.mjs`, `frame-dump.mjs`).*
 
 The five, ~~not yet read~~ *read and built since, the same day: "The November five, read — built", below* (`instance-errors.json` and `instance-open-labelled.json` in the arm):
 - wrong, move timing: walk `Game_20261117T231751` f1946, victim port 4, 6 damage, credited to port 3 (13.1 away)
