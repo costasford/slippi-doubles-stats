@@ -36,7 +36,7 @@
 > | ~~Whole-stock assists and a per-player Assists row~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
 > | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | ~~A held-out set, a modern public fixture, a sample replay on the page~~ *a sample replay and a modern public fixture built 5 Dec 2026: three of the owner's games, names and codes made up (7a, "Three sample replays on the page — built")* | every figure is in-sample | ~~each needs games recorded with players who agree to it~~ the samples carry no real name or code | -- |
-> | A held-out set | every figure is in-sample | needs games no rule was built on | the owner's games |
+> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of 43,373 scored hits (7a, "A held-out set: the November replays — measured")* | the five not yet read | -- | the five read (the same section) |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, 7 rows off and not read (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
@@ -30073,6 +30073,40 @@ together. *(The shortlist's note to the owner said the third was on Battlefield 
   one doubles fixture there is Slippi 1.2.0): 15 kills and 110, 73 and 99 punishes, every check passed, none holding
   a labelled hit. The smoke test clicks the button, reads three games and the session, and asks for the made-up names
   (`web/e2e/smoke.spec.ts`, its second test; both passed).
+
+### A held-out set: the November replays — measured
+
+(5 Dec 2026, at e276058.) Every figure before this was measured on the replays the rules were read off. The owner put
+a new folder in place, `D:/Slippi/2026-11`: 397 replays of 2 to 30 Nov 2026, 251 teams games (128 recorded by Slippi
+3.19.1, 123 by 3.20.0, a version no game here had carried) and 146 singles, which the harness skips
+(`.cache/debug/sample/held-kinds.mjs`). No rule was built on any of them. `node scripts/measure.mjs D:/Slippi/2026-11
+--workers 6`, the record blinded as always (CLAUDE.md, "What the harness measures"), 152 s, its arm
+`.cache/arms/held-2026-11` with every answer (a first run while the folder was still being filled, 226 games, is
+`.cache/arms/held-2026-11-partial353`):
+
+| kind | scored | right | wrong | open |
+|---|---|---|---|---|
+| labelled | 41,140 | 41,126 | 2 | 3 |
+| broken | 1,668 | 1,668 | 0 | 0 |
+| flinchless | 512 | 512 | 0 | 0 |
+| self (`lastHitBy` the victim's own) | 12 | 12 | 0 | 0 |
+| labelled-silent | 9 | 9 | 0 | 0 |
+| unmoved | 32 | 32 | 0 | 0 |
+| **all** | **43,373** | **43,359** | **2** | **3** |
+
+What it says: the rules alone, which the older replays depend on, answer 99.99% of hits right on games they never saw,
+against 100% in-sample; on a 3.16+ replay like these the page reads the record first, so its own answers are right on
+all five. The record and a valid `lastHitBy` never disagreed (0). The glass's frames: 1,499, the record moving on
+none, a fresh freeze on 2 -- not read.
+
+The five, not yet read (`instance-errors.json` and `instance-open-labelled.json` in the arm):
+- wrong, move timing: walk `Game_20261117T231751` f1946, victim port 4, 6 damage, credited to port 3 (13.1 away)
+  where port 2 (5.2 away) landed it;
+- wrong, signature-contested: `Game_20261130T101021` f2459, victim port 1, 6 damage, credited to port 2 where port 4
+  landed it;
+- open: `Game_20261104T142047` f2453, a Sheik's 12 in her state 359, no hitbox out by the windows;
+  `Game_20261113T222439` f3893, a Peach's 6.35, in state 78 having been in 217 the frame before;
+  `Game_20261121T211913` f6711, a Ganondorf's 7, in state 85 having been in 355.
 
 ### The repository checked before publication — built
 
