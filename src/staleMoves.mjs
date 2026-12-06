@@ -1771,6 +1771,36 @@ function thrownBodyLanding(frames, j, v, group, attacker, playerIndices, sharedS
 // Alone, as built, it moved 26 answers, all onto exact damage.
 const VANISH_ITEM = 85;
 const VANISH_TIMER_START = 80;
+// pick-vanish-reach (6 Dec 2026; OUTSTANDING.md 7a, "The November set's stale rows, read"; SDS_NO_PICK_VANISH_REACH=1
+// turns it off): a Vanish listed past the pick's PROJECTILE_RADIUS but within VANISH_REACH of the victim's feet is
+// admitted, measured from the victim's feet on the hit frame as the resolver measures it, where its owner's call to
+// the up special, 20, shows on the frame -- the resolver's vanishLanded reading
+// (its VANISH_REACH, 35, the residue investigation's bound, not read off the game; kept here by hand), its hitbox's
+// 13 frames already asked by pickDeadItem. 20261104T130953 f8912 (the November set): a Sheik on the ledge, her Vanish
+// listed 25.8 from her teammate Marth's feet as he rose into it, took him for 12.00, her field turning 13 to 20; the
+// pick found nothing within 25, the melee branch read her CliffCatch, move 1, and nothing was pushed, so her next two
+// hits read too stale.
+const pickVanishReach = () => process.env.SDS_NO_PICK_VANISH_REACH !== "1";
+const PICK_VANISH_REACH = 35;
+const VANISH_MOVE = 20;
+// release-field-move (6 Dec 2026; OUTSTANDING.md 7a, "The November set's stale rows, read";
+// SDS_NO_RELEASE_FIELD_MOVE=1 turns it off): T6's other side. Where a captured fighter's release comes from a holder in
+// a hold on the frame before whose field turns on the release frame to a move above 1 other than the frame before's
+// state's, the release went out under that move -- a state he entered inside the frame, ahead of the hit that knocked
+// him loose, which his post never shows -- and is pushed so, under an instance of its own. 20261103T141006 f3906 (the
+// November set): a Sheik in CatchWait (216, move 1) on f3905, hit on f3906 by a Marth's neutral aerial into DamageN3,
+// the Marth she held let go for 6.00, her field turning 12 to 52, the pummel's; the branch pushed nothing (move 1),
+// and her forward aerial at f4915 read 0.96 where the game's 0.97 needs the 52.
+const releaseFieldMove = () => process.env.SDS_NO_RELEASE_FIELD_MOVE !== "1";
+// nana-held-pummel (6 Dec 2026; OUTSTANDING.md 7a, "The November set's stale rows, read"; SDS_NO_NANA_HELD_PUMMEL=1
+// turns it off): a broken hit on a Nana -- her lastHitBy names no player -- is no longer passed over where she was held
+// on the frame before and exactly one players slot stands in CatchAttack (217), frozen afresh, his call to the state's
+// move showing: his pummel, read on as any landing of his. The broken path asks the resolver for a players slot alone
+// (resolveBroken), so a hit on a Nana whose record reads 6 was dropped at the gate. 20261105T163326 f5982 (the November
+// set): a Marth's pummel took a held Nana for 3.00, his field turning 14 to 52 and his freeze 4, her lastHitBy 6; the
+// table pushed nothing, and his forward aerials at f6302 and f6902 read 0.93 and 0.91 where the game's 0.94 and 0.92
+// need the 52.
+const nanaHeldPummel = () => process.env.SDS_NO_NANA_HELD_PUMMEL !== "1";
 const VANISH_HITBOX_FRAMES = 13;
 // ~~14~~ (superseded 10 Nov 2026): the hitbox is cleared in the Vanish's 13th Anim, not its 14th (the merge review of
 // T1-T6, its finding 9; the default since 10 Nov 2026, SDS_NO_VANISH_CLEAR_13=1 restoring the 14, here and in
@@ -2051,6 +2081,11 @@ function zeroBoxesOf(name, state) {
 // second-hit-no-room (SDS_NO_SECOND_HIT_NO_ROOM=1 turns it off): no second hit where the attacker's record wrote
 // nothing and no hurt fighter beside him has room in her damage for his hit (noRoomFor, in landHits).
 const secondHitNoRoom = () => process.env.SDS_NO_SECOND_HIT_NO_ROOM !== "1";
+// no-room-credited (6 Dec 2026; OUTSTANDING.md 7a, "The November set's stale rows, read"; SDS_NO_NO_ROOM_CREDITED=1
+// turns it off): a hurt fighter's room is her damage less the hit her lastHitBy credits, where that fighter froze
+// afresh on the frame and one of his own figures out at his factor is her whole damage and none summed with this
+// attacker's is (noRoomFor's creditedAlone).
+const noRoomCredited = () => process.env.SDS_NO_NO_ROOM_CREDITED !== "1";
 // second-hit-counter-catch (13 Nov 2026; OUTSTANDING.md 7a, "A Counter's catch is a shield's freeze, no landing --
 // built"; SDS_NO_SECOND_HIT_COUNTER_CATCH=1 turns it off): a Marth's or Roy's Counter is a shield. Its Anim registers a
 // ShieldDesc with ftColl_8007B1B8, its catch the shield-hit callback (ftMs_SpecialLw_80139140, which Roy's state table
@@ -3523,7 +3558,12 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                 const touchedOn = credited?.get(`${group}${v}:pre`);
                 freshBomb = item.state === SAMUS_BOMB_EXPLODING && (!previous.has(item.spawnId) || (touchedOn != null && game.bombBoom.get(item.spawnId) === touchedOn));
               }
-              if (!reached && dist > (vanished ? VANISHED_PROJECTILE_RADIUS : listedRadius)) return;
+              const vanishCalled =
+                pickVanishReach() &&
+                item.typeId === VANISH_ITEM &&
+                Math.hypot(item.positionX - post.positionX, item.positionY - post.positionY) <= PICK_VANISH_REACH &&
+                callShows(frame.players[item.owner]?.post, prev.players[item.owner]?.post, VANISH_MOVE, "pick-vanish-reach");
+              if (!reached && !vanishCalled && dist > (vanished ? VANISHED_PROJECTILE_RADIUS : listedRadius)) return;
               const score = (vanished || freshBomb ? 0 : 1000) + dist;
               if (score < bestScore) {
                 bestScore = score;
@@ -3738,11 +3778,24 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                 !(before.lastHitBy === v && group === "players")
                   ? before.lastHitBy
                   : null;
-              if (tipper === null) {
+              const pummeler =
+                tipper === null && nanaHeldPummel() && group === "followers" && CAPTURED.some((r) => inRange(before.actionStateId, r))
+                  ? (() => {
+                      const found = game.playerIndices.filter((p) => {
+                        const pn = frame.players[p]?.post;
+                        const pw = prev.players[p]?.post;
+                        const at = game.sims.get(`players${p}`)?.byFrame.get(j);
+                        return p !== v && pn?.actionStateId === PUMMEL_STATE && frozeFresh(p) && callShows(pn, pw, at?.moveId, "nana-held-pummel");
+                      });
+                      return found.length === 1 ? found[0] : null;
+                    })()
+                  : null;
+              if (tipper === null && pummeler === null) {
                 note("broken, no sign of a hit");
                 continue;
               }
-              attacker = tipper;
+              if (pummeler !== null) note(`broken, a pummel on a held Nana (nana-held-pummel): P${pummeler}`);
+              attacker = tipper ?? pummeler;
             } else {
               attacker = resolveBroken?.(frame, v, game.playerIndices, game.characterByIndex, frames, j)?.index ?? null;
               if (attacker === null || attacker === v) {
@@ -4633,6 +4686,22 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                 holdNow?.lastAttackLanded === 1 &&
                 holdWas?.lastAttackLanded != null &&
                 holdWas.lastAttackLanded !== 1;
+              const fieldMove =
+                releaseFieldMove() &&
+                !releasedAsOne &&
+                inRange(holdWas?.actionStateId ?? -1, CATCH_HOLD) &&
+                holdNow?.lastAttackLanded > 1 &&
+                holdNow.lastAttackLanded !== holdWas?.lastAttackLanded &&
+                holdNow.lastAttackLanded !== then?.moveId
+                  ? holdNow.lastAttackLanded
+                  : null;
+              if (fieldMove != null) {
+                const key = ++game.counter;
+                game.keyGroup.set(key, "players");
+                pushes.push({ player: attacker, moveId: fieldMove, key });
+                note(`a captured fighter's release, under the move his field turned to (release-field-move): move ${fieldMove} instance ${key}; the frame before's state ${then?.state} move ${then?.moveId}`);
+                continue;
+              }
               if (then && !releasedAsOne) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
               note(then ? `a captured fighter's release, captor state ${then.state} move ${then.moveId} instance ${then.instance}${releasedAsOne ? " (released as move 1: nothing pushed)" : ""}` : "a captured fighter's release, no state");
               continue;
@@ -5230,6 +5299,31 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (earlier && !table.resets.some((r) => r > earlier.frame && r <= j)) factor = Math.min(factor, staleFactor(earlier, at.moveId));
           const figure = Math.fround(Math.min(...out) * factor);
           const heldState = (st) => CAPTURED.some((r) => inRange(st, r)) || THROWN.includes(st);
+          // no-room-credited: the credited fighter c's own figures out on his counter at his table's factor before the
+          // frame, where he froze afresh -- her whole damage one of them alone, and none of them plus any of this
+          // attacker's out figures at his factor (his true second hit would add to hers). 20261127T173800 f7215 (the
+          // November set): a Fox's Shine (5 at 0.92) froze him 4, his field and count standing, beside his teammate
+          // Falco's Shine, which landed on a Jigglypuff for exactly its 8 x 0.93 = 7.44; the old room, 7.44 - 4.60,
+          // let the push through, and his next seven hits read too stale or too fresh by it.
+          const creditedAlone = (q, d) => {
+            if (!noRoomCredited()) return false;
+            const c = q.lastHitBy;
+            if (c == null || c === a || !game.playerIndices.includes(c) || !game.tables.has(c)) return false;
+            const cn = frame.players[c]?.post;
+            const cw = prev.players[c]?.post;
+            if (!cn || !cw || !((cn.hitlagRemaining ?? 0) > 0) || ((cw.hitlagRemaining ?? 0) > 0 && cn.hitlagRemaining <= cw.hitlagRemaining)) return false;
+            const cat = game.sims.get(`players${c}`)?.byFrame.get(j);
+            if (!cat?.name || !(cat.moveId > 1) || hasEntryCarriedHitboxes(cat.name, cn.actionStateId)) return false;
+            const cWindows = getMoveDamageWindows(cat.name, cn.actionStateId);
+            if (!cWindows?.totalFrames) return false;
+            const cCounter = windowFrame(cat.name, cn.actionStateId, windowCounter(cn) ?? 0, cWindows.totalFrames);
+            const cOut = cWindows.windows.filter((w) => cCounter >= w.start && cCounter <= w.end).map((w) => w.damage);
+            if (!cOut.length) return false;
+            const cFactor = staleFactor(tableBefore(game.tables.get(c), j), cat.moveId);
+            const mine = out.map((x) => Math.fround(x * factor));
+            const theirs = cOut.map((x) => Math.fround(x * cFactor));
+            return theirs.some((t) => Math.abs(t - d) <= NO_ROOM) && !theirs.some((t) => mine.some((m) => Math.abs(Math.fround(t + m) - d) <= NO_ROOM));
+          };
           const rooms = [];
           for (const g of ["players", "followers"]) {
             for (const p of game.playerIndices) {
@@ -5240,7 +5334,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               const d = hitDamage(q, qw);
               if (!(d > 0) || !((q.hitlagRemaining ?? 0) > 0) || ((qw.hitlagRemaining ?? 0) > 0 && q.hitlagRemaining < qw.hitlagRemaining)) continue;
               if (Math.hypot(q.positionX - now.positionX, q.positionY - now.positionY) > SECOND_HIT_RADIUS) continue;
-              rooms.push(d - figure * (heldState(qw.actionStateId) || heldState(q.actionStateId) ? 0.5 : 1));
+              rooms.push(g === "players" && creditedAlone(q, d) ? 0 : d - figure * (heldState(qw.actionStateId) || heldState(q.actionStateId) ? 0.5 : 1));
             }
           }
           if (!rooms.length || rooms.some((room) => room > NO_ROOM)) return null;

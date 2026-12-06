@@ -245,6 +245,13 @@ const probeDairRearm = process.env.SDS_NO_PROBE_DAIR_REARM !== "1" && process.en
 // crouch a caught victim does not resolve in -- latent, the two caught hits the probe reads agreeing at the single fit
 // (the review). The command grabs halve the same way and are not read (none in the residue).
 const probeCaughtHalf = process.env.SDS_NO_PROBE_CAUGHT_HALF !== "1";
+// probe-ice-half (6 Dec 2026; OUTSTANDING.md 7a, "The November set's stale rows, read"; SDS_NO_PROBE_ICE_HALF=1 turns
+// it off): a hit on a fighter in DamageIce (325) on the frame before graded halved -- inlineB3 multiplies a fighter's
+// hit, and ftColl_80077C60 an item's, by ftCommonData x714, 0.5 off PlCo.dat, for a victim in ftCo_MS_DamageIce
+// (7a, "Every hit on a fighter in DamageIce is halved, read"). 20261124T102916 f7385: a Sheik's neutral aerial's 14 at
+// 1.00 on an iced Falco, 7.00, graded "10 at 0.7" without it.
+const probeIceHalf = process.env.SDS_NO_PROBE_ICE_HALF !== "1";
+const DAMAGE_ICE = 325;
 // A smash graded at its charge (probe-smash; SDS_NO_PROBE_SMASH=1 passes smashes over again, as the probe did until
 // 4 Dec 2026, "its charge unknown"): its window's damage scaled by the charge the stale table's heldChargeScale counts
 // off the replay -- the longest run of the attacker's counter held still outside hitlag in the state, less one, capped
@@ -361,7 +368,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const figuresAt = (f) => rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, f) : runtime?.yoyo != null ? yoyoAt(runtime.yoyo, f) : runtime ?? base);
       const figures = rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, 1) : runtime?.yoyo != null ? yoyoAt(runtime.yoyo, 1) : runtime ?? base);
       // A figure at a factor as it landed: halved on a fighter caught on the hit's frame (probeCaughtHalf, above).
-      const caught = probeCaughtHalf && caughtOnFrame(F, k, idxs, v, truth, name);
+      const iced = probeIceHalf && was.actionStateId === DAMAGE_ICE;
+      const caught = (probeCaughtHalf && caughtOnFrame(F, k, idxs, v, truth, name)) || iced;
       const staled = (d, f) => (caught ? Math.fround(Math.fround(d * f) * 0.5) : Math.fround(d * f));
       const fitsAt = (f) => figuresAt(f).some((d) => Math.abs(staled(d, f) - dealt) <= TIGHT);
       const factors = rearm
@@ -389,7 +397,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (rearm) bump("of them, a down aerial re-made after its bounce, asked at its re-made figures");
       else if (runtime?.yoyo != null) bump("of them, a Ness's yo-yo release, asked at its figures staled twice");
       else if (runtime && figures.length > 1) bump("of them, a special whose damage is written as it runs, asked at every figure");
-      if (caught) bump("of them, a fighter caught on the hit's frame, every figure halved");
+      if (iced) bump("of them, a fighter in DamageIce, every figure halved");
+      else if (caught) bump("of them, a fighter caught on the hit's frame, every figure halved");
       if (smash) bump(`of them, a smash, graded at its charge (${scale === 1 ? "uncharged" : "charged"})`);
       if (out.length > 1) bump("of them, two or more damages out on the counter, graded at every one");
       let shieldBefore = false;
