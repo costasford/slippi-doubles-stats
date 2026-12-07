@@ -2086,6 +2086,24 @@ const secondHitNoRoom = () => process.env.SDS_NO_SECOND_HIT_NO_ROOM !== "1";
 // afresh on the frame and one of his own figures out at his factor is her whole damage and none summed with this
 // attacker's is (noRoomFor's creditedAlone).
 const noRoomCredited = () => process.env.SDS_NO_NO_ROOM_CREDITED !== "1";
+// second-hit-unwritten (6 Dec 2026; OUTSTANDING.md 7a, "A second hit whose landing had to show -- built";
+// SDS_NO_SECOND_HIT_UNWRITTEN=1 turns it off): no second hit where his record had to show one and did not.
+// ftColl_800763C0 (ft/ft_0763.c) writes the attack id into x208C beside every push of his wherever his last victim
+// (x2094) is empty or the fighter now hit, and a move other than the one x208C holds always changes it (another id
+// zeroes x2090 and writes x208C). x2094 is not in the replay; it is inferred as the resolver infers it for a Vanish
+// (vanishLandedOnNobody, resolveAttacker.mjs): cleared in his own step once its fighter is out of hitstun and their
+// x2098 (2) has run out (ftColl_800764DC), so with nobody else in hitstun on the three frames before, and him unfrozen
+// on them, it is empty -- or the one fighter hurt beside him, a landing on whom writes as well. So where his field
+// and count stand on the frame, his swing's move is not the field, he was unfrozen on the three frames before and no
+// fighter or Nana but himself and at most one fighter hurt beside him was in hitstun on them (unknown flags read as
+// hitstun), a landing would have shown: he made none. Met on the second set, Game_20261029T220453 f8694: a
+// Jigglypuff's back aerial (12 at 0.85, freezing 6, her own figure's freeze) beside a Sheik's Vanish, first listed,
+// taking the Jigglypuff's teammate Ness for 12.00, her field standing at 14. What froze her is not read (a clash
+// with the Vanish's hitbox is the guess; the Sheik, in 359, was intangible, ftColl_8007B62C(gobj, 2) in
+// ftseakspecialhi.c, doldecomp/melee cf1955f). Not checked, as the resolver's reading does not check it: a fighter
+// frozen after leaving hitstun, their x2098 standing still, held in x2094 past the window.
+const secondHitUnwritten = () => process.env.SDS_NO_SECOND_HIT_UNWRITTEN !== "1";
+const UNWRITTEN_WINDOW = 3;
 // second-hit-counter-catch (13 Nov 2026; OUTSTANDING.md 7a, "A Counter's catch is a shield's freeze, no landing --
 // built"; SDS_NO_SECOND_HIT_COUNTER_CATCH=1 turns it off): a Marth's or Roy's Counter is a shield. Its Anim registers a
 // ShieldDesc with ftColl_8007B1B8, its catch the shield-hit callback (ftMs_SpecialLw_80139140, which Roy's state table
@@ -5424,6 +5442,35 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           if (noRoom) {
             trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: no room for his hit, state ${at.state} move ${at.moveId} out ${noRoom.out.join(",")} factor ${noRoom.factor} rooms ${noRoom.rooms.map((r) => r.toFixed(3)).join(",")}` });
             continue;
+          }
+          // His record had to show a landing and did not (second-hit-unwritten, above).
+          if (!hurtLanding && !knocked && secondHitUnwritten() && at?.moveId > 1) {
+            const wp = prev.players[a]?.post;
+            const standing = !!wp && ap.lastAttackLanded != null && ap.lastAttackLanded === wp.lastAttackLanded && ap.currentComboCount === wp.currentComboCount && ap.lastAttackLanded !== at.moveId;
+            const hurtBeside = [];
+            for (const group of ["players", "followers"])
+              for (const p of game.playerIndices) {
+                if (group === "players" && p === a) continue;
+                const q = frame[group]?.[p]?.post;
+                const qw = prev[group]?.[p]?.post;
+                if (q && qw && hitDamage(q, qw) > 0 && Math.hypot(q.positionX - ap.positionX, q.positionY - ap.positionY) <= SECOND_HIT_RADIUS) hurtBeside.push(`${group}${p}`);
+              }
+            const exempt = hurtBeside.length === 1 ? hurtBeside[0] : null;
+            let clear = standing;
+            for (let f = j - UNWRITTEN_WINDOW; clear && f < j; f++) {
+              const own = frames[f]?.players?.[a]?.post;
+              if (!own || (own.hitlagRemaining ?? 0) > 0) clear = false;
+              for (const group of ["players", "followers"])
+                for (const p of game.playerIndices) {
+                  if (!clear || (group === "players" && p === a) || `${group}${p}` === exempt) continue;
+                  const q = frames[f]?.[group]?.[p]?.post;
+                  if (q && (q.stateFlags == null || (flagByte(q.stateFlags, 4) & 0x02) !== 0)) clear = false;
+                }
+            }
+            if (clear) {
+              trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, what: `no second hit: his record had to show it, state ${at.state} move ${at.moveId} field ${ap.lastAttackLanded}` });
+              continue;
+            }
           }
           const near = game.playerIndices.filter((p) => {
             const q = frame.players[p]?.post;

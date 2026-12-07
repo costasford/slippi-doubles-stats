@@ -39,7 +39,7 @@
 > | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of 43,373 scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")* | -- | -- |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
-> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ *6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half; on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
+> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ *4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
 > | ~~A peel stat~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | nothing computes it; the census says a per-event "peel" claiming the escape would over-credit about sevenfold | a new definition | the owner's definition (7a, "Peels, censused ...") |
 
 > **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).**
@@ -29818,6 +29818,8 @@ on the counter. Three readings now take them:
   she froze afresh and unhurt for 6 in her back aerial at counter 10, her `lastAttackLanded` (14) and combo count (1)
   standing. Measured: without that push her queue gives the game's 0.71 and 0.67 (the push displaces an older
   forward aerial). What her freeze was -- a clank with the Vanish's hitbox is the guess -- **not read; nothing built**.
+  *(Built 6 Dec 2026: her record had to show a landing and did not, second-hit-unwritten -- "A second hit whose
+  landing had to show — built"; her freeze still not read.)*
 - *A Young Link forward aerial with no factor* (second-set Game_20261014T152647 f3679, 14.00 where the window has
   12/11/9 at 1.00): two hits by the damage -- his 12 at 1.00 and a 2 from his own Young Link bomb (item 59), listed 6
   from her, which hit her for 2.00 at f3676 -- her freeze of 7 fitting the larger; the probe sums no unpushed item
@@ -30250,10 +30252,62 @@ The November set on the new code: the probe (`.cache/debug/nov-stale/probe-nov-a
 summary lines the same as `held-c-nov`'s, 14 answers moving from move timing to exact damage, every one right, all on
 the built rows' games.
 
-**Not built:** the second set's two Jigglypuff forward aerials (walk 309, above) have no-room-credited's shape -- a
+~~**Not built:**~~ *Built 6 Dec 2026 by another reading, her record, not an item's figure ("A second hit whose landing
+had to show — built", below):* the second set's two Jigglypuff forward aerials (walk 309, above) have no-room-credited's shape -- a
 second-hit push beside a fighter's landing credited elsewhere -- but the credited hit there is a Vanish, an item, and
 `creditedAlone` reads the credited fighter's own hitboxes and his own fresh freeze alone. Whether an item's figure read
 there would give the game's 0.71 and 0.67 is not measured.
+
+### A second hit whose landing had to show — built
+
+(6 Dec 2026, the owner's "keep going", from "The November set's stale rows, read", its "Not built".) The second set's two
+Jigglypuff forward aerials (walk 309, Game_20261029T220453 f9237 and f9581, 0.71 and 0.67 where the table had 0.76 and
+0.72; "The stale probe grades smashes and two-figure windows — built") came from one push of the second-hit rule at
+f8694. Read off the frame cache (`.cache/debug/nov-stale/pushes.mjs`, the frame's posts and items): the Sheik's Vanish
+(item 85), first listed that frame, took Ness for 12.00, 12 at her 1.00, freezing him 7, her field 12 to 20; beside them
+Ness's teammate, the Jigglypuff, in her back aerial (67, move 15) at counter 10, froze 6 afresh, unhurt, her field (14)
+and count (1) standing. Her back aerial's window there holds a 12 (`getMoveDamageWindows`, frames 9-12), at her
+table's 0.85 a 10.2, whose freeze is floor(10.2/3 + 3) = 6: her own landing's freeze, on something that took no damage.
+
+- *Not the Sheik.* She stood 7.7 from the Jigglypuff, in Vanish's 359, and the travel state's entry makes her intangible,
+  `ftColl_8007B62C(gobj, 2)`, `HurtCapsule_Intangible` (`ftseakspecialhi.c` and `lb/forward.h`, doldecomp/melee
+  cf1955f). A clash of the back aerial with the Vanish's hitbox is the guess; **not read**.
+- *The record had to show it.* `ftColl_800763C0` writes the attack id into x208C beside every push wherever the
+  attacker's last victim (x2094) is empty or the fighter now hit, and an id other than the field's always changes the
+  field. The table's `noRoomFor` (the room, 12.00 less 10.2) let the push through, as no-room-credited reads only a
+  credited fighter's own hitboxes, not an item's. But x2094 can be inferred as the resolver infers it for a Vanish
+  (`vanishLandedOnNobody`): no fighter or Nana but Ness, the one fighter hurt beside her, in hitstun on f8691-f8693, and she unfrozen on them, so it
+  was empty or Ness, and a landing of her back aerial's 15 over her field's 14 would have turned it.
+
+**second-hit-unwritten** (`src/staleMoves.mjs`, in the second-hit rule after `noRoomFor`; `SDS_NO_SECOND_HIT_UNWRITTEN=1`):
+no second hit where the attacker's field and count stand on the frame, his swing's move is not the field, he was
+unfrozen on the three frames before, and no fighter or Nana but himself and at most one fighter hurt beside him (within
+`SECOND_HIT_RADIUS`) was in hitstun on them, unknown flags read as hitstun. Not checked, as the resolver's reading does
+not check it: a fighter frozen after leaving hitstun, their x2098 standing still, held in x2094 past the window. On its
+rows the queue gives the game's factors: 14 15 14 14 14 15 15 14 17 at f9237 (0.71), 14 14 15 14 14 14 15 15 14 at f9581
+(0.67).
+
+Measured, every set as one arm (`node scripts/every-set.mjs unwritten --baseline stale-nov --tree
+.cache/debug/nov-stale/tree-u --workers 6`, a00503d and this reading; `.cache/arms/unwritten`, its log
+`.cache/debug/nov-stale/every-set-u.log`, every step ok, 5,600 s by its step times): no answer in any set changed
+outcome. 28 hits changed method, every one right before and after:
+- the second set: its two Jigglypuff forward aerials' hits, f9237 and f9581, move timing to exact damage; its probe's two
+  rows gone and nothing else moved (36,737 of 36,745 at the table's factor, from 36,735).
+- `--records` and the four older ranges: the same 26 hits in each, move timing to exact damage, in six games
+  (20220510T154702, 20220531T194902, 20221219T230700, 20230109T120306, 20230109T142832, 20230113T180054), each hit
+  asked with the switch set and not (`.cache/debug/nov-stale/rec-switch-u.txt`): all 26 the switch's. One of its pushes
+  read: 20221219T230700 f2446, a Fox entering his Shine (360, move 21) froze 4, unhurt, his field standing at 15, as a
+  Sheik and a Marth, teammates, traded 11.00 and 13.00 beside him (each one's `lastHitBy` the other's), nobody in
+  hitstun on f2443-f2445; the old table pushed his Shine, and without it exact damage fits three hits after it. What
+  froze him is not read.
+- main, the off-gate hits and main's probe: nothing changed.
+
+The November set: the probe's output the same, line for line (`.cache/debug/nov-stale/probe-nov-u.txt`, 30,377 of
+30,380), and the harness's 43,364 answers the same, hit for hit (`SDS_ANSWERS` to `.cache/arms/unwritten-nov`;
+`.cache/unwritten-nov.txt`), 43,373 of 43,373.
+
+What the first Jigglypuff row's freeze was, and the Fox's, is not read: a clash of a fighter's hitbox with an item's
+or another fighter's is the guess for both. The reading says only that neither landed on a fighter.
 
 ### The repository checked before publication — built
 
