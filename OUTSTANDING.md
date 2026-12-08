@@ -11077,8 +11077,16 @@ holder, commandGrab and noFreeze hit answered and four of notUnderstood, none en
   smaller landing of its body. The cases the review's guards exist for — a third party's hit, a tip on a Nana, a trade
   on a tip's last frame — did not occur among the answers, and are argued from the decomp, not measured.
 - **The Shadow Ball**: f10552's launch speed, 2.0336, fits the ball's formula at d 0 neither with the percent after the
-  hit (2.0369) nor before it (2.0327), unexplained; the ball's two scale fields (`it_802C519C`'s `x50` and `x54`) are
-  unread; `shadowBallCap` gives state 9 no cap.
+  hit (2.0369) nor before it (2.0327), ~~unexplained~~ *(read 7 Dec 2026, off the decomp, ft/ftcoll.c's
+  `ftColl_80079AB0`, read at doldecomp master: the formula's p is `(s32) x1830_percent + x1838_percentTemp`, the
+  percent before the hit truncated to a whole number plus the frame's damage. That is 62 + 0.91 = 62.91 on the Falco,
+  which gives 2.03358, the figure recorded. The same reading gives the same throw's other balls: the Sheik at f10543,
+  37 + 0.91, 1.9076 as recorded. It is 2c's "Which percent, exactly", which the launch rules already read; this note
+  predates its reading. The frames
+  read by `.cache/debug/held6/sb.mjs`)*; the ball's two scale fields (`it_802C519C`'s `x50` and `x54`) are
+  ~~unread~~ read the same day in `it/kinds/itmewtwoshadowball.c`: `x50` scales the ball's travel, by its charge on a
+  fired ball and 1.0 on a thrown one, and `x54` is its Mewtwo's model scale, which offsets the ball's model. Neither
+  touches a hitbox's knockback. `shadowBallCap` gives state 9 no cap.
 - **The item tip's refreeze** does not read `x1964`, set where a hit meets a shield, which can lengthen a knockback
   freeze past the guard: it can only let a hit through.
 - **The dive**: its diver's own catch hit landing with the transfer (the shape `ownHitOnLaunch` reads for a pummel or a
@@ -15195,8 +15203,21 @@ the verifier (`f7350-verify/join58.txt`, `join58b.txt`): 41 the tipper's `x2094`
 census's forward inference; 7 moved after all, by the combo count; 8 an item of the tipper's beside the victim; 1 an
 Ice Climber; and 1 unexplained, 20230104T161957 f10024, unlabelled — its tipper a Jigglypuff, P2, the victim's
 `lastHitBy` turning to her on T, whose last write was a pummel on the Yoshi she held on f10018 (14 → 52), knocked loose
-on T: the verifier's leading hypothesis an uncredited second pummel landing on T, invisible at 52, the held fighter in
-hitstun then blocking the half — inferred, not checked. The strict gates below drop none of these true tippers.
+on T: ~~the verifier's leading hypothesis an uncredited second pummel landing on T, invisible at 52, the held fighter in
+hitstun then blocking the half — inferred, not checked~~ *(read 7 Dec 2026, off the frames and doldecomp/melee: not an
+unexplained speaker. The rules reader took the id off her state on L, 90, a damage state, as 1
+(`f7350-rules/speak-by-id.txt`, its row 41). The hitbox that tipped is her pummel. Her CatchAttack (217) window is
+10-11 (`getPummelHitFrame`). It landed on the Yoshi at counter 10 on f10018, +2.91, 3 at 0.97, and stood frozen there
+through f10020. On T her Anim runs (posted freeze 1 on f10020) and the counter reaches 11, still in the window, so the
+pummel tips the Falco while the Falco's up tilt hits her. The pummel's hit list already holds the Yoshi, whose
+`lastHitBy` is the Falco's on T. His 10.41 there is the up tilt's 8.82 halved on a held fighter, 4.41, plus the
+Jigglypuff's grab transfer of 6, and his freeze of 4 is the 4.41's. The Falco's freeze on T is 3, `floor((int)(0.5 × (int)2.91)/3 + 3)`, and his half on L is
+1.46 (2.91/2), his `lastHitBy` 6 there, a grounded hit with no knockback (`ftCommon_800804FC`). The half's write is
+(52, ...) whichever branch. If her `x2094` still held the Yoshi, he was in hitstun from T on (88), and
+`ftColl_800764DC` clears `x2094` only for a victim with `x221C_b6` clear and `x2098` at 0 (ft_0763.c), so there was no
+write. If it was empty, her Anim on T having cleared it (the Yoshi, held, not in hitstun), the write is (52, 1) over her
+(52, 1), invisible. Either way her record stands. `.cache/debug/f7350-verify/look-10024.txt` and the frames
+f10016-f10026.)* The strict gates below drop none of these true tippers.
 
 **The verifier's own reading of the drop** (`f7350-verify/grule.mjs`, `run6.mjs`; `gsum.txt`, `cmp-census.txt`). Each
 candidate's own history read backward — no hitstun bit, no order of the fighters' steps, no step model — under gates
@@ -15297,7 +15318,9 @@ game re-asked under it gives b8's answers, gate and off-gate (`.cache/debug/b8/d
 comment in `src/resolveAttacker.mjs` corrected as "The review" above has it, sixteen of twenty.
 
 **Still open.**
-- 20230104T161957 f10024's cause: an uncredited second pummel on T, inferred, not checked.
+- ~~20230104T161957 f10024's cause: an uncredited second pummel on T, inferred, not checked.~~ Read 7 Dec 2026 under
+  "The 58 standing speakers" above: the tip is the Jigglypuff's pummel, out at counter 11 on T. Its id is 52, not the 1
+  the rules reader took off her state on L, and its write cannot show on her (52, 1).
 - The census's 6 halves beside an item of the tipper's that no item id explains (above).
 - Whether an item tip's half writes its owner's record at all once the item is freed, `ftColl_8007BE3C` reading a
   dangling `x1894`: a guess either way. *(Read since, 14 Nov 2026, off doldecomp/melee 2f8eab8: freed, it is neither a
@@ -15983,8 +16006,12 @@ ended; over its 46 firings the counter on the frame before was 3 to 15. A bystan
 knocked loose, taking exactly the pummel's staled 3 from someone else that frame, would make two fits, and exact damage
 would stand aside; not seen. The 27 replays of walk indices 1700-2999 too old for the record, which neither harness
 scores (*scored since by the older replays' harness, in its fourth range — 31 Oct 2026, section 3, "The older replays'
-harness takes every hit"*), that passed the pre-frame filter were not scanned. P0's launch on f8599, about 1.1% under the back aerial's
-formula, is not explained; P0 is answered right by the two-hit launch. And 20221226T152005 f996, read beside "A holder
+harness takes every hit"*), that passed the pre-frame filter were not scanned. ~~P0's launch on f8599, about 1.1% under the back aerial's
+formula, is not explained~~ *(read 7 Dec 2026: the formula's p is the percent before the hit truncated plus the frame's
+damage, `(s32) x1830_percent + x1838_percentTemp`, ft/ftcoll.c's `ftColl_80079AB0`. That is 29 + 9.705 = 38.705
+against the 39.28 after. The back aerial's 15 then gives 2.2672 on a Jigglypuff, and the recorded launch is 2.26721 at
+44 degrees. This is 2c's "Which percent, exactly", which the launch rules already read; this note predates its
+reading. `.cache/debug/held6/f8599.mjs`)*; P0 is answered right by the two-hit launch. And 20221226T152005 f996, read beside "A holder
 knocked into a damage state unhurt was not credited", is not this: the Dr. Mario was in CatchWait (216) on the frame
 before, not pummelling, and showed no freeze on f996 (the investigation, off the frame dump).
 
@@ -28497,7 +28524,13 @@ session's order of 22 Nov 2026, five items from "Open, and whose", "All reads or
   - *Luigi, 264, `ftCo_MS_AppealSR`* (his taunt, subaction 239): 4 entries, all in sidecar walk 3161, 0.5, 1, 1 and 6.5
     *(the 1s a free victim's at f7632 and the holding Jigglypuff's at f8268, knocked from 217 into 87; the 0.5 at f7207
     a held victim's half, she in 228 held by that Jigglypuff in 217; the 6.5 at f8268 on a victim in 227 held the same
-    way, freezing 3, so not one hit -- the taunt's half and something more, not read, perhaps the holder's transfer;
+    way, freezing 3, so not one hit -- the taunt's half and something more, ~~not read, perhaps the holder's transfer~~
+    the holder's transfer, read 7 Dec 2026 off the frames: the Bowser, P0, held in 227 by the Jigglypuff, P3, in 217, took
+    6.5 as the taunt's 1 knocked the Jigglypuff into 87. That is the taunt's 1 halved on a held fighter, 0.5, plus her
+    grab's slot-1, 6 (`getHoldTransfer('Jigglypuff', 217)`, off the disc), which `ftCo_8008EC90` puts on the held fighter
+    when her holder is hurt into a damage state by a share under 6 (ftCommonData x3C0). The transfer is outside the
+    freeze, so the freeze is the 0.5's, `floor(0/3 + 3)` = 3. It books no credit, so his `lastHitBy` is the Luigi's, 2. This
+    is the shape of 20220407T000243 f7853 (`src/resolveAttacker.mjs`, the striker's share on a transfer frame);
     read off the posts with the record grafted by the label build's review, 22 Nov 2026)*;
     his own post at counter 45, the taunt's one hitbox, a 1 at frame 45. KOs: none.
   - *Ness, 20, 25, 233, 236, 255* (`Dash`, `JumpF`, `EscapeF`, `EscapeAir`, `CliffClimbQuick`): 10 entries in 5 games
