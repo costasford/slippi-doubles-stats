@@ -2319,7 +2319,9 @@ or the rules learn them.
 - **A holder transfer on the grab's own frame** (2e, "Transfer frames"): 20260625T201158 f5220, a
   Captain Falcon's grab catching a Samus as a Jigglypuff down aerial hit him for 1.82 — half of it
   and the grab's 2, 2.91, and her launch the grab's slot-1 hitbox (angle 0, base 70, growth 50:
-  2.4708, exact). `resolveViaTransferFrame` asks for the victim held on the frame before.
+  ~~2.4708, exact~~ *2.46564, exact, the replay's figure; 2.4708 is the box at the percent after the frame, and the
+  transfer reads 23.91, the frame's 0.91 counted twice: 2e, "The holder transfer, modelled and shipped", its "Read exactly
+  since", 8 Dec 2026*). `resolveViaTransferFrame` asks for the victim held on the frame before.
 - **Two hits the freeze cannot show** (2e, "The freeze on a two-hit frame"): 20250413T184933 f3803,
   a Fox's late neutral aerial's 9.00 and a Pikachu down smash's 1.68, 10.680000 — the Pikachu
   credited, its 170° box predicting the launch to the sixth decimal (2.362504 against 2.362503), the
@@ -4096,7 +4098,7 @@ the time; these are where it does not.
 | | what happens |
 |---|---|
 | `Game_20250425T161538` f5784 (`launch-redirect`) | a Jigglypuff takes **27.55** and is launched 3.425. The truth is a Donkey Kong whose biggest hitbox is 21, which is where "27.55 is two or three hits" came from; DK predicts 2.916 (17.5% off) and a Ness at 5 damage predicts 3.317 (3.3% off). **Not ruled out:** the truth is in state 60, a forward smash, and smashes charge — this project's own exact-damage rule allows up to ×1.4 (`SMASH_CHARGE_BOUND`), and 27.55 is 1.31 × 21. **Confirmed since, and fixed:** it was a charged forward smash, and with smash charge modelled (section 2e) the rules answer it right |
-| `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. **Unexplained**. *Open since* (10 Oct 2026): read at float precision ("What the game does to a launch after the formula") the Peach no longer fits, so the rule leaves it — 2e's "Transfer frames" has it as a transfer not settled |
+| `Game_20260626T184639` f3906 (`launch`) | a Jigglypuff takes 7.45 and is launched 2.415. The truth is a Fox **Shine** — set knockback, which should be exact — predicting 2.692, 10.3% off. A Peach mid-ThrowForward fits at 1.1%. ~~**Unexplained**~~ *(read 8 Dec 2026: the launch is neither hit's but the holder transfer's, the forward throw's slot-1 3 at the Sakurai angle, 45° in the air, from the Peach's facing, at p = 51.45 -- the frame's 4.45 counted twice, the Jigglypuff's step running before her holder's -- 2.415281 against the recorded 2.415279; 2e, "The holder transfer, modelled and shipped", its "The launch is the slot-1 hitbox's")*. *Open since* (10 Oct 2026): read at float precision ("What the game does to a launch after the formula") the Peach no longer fits, so the rule leaves it — 2e's "Transfer frames" has it as a transfer not settled |
 | `Game_20260803T164917` f5647 (`launch`) | a **frame-data gap**, not a rule failure. Fox's state 354 maps on the disc to a 2-damage charge hitbox, so the real 14-damage Firefox cannot be predicted for at all — 172% off — and a Jigglypuff forward aerial 3.3% off wins by default. *Open since* (10 Oct 2026): at float precision the forward aerial no longer fits. *Read since:* not the mapping — 354 is `SpecialHiHoldAir` by the decomp, the charge. The Fox was on the charge's last frame, 42, at f5646, and on f5647 his travel (356, 14 × 0.91 = 12.74) landed on the Falco on the very frame a Jigglypuff hit him, so every rule reads the hurt attacker's state off the frame before — the charge. Of the 53 labelled hits by a Fox or Falco hurt on the frame after a Firefox charge, 52 are right and this is the one open; not built. *Built since (15 Oct 2026; 2d, "A Firefox's travel, landing as its fighter is hit"): answered by exact damage* |
 | `Game_20250413T184635` f5895 (`launch`) | arrived with 8b's throw release (1bbd644): 4.50 damage, the truth 31.6 units away in state 42, the guess 9.1 away. **Explained since, and fixed:** a holder transfer — the Fox was being down-thrown by a Captain Falcon when a hit landed on both; the Falcon took 3, and the Fox 1.50, halved, plus the throw's slot-1 3 (section 2e) |
 
@@ -9606,6 +9608,27 @@ The replay agrees on each point:
 - **The launch is the slot-1 hitbox's.** A Jigglypuff thrown by a Peach left at 2.415 units
   a frame at 45°; the throw's slot-1 hitbox (3, the Sakurai angle, 45° on an airborne victim
   — 8a) predicts 2.40, its release 3.29, and the Shine that hit her 2.69 at 0°.
+
+  > **Read exactly since** (8 Dec 2026): ~~predicts 2.40~~ predicts 2.415281 against the recorded 2.415279, at the
+  > percent the transfer reads, which depends on which fighter's collision step runs first. `ftCo_800DE854`
+  > (`ftCo_Thrown.c` at 79b13a3) computes the held fighter's knockback through `ftColl_80079C70`, so through
+  > `ftColl_80079AB0`'s p = `(s32) x1830_percent + x1838_percentTemp` (2c, "Which percent, exactly"), before its own
+  > slot-1 damage is added. It is called from inside `ftCo_8008EC90` (`ftCo_Damage.c`) on either fighter's side, from
+  > `Fighter_procCollResolve` (`fighter.c`), which applies the frame's damage to `x1830` (its call of
+  > `Fighter_UnkTakeDamage_8006CC30`) before it and clears `x1838` only at its end. The fighters' steps run in port
+  > order, and the transfer is made from whichever of the two resolves first (7a, "A holder's transfer beside a
+  > striker's hit is pushed — built", its "What the game does"); what is new here is the percent that leaves the
+  > transfer's knockback reading. Where the held fighter's port is the lower, her
+  > own step makes the call, her percent already raised by the frame's damage and `x1838` still holding it: the frame's
+  > damage counted twice. Where the holder's is the lower, his step makes the call first, and p is the ordinary one. Read
+  > on four frames (`.cache/debug/held6/gen.mjs` for the frames; `launchSpeed` in `src/knockback.mjs` for the figures):
+  > this one, 20260626T184639 f3906, held fighter port 0, holder port 2, p = `(s32)(43.17 + 4.45)` + 4.45 = 51.45,
+  > 2.415281; 20260629T215640 f1374, a Fox thrown by a Peach (ports 2 and 3), 10.00 + 7.00 = 17, 1.944000 at 44° against
+  > 1.944005 at 44.00°; 20260625T201158 f5220, a Samus caught by a Captain Falcon on the grab's own frame (ports 0 and
+  > 2), 23 + 0.91 = 23.91, 2.46564 exactly; and 20250412T210546 f5168, a Fox caught by a Dr. Mario on the grab's own
+  > frame (ports 3 and 2, the holder first), the ordinary 44 + 2.00 = 46, 2.5908 exactly, where the double count gives
+  > 2.6004. No rule reads a transfer frame's launch -- the two-hit launch rule and the KO's landing launch stand aside
+  > there -- so nothing is built on it.
 - **The holder's `lastAttackLanded` moves to their grab (1) or throw (53-56)** on the frame,
   with nothing of theirs landing — on 444 of the 766 frames below. *(And the stale table pushes the transfer under the
   holder since (12 Nov 2026; 7a, "A holder's transfer beside a striker's hit is pushed — built") where a striker's hit
@@ -9754,7 +9777,8 @@ pummels had been filed there.
 - **a transfer on the frame the grab connects** (10 Oct 2026), outside the population above, which
   takes the victim held on the frame before: the ledger's 20260625T201158 f5220, a Captain Falcon's
   grab catching a Samus as a Jigglypuff down aerial hit him for 1.82 — her 0.91 and the grab's 2,
-  2.91, launched by the grab's slot-1 hitbox (angle 0, base 70, growth 50: 2.4708, exact); and the
+  2.91, launched by the grab's slot-1 hitbox (angle 0, base 70, growth 50: ~~2.4708, exact~~ *2.46564, exact, at
+  the transfer's percent, the frame's 0.91 counted twice: "Read exactly since", above, 8 Dec 2026*); and the
   same on a teching Fox under a Dr. Mario's grab and another Fox's jab (20250412T210546 f5168, found
   by 2c's launch probe: 2.00 + 2, launched away from the Dr. Mario at 2.59, toward the jab). On both
   the holder's `lastAttackLanded` moves to 1, the grab, on the frame. ~~Not built.~~ *Built and shipped
@@ -16215,7 +16239,11 @@ stands: those sources changed none of the six answers, each split-held's alone; 
 back to the pairing's would not show, the attribution having re-run only the changed answers.
 
 **Not read, or not covered.** The tie to the lower index rests on the damage log filling in port order, read off ties,
-not off the code, and f2138 is such a tie; the attack ratios (`Player_GetAttackRatio`, which the knockback reads in
+not off the code *(the order of the procs read off the code since, 12 Nov 2026: every fighter's collision proc runs, in
+port order, before any fighter's `Fighter_procCollResolve` -- `HSD_GObj_RunProcs` by priority, creation order kept,
+fighters created slot by slot -- 7a, "A holder's transfer beside a striker's hit is pushed — built", its "What the game
+does"; that the log on a victim therefore fills in its attackers' port order follows, not checked apart; annotated 8 Dec
+2026)*, and f2138 is such a tie; the attack ratios (`Player_GetAttackRatio`, which the knockback reads in
 `ftColl_80079C70`) are taken as equal, not read. The split is asked with a holder only from its own place in the held
 branch: the item-owner rule and the item signature's two-hit fallback, asked earlier there, ask it without one, and
 there it still turns a held victim away (`heldOrThrown`). A Nana's hold is not read, the holder being looked for among
@@ -24156,6 +24184,21 @@ its net and its verification (the workflow wf_669c6699-0ee, four graders and a r
   unexplained call in that span. Unexplained beside it: the needle did not stand still after its bounce, where 1,200 of
   1,213 record-credited needle landings that turned 0 to 4 over the native-record Sheik games stood still 3 frames or
   more (the 2214 grader, `verify/g4/needle-freeze*.txt`; its guess, unchecked, the dive's box striking the needle too).
+  *Narrowed 8 Dec 2026 (`.cache/debug/needle13/trace.mjs`, each needle followed by its spawn id; the needle's code read
+  in `itseakneedlethrown.c` and the item's freeze in `item.c` and `it_2725.c`, doldecomp/melee cf1955f). The 13 are
+  three things. One is no landing: walk 2469 f3246's "victim" is the Sheik herself, hurt by P3, whose `instanceHitBy`
+  matched the needle's id by chance, the census not asking whose instance it was. Seven froze and were removed before
+  the freeze ran out, standing still 1 or 2 frames and then gone from the list -- four as their victim took another hit
+  on that frame (walks 1892 f1303, 2066 f10621, 2687 f3345, 2724 f150), one as the game ended (1917 f10870), two not
+  read (2855 f5786, 2875 f3394). Five bounced with no freeze at all: the cape's turn (2005 f2177, read in "A needle its
+  victim's launch rules out — shipped"), and four not read (1867 f833, 1872 f1879, 2025 f7497, 2474 f4934), with this
+  one beside them. What the code gives: a needle's landing bounces it one time in three
+  (`it_2725_Logic109_DmgDealt`, `HSD_Randi(3) == 0`) and destroys it otherwise; its freeze is set in
+  `Item_8026A294`'s damage-dealt branch from `xC34_damageDealt` where the item's attribute flag allows
+  (`it_80274C78`, `xDC8` `xC` from `x1_5`, the same on every needle), so that flag does not choose which needles
+  freeze. The branches are tried in order, damage taken, `xC50` and a clank before damage dealt, so a needle hit or
+  clanked on the frame it lands takes another branch and another freeze: the guess's mechanism, not checked on any of
+  the five.*
 - *2381 f371* (label 20260712T171825), a Ganondorf hurt 8.47, credited to a Jigglypuff's forward aerial at counter 17,
   no single factor. One hit, two hits or a limit, settled as the merge session asked, the freeze first: he froze 5,
   uncrouched (`crouchedAtHit` false), the credited hit not electric, and 5 is what one hit of whole damage 6, 7 or 8
