@@ -143,7 +143,7 @@ import { LAUNCH_DECAY } from "./knockback.mjs";
 const infoFor = (charId) => (charId == null ? null : characters.getCharacterInfo(charId));
 import moveData from "./data/move-ids.json" with { type: "json" };
 import { windowCounter } from "./scriptClock.mjs";
-import { windowFrame, getMoveHitFrameWindows, getMoveWindowsTotal, getPummelHitFrame, getMoveDamageWindows, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
+import { windowFrame, getMoveHitFrameWindows, getMoveWindowsTotal, getPummelHitFrame, getMoveDamageWindows, getPummelDamageRange, getSmashCharge, smashChargeScale, getHoldTransfer, hasEntryCarriedHitboxes, getMoveHitboxes, getMoveAnimationLength } from "./framedata.mjs";
 // A Ness's live hitbox slots, read by melee-shot-figure (below). lingeringHitbox.mjs imports moveIdOf from this file;
 // the cycle is safe, each side reading the other only when called.
 import { hitboxSlotsOn, slotDamage } from "./lingeringHitbox.mjs";
@@ -1707,6 +1707,25 @@ function throwPairHolds(thrown, post, follower) {
 // release-beside-hit (SDS_NO_RELEASE_BESIDE_HIT=1 turns it off): a throw's release pushed under its thrower where
 // another fighter's hit took the record on the frame (releaseBesideHit, in landHits).
 const releaseBesideHit = () => process.env.SDS_NO_RELEASE_BESIDE_HIT !== "1";
+// release-beside-climber (7 Dec 2026; OUTSTANDING.md 7a, "The last open stale rows, read -- built";
+// SDS_NO_RELEASE_BESIDE_CLIMBER=1 turns it off): release-beside-hit read for a Popo too, whose Nana stands in no
+// paired throw. It had asked for a thrower with no Nana, a bound kept from its build with no reason recorded: each
+// climber writes only her own field (ftColl_800763C0 on the fighter that landed; x208C is per fighter), and the test
+// reads Popo's write alone, so a landing of Nana's cannot show in it. 20261022T193936 f1107 (the second set): a
+// Popo's down throw let a Sheik go as a Falco's laser took her, 9.00, the record naming the Falco; his field turned 52
+// to 56 and nothing was pushed, so his down smash at f1637 read 0.88 where the game's 0.89 needs the 56.
+const releaseBesideClimber = () => process.env.SDS_NO_RELEASE_BESIDE_CLIMBER !== "1";
+// nana-captured-release (7 Dec 2026; OUTSTANDING.md 7a, "The last open stale rows, read -- built";
+// SDS_NO_NANA_CAPTURED_RELEASE=1 turns it off): the captured fighter's release, in the victim loop's last branch,
+// read off the climber who held her. The branch read the players slot alone, Popo, though the release is the
+// holder's own: ftCo_800DCFD4 books it through ftColl_8007891C under the holder's x2068 and x206C (the captured-cut
+// note in landHits), and each climber keeps her own pair, both pushing into the one queue (climbers-both). Read off
+// Nana where she held somebody on the frame before (heldSomebody) and Popo did not, her state, field and count the
+// T6 and release-field-move tests' too. 20261117T231751 f1946 (the November set): a Nana in CatchAttack, re-entered
+// at f1938 under a new instance, was hit by a Marth and let the Jigglypuff she held go for 6.00, her field and count
+// standing at (52, 1); the branch read Popo, in a jump (move 1), and pushed nothing, so Popo's forward smash at f2450
+// read 0.96 where the game's 0.97 needs her 52.
+const nanaCapturedRelease = () => process.env.SDS_NO_NANA_CAPTURED_RELEASE !== "1";
 // release-six (SDS_NO_RELEASE_SIX=1 turns it off): a throw's release on a victim the game credits to nobody, lastHitBy
 // 6, read as the thrower's where his call shows (in landHits' victim loop, beside releaseBesideHit).
 const releaseSix = () => process.env.SDS_NO_RELEASE_SIX !== "1";
@@ -1801,6 +1820,34 @@ const releaseFieldMove = () => process.env.SDS_NO_RELEASE_FIELD_MOVE !== "1";
 // table pushed nothing, and his forward aerials at f6302 and f6902 read 0.93 and 0.91 where the game's 0.94 and 0.92
 // need the 52.
 const nanaHeldPummel = () => process.env.SDS_NO_NANA_HELD_PUMMEL !== "1";
+// nana-pummel-unseen (7 Dec 2026; OUTSTANDING.md 7a, "The last open stale rows, read -- built";
+// SDS_NO_NANA_PUMMEL_UNSEEN=1 turns it off): nana-held-pummel's pummeler also where his call is one that writes
+// nothing -- his field already the pummel's move and his count 1 on both frames, the values ftColl_800763C0 writes
+// where his last victim (x2094) is empty, as it is once a held fighter has been out of hitstun for x4CC (2) of his
+// steps -- and the held Nana's damage is the pummel's figure at the table's factor, whole (a pummel is the holder's
+// own hit, not halved). 20261001T213841 (the second set): a Sheik's pummel took a held Nana for 3.00 at f193, her
+// field turning 15 to 52, and again for 2.73 (3 at 0.91, the first's push) at f220 under a new record instance (162
+// over 148), her field and count standing at 52 and 1; the table pushed the first alone, and her back aerial at f803
+// read 0.98 where the game's 0.99 needs the second 52.
+const nanaPummelUnseen = () => process.env.SDS_NO_NANA_PUMMEL_UNSEEN !== "1";
+// turned-boomerang (7 Dec 2026; OUTSTANDING.md 7a, "The last open stale rows, read -- built";
+// SDS_NO_TURNED_BOOMERANG=1 turns it off): the shot rule's second hit also where the shot is a Link's or Young Link's
+// boomerang (It_Kind 60, 61), which its landing does not destroy but turns home, its state 1 or 2 to 3 (the 13 hits by
+// the record the resolver's BOOMERANG_DAMAGE note reads, scripts/probe-boomerang.mjs over every scoreable replay, 16
+// Oct 2026, each turned so; whether every landing turns it is not read off the decomp) and keeps listed, so neither the gone shots nor
+// a bounce see it. Asked on a written call to the boomerang's move, his boomerang listed on both frames and so turned
+// on this one, made under that move and not thrown from the hand, within VANISHED_PROJECTILE_RADIUS of a fighter hurt
+// on the frame whoever the record credits -- the block is reached only where nothing of his was pushed on the frame,
+// so a credit to him is a landing of his that pushed nothing, a hit of attack id 1. His field is written to the
+// boomerang's move only by an item landing (ftColl_80078998 to ftColl_8007646C; the side special's own states make
+// no hitbox, the disc tables), so the written call says a boomerang of that move landed; the radius only names which.
+// 20261014T155447 f9834 (the second set): a Young Link's bomb, released in no move, and his boomerang, turning 2 to 3,
+// took a Mario together, 8.44 = 2 + 7 x 0.92, the record crediting him and the table booking the bomb, which pushes
+// nothing; his field turned 1 to 19 and nothing was pushed for him, so his down aerial at f10089 read 0.94 where the
+// game's 0.95 needs the 19.
+const turnedBoomerang = () => process.env.SDS_NO_TURNED_BOOMERANG !== "1";
+const BOOMERANG_ITEM_TYPES = new Set([60, 61]);
+const BOOMERANG_HOME_STATE = 3;
 const VANISH_HITBOX_FRAMES = 13;
 // ~~14~~ (superseded 10 Nov 2026): the hitbox is cleared in the Vanish's 13th Anim, not its 14th (the merge review of
 // T1-T6, its finding 9; the default since 10 Nov 2026, SDS_NO_VANISH_CLEAR_13=1 restoring the 14, here and in
@@ -3458,7 +3505,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             const qw = q === null ? null : prev.players[q]?.post;
             const rel = q === null ? null : game.sims.get(`players${q}`)?.byFrame.get(j - 1);
             if (
-              qn && qw && rel && rel.moveId !== 1 && !frame.followers?.[q]?.post && game.playerIndices.includes(raw) && raw !== q &&
+              qn && qw && rel && rel.moveId !== 1 && (releaseBesideClimber() || !frame.followers?.[q]?.post) && game.playerIndices.includes(raw) && raw !== q &&
               qn.lastAttackLanded !== qw.lastAttackLanded && qn.lastAttackLanded === rel.moveId &&
               !frozeFresh(q) && !(hitDamage(qn, qw) > 0) && qn.actionStateId === qw.actionStateId
             ) {
@@ -3803,7 +3850,16 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                         const pn = frame.players[p]?.post;
                         const pw = prev.players[p]?.post;
                         const at = game.sims.get(`players${p}`)?.byFrame.get(j);
-                        return p !== v && pn?.actionStateId === PUMMEL_STATE && frozeFresh(p) && callShows(pn, pw, at?.moveId, "nana-held-pummel");
+                        if (!(p !== v && pn?.actionStateId === PUMMEL_STATE && frozeFresh(p))) return false;
+                        if (callShows(pn, pw, at?.moveId, "nana-held-pummel")) return true;
+                        // nana-pummel-unseen (above): a call that writes nothing, the damage the pummel's figure.
+                        if (!nanaPummelUnseen() || !pw || !(at?.moveId > 1)) return false;
+                        if (pn.lastAttackLanded !== at.moveId || pw.lastAttackLanded !== at.moveId || pn.currentComboCount !== 1 || pw.currentComboCount !== 1) return false;
+                        const range = getPummelDamageRange(at.name);
+                        if (!range) return false;
+                        const factor = staleFactor(tableBefore(game.tables.get(p), j), at.moveId);
+                        const dealt = hitDamage(post, before);
+                        return [range.min, range.max].some((w) => Math.abs(Math.fround(w * factor) - dealt) < 0.005);
                       });
                       return found.length === 1 ? found[0] : null;
                     })()
@@ -4681,7 +4737,9 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             // release frame rather than off his counter.* *The two Sheiks read since, the same day: the same shape,
             // CatchAttack at counter 23 on both, booked here since captured-cut passes the phantom branch over (its note).*
             if (stalePushes() && CAPTURED.some((range) => inRange(before.actionStateId, range))) {
-              const then = game.sims.get(`players${attacker}`)?.byFrame.get(j - 1);
+              // nana-captured-release (above): the climber who held her.
+              const holdGroup = nanaCapturedRelease() && !heldSomebody(prev.players[attacker]?.post) && heldSomebody(prev.followers?.[attacker]?.post) ? "followers" : "players";
+              const then = game.sims.get(`${holdGroup}${attacker}`)?.byFrame.get(j - 1);
               // T6, a pummel's last frame (pummelEndRelease; SDS_NO_PUMMEL_END_RELEASE=1 turns it off): where the holder,
               // in a hold on the frame before, wrote move id 1 to his field on this frame -- the attack id the game wrote
               // for the release, CatchWait's -- the release pushes nothing (plStale skips attack id 1), whatever state he
@@ -4696,8 +4754,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
               // with SDS_NO_PUMMEL_END_RELEASE=1 alone their punish and combo entries read 52 where they read 1. Still no
               // answer, factor or scored entry (the merge's review of 1dbb2b3, .cache/debug/oneoffs-review/docs/
               // t6-sheiks.txt).*
-              const holdNow = frame.players[attacker]?.post;
-              const holdWas = prev.players[attacker]?.post;
+              const holdNow = frame[holdGroup]?.[attacker]?.post;
+              const holdWas = prev[holdGroup]?.[attacker]?.post;
               const releasedAsOne =
                 pummelEndRelease() &&
                 inRange(holdWas?.actionStateId ?? -1, CATCH_HOLD) &&
@@ -4715,13 +4773,13 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                   : null;
               if (fieldMove != null) {
                 const key = ++game.counter;
-                game.keyGroup.set(key, "players");
+                game.keyGroup.set(key, holdGroup);
                 pushes.push({ player: attacker, moveId: fieldMove, key });
                 note(`a captured fighter's release, under the move his field turned to (release-field-move): move ${fieldMove} instance ${key}; the frame before's state ${then?.state} move ${then?.moveId}`);
                 continue;
               }
               if (then && !releasedAsOne) pushes.push({ player: attacker, moveId: then.moveId, key: then.instance });
-              note(then ? `a captured fighter's release, captor state ${then.state} move ${then.moveId} instance ${then.instance}${releasedAsOne ? " (released as move 1: nothing pushed)" : ""}` : "a captured fighter's release, no state");
+              note(then ? `a captured fighter's release${holdGroup === "followers" ? " (her holder Nana, nana-captured-release)" : ""}, captor state ${then.state} move ${then.moveId} instance ${then.instance}${releasedAsOne ? " (released as move 1: nothing pushed)" : ""}` : "a captured fighter's release, no state");
               continue;
             }
             note("no freeze on either side, no projectile");
@@ -5009,6 +5067,25 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const spawn = game.spawns.get(item.spawnId);
           if (!spawn || spawn.thrown || spawn.nana || spawn.moveId !== moveId) continue;
           if (twoHit.some((was) => Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= LISTED_VANISH_REACH)) found.set(`${spawn.moveId}/${spawn.instance}`, { item, spawn, listed: true });
+        }
+        return found.size === 1 ? [...found.values()][0] : null;
+      };
+      // A boomerang of `a`'s made under `moveId`, listed on both frames and turned home on this one, within
+      // VANISHED_PROJECTILE_RADIUS of a fighter hurt on the frame: { item, spawn, turned } where one (move, instance)
+      // pair is found, else null (turned-boomerang, above; read by the shot rule below).
+      const turnedBoomerangBeside = (a, moveId) => {
+        const found = new Map();
+        for (const item of prev.items ?? []) {
+          if (item?.owner !== a || !BOOMERANG_ITEM_TYPES.has(item.typeId) || !(item.state === 1 || item.state === 2)) continue;
+          if (nowItems.get(item.spawnId)?.state !== BOOMERANG_HOME_STATE) continue;
+          const spawn = game.spawns.get(item.spawnId);
+          if (!spawn || spawn.thrown || spawn.moveId !== moveId) continue;
+          const beside = game.playerIndices.some((v) => {
+            const now = frame.players[v]?.post;
+            const was = prev.players[v]?.post;
+            return v !== a && !!now && !!was && hitDamage(now, was) > 0 && Math.hypot(item.positionX - was.positionX, item.positionY - was.positionY) <= VANISHED_PROJECTILE_RADIUS;
+          });
+          if (beside) found.set(`${spawn.moveId}/${spawn.instance}`, { item, spawn, turned: true });
         }
         return found.size === 1 ? [...found.values()][0] : null;
       };
@@ -5756,11 +5833,12 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
           const shot =
             shotGoneBeside(a, ap.lastAttackLanded, { bounced: bouncedNeedleShot() && written }) ??
             (anyMove ? shotGoneBeside(a, ap.lastAttackLanded, { anyMove }) : null) ??
-            (listedSecondItem() && written ? listedVanishBeside(a, ap.lastAttackLanded) : null);
+            (listedSecondItem() && written ? listedVanishBeside(a, ap.lastAttackLanded) : null) ??
+            (turnedBoomerang() && written ? turnedBoomerangBeside(a, ap.lastAttackLanded) : null);
           if (!shot) continue;
           const { item, spawn } = shot;
           pushes.push({ player: a, moveId: spawn.moveId, key: spawn.instance });
-          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${anyMove && spawn.moveId !== ap.lastAttackLanded ? `, unwritten (his field ${ap.lastAttackLanded}, count ${ap.currentComboCount ?? 0})` : ""}${shot.bounced ? ", a needle bounced off its landing" : ""}${shot.listed ? ", a Vanish still listed" : ""}` });
+          trace?.({ frame: j, victim: null, group: "players", attacker: a, damage: 0, second: { kind: "shot", spawnId: item.spawnId, typeId: item.typeId, spawnFrame: spawn.frame, moveId: spawn.moveId, key: spawn.instance }, what: `a second hit by a shot, type ${item.typeId} spawned f${spawn.frame} move ${spawn.moveId}${anyMove && spawn.moveId !== ap.lastAttackLanded ? `, unwritten (his field ${ap.lastAttackLanded}, count ${ap.currentComboCount ?? 0})` : ""}${shot.bounced ? ", a needle bounced off its landing" : ""}${shot.listed ? ", a Vanish still listed" : ""}${shot.turned ? ", a boomerang turned home" : ""}` });
         }
       }
       // climbers-both: Popo and Nana each keep their own attack id and instance (x2068, x206C), and every landing of a

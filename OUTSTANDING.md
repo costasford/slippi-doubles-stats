@@ -39,7 +39,7 @@
 > | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of 43,373 scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")* | -- | -- |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
-> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ *4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
+> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
 > | ~~A peel stat~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | nothing computes it; the census says a per-event "peel" claiming the escape would over-credit about sevenfold | a new definition | the owner's definition (7a, "Peels, censused ...") |
 
 > **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).**
@@ -1097,7 +1097,8 @@ fourth took one away again, and the fifth five more, with nothing traded.
 > game, 110,455 of the 110,462 hits it reads at the table's factor and 7 ungraded by design, no row too stale, too fresh
 > or given by no factor (`.cache/debug/cyc/net/probe-on-main.txt`, `probe-on-main-5356.txt`, `probe-on-new.txt`)
 > *(not so since 5 Dec 2026: grading smashes and two-figure windows too, the probe reads 182,405 hits, 7 of them off and
-> not read; 7a, "The stale probe grades smashes and two-figure windows — built")* -- the
+> not read; 7a, "The stale probe grades smashes and two-figure windows — built"; none since 7 Dec 2026, 7a, "The last
+> open stale rows, read — built")* -- the
 > last such row, main walk 2381 f371, built on 21 Nov (7a, "A Fox's laser beside another's hit, read by the sum —
 > built"). Its 13 Nov census read 110,450 and 6 by design: the 12 hits since are probe-dair-rearm's re-made down aerials
 > (7a, "The probe reads a re-made down aerial and a hit on a fighter caught on its frame — built", its net), and the
@@ -2016,7 +2017,8 @@ ground truth at all — are not reachable by code.
 > move's total since 9 Nov, a Kirby's charge copy and a beam clause. Each 7a section's "Not built" and "Not read"
 > bullets hold the readings never met besides. And the stale probe reads only the hits whose figure it can place
 > (above), so its "no row unexplained" covers the 110,462 hits it reads and not every hit *(since 5 Dec 2026 it reads 182,405,
-> and 7 rows are off and not read: 7a, "The stale probe grades smashes and two-figure windows — built")*; and character coverage bounds
+> and 7 rows are off and not read: 7a, "The stale probe grades smashes and two-figure windows — built"; none since
+> 7 Dec 2026: 7a, "The last open stale rows, read — built")*; and character coverage bounds
 > every claim (section 4, "The real gap: character coverage").
 
 **How the work is organised, from 1 Oct 2026.** By the residue, not by leads. The goal is
@@ -29823,7 +29825,9 @@ on the counter. Three readings now take them:
 - *A Young Link forward aerial with no factor* (second-set Game_20261014T152647 f3679, 14.00 where the window has
   12/11/9 at 1.00): two hits by the damage -- his 12 at 1.00 and a 2 from his own Young Link bomb (item 59), listed 6
   from her, which hit her for 2.00 at f3676 -- her freeze of 7 fitting the larger; the probe sums no unpushed item
-  here. **Not built.**
+  here. **Not built.** *(Built 7 Dec 2026, probe-ylink-pass: the bomb exploding on one of its passes' new hit lists, its
+  lifetimer 79, 76 or 73, is read as landed, and the row printed by design -- "The last open stale rows, read —
+  built".)*
 - *A Marth up tilt with no factor* (main Game_20260709T194119 f3908, 3.72 where the window has 10/9/13 and the table
   0.93; 3.72 is 4 x 0.93, and no window of his up tilt holds a 4). ~~**Not read.**~~ *Read 6 Dec 2026: a tip's half, 8 x
   0.93 x 0.5, landing on the frame the up tilt hit the Fox's shield; the table right, the probe grading no half ("The
@@ -29832,14 +29836,17 @@ on the counter. Three readings now take them:
   Young Link's down aerial at Game_20261014T155447 f10089, an Ice Climbers down smash at Game_20261022T193936 f1637:
   the table one push short or one too many in each, which push **not read**. *(6 Dec 2026: the Sheik's, 0.02 too stale
   before, 0.01 since nana-held-pummel pushed her pummel on a held Nana at f193; one push still short, not read --
-  "The November set's stale rows, read".)*
+  "The November set's stale rows, read".)* *(7 Dec 2026: all three one push short, each read and built -- the Sheik's
+  a second pummel on the held Nana whose call wrote nothing, nana-pummel-unseen; the Young Link's a boomerang landing
+  beside his bomb, turned-boomerang; the Ice Climbers' a down throw's release beside a Falco's laser,
+  release-beside-climber -- "The last open stale rows, read — built".)*
 
 The October census's "60 and 3" (the plan asked them re-read; "The whole population: charged smashes, above all",
 above): a test of the charge reading against the unstaled largest hitbox times 1.01, over 1700-2999. The probe now
 asks the sharper question -- each smash at its counted charge times the table's factor -- and after smash-restart no
 smash it grades on the main collection is off -- 958 charged and 13,867 uncharged -- and on the second set, of 259
 charged and 3,253 uncharged, one is, the Ice Climbers down smash read too stale above, which by its charge or by a
-push not read (arm hurt-field-melee's lines). The 60 and 3 were
+push ~~not read~~ *(a push, read 7 Dec 2026: release-beside-climber, "The last open stale rows, read — built")* (arm hurt-field-melee's lines). The 60 and 3 were
 not re-listed hit by hit; the census's population takes two-source and holder frames the probe grades apart or
 passes over.
 
@@ -29847,7 +29854,9 @@ Measured, the probe over every native-record game, arm hurt-field-melee (5 Dec 2
 `probe-new.txt`, its run `.cache/debug/hurt-field-melee/run.log`): **182,405 hits read** where 110,462 were, 145,660 on
 the main collection and 36,745 on the second set; 145,656 and 36,735 at the table's factor, 3 and 4 ungraded by design,
 and 1 and 6 off -- the Marth up tilt on the main collection, and on the second set the two Jigglypuff forward aerials, the
-three rows too stale and the Young Link forward aerial, all above, none built. Of the hits read, 48,275 and 11,330 had
+three rows too stale and the Young Link forward aerial, all above, none built. *(Every one built or graded by design
+since: 6 and 7 Dec 2026, "A second hit whose landing had to show — built" and "The last open stale rows, read —
+built", none off on either set.)* Of the hits read, 48,275 and 11,330 had
 two or more damages out on the counter, and 14,825 and 3,512 were smashes; 7 were Ness yo-yo releases. The plan counted
 247,899 labelled hits; the probe still passes over the rest, a hit it cannot place a figure for (its own count lines).
 
@@ -30189,9 +30198,9 @@ queue the game's factor needs worked out by hand off `SLOT_VALUES` for each:
 | 1 | 20261103T141006 f4915, a Sheik | f3906: hit out of CatchWait (move 1), the Marth she held let go for 6.00, her field 12 to 52 | the captured-release branch pushed the frame before's 1, nothing | release-field-move |
 | 2 | 20261105T163326 f6302, f6902, a Marth | f5982: his pummel on a held Nana, 3.00, field 14 to 52, freeze 4, her lastHitBy 6 | the broken path asks the resolver for a players slot alone; a Nana's broken hit was dropped at its gate | nana-held-pummel |
 | 1 | 20261124T102916 f7385, a Sheik | her neutral aerial's 14 at 1.00 on a Falco in DamageIce: 7.00, x714's 0.5 | right; the probe graded it "10 at 0.7" | probe-ice-half |
-| 1 | 20261117T231751 f145, a Marth | his forward aerial's 10 and a Blizzard puff of the victim's own teammate Nana, made and spent inside the frame, unlisted, her field 0 to 21: 11.00 | right at 1.00; the probe sums no unlisted puff | -- |
-| 1 | 20261116T211741 f5125, the Ice Climbers | the Ice Shot (item 106, 5 at 1.00) on Popo's own teammate, his field 0 to 18 | right at 1.00; the probe graded it at his hammer's window, 9; why Popo froze 6 on that frame not read | -- |
-| 1 | 20261117T231751 f2450, the Ice Climbers | an up smash's 14 at 0.97 where the table has 0.96: one push short between f1615 and f2450 | every record turn of Popo's and Nana's over the stretch is pushed; ~~not read~~ the one candidate, Popo's forward-throw release at f1907 (5.00, Nana's catch connecting) under an instance of its own, a guess | -- |
+| 1 | 20261117T231751 f145, a Marth | his forward aerial's 10 and a Blizzard puff of the victim's own teammate Nana, made and spent inside the frame, unlisted, her field 0 to 21: 11.00 | right at 1.00; the probe sums no unlisted puff | -- *(printed by design since 7 Dec 2026, probe-other-call: "The last open stale rows, read — built")* |
+| 1 | 20261116T211741 f5125, the Ice Climbers | the Ice Shot (item 106, 5 at 1.00) on Popo's own teammate, his field 0 to 18 | right at 1.00; the probe graded it at his hammer's window, 9; ~~why Popo froze 6 on that frame not read~~ *read 7 Dec 2026: the 9 (342's window, 15-20; his counter 17) and the block took his teammate's Nana together, 14.00, freezing him floor(9/3 + 3) = 6* | -- *(passed over since 7 Dec 2026, probe-item-booked: the table books the block)* |
+| 1 | 20261117T231751 f2450, the Ice Climbers | ~~an up smash's~~ *a forward smash's (state 60, its window 14/10; corrected 7 Dec 2026)* 14 at 0.97 where the table has 0.96: one push short between f1615 and f2450 | every record turn of Popo's and Nana's over the stretch is pushed; ~~not read~~ ~~the one candidate, Popo's forward-throw release at f1907 (5.00, Nana's catch connecting) under an instance of its own, a guess~~ *read 7 Dec 2026, the guess wrong: Nana's release of a Jigglypuff at f1946, hit by a Marth in CatchAttack, read off Popo* | nana-captured-release (7 Dec 2026, "The last open stale rows, read — built") |
 
 Each built reading checked first on its own rows: the queue it leaves gives the game's factor on every row it names
 (the Fox's 0.91, 0.83, 0.93, 0.85, 0.97, 0.84, 0.82; the Sheik's 0.93 and 0.93; the Sheik's 0.97; the Marth's 0.94 and
@@ -30247,7 +30256,8 @@ printed (`queues.mjs`):
   broken hit dropped before with "no sign of a hit". One push is still short there; which, not read.
 
 The November set on the new code: the probe (`.cache/debug/nov-stale/probe-nov-after.txt`) gives the table's factor on
-**30,377 of 30,380** hits, the three left the two the probe misgrades and the up smash not read, above. The harness
+**30,377 of 30,380** hits, the three left the two the probe misgrades and the up smash not read, above *(the forward smash, read and built 7 Dec
+2026, and the two printed by design or passed over: "The last open stale rows, read — built")*. The harness
 (`SDS_ANSWERS` to `.cache/arms/stale-nov-nov`, 85 s; `.cache/stale-nov-nov.txt`): **43,373 of 43,373** still, its
 summary lines the same as `held-c-nov`'s, 14 answers moving from move timing to exact damage, every one right, all on
 the built rows' games.
@@ -30308,6 +30318,86 @@ The November set: the probe's output the same, line for line (`.cache/debug/nov-
 
 What the first Jigglypuff row's freeze was, and the Fox's, is not read: a clash of a fighter's hitbox with an item's
 or another fighter's is the guess for both. The reading says only that neither landed on a fighter.
+
+### The last open stale rows, read — built
+
+(7 Dec 2026, the owner's "keep working on all opens".) The stale probe's rows left open after "A second hit whose landing
+had to show — built": on the second set three too stale by 0.01 and one with no factor; on the November set one too
+stale (the climbers' row of "The November set's stale rows, read") and the two it misgraded; on the main collection the
+Marth up tilt read as a tip's half on 6 Dec and still printed off. Each read frame by frame as those were
+(`.cache/debug/nov-stale/pushes2.mjs`, `pushes.mjs` with the Nanas' hurts; `look.mjs`, every fighter's post and the
+items; `item.mjs`, one item's listing), the queue the game's factor needs worked out by hand off `SLOT_VALUES`:
+
+| game, frame | what the game did | the table | built |
+|---|---|---|---|
+| 20261001T213841 f803, a Sheik's back aerial, 0.99 where the table had 0.98 | f220: her second pummel on a held Nana, 2.73 (3 at 0.91, the first pummel's push of f193), a new record instance on Nana (162 over 148), her field and count standing at (52, 1) | nana-held-pummel asks the pummeler's call to show; a call with x2094 empty over a field already 52 at count 1 writes the same values | nana-pummel-unseen |
+| 20261014T155447 f10089, a Young Link's down aerial, 0.95 where the table had 0.94 | f9834: his bomb, released in no move, and his boomerang (item 61, turning 2 to 3) took a Mario together, 8.44 = 2 + 7 x 0.92, his field 1 to 19 | the victim loop booked the bomb, which pushes nothing; the shot rule reads a gone shot, a bounced needle or a listed Vanish, and the boomerang stays listed | turned-boomerang |
+| 20261022T193936 f1637, a Popo's down smash, 0.89 where the table had 0.88 | f1107: his down throw let a Sheik go as a Falco's laser took her, 9.00, the record naming the Falco, his field 52 to 56 | release-beside-hit asked for a thrower with no Nana | release-beside-climber |
+| 20261117T231751 f2450, a Popo's forward smash (state 60; "an up smash" in that section's table, wrongly), 0.97 where the table had 0.96 | f1946: Nana, in CatchAttack re-entered at f1938, was hit by a Marth and let the Jigglypuff she held go for 6.00, her field and count standing at (52, 1) | the captured fighter's release read Popo, in a jump (move 1) | nana-captured-release |
+| 20261014T152647 f3679, a Young Link's forward aerial, no factor | his forward aerial's 12 at 1.00 and his own bomb's third explosion pass, 2, released in no move, took a Mario together, 14.00 | right at 1.00; the probe reads an unpushed item as landed only where it is gone, frozen or bounced, and an exploding bomb is none | probe-ylink-pass |
+| 20261116T211741 f5125, a Popo's Ice Shot, no factor | his block (106) took his teammate's Popo for 5.00, and his 342's own 9 and the block his teammate's Nana for 14.00, freezing him 6 | right at 1.00, the table booking the block; the probe graded the 5 at his window's 9 | probe-item-booked |
+| 20261117T231751 f145, a Marth's forward aerial, no factor | his 10 and a Blizzard puff of the victim's teammate Nana, made and spent inside the frame, never listed, her field 0 to 21, took a Donkey Kong together, 11.00 | right at 1.00; the probe sums no unlisted item | probe-other-call |
+| main Game_20260709T194119 f3908, a Marth's up tilt, no factor | a tip's half, 8 x 0.93 x 0.5 = 3.72, as his second window hit the Fox's shield, GuardSetOff and a freeze of 5 on both (6 Dec) | right; the probe grades no half | probe-victim-shield |
+
+- **nana-pummel-unseen** (`src/staleMoves.mjs`, `SDS_NO_NANA_PUMMEL_UNSEEN=1`): nana-held-pummel's pummeler also where
+  his call writes nothing -- his field already the pummel's move and his count 1 on both frames -- and the held Nana's
+  damage is his pummel's figure (`getPummelDamageRange`) at the table's factor. Read off `ftColl_800763C0` as "A
+  repeat's call read off the combo count" reads it: x2094 empty writes (id, 1). Why a held Nana's lastHitBy reads 6 is
+  still not read.
+- **turned-boomerang** (`SDS_NO_TURNED_BOOMERANG=1`): the shot rule's second hit also where the shot is a Link's or Young
+  Link's boomerang (60, 61) listed on both frames and turned home on this one, state 1 or 2 to 3 -- the turn the
+  resolver's `BOOMERANG_DAMAGE` note measured on all 13 of its hits by the record (16 Oct 2026) -- made under the move
+  the call was written to, within `VANISHED_PROJECTILE_RADIUS` of a fighter hurt on the frame (`turnedBoomerangBeside`).
+  The block is reached only where nothing of his was pushed on the frame, so a credit to him there is a landing that
+  pushed nothing. Inferred, not read off the decomp: that a boomerang's state 3 is entered by its landing and not only
+  by its flight (the 13 hits say the landing enters it; a flight's own turn with a written call beside it would need
+  another item of his of move 19).
+- **release-beside-climber** (`SDS_NO_RELEASE_BESIDE_CLIMBER=1`): release-beside-hit read for a Popo whose Nana stands in
+  no paired throw. Its "no Nana" was a bound kept from its build with no reason recorded; each climber's field is her own
+  (x208C), and the test reads Popo's write alone.
+- **nana-captured-release** (`SDS_NO_NANA_CAPTURED_RELEASE=1`): the victim loop's last branch, a captured fighter's
+  release, reads the climber who held her -- Nana where she held somebody on the frame before (`heldSomebody`) and Popo
+  did not -- her state, field and count for T6's and release-field-move's tests too. The release is the holder's own
+  (`ftCo_800DCFD4` to `ftColl_8007891C`, the captured-cut note), and each climber keeps her own pair. Not extended:
+  captured-cut itself, which still asks Popo alone; a Nana knocked loose with Popo unhurt reaches this branch, as here.
+- **probe-ylink-pass** (`scripts/probe-stale-misses.mjs`, `SDS_NO_PROBE_YLINK_PASS=1`): the probe's unpushed hits take a
+  Young Link's bomb exploding on a frame one of its three passes makes a new hit list, its lifetimer 79, 76 or 73 (the
+  resolver's `bombExplosionSpent` note: every one of 2,085 explosion hits by the record falls on those), as having
+  landed. Printed by design, never counted right.
+- **probe-item-booked** (`SDS_NO_PROBE_ITEM_BOOKED=1`): a hit the table books to an item of the record's attacker
+  (its trace's "projectile type N spawned") is passed over, not graded at his body's window. The probe takes his fresh
+  freeze for his body's landing on her; the table asks its projectile pick beside a fresh freeze only where it reads
+  that freeze as another landing of his (stale-melee-shot, stale-shield-shot, stale-guard-not-landing), so there her
+  hit was his item's.
+- **probe-other-call** (`SDS_NO_PROBE_OTHER_CALL=1`): a hit no factor gives, where another fighter or Nana -- not the
+  credited attacker, not the victim -- wrote a call on the frame (field turned or count changed, `ftColl_800763C0`,
+  written beside a push only) and did not freeze afresh, and nobody but the victim was hurt: an item of hers landed
+  on the victim, which the probe cannot sum where it is not listed. Printed by design, never counted right.
+- **probe-victim-shield** (`SDS_NO_PROBE_VICTIM_SHIELD=1`): a hit on a victim in a guard state (178-182) is passed over:
+  her fresh freeze is a shield hit's (`ftColl_80076CBC`, which deals no damage), so the damage beside it came from a
+  hit that did not freeze her -- a tip's half -- and is no whole hit of the window.
+
+Each table reading checked first on its own row (`pushes2.mjs`): the queue it leaves gives the game's factor.
+
+Measured, every set as one arm (`node scripts/every-set.mjs open-rows --baseline unwritten --tree
+.cache/debug/nov-stale/tree-r --workers 6`, 4c35b3a and these readings; `.cache/arms/open-rows`, its log
+`.cache/debug/nov-stale/every-set-r.log`, every step ok, about 5,600 s by its step times): no answer in any set changed
+outcome. Hits that changed method, every one right before and after, move timing to exact damage:
+- the second set, 7: f803 and both victims at f836 of 20261001T213841, f10089 of 20261014T155447, f1230, f1637 and
+  f1643 of 20261022T193936, the built rows' games.
+- `--records` and the older ranges, 1, the same hit in each: 20221206T155511 f6850, asked with each switch set
+  (`.cache/debug/nov-stale/ask-many.mjs`): nana-pummel-unseen's. Its push (`pushes2.mjs`, the switch on and off): f6436,
+  a pummel on a held Nana, 2.73, the pummeler's field and count standing at (52, 1), the row's own shape.
+- main, the off-gate hits: nothing changed.
+- the probes: main reads 145,659 hits, 145,656 at the table's factor and 3 by design, the up tilt passed over; the
+  second set reads 36,745, 36,740 at the table's factor and 5 by design, none too stale and none with no factor.
+
+The November set: the harness's 43,364 answers the same but one, f2450's hit moving from move timing to exact damage,
+right both ways (`SDS_ANSWERS` to `.cache/arms/open-rows-nov`; `.cache/open-rows-nov.txt`), 43,373 of 43,373; the
+probe (`.cache/debug/nov-stale/probe-nov-final.txt`) reads 30,379 hits, 30,378 at the table's factor, f145 by design and f5125 passed over: none off.
+
+**No row of the probe is off on any set.** What stays unread is named where it stands: why a held Nana's lastHitBy
+reads 6, and whether a boomerang's flight alone turns it home.
 
 ### The repository checked before publication — built
 

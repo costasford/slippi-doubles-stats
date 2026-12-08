@@ -67,9 +67,12 @@ const dir = fc.cacheDir(path.join(here, ".."));
 // its second-shot block make after the victim loop, booked to nobody, each carrying what it pushed (`second`). Made
 // with keepKeys, so that slotsBefore gives each slot's key (the by-design reading, below).
 const secondsOn = new Map();
+// The table's item bookings, by frame and victim (probe-item-booked, below).
+const itemBooked = new Map();
 const staleMoves = createStaleMoves(resolveAttacker, {
   keepKeys: true,
   trace: (e) => {
+    if (e.victim !== null && /^projectile type \d+ spawned/.test(e.what ?? "")) itemBooked.set(`${e.frame}:${e.group}${e.victim}`, e.attacker);
     if (e.victim !== null || !/^a second hit/.test(e.what ?? "")) return;
     if (!e.second) throw new Error(`a second hit with no push named: ${e.what}`);
     if (!secondsOn.has(e.frame)) secondsOn.set(e.frame, []);
@@ -251,6 +254,40 @@ const probeCaughtHalf = process.env.SDS_NO_PROBE_CAUGHT_HALF !== "1";
 // (7a, "Every hit on a fighter in DamageIce is halved, read"). 20261124T102916 f7385: a Sheik's neutral aerial's 14 at
 // 1.00 on an iced Falco, 7.00, graded "10 at 0.7" without it.
 const probeIceHalf = process.env.SDS_NO_PROBE_ICE_HALF !== "1";
+// probe-ylink-pass (7 Dec 2026; OUTSTANDING.md 7a, "The last open stale rows, read -- built";
+// SDS_NO_PROBE_YLINK_PASS=1 turns it off): probeNamedTwo's unpushed hits take a Young Link's bomb (59) exploding
+// (state 5) on a frame one of its explosion's three passes makes a new hit list, its listing's lifetimer 79, 76 or 73
+// -- the resolver's bombExplosionSpent note: every one of 2,085 explosion hits by the record falls on those (read 8 Nov
+// 2026, OUTSTANDING.md 2e) -- as having landed: its explosion neither leaves the list nor freezes, so none of the
+// three signs read it. 20261014T152647 f3679 (the second set): a Young Link's forward aerial, 12 at 1.00, and his
+// own bomb's third pass, 2, released in no move, took a Mario together, 14.00, read as no factor.
+const probeYlinkPass = process.env.SDS_NO_PROBE_YLINK_PASS !== "1";
+const YLINK_BOMB_PASS_TIMERS = new Set([79, 76, 73]);
+// probe-item-booked (7 Dec 2026; OUTSTANDING.md 7a, "The last open stale rows, read -- built"; SDS_NO_PROBE_ITEM_BOOKED=1
+// turns it off): a hit the stale table books to an item of the record's attacker is passed over, not graded at his
+// body's window. The probe takes the attacker's fresh freeze for his body's landing on her; the table asks its
+// projectile pick beside a fresh freeze only where it reads that freeze as another landing of his -- on a fighter
+// beside her (stale-melee-shot), on a shield (stale-shield-shot), or on his own shield (stale-guard-not-landing) --
+// so there her hit was his item's and his window is the wrong figure. 20261116T211741 f5125 (the November set): two
+// Ice Climbers on one team, P1's Popo in his Ice Shot (342, counter 17, its window 15-20 a 9): his block (106) took
+// his teammate P0's Popo for 5.00, and his 9 and the block together took P0's Nana for 14.00, freezing him 6,
+// floor(9/3 + 3); the probe graded the 5 at the 9 and found no factor.
+const probeItemBooked = process.env.SDS_NO_PROBE_ITEM_BOOKED !== "1";
+// probe-other-call (7 Dec 2026; the same section; SDS_NO_PROBE_OTHER_CALL=1 turns it off): a hit no factor gives,
+// where another fighter or Nana -- not the credited attacker, not the victim -- wrote a call on the frame (her field
+// turned or her count changed, ftColl_800763C0, written beside a push only) and did not freeze afresh (no landing of
+// her body), and nobody but the victim was hurt on the frame: an item of hers landed on the victim, which the
+// probe cannot sum where it is not listed. Printed by design, never counted right. 20261117T231751 f145 (the November
+// set): a Marth's forward aerial, 10 at 1.00, and a Blizzard puff of the victim's own teammate Nana, made and spent
+// inside the frame, never listed, her field 0 to 21, took a Donkey Kong together, 11.00.
+const probeOtherCall = process.env.SDS_NO_PROBE_OTHER_CALL !== "1";
+// probe-victim-shield (7 Dec 2026; the same section; SDS_NO_PROBE_VICTIM_SHIELD=1 turns it off): a hit on a victim
+// in a guard state (GUARD, 178-182) on the frame is passed over: her fresh freeze is a shield hit's (ftColl_80076CBC,
+// which deals no damage), so the damage beside it came from a hit that did not freeze her -- a tip's half landing as
+// another freeze ran out -- and is no whole hit of the window. Main Game_20260709T194119 f3908: a Marth's up tilt's
+// second window hit a Fox's shield, GuardSetOff and a freeze of 5 on both, as the first window's tip landed its half,
+// 8 x 0.93 x 0.5 = 3.72 (read 6 Dec 2026, "The November set's stale rows, read", its last paragraph).
+const probeVictimShield = process.env.SDS_NO_PROBE_VICTIM_SHIELD !== "1";
 const DAMAGE_ICE = 325;
 // A smash graded at its charge (probe-smash; SDS_NO_PROBE_SMASH=1 passes smashes over again, as the probe did until
 // 4 Dec 2026, "its charge unknown"): its window's damage scaled by the charge the stale table's heldChargeScale counts
@@ -319,6 +356,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
   if (!g?.settings?.players || g.settings.players.length < 3) continue;
   games++;
   secondsOn.clear();
+  itemBooked.clear();
   const F = g.frames;
   const idxs = g.settings.players.map((p) => p.playerIndex);
   const chars = new Map(g.settings.players.map((p) => [p.playerIndex, p.characterId]));
@@ -368,6 +406,18 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const figuresAt = (f) => rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, f) : runtime?.yoyo != null ? yoyoAt(runtime.yoyo, f) : runtime ?? base);
       const figures = rearm ?? (runtime?.punch != null ? punchAt(runtime.punch, 1) : runtime?.yoyo != null ? yoyoAt(runtime.yoyo, 1) : runtime ?? base);
       // A figure at a factor as it landed: halved on a fighter caught on the hit's frame (probeCaughtHalf, above).
+      if (probeVictimShield && GUARD(now.actionStateId)) {
+        bump("passed over: the victim froze on her shield, the damage beside it no whole hit");
+        continue;
+      }
+      // probe-item-booked (above): the table's booking read off the table built through the frame.
+      if (probeItemBooked) {
+        staleMoves.bookedOn(F, k, idxs, chars, v);
+        if (itemBooked.get(`${k}:players${v}`) === truth) {
+          bump("passed over: the table books an item of the attacker's on her, not his body's landing");
+          continue;
+        }
+      }
       const iced = probeIceHalf && was.actionStateId === DAMAGE_ICE;
       const caught = (probeCaughtHalf && caughtOnFrame(F, k, idxs, v, truth, name)) || iced;
       const staled = (d, f) => (caught ? Math.fround(Math.fround(d * f) * 0.5) : Math.fround(d * f));
@@ -534,7 +584,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
           const gone = !after && !(it.expirationTimer != null && it.expirationTimer <= 1) && !(needle && it.state !== 0);
           const frozen = !!after && !!later && after.expirationTimer < it.expirationTimer && later.expirationTimer === after.expirationTimer;
           const bounced = needle && !!after && it.state === 0 && after.state === 4 && after.expirationTimer > it.expirationTimer;
-          if (!gone && !frozen && !bounced) continue;
+          const pass = probeYlinkPass && it.typeId === 59 && after?.state === 5 && YLINK_BOMB_PASS_TIMERS.has(after.expirationTimer);
+          if (!gone && !frozen && !bounced && !pass) continue;
           const latest = releaseOn(spawn, k);
           if (latest && latest.until != null && latest.until <= k) continue; // back in a hand: no hitbox
           const released = latest && latest.holder === it.owner ? latest : null;
@@ -595,6 +646,24 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (!agrees && !agreesTwo && !real.length && refused.length) {
         byDesign("no push names the other hit");
         continue;
+      }
+      // probe-other-call (above): another's call written beside her, her hit an item of hers.
+      if (probeOtherCall && !agrees && !agreesTwo && !real.length) {
+        const posts = (fr, g, j) => fr?.[g]?.[j]?.post;
+        const slots = ["players", "followers"].flatMap((g) => idxs.map((j) => [g, j]));
+        const hurtElse = slots.some(([g, j]) => !(g === "players" && j === v) && posts(F[k], g, j) && posts(F[k - 1], g, j) && hitDamage(posts(F[k], g, j), posts(F[k - 1], g, j)) > 0.001);
+        const callers = hurtElse ? [] : slots.filter(([g, j]) => {
+          if (g === "players" && (j === v || j === truth)) return false;
+          const n = posts(F[k], g, j);
+          const w = posts(F[k - 1], g, j);
+          return !!n && !!w && !fresh(n, w) && (n.lastAttackLanded !== w.lastAttackLanded || n.currentComboCount !== w.currentComboCount);
+        });
+        if (callers.length) {
+          bump(`${splitKey} | by design`);
+          bump("by design | two hits, the other an item read off its maker's call, unsummed: ungraded");
+          if (LIST && (!ONLY || who === ONLY)) lines.push(`${replayLabel(path.basename(file))} f${k} P${v} ${dealt.toFixed(2)}: P${truth} ${who} st ${state} beside ${callers.map(([g, j]) => `${g === "followers" ? "Nana " : ""}P${j}'s call ${posts(F[k - 1], g, j).lastAttackLanded}->${posts(F[k], g, j).lastAttackLanded}`).join(", ")}; by design`);
+          continue;
+        }
       }
       bump(`${splitKey} | ${agrees || agreesTwo ? "agrees" : "off"}`);
       if (agreesTwo) {
