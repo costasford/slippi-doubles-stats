@@ -961,7 +961,7 @@ export function getSmashCharge(characterName, actionStateId) {
   const character = disc.characters[FRAMEDATA_NAME_OVERRIDES[characterName] ?? characterName];
   for (const move of entries) {
     const charge = move?.subactionIndex == null ? null : character?.[move.subactionIndex]?.smashCharge;
-    if (charge?.chargeFrames > 0) return { multiplier: gameCharge() ? Math.fround(CHARGE_STEP * charge.chargeRate) : charge.chargeRate / 256, chargeFrames: charge.chargeFrames };
+    if (charge?.chargeFrames > 0) return { multiplier: gameCharge() ? Math.fround(CHARGE_STEP * charge.chargeRate) : charge.chargeRate / 256, chargeFrames: charge.chargeFrames, frame: charge.frame };
   }
   return null;
 }

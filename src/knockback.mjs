@@ -53,6 +53,7 @@
 import weightData from "./data/weights.json" with { type: "json" };
 import landingLagData from "./data/landing-lag.json" with { type: "json" };
 import { preFrameAt } from "./replayFlags.mjs";
+import { getSmashCharge } from "./framedata.mjs";
 
 const WEIGHTS = weightData.weights;
 const ALIASES = weightData.aliases ?? {};
@@ -221,9 +222,50 @@ function crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post
   return (now.buttons & ~buttonsBefore & LEAVING_PRESSES) === 0 && now.y < CROUCH_BELOW;
 }
 
+/*
+ * A fighter charging a smash when the frame's hits resolve, which multiplies the knockback they take by
+ * kb_smashcharge_mul, 1.2 (ftCo_Damage_CalcKnockback: smash_attrs.state == SmashState_Charging; ftCo_Damage.c at
+ * doldecomp cf1955f). The smash's script sets PreCharge at its charge command (ftCo_800DEE84) and the fighter's input
+ * step turns it to Charging where A is held, setting the animation rate to 0, and releases it where A is let go
+ * (ftCo_800DF0D0, ft_0DF0.c, called from fighter.c's input step); the Anim step counts the charge and releases it at
+ * its hold frame (ftCo_800DEF38). Measured: the counter stands still on the frame after the one that first reaches the
+ * disc's charge frame exactly where A is held on that frame's pre-frame, 2,515 of 2,515 over main walks 1743-1843
+ * (.cache/debug/rollout362/census3.mjs) -- so within a frame the Anim step runs the script to the charge command first
+ * and the input step then reads A, and a charge has begun by the end of the frame that reaches it; and a charge held
+ * to its end keeps the counter there 61 frames, 100 of 100 over main walks 1743-2300 (.cache/debug/charge-game/
+ * runs.mjs), the Anim releasing it as it counts the 60th. Both run before the frame's hits. So a fighter is charging
+ * as hit frame k's hits resolve where A is held on k and either k's own Anim reaches the charge frame -- the counter
+ * one short of it on k-1, unfrozen into k -- or the counter stood at it from frame j to k-1 with A held on each, and
+ * k - j is under the hold frames (60 on every smash read). Read over the launch probe's 159,787 hits
+ * (.cache/debug/charge-game/): A read on the hit frame kept 19 launches that not reading it lost, every one with A let
+ * go on that frame; a Marth's up smash hit 60 frames on (20260730T153714 f7678) launched plainly; and six launches
+ * exactly 1.2 times the hit's own came on the frame the Anim reached the charge frame. Put on frame k's post as
+ * post.chargingAtHit. Where the replay
+ * carries no pre-frames nothing is put on, and launchModelContext falls back to its counter-held test.
+ * SDS_NO_VICTIM_CHARGE_GAME=1 puts nothing on. OUTSTANDING.md 7a, "A victim's smash charge read as the game reads it".
+ */
+const A_BUTTON = 0x100;
+const chargeName = (name) => (name === "Popo" || name === "Nana" ? "Ice Climbers" : name);
+function chargingOnHit(frames, pre, group, i, k, name) {
+  const post = (n) => frames[n]?.[group]?.[i]?.post;
+  const held = (n) => !!((preFrameAt(pre, group, i, n)?.buttons ?? 0) & A_BUTTON);
+  const at = post(k - 1);
+  const sc = at ? getSmashCharge(chargeName(name), at.actionStateId) : null;
+  if (!sc || sc.frame == null || !held(k)) return false;
+  // The hit frame's Anim reaching the charge command: one short of it, and not frozen into k (a posted freeze of 2 or
+  // more runs no Anim on the next frame, CLAUDE.md "Measuring").
+  if (at.actionStateCounter === sc.frame - 1) return !(at.hitlagRemaining >= 2);
+  if (at.actionStateCounter !== sc.frame) return false;
+  let j = k - 1;
+  while (post(j - 1)?.actionStateId === at.actionStateId && post(j - 1)?.actionStateCounter === sc.frame) j--;
+  for (let n = j; n < k; n++) if (!held(n)) return false;
+  return k - j < sc.chargeFrames;
+}
+
 /** Puts post.crouchedAtHit on every fighter's post where the replay's pre-frames say it, from readPreFrames' or packPreFrames' packing. */
 export function attachCrouchAtHit(frames, pre) {
   if (!pre || !frames) return frames;
+  const chargeGame = process.env.SDS_NO_VICTIM_CHARGE_GAME !== "1";
   const landing = landingCrouch();
   for (const key of Object.keys(frames)) {
     const frame = frames[key];
@@ -235,6 +277,11 @@ export function attachCrouchAtHit(frames, pre) {
         if (!now) continue;
         const buttonsBefore = preFrameAt(pre, group, Number(i), number - 1)?.buttons ?? 0;
         post.crouchedAtHit = crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post));
+        if (chargeGame) {
+          const before = frames[number - 1]?.[group]?.[i]?.post;
+          const name = group === "followers" ? "Nana" : INTERNAL_NAMES[before?.internalCharacterId];
+          post.chargingAtHit = !!before && !!name && chargingOnHit(frames, pre, group, Number(i), number, name);
+        }
       }
     }
   }

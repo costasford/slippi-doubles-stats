@@ -2407,7 +2407,9 @@ or the rules learn them.
    attack's or hitstun's interrupt has opened (landing crouched on 62 of 590 with the stick down), a
    platform drop out of Squat, and a smash off a C-stick pushed a frame early. Found beside it and not
    modelled: `ftCo_Damage_CalcKnockback` also multiplies the knockback of a victim **charging a smash**
-   by `kb_smashcharge_mul`, 1.2 on the disc, which no rule here reads. No residue hit turns on it: of
+   by `kb_smashcharge_mul`, 1.2 on the disc, which no rule here reads. ~~No residue hit turns on it~~ *(wrong: the probe's 291 held 31, every one a charge
+   begun on the hit frame or the few before it, which a counter standing still for two frames cannot yet show --
+   7a, "A victim's smash charge read as the game reads it — built")*: of
    the ledger's 137, three victims were in a smash state the frame before, and on each the animation
    counter ran through the frames before the hit — not charging, by the held counter
    `smashChargeMultiplier` reads an attacker's charge off.
@@ -4256,7 +4258,8 @@ over every hitbox of its own — not read; *(A lead since, not checked, the merg
 `scripts/probe-launch-residue.mjs` reads the state's own hitboxes.)* Fox's Firefox (354), 27, the
 frame-data gap "The errors the two rules make" records; Pikachu's Thunder Jolt, 18, a projectile the
 probe takes for its owner's body. Across the moves, 26 are ×1.2 exactly — victims charging a smash
-the probe's test (the animation counter still for two frames) missed — and 18 the slide's speed
+the probe's test (the animation counter still for two frames) missed *(read and built 8 Dec 2026, 7a, "A victim's smash charge read as the game reads it — built": 31 of the 291
+in all, the 291 now 260)* — and 18 the slide's speed
 exactly along floors steeper than the 31° the probe allows, several at 45°, which Pokémon Stadium's
 transformed floors may be (a guess: the stages are not checked). *Read in part since (29 Oct 2026; 2e,
 "A two-hit launch points the credited hitbox's way"): the two-hit angle's port read the stage off the Game Start for a
@@ -4295,8 +4298,10 @@ for the missile's charge. With the resolver's own figures asked as well (`comput
 `out2.txt`, `res2.json`; `SDS_NO_PROBE_RESOLVER_SPECIALS=1` leaving them out) it is 291 again, none 214 and loose 77 as
 on 10 Oct: the Luigis all reproduced, and one of the 78 too, a Yoshi's Egg Roll at 20260804T191902 f7151, by its figure
 read since (11 Nov); one new in their place, a Jigglypuff's Rollout in 362, its hit state, brought in the same way,
-18.00 on a Ganondorf at 20250420T220057 f6037, which `trunc(3 × (2 + speed))` gives only at a speed of 4 that neither
-post shows -- not read. The truncated percent explains none of the rest: it is the percent this probe has read since 10
+18.00 on a Ganondorf at 20250420T220057 f6037, ~~which `trunc(3 × (2 + speed))` gives only at a speed of 4 that neither
+post shows -- not read~~ *(wrong, 8 Dec 2026: her ground speed on f6036 is 4.2, and trunc(3 × 6.2) is 18, which the
+probe offered; the launch is 1.19999 times 18's because Ganondorf's up smash turned Charging on f6036, which the
+probe's test missed -- 7a, "A victim's smash charge read as the game reads it — built")*. The truncated percent explains none of the rest: it is the percent this probe has read since 10
 Oct, "Which percent, exactly".)* One game's nine misses, all one Link's
 (20250413T173950), had looked like a setting on the player: they are six adjusted damages and three
 down-aerial hits of 8 that no window carries, and that game's handicap and offense and defense ratios
@@ -6279,7 +6284,7 @@ the same as `.cache/full-ndv`'s).
 crouches (`.cache/debug/wf-ndl-7278-make-vt.cjs`): of the six needles it took off a suspect list over both scored sets
 it was wrong on four, each a needle that did land, 13-14 units off, whose launch is the launch model's residue rather
 than the needle's: 20250417T212814 f9459, 1.20001 times the needle's, a victim just reaching a smash's charge frame,
-which `victimCharging` misses; 20260629T194923 f7707 (−0.98928 + 0.33147 − 0.025, a Luigi's traction, the friction
+which `victimCharging` misses *(read by the game's reading since, 8 Dec 2026, 7a, "A victim's smash charge read as the game reads it — built")*; 20260629T194923 f7707 (−0.98928 + 0.33147 − 0.025, a Luigi's traction, the friction
 branch gated off by the |y| ≤ 0.6|x| test) and 20250417T203049 f8644 (−0.91487 + 0.01553, an old launch kept undecayed
 through a freeze), combines `launchModelFits` does not make; 20250421T213306 f2181, ~~not explained (causes inferred from
 the figures by the critic, not traced)~~ *(read 7 Dec 2026, off the frames and the decomp: a combine onto a cape's
@@ -12413,7 +12418,8 @@ truth-crediting split fitted the launch on 973 of 976 rows, and on all 21 frames
 crediting one fighter cannot fit another, so there is no wrong-pick figure to give there. Its three misses, none read by
 the rule, which asks only where the splits disagree: 20261019T185301 f1413, the victim frozen the frame before and the
 old launch not decayed; 20220614T223030 f6141, the victim charging a Sheik's down smash on its frame 2
-(`scripts/dump-subaction.mjs`, `PlSk.dat` subaction 67), which `launchModelContext`'s two-frame test misses; and
+(`scripts/dump-subaction.mjs`, `PlSk.dat` subaction 67), which `launchModelContext`'s two-frame test misses *(read by
+the game's reading since, 8 Dec 2026, 7a, "A victim's smash charge read as the game reads it — built")*; and
 20230111T135715 f3876, a Falco's down smash credited at 112.5 against a launch of 3.854 at about 25 degrees, not
 understood. Narrowing every split, one-fighter credits too (the investigation's "strict"), cost f1413 on the second set,
 the record scoring it, and is not built. A shot's option carries no angle for the needle or the laser, so only its speed
@@ -30649,6 +30655,55 @@ contested signature credited each hit to the other flyer.
   sets, the main collection, the second set, `--records` and the older replays' four ranges): every answer and every
   probe line the same, 7 of 7 compared. The November held-out set with it, arm `.cache/arms/body-on-body-nov`: 43,373
 of 43,373 as before, its 43,364 answers against `open-rows-nov`'s by `scripts/diff-answers.mjs`, 0 changed.
+
+### A victim's smash charge read as the game reads it — built
+
+(8 Dec 2026.) Begun on the one launch the re-run of 2c's probe brought in, a Jigglypuff's Rollout in 362 at
+20250420T220057 f6037, 18.00 on a Ganondorf. Her ground speed on f6036 is 4.2, so the Rollout's own figure,
+trunc(3 × (2 + 4.2)) = 18, was offered and did not fit; the launch, 6.0825, is 1.19999 times 18's, 5.0688 (Ganondorf at
+73, the box's 20 degrees, base 30, growth 120). Ganondorf was in his up smash, 63, its counter at 8 on f6036.
+
+**What the game does.** `ftCo_Damage_CalcKnockback` multiplies the knockback by `kb_smashcharge_mul`, 1.2, where the
+victim's `smash_attrs.state` is `SmashState_Charging` (`ftCo_Damage.c` at doldecomp cf1955f). The smash's script
+sets `PreCharge` at its charge command (`ftCo_800DEE84`); the fighter's input step turns it to `Charging` where A is
+held, setting the animation rate to 0, or to `None` where it is not, and releases a charge where A is let go
+(`ftCo_800DF0D0`, `ft_0DF0.c`, called from `fighter.c`'s input step); the Anim step counts the charge and releases it
+at its hold frame (`ftCo_800DEF38`). The decomp gives the functions; the order they run in was measured:
+
+- the counter stands still on the frame after the one that first reaches the disc's charge frame exactly where A is
+  held on that frame's pre-frame: 2,515 of 2,515 over main walks 1743-1843 (`.cache/debug/rollout362/census3.mjs`), the
+  counter standing at the disc's charge frame on every one. So the Anim step reaches the command and the input step
+  then reads A within the one frame;
+- a charge held to its end keeps the counter there 61 frames, 100 of 100 over main walks 1743-2300
+  (`.cache/debug/charge-game/runs.mjs`): the first frame and 60 counted, the Anim releasing it as it counts the 60th;
+- both run before the frame's hits, read off the launch probe's 159,787 hits (`.cache/debug/charge-game/`): reading A
+  on the hit frame kept 19 launches that a copy not reading it lost, every one with A let go on that frame
+  (`out-input.txt` against `out-coll.txt`); a Marth's up smash hit 60 frames into its charge launched plainly
+  (20260730T153714 f7678); and six launches of exactly 1.2 times came on the frame the Anim reached the charge frame,
+  the counter one short of it on the frame before (`out-final.txt`, `six.mjs`).
+
+So a fighter is charging as hit frame k's hits resolve where A is held on k and either k's own Anim reaches the charge
+frame -- the counter one short of it on k-1, not frozen into k -- or the counter stood at it from frame j to k-1 with A
+held on each and k - j is under the hold frames (60 on every smash read). The test this replaced, here and in
+`launchModelContext`, waited for the counter to stand still for two frames, and so missed every charge begun on the hit
+frame or the frame before -- the 26 rows of 2c's "What is left" at ×1.2 exactly, and the two single hits read in 2e
+(20250417T212814 f9459, 20220614T223030 f6141), both read as charging now.
+
+**Built.** `post.chargingAtHit`, put on by `attachCrouchAtHit` off the pre-frames beside the crouch (`chargingOnHit`,
+`src/knockback.mjs`; `getSmashCharge` now returns the disc's charge frame too); `launchModelContext` reads it as the
+charge's multiplier exactly, 1.2 or 1 (`victimChargeFactors`), where the held-counter test offered both; a replay
+without pre-frames falls back to that test. victim-charge-game, `SDS_NO_VICTIM_CHARGE_GAME=1` putting nothing on. 2c's
+probe reads the same post, ×1.2 on every figure where it says so -- the computed specials' too, which it had not
+multiplied -- and on none where it does not: 291 not reproduced to 260 (`out-final2.txt`, `res-final2.json`), 31 gone
+and none new, no row left at 1.2 times; none 184, loose 76.
+
+Measured over every set (arm `victim-charge2`, `every-set.mjs` against `body-on-body` on 2f4075d's tree with the change
+uncommitted, 8 Dec 2026, `.cache/every-set-victim-charge2.log`): one answer changed in all of them, 20220614T223030 f6141,
+right by `two-source-split` to right by `two-hit-launch` (one hit, scored by both `--records` and the older replays'
+harness) -- the victim's down smash read as charging, the launch now fitting the credited hit; main, the second set and
+the off-gate pass 0 changed, both stale-probe outputs the same line for line. The November and December held-out sets (`.cache/arms/victim-charge2-nov`, `-dec`, against `body-on-body-nov` and
+`held-2026-12-bob`): 0 of 43,364 and 0 of 9,835 answers changed, ALL 41,131 and 9,323 right with none wrong. The
+reading changes what the launch rules may offer, not what they answer: the one hit it moved was already right.
 
 ### The repository checked before publication — built
 

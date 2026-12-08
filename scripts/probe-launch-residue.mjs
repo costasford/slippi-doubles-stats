@@ -71,7 +71,8 @@
 //
 // Re-run 8 Dec 2026 (OUTSTANDING.md 2c, its note on the 78 left): 159,787 hits, 291 not reproduced again once the
 // resolver's computed figures are asked beside this probe's own; the population grew by a Luigi's Green Missile in
-// its hit state, 352, carried by HIT_STATES.
+// its hit state, 352, carried by HIT_STATES. And 260 since the same day, the victim's smash charge read as the game
+// reads it (below; OUTSTANDING.md 7a, "A victim's smash charge read as the game reads it — built").
 //
 // Reads the frame cache. Names replays by Slippi's timestamp or a hash (scripts/lib/replay-label.mjs).
 //
@@ -146,6 +147,14 @@ function chargeOf(F, t, j, name, state) {
   return 1 + (charge.multiplier - 1) * (Math.min(longest - 1, charge.chargeFrames) / charge.chargeFrames);
 }
 
+// A victim charging a smash as the game reads it (since 8 Dec 2026): post.chargingAtHit, put on by src/knockback.mjs off
+// the pre-frames, ×1.2 on every figure where it says so and on none where it does not (SDS_NO_VICTIM_CHARGE_GAME=1
+// leaves it off, and the old test, the counter held still between the two frames before, offered beside the plain
+// launch on the disc's figure alone, is asked again). Its two readings were settled here (.cache/debug/charge-game/):
+// the hit frame's own input step runs before the hits -- A read on the hit frame kept 19 launches that not reading it
+// lost (out-input.txt against out-coll.txt, a copy of the reading in this script, SDS_PROBE_CHARGE_ORDER, since
+// removed) -- and so does its Anim, both its release at the hold frame and its reaching the charge command
+// (out-final.txt: six launches exactly 1.2 times on the frame the Anim reached it).
 const tally = new Map();
 const bump = (key) => tally.set(key, (tally.get(key) ?? 0) + 1);
 const ratios = new Map();
@@ -197,11 +206,12 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (measured < 0.05) continue;
       const percent = Math.trunc(was.percent) + damage;
       const crouched = now.crouchedAtHit === true;
-      const cut = crouched ? CROUCH_CANCEL : 1;
       const charge = chargeOf(F, hurt ? k - 1 : k, truth, attackerName, state);
       // A victim charging a smash: held in a smash state with the animation counter standing still.
       const vb = F[k - 2]?.players?.[v]?.post;
-      const victimCharging = !!vb && vb.actionStateId === was.actionStateId && vb.actionStateCounter === was.actionStateCounter && !!getSmashCharge(nameOn(F[k - 1], v), was.actionStateId);
+      const victimCharging = typeof now.chargingAtHit !== "boolean" && !!vb && vb.actionStateId === was.actionStateId && vb.actionStateCounter === was.actionStateCounter && !!getSmashCharge(nameOn(F[k - 1], v), was.actionStateId);
+      const victimChargingGame = now.chargingAtHit === true;
+      const cut = (crouched ? CROUCH_CANCEL : 1) * (victimChargingGame ? KB_SMASHCHARGE_MUL : 1);
       // The specials whose damage is computed as they swing (2e), as the whole numbers they set.
       const special = moveIdOf(attackerName, state) === 18;
       const rolling = special && attackerName === "Jigglypuff" && state >= 346 && state <= 363;
@@ -340,10 +350,10 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         const r = ratios.get(bin) ?? new Map();
         r.set(cls, (r.get(cls) ?? 0) + 1);
         ratios.set(bin, r);
-        const line = `${label} f${k} P${v} ${victimName} +${damage.toFixed(2)} by P${truth} ${attackerName} st${state}${charge > 1 ? ` charged x${charge.toFixed(4)}` : ""}: recorded (${R.map((x) => x.toFixed(4)).join(", ")}) old (${Od.map((x) => x.toFixed(4)).join(", ")}), predicted ${predictions.map((p) => `${p.S.toFixed(4)}@${p.box.angle}`).join(" ")}; since hit ${tAll ?? "-"} / ${tFree ?? "-"}; victim st${was.actionStateId}->${now.actionStateId}${crouched ? " crouched" : ""}${victimCharging ? " charging" : ""}`;
+        const line = `${label} f${k} P${v} ${victimName} +${damage.toFixed(2)} by P${truth} ${attackerName} st${state}${charge > 1 ? ` charged x${charge.toFixed(4)}` : ""}: recorded (${R.map((x) => x.toFixed(4)).join(", ")}) old (${Od.map((x) => x.toFixed(4)).join(", ")}), predicted ${predictions.map((p) => `${p.S.toFixed(4)}@${p.box.angle}`).join(" ")}; since hit ${tAll ?? "-"} / ${tFree ?? "-"}; victim st${was.actionStateId}->${now.actionStateId}${crouched ? " crouched" : ""}${victimCharging || victimChargingGame ? " charging" : ""}`;
         if (LIST === cls || LIST === bin) listed.push(line);
         if (cls === "none" || cls === "loose only")
-          misses.push({ label, frame: k, victim: v, victimName, damage, truth, attackerName, state, charge, recorded: R, old: Od, predictions: predictions.map((p) => ({ speed: p.S, angle: p.box.angle, kb: p.S / KNOCKBACK_TO_SPEED, damage: p.box.damage, bkb: p.box.baseKnockback, kbg: p.box.knockbackGrowth, wsk: p.box.weightSetKnockback ?? 0 })), sinceHit: tAll, sinceHitOutsideHitlag: tFree, victimBefore: was.actionStateId, victimAfter: now.actionStateId, crouched, victimCharging, ratio, cls });
+          misses.push({ label, frame: k, victim: v, victimName, damage, truth, attackerName, state, charge, recorded: R, old: Od, predictions: predictions.map((p) => ({ speed: p.S, angle: p.box.angle, kb: p.S / KNOCKBACK_TO_SPEED, damage: p.box.damage, bkb: p.box.baseKnockback, kbg: p.box.knockbackGrowth, wsk: p.box.weightSetKnockback ?? 0 })), sinceHit: tAll, sinceHitOutsideHitlag: tFree, victimBefore: was.actionStateId, victimAfter: now.actionStateId, crouched, victimCharging, victimChargingGame, ratio, cls });
       }
     }
   }

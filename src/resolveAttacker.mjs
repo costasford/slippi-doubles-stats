@@ -2138,7 +2138,9 @@ function needleMadeNow(frames, frameNumber, owner, victimIndex, playerIndices, c
 // exact damage's suspects and the item rule). Of the six needles it took off a suspect list over the Sheik games of both
 // scored sets it was wrong on four, each a needle that landed 13-14 units off whose launch is the launch model's residue,
 // not the needle's figures: 20250417T212814 f9459, 1.20001 times the needle's, a victim just reaching a smash's charge
-// frame, which victimCharging misses; 20260629T194923 f7707 and 20250417T203049 f8644, combines launchModelFits does not
+// frame, which victimCharging misses (read since 8 Dec 2026 by the game's own reading, `chargingOnHit` in
+// src/knockback.mjs, its post's chargingAtHit true; OUTSTANDING.md 7a, "A victim's smash charge read as the game reads
+// it — built"); 20260629T194923 f7707 and 20250417T203049 f8644, combines launchModelFits does not
 // make; 20250421T213306 f2181, not explained (causes inferred from the figures by the review, not traced).
 //
 // Measured as SDS_EXPERIMENTS=needle-side,needle-angle beside needle-spent-exact (exact damage, below), all on together
@@ -7842,7 +7844,7 @@ function resolveViaCaughtAndStruck(frames, frameNumber, victimIndex, playerIndic
     // which sets smash_attrs.state to SmashState_None (fighter.c and ft_0DF0.c, doldecomp/melee master 598987c), and
     // ftCo_Damage_CalcKnockback applies kb_smashcharge_mul only in SmashState_Charging -- so a victim caught out of a
     // charge is in CapturePulled, uncharged, when the hit resolves (the review of 30 Oct 2026).
-    const ctx = { ...launchModelContext(frames, frameNumber, frame, prev, victimIndex, i, characterByIndex, info.name, state), caught: true, victimCharging: false };
+    const ctx = { ...launchModelContext(frames, frameNumber, frame, prev, victimIndex, i, characterByIndex, info.name, state), caught: true, victimCharging: false, victimChargeFactors: [1] };
     return launchModelFits(fitted, now, before, weight, ctx) === true;
   });
   return fits.length === 1 ? { index: fits[0], method: "caught-and-struck" } : null;
@@ -13464,9 +13466,15 @@ function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, 
   const vWas = prevFrame.players[victimIndex]?.post;
   const vBefore = frames && frameNumber != null ? frames[frameNumber - 2]?.players?.[victimIndex]?.post : null;
   const victimCharging = !!vWas && !!vBefore && vBefore.actionStateId === vWas.actionStateId && vBefore.actionStateCounter === vWas.actionStateCounter && !!getSmashCharge(victimName, vWas.actionStateId);
+  // And the game's own reading where the pre-frames carry it (post.chargingAtHit, src/knockback.mjs): the charge's
+  // multiplier exactly, 1.2 or 1, in place of the held-counter test's both (victim-charge-game, since 8 Dec 2026;
+  // SDS_NO_VICTIM_CHARGE_GAME=1 leaves the post without it). OUTSTANDING.md 7a, "A victim's smash charge read as the
+  // game reads it".
+  const vNow = frame.players[victimIndex]?.post;
+  const victimChargeFactors = typeof vNow?.chargingAtHit === "boolean" ? [vNow.chargingAtHit ? SMASH_CHARGING_KNOCKBACK : 1] : null;
   const friction = GROUND_FRICTION[victimName] ?? GROUND_FRICTION[groundFrictionData.aliases?.[victimName]] ?? null;
   const punchFactors = group === "players" ? punchFactorsFor(frames, frameNumber, characterByIndex, candidateIdx, attackerName, state) : null;
-  return { attackerName, state, charge, victimCharging, friction, attackerPosts: [was, now], punchFactors };
+  return { attackerName, state, charge, victimCharging, victimChargeFactors, friction, attackerPosts: [was, now], punchFactors };
 }
 // ctx.caught: a victim caught on the frame by a grab and struck held (resolveViaCaughtAndStruck) -- the hit resolved in
 // CapturePulled, not a crouch, and the damage dealt was halved, which the stale floor below reads unhalved.
@@ -13503,7 +13511,7 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
     for (const d of new Set(damages)) {
       const raw = launchSpeed(box, d, percent, weight);
       if (raw == null) continue;
-      for (const factor of ctx.victimCharging ? [1, SMASH_CHARGING_KNOCKBACK] : [1]) {
+      for (const factor of ctx.victimChargeFactors ?? (ctx.victimCharging ? [1, SMASH_CHARGING_KNOCKBACK] : [1])) {
         const speed = raw * cut * factor;
         if (speed < SILENT_BELOW_SPEED) continue;
         predicted = true;
