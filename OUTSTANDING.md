@@ -2880,7 +2880,7 @@ The list this replaced, kept because its items are still the leads the ledger ra
   two-source frames and explains none of them, so it stays at 1.15 unless the user decides
   otherwise; the way down on understanding is to hold a move to the freeze's damage
   (`x183C_applied`) rather than the frame's sum (`x1838_percentTemp`);
-- the launch residue near 0.17 (section 2c, "What is still open"), not yet understood;
+- the launch residue near 0.17 (section 2c, "What is still open"), ~~not yet understood~~ read member by member on 10 Oct 2026: of its 25 hits, 16 the floor slide (twelve of them hitboxes at 280°, which keep cos 80° = 0.174 of their launch) and 7 the combine, the other 2 not named there (2c, "What is still open", its Superseded note; struck 7 Dec 2026);
 - leads with a population attached that nobody has built or netted: a rule for
   `sharedVictim` frames on Melee's largest-knockback pick (item 4), the global "your
   hitbox did not land" preference (the third pass; *measured since, 20 Oct 2026, and unsound as written — a
@@ -6270,8 +6270,22 @@ it was wrong on four, each a needle that did land, 13-14 units off, whose launch
 than the needle's: 20250417T212814 f9459, 1.20001 times the needle's, a victim just reaching a smash's charge frame,
 which `victimCharging` misses; 20260629T194923 f7707 (−0.98928 + 0.33147 − 0.025, a Luigi's traction, the friction
 branch gated off by the |y| ≤ 0.6|x| test) and 20250417T203049 f8644 (−0.91487 + 0.01553, an old launch kept undecayed
-through a freeze), combines `launchModelFits` does not make; 20250421T213306 f2181, not explained (causes inferred from
-the figures by the critic, not traced). Those three are leads for the launch model, not for this rule. And exact
+through a freeze), combines `launchModelFits` does not make; 20250421T213306 f2181, ~~not explained (causes inferred from
+the figures by the critic, not traced)~~ *(read 7 Dec 2026, off the frames and the decomp: a combine onto a cape's
+launch. On f2173 a Dr. Mario's Super Sheet, his 346, a 10 at 110 with the cape element, hit the Peach, P2, in her
+neutral aerial (65). `ftCo_8008EC90`'s cape branch runs `ftCo_800C3598` (ft/kinds/ftCommon/ftCo_0C35.c), which writes
+the fixed 2.0 (`x64C`) through `ftCo_Damage_CalcVel`, (−0.68404, 1.87939), with no damage state, so it does not zero
+`x18ac_time_since_hit` (only `ftCo_8008DCE0` does). It also sets `x2220_b4` and a turn timer of `x648`, 8 off the disc
+(read in scratch, `.cache/debug/held6/rfc.mjs`). While `x2220_b4` is set, every hit goes to `inlineB2`, no reaction, so
+the needle's 2.43 on f2177 left her launch and her state as they were. `ftCo_800C37A0` steps the timer from
+`Fighter_procHitlag` on every frame, frozen or not, and ends the turn on f2181's own step. The needle that hit then took
+the ordinary path: its angle-0 box (growth 34, base 24) at d 2 and p 36 + 2.43 gives (1.01913, 0). Her last damage
+state was some 35 frames back, so `ftCo_Damage_CalcVel` combined it component by component: x of the opposite sign
+added, −0.68404 + 1.01913 = 0.33509; y of 0 leaving 1.87939. Both are the recorded figures. The launch model times the
+combine from the victim's last launching hit, 10 or more frames outside hitlag. The game times it by `x18ac`, which
+counts from the last damage state entered, so a cape's launch 8 frames old, all of them frozen, still combines. Not
+built: the inference that the cape is the only such launch is not checked. Her freeze rising from 3 to 6 on f2178 with no damage is not
+read. Frames by `.cache/debug/held6/gen.mjs`)* Those three are leads for the launch model, not for this rule. And exact
 damage's firing branch passing over a Sheik by the angle (`needle-angle-firing`), deleted unmeasured by the harness: in
 the review's walk it fixed nothing, moved five right answers and refused the Sheik the record names, by another of her
 moves, three times (the comment beside the firing branch).
@@ -30942,7 +30956,7 @@ answers, because the laser's knockback is below the threshold and a fighter's is
 `ftCommonData+164` reads **8.3**, and it caps a *velocity* (`xF0_ground_kb_vel`, taken
 from `x8c_kb_vel.x`), not knockback units. Launch speeds in this corpus run about 1 to 6
 units a frame, so the clamp almost never binds — which means **it does not explain the
-0.17 residue cluster**, as this section first claimed. That cluster is still unexplained.
+0.17 residue cluster**, as this section first claimed. ~~That cluster is still unexplained.~~ *(Since, it was read member by member on 10 Oct 2026: of its 25 hits, 16 the floor slide (twelve of them hitboxes at 280°, which keep cos 80° = 0.174 of their launch) and 7 the combine, the other 2 not named there (2c, "What is still open", its Superseded note; struck 7 Dec 2026).)*
 The projection onto the floor normal is real; the clamp is a red herring at the speeds
 that actually occur.
 
@@ -31151,7 +31165,7 @@ fighter-frames):
   (`src/magnifyingGlass.mjs`) landing on victims its classifier skips by design — those in a
   damage state, tumbling off the screen. It is not yet a finding: the peak is at 56, not 60;
   only 8 of the 42 have another 1.00 sixty frames away; the glass's timer has not been read
-  in the decomp; and the 14 that are not offscreen are unexplained. Using the bit at all
+  in the decomp; and the 14 that are not offscreen are unexplained *(Since: the ledger's tick1 class is empty at `.cache/full-rchd` ("What remains: the residue ledger, and the plan built on it", its table), every such hit answered right or read as the glass, the laser tip and the in-hitlag points among them; what each of the 14 turned out to be is not listed one by one. Noted 7 Dec 2026.)*. Using the bit at all
   means reading raw bytes the frame cache does not keep — a decision for the user.
 
 > **Decided and done, 1 Oct 2026: the user chose to read the bit.** What it took, and found:
@@ -31787,8 +31801,20 @@ players within 0.5 either way, 4,950 → 4,953 on both sides (`.cache/debug/b6/c
   yet the Falco's `lastAttackLanded` turned 15 → 18 on L (2e, "A Falco
   laser made, tipped and spent on a shield inside one frame — shipped", under "Still open"). Released from the glass, it
   is answered P3 by `signature-contested`, not by a reading of its tip.
-- 20221226T150556 f10431's turn to 6 on L (the `x18C8` timer improbable, not excluded); 20220422T225238 f5174's
-  tipper's combo count reset on S, 4 → 1, not explained; and the reflect and absorb callbacks in
+- ~~20221226T150556 f10431's turn to 6 on L (the `x18C8` timer improbable, not excluded)~~ *(read 7 Dec 2026: the
+  half lands on L through `ftColl_8007BE3C` → `ftColl_80076640`. That adds to `x1838_percentTemp` with no knockback,
+  so `Fighter_procCollResolve`'s branch for damage without knockback (ft/fighter.c, `!forceAppliedOnHit &&
+  x1838_percentTemp`) calls `ftCommon_800804FC`. That writes 6 to a grounded fighter, and the Donkey Kong is grounded
+  on L, 14 into KneeBend (24) at y 0. Whatever the timer did, the write is that one; "Two readings left unread, read")*;
+  ~~20220422T225238 f5174's tipper's combo count reset on S, 4 → 1, not explained~~ *(read 7 Dec 2026 off the frames and
+  ft/fighter.c: the Captain Falcon's rapid jab landed on the same Marth at 5131, 5141, 5151, 5160 and 5171, his count
+  rising 1 → 4 and resetting to 1 on S, 5171, the one gap of 11. Each jab launched the Marth at 0.50, a knockback of
+  16.7, so 6 frames of hitstun (×0.4, `x154` off the disc). Counting off the freeze of 3, the hitstun ends on T+8, where
+  the damage state's `ftCo_8008F744` sets `x2098` to `x4CC`, 2. `Fighter_procAnim` runs `ftColl_800764DC` ahead of
+  `anim_cb`, so the Marth's own steps take `x2098` to 1 on T+9 and 0 on T+10. The Falcon, in the earlier port, steps
+  first on each frame, so he sees 0 only on T+11 and clears `x2094` there. The hit that follows finds it empty and
+  writes (5, 1). A gap of 10 or less keeps the count rising; 11 resets it. Not measured beyond this one run of hits;
+  `.cache/debug/held6/gen.mjs` and `look.mjs`)*; and the reflect and absorb callbacks in
   `Fighter_procCollResolve`, not read.
 - *Not measured* — a fighter tip's stale push (D15; read before and not measured: 2e, "Pushes the stale table did not
   see — shipped", its note "The phantom's half, read since and not measured", and 2e, "The last three past the reach",
@@ -31831,7 +31857,7 @@ players within 0.5 either way, 4,950 → 4,953 on both sides (`.cache/debug/b6/c
    who **lands** mid-knockback rather than one hit while standing, and the clamp reads 8.3
    as a *velocity*, which at the 1-to-6 speeds this corpus sees almost never binds. So it
    does not account for the 0.17 cluster after all, and that cluster is back to
-   unexplained. The projection itself is still worth modelling.
+   ~~unexplained~~ *(read member by member on 10 Oct 2026: of its 25 hits, 16 the floor slide (twelve of them hitboxes at 280°, which keep cos 80° = 0.174 of their launch) and 7 the combine, the other 2 not named there (2c, "What is still open", its Superseded note; struck 7 Dec 2026))*. The projection itself is still worth modelling.
 5. **8f's two flags.** Cheap, and they need netting rather than deriving.
    *Superseded (29 Oct 2026; 8f): neither flag is what its name says, and neither, as extracted, is a veto — the
    first is a bit the game does not read for its own hitbox, the second lets a box be made only on a fighter thrown.*
