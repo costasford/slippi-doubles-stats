@@ -30221,8 +30221,10 @@ Each built reading checked first on its own rows: the queue it leaves gives the 
   before's, the release is pushed under that move and an instance of its own -- a state he entered inside the frame,
   ahead of the hit that knocked him loose, inferred from the field: his post shows only the damage state.
 - **nana-held-pummel** (`SDS_NO_NANA_HELD_PUMMEL=1`): a broken hit on a Nana held on the frame before, read as the pummel
-  of the one players slot in CatchAttack (217), frozen afresh, his call showing. Why a held Nana's lastHitBy reads 6 is
-  not read.
+  of the one players slot in CatchAttack (217), frozen afresh, his call showing. ~~Why a held Nana's lastHitBy reads 6 is
+  not read.~~ *(Read 7 Dec 2026: every fighter held in the low hold reads 6 on a hit she stays held through, a Nana's no
+  different; the gate dropped hers only because the broken path asks for a players slot -- "Two readings left unread,
+  read".)*
 - **probe-ice-half** (`scripts/probe-stale-misses.mjs`, `SDS_NO_PROBE_ICE_HALF=1`): a hit on a fighter in DamageIce (325)
   on the frame before graded halved, as "Every hit on a fighter in DamageIce is halved, read" has the game do it.
 
@@ -30342,16 +30344,19 @@ items; `item.mjs`, one item's listing), the queue the game's factor needs worked
 - **nana-pummel-unseen** (`src/staleMoves.mjs`, `SDS_NO_NANA_PUMMEL_UNSEEN=1`): nana-held-pummel's pummeler also where
   his call writes nothing -- his field already the pummel's move and his count 1 on both frames -- and the held Nana's
   damage is his pummel's figure (`getPummelDamageRange`) at the table's factor. Read off `ftColl_800763C0` as "A
-  repeat's call read off the combo count" reads it: x2094 empty writes (id, 1). Why a held Nana's lastHitBy reads 6 is
-  still not read.
+  repeat's call read off the combo count" reads it: x2094 empty writes (id, 1). ~~Why a held Nana's lastHitBy reads 6 is
+  still not read.~~ *(Read 7 Dec 2026: any fighter held in the low hold reads 6, a Nana's no different -- "Two readings
+  left unread, read", below.)*
 - **turned-boomerang** (`SDS_NO_TURNED_BOOMERANG=1`): the shot rule's second hit also where the shot is a Link's or Young
   Link's boomerang (60, 61) listed on both frames and turned home on this one, state 1 or 2 to 3 -- the turn the
   resolver's `BOOMERANG_DAMAGE` note measured on all 13 of its hits by the record (16 Oct 2026) -- made under the move
   the call was written to, within `VANISHED_PROJECTILE_RADIUS` of a fighter hurt on the frame (`turnedBoomerangBeside`).
   The block is reached only where nothing of his was pushed on the frame, so a credit to him there is a landing that
-  pushed nothing. Inferred, not read off the decomp: that a boomerang's state 3 is entered by its landing and not only
+  pushed nothing. ~~Inferred, not read off the decomp: that a boomerang's state 3 is entered by its landing and not only
   by its flight (the 13 hits say the landing enters it; a flight's own turn with a written call beside it would need
-  another item of his of move 19).
+  another item of his of move 19).~~ *(Read 7 Dec 2026: its landing enters state 3, and so do its flight alone, the
+  stage, a clank, an absorb and a shield; the turn is a sign, the call and the hurt fighter beside it the rest -- "Two
+  readings left unread, read", below.)*
 - **release-beside-climber** (`SDS_NO_RELEASE_BESIDE_CLIMBER=1`): release-beside-hit read for a Popo whose Nana stands in
   no paired throw. Its "no Nana" was a bound kept from its build with no reason recorded; each climber's field is her own
   (x208C), and the test reads Popo's write alone.
@@ -30396,8 +30401,56 @@ The November set: the harness's 43,364 answers the same but one, f2450's hit mov
 right both ways (`SDS_ANSWERS` to `.cache/arms/open-rows-nov`; `.cache/open-rows-nov.txt`), 43,373 of 43,373; the
 probe (`.cache/debug/nov-stale/probe-nov-final.txt`) reads 30,379 hits, 30,378 at the table's factor, f145 by design and f5125 passed over: none off.
 
-**No row of the probe is off on any set.** What stays unread is named where it stands: why a held Nana's lastHitBy
-reads 6, and whether a boomerang's flight alone turns it home.
+**No row of the probe is off on any set.** What stays unread is named where it stands: ~~why a held Nana's lastHitBy
+reads 6, and whether a boomerang's flight alone turns it home~~ *both read 7 Dec 2026, "Two readings left unread, read",
+below*.
+
+### Two readings left unread, read
+
+(7 Dec 2026, the owner's "lets keep working on thing not understood".) "The last open stale rows, read — built" left two
+things unread. Both are read here, off the decomp at cf1955f (`ft/kinds/ftCommon/ftCo_Damage.c`, `ft/ftcommon.c`,
+`ft/fighter.c`, `ft/ftcoll.c`, `it/kinds/itlinkboomerang.c`, `it/it_3F2F.c`, `it/kinds/types.h`) and counted over the
+native-record sets (scratch in `.cache/debug/held6/`). Neither moves an answer, and nothing is built.
+
+- **A held fighter's lastHitBy reads 6 in the low hold, and a Nana's is no different.**
+  - *Counted* (`census.mjs`): every frame where a fighter in a capture state (223-232) on the frame before took damage
+    while exactly one players slot stood in CatchAttack (217), frozen afresh.
+    - In the low hold, CaptureDamageLw (228), the field read 6 on every frame: 963 players and 2 Nanas on the second set,
+      900 players and 1 Nana on the November set, 3,560 players on the main collection (no Nana pummeled there).
+    - In the high hold, CaptureDamageHi (225), it named the credited hitter: the holder on 172 of 179 frames on the second
+      set and 191 of 200 on the November set and 584 of 607 on the main collection, and another fighter beside him on the rest.
+  - *Read off the decomp.* `ftColl_8007A06C` credits the hit with the largest knockback through `ftColl_8007861C`, which
+    writes that hitter into the victim's x18c4. Then `ftCo_8008EC90` runs for a held victim (`x221B_b5`). Every branch
+    of it that keeps her held ends in one of two places: `inlineB2`, or `ftCo_8008E9D0` through `inlineB3`. Both enter
+    CaptureDamageHi or CaptureDamageLw (`ftCo_800DC284`, `ftCo_800DC3A4`) and then call `ftCommon_800804FC`. That call
+    writes x18c4 6 and x18C8 −1, but only for a fighter on the ground.
+  - *The ground, read off the replay* (`air.mjs`): over every frame of three second-set games, the replay's own airborne
+    byte has the high hold (223-225) in the air on all 125 frames, and the low hold (226-228) on the ground on all 635.
+    So a hit a fighter stays held through reads 6 in the low hold and names its hitter in the high one.
+  - *What it changes.* The low hold's 6 was already met where it mattered (a grounded hold's, the thrown-body notes).
+    The Nana of "The November set's stale rows, read" took the same 6. The table's gate dropped her hit only because its
+    broken path asks the resolver for a players slot, which nana-held-pummel mends. Nothing to build.
+  - *Not read:* which of `inlineB0`'s two cases a pummel takes there, no knockback or knockback under the held fighter's
+    armour (a pummel has knockback: Fox's sets 30, `framedata-disc.json`). Both end in the same call.
+- **A boomerang turns home on its landing, and on its flight alone too.**
+  - *Read off the decomp.* The Link and Young Link boomerang entries of `it_803F3100` (`it_3F2F.c`; the fields named by
+    `ItemLogicTable`, `it/kinds/types.h`) have these callbacks enter state 3 through `it_802A19E0`:
+    - `dmg_dealt` (`it_802A1F08`): its landing on a hurtbox, from state 1 or 2;
+    - `clanked` (`it_802A1FA8`) and `absorbed` (`itLinkBoomerang_Logic18_Absorbed`), from 1 or 2;
+    - `hit_shield` (`it_802A2288`), from any state but 3.
+
+    `reflected` (`it_802A20E8`) does not enter state 3; it turns the boomerang toward its new owner. Two more paths
+    enter state 3 through `it_802A1948`:
+    - the flight itself: states 1 and 2's physics, once the speed less attrs xC falls under attrs x18;
+    - the stage: states 1 and 2's collision (state 1 runs state 2's), on a wall, ceiling or floor met too square for a
+      bounce (`it_802A15EC`, the cosine at or under xF7C).
+  - *Counted* (`boom-census.mjs`): 158 turns from 1 or 2 to 3 over the three sets. 93 had nobody hurt within
+    `VANISHED_PROJECTILE_RADIUS` (60), and on 92 of those the owner wrote no call. 65 had a fighter hurt beside, every one
+    credited to the boomerang's owner, and on 62 of those his call showed.
+  - *What it changes.* The 13 hits by the record (`BOOMERANG_DAMAGE`'s note, 16 Oct 2026) said a landing turns it, and
+    the decomp now says so. The turn is a sign of a landing, not proof: most turns land on nobody. turned-boomerang asks
+    for the turn together with the owner's written call under the boomerang's move, a fighter hurt within 60, and
+    nothing of his pushed on the frame. The census puts no case there that is not a landing, and the reading is unchanged.
 
 ### The repository checked before publication — built
 

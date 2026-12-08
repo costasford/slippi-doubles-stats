@@ -1815,7 +1815,10 @@ const releaseFieldMove = () => process.env.SDS_NO_RELEASE_FIELD_MOVE !== "1";
 // turns it off): a broken hit on a Nana -- her lastHitBy names no player -- is no longer passed over where she was held
 // on the frame before and exactly one players slot stands in CatchAttack (217), frozen afresh, his call to the state's
 // move showing: his pummel, read on as any landing of his. The broken path asks the resolver for a players slot alone
-// (resolveBroken), so a hit on a Nana whose record reads 6 was dropped at the gate. 20261105T163326 f5982 (the November
+// (resolveBroken), so a hit on a Nana whose record reads 6 was dropped at the gate. (Why it reads 6, read 7 Dec 2026:
+// every branch of ftCo_8008EC90 that keeps a held fighter held ends in ftCommon_800804FC, which writes 6 for a fighter
+// on the ground, and the low hold, 226-228, is on the ground -- any fighter's, a Nana's no different; OUTSTANDING.md 7a,
+// "Two readings left unread, read".) 20261105T163326 f5982 (the November
 // set): a Marth's pummel took a held Nana for 3.00, his field turning 14 to 52 and his freeze 4, her lastHitBy 6; the
 // table pushed nothing, and his forward aerials at f6302 and f6902 read 0.93 and 0.91 where the game's 0.94 and 0.92
 // need the 52.
@@ -1834,7 +1837,11 @@ const nanaPummelUnseen = () => process.env.SDS_NO_NANA_PUMMEL_UNSEEN !== "1";
 // SDS_NO_TURNED_BOOMERANG=1 turns it off): the shot rule's second hit also where the shot is a Link's or Young Link's
 // boomerang (It_Kind 60, 61), which its landing does not destroy but turns home, its state 1 or 2 to 3 (the 13 hits by
 // the record the resolver's BOOMERANG_DAMAGE note reads, scripts/probe-boomerang.mjs over every scoreable replay, 16
-// Oct 2026, each turned so; whether every landing turns it is not read off the decomp) and keeps listed, so neither the gone shots nor
+// Oct 2026, each turned so; ~~whether every landing turns it is not read off the decomp~~ read 7 Dec 2026: its
+// dmg_dealt callback, it_802A1F08, enters state 3 from 1 or 2 through it_802A19E0 -- and so do its clank, absorb and
+// shield callbacks, its own flight once its speed falls under attrs x18 and a stage surface met too square
+// (itlinkboomerang.c, it_3F2F.c at doldecomp cf1955f), so the turn is a landing's sign, not its proof, and the written
+// call and the hurt fighter beside carry the rest; OUTSTANDING.md 7a, "Two readings left unread, read") and keeps listed, so neither the gone shots nor
 // a bounce see it. Asked on a written call to the boomerang's move, his boomerang listed on both frames and so turned
 // on this one, made under that move and not thrown from the hand, within VANISHED_PROJECTILE_RADIUS of a fighter hurt
 // on the frame whoever the record credits -- the block is reached only where nothing of his was pushed on the frame,
