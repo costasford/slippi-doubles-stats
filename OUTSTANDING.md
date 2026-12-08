@@ -5988,7 +5988,20 @@ each fighter's reflect takes his own `cape_reflection`, so the two multipliers m
 hits, read — the other thirty-three shipped", `cape-reflect`): 1.5 each, `PlMr.dat`'s and `PlDr.dat`'s ReflectDesc at
 ext_attr +0x60 alike (read with the investigation's scratch `.cache/debug/opC-cape.mjs`, not by a script here) — so the
 two do not differ, and a sheet's turn rebuilds a contact's 2 as 3, as a cape's does: f488's bare 2.00 is not that
-rounding, and stays not understood.* A bomb turned while one of its explosion's passes is live would have that
+rounding, and stays not understood.* *(Narrowed 7 Dec 2026, still not understood. The rebuild, read off the decomp at
+cf1955f: `Item_80269F14` (`it/item.c`), the item's on-reflect step, reached only where nothing earlier in
+`Item_8026A294`'s else-if chain fired that frame, takes each hitbox not Disabled to `(u32)(damage × xC6C + 0.99)`
+unless `xDCC_flag.b0`, and `it_80272460` (`it/itcoll.c`) stales it again at the new owner's queue (`ft_80089228`);
+`xC6C` is the reflector's own `ReflectAttr` damage multiplier (`ftcoll.c`), 1.5 for the sheet and the cape alike, and
+the speed multiplier 1.0 for both (`.cache/debug/opC-cape.mjs` printing it). f488's bomb, read frame by frame
+(`.cache/debug/nov-stale/item.mjs`, `look.mjs`): thrown by the Young Link from 112 at f465, turned by the Dr. Mario's
+sheet (345) at f474 -- owner 1 to 2, its timer to its half-life, 150, its velocity reversed at its own speed -- flying
+on in state 2, description 1's contact made once on entry and never again (`scripts/read-item-scripts.mjs`, PlCl.dat
+article 0), and landing on the Young Link at f488 for 2.00 into state 5. Two departures, not one: the hitbox was not
+rebuilt (a 3 at the new owner's factor of 1, which his explosion's three 2.00 passes show), and the hit carried no
+thrown speed term -- `it_8026B1D4` adds 3 × speed − 0.4 where the item's `xDC8_word.flags.x14` is set, about 3.7 at
+its 1.38 a frame, where the cape cases' 0.04 carry one. So the flag was off and the hitbox not live, or `b0` set, at the
+turn; what did either is not read.)* A bomb turned while one of its explosion's passes is live would have that
 pass rebuilt, and the reading takes it at its plain figure; none was seen. The factor of 1 is inferred, from the
 Falco's `lastAttackLanded` on f1480 and the turnip note — what makes a thrower's own attack id 1 for an item throw is
 not traced — and a bomb that goes off in a hand, carrying its holder's id of that moment, fits only where that id is 1
@@ -6892,7 +6905,13 @@ its thrower's lasers (`shotByOwnThrower`) still caps by Blasters at the Blaster 
 here (*brought up to this rule's two readings since, where the flyer's `lastHitBy` names its thrower, 30 Oct 2026;
 2e, "The older replays' open hits, read", `thrown-body-shots`*). And beside the 42 the investigation saw a Fox's
 throw shots on his own teammate, a Marth, leave the teammate's `lastHitBy` reading 6 (20221212T154020 f4155,
-20220702T195735 f7490): observed twice, not explained.
+20220702T195735 f7490): ~~observed twice, not explained~~ *explained 7 Dec 2026: on both the Marth is grounded on the
+hit frame by the replay's own airborne byte (f4155 landing on the platform that frame, ground 1 to 2; f7490 standing in
+60 on ground 2), takes 1.70 and 1.82 from an up throw's shot of his teammate Fox (221), and does not freeze -- a hit
+with no knockback, so `Fighter_procCollResolve` takes its no-knockback damage branch, whose `ftCommon_800804FC` writes
+6 for a fighter on the ground, as 2e, "The older replays' new residue, read — shipped", reads it for a Blaster shot (its "Two Fox
+Blaster shots on one frame": `lastHitBy` reads 6 because the game clears it on the frame) and "Two readings left unread, read" for a held
+fighter. Read with `.cache/debug/held6/air-at.mjs` and `look.mjs`.*
 
 ### An item's own hitbox, swept over the frame — shipped
 
