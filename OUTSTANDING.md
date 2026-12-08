@@ -4288,7 +4288,16 @@ the disc's own moves bear the order out — index 8 is every grab and Captain Fa
 Marios' coin punch, 10 Mario's cape and Dr. Mario's sheet, 13 Mewtwo's attacks. `framedata-disc.json`, rebuilt, differs
 from the old in 700 hitboxes' element and nothing else; the item readers share the table; `CAPE_ELEMENT` is "cape".
 No answer changed (`.cache/full-hel` against `.cache/full-obic2d`, both scored sets, 0 of 888,807). The rest are 78 hits in
-59 moves of one or two each, not looked at. One game's nine misses, all one Link's
+59 moves of one or two each, not looked at. *(Re-run 8 Dec 2026 on 2ee6a75, `.cache/debug/launch-res8/`: 159,787 hits,
+and 350 not reproduced -- the 291 of 10 Oct every one, and 59 more, 58 of them a Luigi's Green Missile in 352 and 351,
+which `HIT_STATES` gave 351's hitboxes after the probe was written, so that they joined its population with no figure
+for the missile's charge. With the resolver's own figures asked as well (`computedSpecialDamages`, exported for it;
+`out2.txt`, `res2.json`; `SDS_NO_PROBE_RESOLVER_SPECIALS=1` leaving them out) it is 291 again, none 214 and loose 77 as
+on 10 Oct: the Luigis all reproduced, and one of the 78 too, a Yoshi's Egg Roll at 20260804T191902 f7151, by its figure
+read since (11 Nov); one new in their place, a Jigglypuff's Rollout in 362, its hit state, brought in the same way,
+18.00 on a Ganondorf at 20250420T220057 f6037, which `trunc(3 × (2 + speed))` gives only at a speed of 4 that neither
+post shows -- not read. The truncated percent explains none of the rest: it is the percent this probe has read since 10
+Oct, "Which percent, exactly".)* One game's nine misses, all one Link's
 (20250413T173950), had looked like a setting on the player: they are six adjusted damages and three
 down-aerial hits of 8 that no window carries, and that game's handicap and offense and defense ratios
 are the defaults on all four players (slippi-js parses them: handicap 9, the ratios 1, the scale 1),

@@ -69,6 +69,10 @@
 // hitlag since the last hit: at 5-8 replacing 1,774 and combining 2, at 9-14 combining 1,635 and
 // replacing 29.
 //
+// Re-run 8 Dec 2026 (OUTSTANDING.md 2c, its note on the 78 left): 159,787 hits, 291 not reproduced again once the
+// resolver's computed figures are asked beside this probe's own; the population grew by a Luigi's Green Missile in
+// its hit state, 352, carried by HIT_STATES.
+//
 // Reads the frame cache. Names replays by Slippi's timestamp or a hash (scripts/lib/replay-label.mjs).
 //
 // Usage: node scripts/probe-launch-residue.mjs [--from N --limit N] [--list CLASS] [--json FILE] [folder]
@@ -77,7 +81,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
-import { attackerByInstance } from "../src/resolveAttacker.mjs";
+import { attackerByInstance, computedSpecialDamages } from "../src/resolveAttacker.mjs";
 import { getMoveHitboxes, getSmashCharge } from "../src/framedata.mjs";
 import { moveIdOf } from "../src/staleMoves.mjs";
 import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL } from "../src/knockback.mjs";
@@ -209,11 +213,18 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         if (rolling) return [...new Set([aw, a].map((post) => Math.max(1, Math.trunc(3 * (2 + speedOf(post))))))];
         return [];
       };
+      // And, since 8 Dec 2026, the resolver's own figures (computedSpecialDamages): a Luigi's Green Missile in flight and
+      // in 352, the state its hit puts him in, which HIT_STATES gave 351's hitboxes after this probe was written; a
+      // Roy's Flare Blade; a Yoshi's Egg Roll. SDS_NO_PROBE_RESOLVER_SPECIALS=1 leaves them out.
+      const resolverDamages = (box) => {
+        if (process.env.SDS_NO_PROBE_RESOLVER_SPECIALS === "1" || attackerName === "Donkey Kong") return [];
+        return computedSpecialDamages(box, { attackerName, state, attackerPosts: [aw, a] });
+      };
       const predictions = boxes
         .map((box) => {
           const S = (launchSpeed(box, box.damage ?? 0, percent, weight) ?? 0) * cut;
           const charged = charge > 1 ? (launchSpeed(box, Math.trunc(Math.fround((box.damage ?? 0) * charge)), percent, weight) ?? 0) * cut : null;
-          const computed = computedDamages(box).map((d) => (launchSpeed(box, d, percent, weight) ?? 0) * cut);
+          const computed = [...new Set([...computedDamages(box), ...resolverDamages(box)])].map((d) => (launchSpeed(box, d, percent, weight) ?? 0) * cut);
           const adjusted = [...new Set((box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0 && d !== box.damage))].map((d) => (launchSpeed(box, d, percent, weight) ?? 0) * cut);
           return { box, S, charged, computed, adjusted };
         })

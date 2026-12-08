@@ -13038,7 +13038,7 @@ const ROLLOUT_STATES = [346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 3
 const GREEN_MISSILE_FLIGHT = 351;
 const GREEN_MISSILE_END = 352; // the state its own hit puts Luigi in (HIT_STATES in src/framedata.mjs; SDS_NO_HIT_STATE=1)
 const GREEN_MISSILE_DAMAGES = [...new Set([...Array(92).keys()].map((n) => Math.trunc(Math.fround(5 + Math.fround(n * Math.fround(0.23333333432674408))))))];
-function computedSpecialDamages(box, ctx) {
+export function computedSpecialDamages(box, ctx) {
   if (process.env.SDS_NO_MISSILE_FLIGHT !== "1" && ctx.attackerName === "Luigi" && (ctx.state === GREEN_MISSILE_FLIGHT || (process.env.SDS_NO_HIT_STATE !== "1" && ctx.state === GREEN_MISSILE_END)) && box.damage === 10) return GREEN_MISSILE_DAMAGES;
   if (process.env.SDS_NO_EGG_ROLL !== "1" && ctx.attackerName === "Yoshi" && EGG_ROLL_STATES.includes(ctx.state)) {
     // Only where a writer ran this frame: the rewrite is the loop state's own Anim, which runs before the frame's
