@@ -17543,8 +17543,12 @@ Every change is in 20220426T185444, after f1542, the Peach's queue now without t
 Every file of every set is byte-identical. The summaries differ only in those method counts. Nothing turned wrong or
 open. Made the default.
 
-**Not read.** 20221217T205920 f5027: what landed the 6.00, with the Peach in her pull, unfrozen, and nothing of hers
-within 60 units.
+~~**Not read.** 20221217T205920 f5027: what landed the 6.00, with the Peach in her pull, unfrozen, and nothing of hers
+within 60 units.~~ *(Read since, 10 Nov 2026, and struck 7 Dec 2026: a thrown body's 6. The fighter she had thrown,
+in DamageFly (88) with her lastHitBy 0, the Peach's, met the victim 16.6 units away: its own field turned 50 to 1 and it
+froze 5 unhurt, and the victim froze 5 for 6.00 with lastHitBy 0 (`.cache/debug/nov-stale/look.mjs`, f5025-f5027). 7a,
+"A thrown fighter's own hitbox books and pushes nothing — built", where this walk, 352, is among the six non-1 live
+moves read as body landings, and "What hit, where the game names no move — built", where its entry names the throw.)*
 
 ### Din's Fire's explosion window, read off its clock — checked, not built
 
