@@ -6858,7 +6858,7 @@ function resolveViaThrownCollision(frames, frameNumber, victimIndex, playerIndic
       flyer.lastAttackLanded === 1 &&
       flyerBefore.lastAttackLanded !== 1 &&
       !itemOfTheirsOut(frames, frameNumber, flyerIdx) &&
-      (flyer.lastHitBy === thrower || flyer.lastHitBy === victimIndex || !playerIndices.includes(flyer.lastHitBy) || hitterDealtLess(frames, frameNumber, flyer.lastHitBy, hitDamage(now, before)));
+      (flyer.lastHitBy === thrower || flyer.lastHitBy === victimIndex || !playerIndices.includes(flyer.lastHitBy) || hitterDealtLess(frames, frameNumber, flyer.lastHitBy, hitDamage(now, before)) || bodiesMet(frames, frameNumber, victimIndex, playerIndices, now, before, flyer.lastHitBy));
     if (hitDamage(flyer, flyerBefore) > 0 && !letGoNow && !tradedWithVictim && !shotByThrower && !booked) continue;
     if (flyer.hitlagRemaining == null || noFreshHitlag(flyer, flyerBefore)) continue;
     // A Nana not let go on the frame frozen for her body's own landing, and on the chain's own calls her victim holding
@@ -7062,6 +7062,21 @@ function thrownBodyNana() {
 // SDS_NO_THROWN_BODY_BOOKED=1 turns it off.
 function thrownBodyBooked() {
   return process.env.SDS_NO_THROWN_BODY_BOOKED !== "1";
+}
+// body-on-body: two thrown bodies landing on each other. Each body's hit is logged to its own thrower
+// (ftColl_80076ED8: x1064_thrownHitbox.x134.owner), so a flyer hurt by the victim's body has a lastHitBy naming neither
+// its own thrower nor the victim but the victim's thrower, whom hitterDealtLess reads as a third party and refuses,
+// unfrozen. So, on the thrown-body read's call, a booked flyer passes too where the victim's own lastAttackLanded turned
+// to 1 on the frame -- the victim's body landed -- and the flyer's lastHitBy is the victim's thrower by throwerOf.
+// Game_20261204T223322 f9573 (D:/Slippi/2026-12, the December held-out set): a Jigglypuff back-thrown by a Mario and a
+// Pikachu down-thrown by a Sheik met in the air, each taking 6.00, freezing 5, both lastAttackLanded turning to 1, the
+// Jigglypuff's lastHitBy the Sheik and the Pikachu's the Mario; the contested signature gave each to the other flyer, the
+// set's only two errors (.cache/arms/held-2026-12). SDS_NO_BODY_ON_BODY=1 turns it off.
+function bodiesMet(frames, frameNumber, victimIndex, playerIndices, now, before, flyerHitBy) {
+  if (process.env.SDS_NO_BODY_ON_BODY === "1") return false;
+  if (now.lastAttackLanded !== 1 || before.lastAttackLanded === 1) return false;
+  const victimThrower = throwerOf(frames, frameNumber, victimIndex, playerIndices);
+  return victimThrower != null && victimThrower === flyerHitBy;
 }
 /** Was an item of this fighter's listed on the frame or the one before? */
 function itemOfTheirsOut(frames, frameNumber, idx) {

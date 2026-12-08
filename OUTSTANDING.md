@@ -36,7 +36,7 @@
 > | ~~Whole-stock assists and a per-player Assists row~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
 > | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | ~~A held-out set, a modern public fixture, a sample replay on the page~~ *a sample replay and a modern public fixture built 5 Dec 2026: three of the owner's games, names and codes made up (7a, "Three sample replays on the page — built")* | every figure is in-sample | ~~each needs games recorded with players who agree to it~~ the samples carry no real name or code | -- |
-> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of 43,373 scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")* | -- | -- |
+> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of 43,373 scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")*; *a second, the owner's December replays, 57 teams games, measured 8 Dec 2026: 2 wrong and 0 open of 9,835, the two one frame of two thrown bodies meeting, built (7a, "A second held-out set: the December replays — measured, its two errors built")* | -- | -- |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
@@ -6286,8 +6286,14 @@ state was some 35 frames back, so `ftCo_Damage_CalcVel` combined it component by
 added, −0.68404 + 1.01913 = 0.33509; y of 0 leaving 1.87939. Both are the recorded figures. The launch model times the
 combine from the victim's last launching hit, 10 or more frames outside hitlag. The game times it by `x18ac`, which
 counts from the last damage state entered, so a cape's launch 8 frames old, all of them frozen, still combines. Not
-built: the inference that the cape is the only such launch is not checked. Her freeze rising from 3 to 6 on f2178 with no damage is not
-read. Frames by `.cache/debug/held6/gen.mjs`)* Those three are leads for the launch model, not for this rule. And exact
+built: the inference that the cape is the only such launch is not checked. ~~Her freeze rising from 3 to 6 on f2178 with no damage is not
+read.~~ *Read 8 Dec 2026: her own landing on the needle. She is in her neutral aerial (65), frozen at counter 10 inside
+its late window, 10 and 9 (`getMoveDamageWindows`), and on f2178 the f2177 needle (spawn 31), bounced into its state 4
+beside her, is gone from the list as she freezes 6, `floor(d/3 + 3)` for a 9 or a 10, nobody's percent moving and her
+`lastAttackLanded` standing at 0: a fighter's hitbox meeting an item's hurtbox writes the fighter's `x1914` as the
+hitbox's damage and adds it to the item's `xCA0` (`it/itcoll.c`, doldecomp/melee cf1955f, about line 461), and
+`Fighter_procCollResolve`'s dealt branch freezes the fighter for it; the needle, hit, is destroyed two times in three
+(`it_2725_Logic109_DmgReceived`). Read off the frames and the code; not counted on any other game.* Frames by `.cache/debug/held6/gen.mjs`)* Those three are leads for the launch model, not for this rule. And exact
 damage's firing branch passing over a Sheik by the angle (`needle-angle-firing`), deleted unmeasured by the harness: in
 the review's walk it fixed nothing, moved five right answers and refused the Sheik the record names, by another of her
 moves, three times (the comment beside the firing branch).
@@ -13089,7 +13095,11 @@ switch moved elsewhere. Made the default (1 Nov 2026); `SDS_NO_TWO_SHOTS_PUSH=1`
 
 **Not read, or open** (batch W).
 - Whom the game credits on a two-shot frame: the older shot's owner by the decomp, untested by any replay. A recorded
-  replay with two Foxes lasering one victim in step would settle it.
+  replay with two Foxes lasering one victim in step would settle it. *(Sought 8 Dec 2026 and not found: over the 363
+  record-carrying games with two Foxes that the frame cache holds -- main walks 1743-2939 and 5356-5361, the second,
+  November and December sets -- no hurt frame has Fox lasers (54) of two owners, listed the frame before within 30 of
+  the victim's feet, gone on it (`.cache/debug/two-fox/census.mjs`, `census.txt`). A shot made and landed inside one
+  frame, never listed, is not sought. Still untested.)*
 - Why P1's listed lasers in 20221123T153222 land on their second frame on f8019 and f8029 (the Jigglypuff's counters 110
   and 120) and on their third elsewhere: the resting Jigglypuff's hurtboxes through her sleep are not posed
   (`scripts/lib/geometry.mjs` could). That a point-blank shot can land as it is made rests on the laser's hitbox 3 (size
@@ -30577,6 +30587,47 @@ native-record sets (scratch in `.cache/debug/held6/`). Neither moves an answer, 
     the decomp now says so. The turn is a sign of a landing, not proof: most turns land on nobody. turned-boomerang asks
     for the turn together with the owner's written call under the boomerang's move, a fighter hurt within 60, and
     nothing of his pushed on the frame. The census puts no case there that is not a landing, and the reading is unchanged.
+
+### A second held-out set: the December replays — measured, its two errors built
+
+(8 Dec 2026, at a6c4cf9.) The owner's new folder, `D:/Slippi/2026-12`: 57 replays of 1 to 4 Dec 2026, every one a
+teams game recorded by Slippi 3.20.0 (`.cache/replay-index-2026-12.json`). No rule was built on any of them.
+`node scripts/measure.mjs D:/Slippi/2026-12 --workers 6`, the record blinded as always, 51 s, its arm
+`.cache/arms/held-2026-12` with every answer:
+
+| kind | scored | right | wrong | open |
+|---|---|---|---|---|
+| labelled | 9,323 | 9,321 | 2 | 0 |
+| broken | 363 | 363 | 0 | 0 |
+| flinchless | 120 | 120 | 0 | 0 |
+| labelled-silent | 2 | 2 | 0 | 0 |
+| unmoved | 27 | 27 | 0 | 0 |
+| **all** | **9,835** | **9,833** | **2** | **0** |
+
+The record and a valid `lastHitBy` agreed on all 9,386 hits where both name a player. No hit was the victim's own.
+The two labelled hits the record names nobody on (9,325 less 9,323) are the "instance nothing carries" kind, not
+scored. The glass's frames: 383, the record moving on none, a fresh freeze on 1. That one has the November shape
+("A held-out set: the November replays — measured", its glass note): a Fox below the stage in his up special, 356, landed
+12.74 on a Jigglypuff and froze 7 as she did, `floor(d/3 + 3)`, her `lastHitBy` naming him (`Game_20261204T231343`
+f6002, by `.cache/debug/held6/gen.mjs`). Nothing to build.
+
+**The two errors are one frame, two thrown bodies meeting** (`Game_20261204T223322` f9573). A Mario back-threw a
+Jigglypuff and a Sheik down-threw a Pikachu, and the two flyers met in the air. Each took 6.00 and froze 5, and both
+`lastAttackLanded` turned to 1. The Jigglypuff's `lastHitBy` named the Sheik and the Pikachu's the Mario. The
+contested signature credited each hit to the other flyer.
+- *Read off the decomp* (cf1955f, `ft/ftcoll.c`, `ftColl_80076ED8`): a thrown body's hit is logged to its own thrower,
+  `x1064_thrownHitbox.x134.owner`. So the fighter a body hurts is credited to that body's thrower. Where two bodies
+  meet, each flyer's `lastHitBy` names the other body's thrower: neither its own thrower nor the victim.
+- *Why the rules missed it.* The thrown-collision rule's `booked` test lets a flyer hurt on the frame pass where its
+  hitter is its thrower, the victim, nobody, or one who landed less than the victim took (`hitterDealtLess`). The other
+  body's thrower is none of those. The rule passed over both flyers, and the contested signature answered wrong.
+- *Built* (`bodiesMet`, body-on-body, `SDS_NO_BODY_ON_BODY=1`): the flyer passes too where the victim's own
+  `lastAttackLanded` turned to 1 on the frame (the victim's body landed) and the flyer's `lastHitBy` is the victim's
+  thrower by `throwerOf`. December with it, arm `.cache/arms/held-2026-12-bob`: 9,835 of 9,835. Every set as one arm
+  (`scripts/every-set.mjs`, arm `.cache/arms/body-on-body` against `open-rows`, the stale probe on both native-record
+  sets, the main collection, the second set, `--records` and the older replays' four ranges): every answer and every
+  probe line the same, 7 of 7 compared. The November held-out set with it, arm `.cache/arms/body-on-body-nov`: 43,373
+of 43,373 as before, its 43,364 answers against `open-rows-nov`'s by `scripts/diff-answers.mjs`, 0 changed.
 
 ### The repository checked before publication — built
 
