@@ -11529,9 +11529,15 @@ elsewhere turns the record, and one ending on a wall or a shield writes nothing.
 where it was made — the needle credited by knockback, the verifier's reading; the investigator's deferred-damage reading
 fell, the fireball still listed on f8595 and gone only on f8596. Each alone leaves it open: with the fireball alone the
 needle beside it, 22.07 above his feet (19.45 a frame's velocity on), is no source under `NEEDLE_HIT_RADIUS`, and only
-`needle-landed-record`'s combo-count form takes it (the pair's check, `.cache/debug/build-2-check/pairs/`). Not
+`needle-landed-record`'s combo-count form takes it (the pair's check, `.cache/debug/build-2-check/pairs/`). ~~Not
 understood: on f8595, the frame before the fireball left the list, the Bowser's `lastHitBy` turned to the Mario and his
-freeze rose 2 → 3 with no damage. In scratch: alone, nothing changed; with `needle-landed-record`, f8596.
+freeze rose 2 → 3 with no damage.~~ *Read 7 Dec 2026: a tip of the fireball. An item's tip (`ftcoll.c`'s item path at
+cf1955f, the tip log `dmg_log1`) credits its owner through `ftColl_8007A06C` and `ftColl_8007861C` and freezes the
+victim from `x1840`, the whole of half the hit's whole figure, deferring the half to the freeze's end (`x189C`,
+`ftColl_8007BE3C`): 6 × 0.95 = 5.70, whole 5, half 2.5, `x1840` 2, `ftCommon_CalcHitlag(2)` 3 -- the 2 → 3. On f8596 the
+fireball landed whole beside the needle, a knockback hit, which zeroes `x189C` (`Fighter_procCollResolve`), so the half
+never landed: the tip's own shape (2e, "A tip hidden inside its victim's own freeze, and the stale
+table's missed throw push — shipped"). Read off `look.mjs`, f8592-f8596.* In scratch: alone, nothing changed; with `needle-landed-record`, f8596.
 *Measured by the harness (arm b2, all thirty-three on, against b1d; this switch alone over every changed answer,
 `.cache/debug/attr-b2/join.txt`): alone it changed none of the arm's changed answers; with needle-landed-record,
 20230105T152157 f8596 answered too, which neither answers alone; nothing turned wrong or open.*
@@ -12189,7 +12195,8 @@ suggestions.
 - **The needle's landed record**: its combo-count form is the build's own, in neither investigation's scan, and the two
   walks are its only measurement (f2869, f8596).
 - **The fireball**: Luigi's fireball (105) and Dr. Mario's pill are not read; the record gate asks a turn, not a
-  standing value; f8595's `lastHitBy` and freeze rising with no damage are not understood.
+  standing value; ~~f8595's `lastHitBy` and freeze rising with no damage are not understood~~ *f8595 a tip of the fireball,
+read 7 Dec 2026 ("A Mario's fireball among the split's sources", above)*.
 - **The thrown fighter knocked loose**: the launch is not checked against the credited hit; the 2,729 knocked-loose
   frames `knockedLooseHolder`'s comment counts were not counted apart (the build's walk resolved every row of the shape
   instead).
@@ -16021,7 +16028,8 @@ fighter held the frame before has `lastAttackLanded` turn to 1. On 39 the flyer'
 which `throwerAt` settles first; f996 is the one where it does not. On 35 of the 40, f996 among them, a bystander took
 8.00 (36 hits, freezing 5, or 3 — what a crouch makes of 8 — at 20220614T165526 f1107), `lastHitBy` naming the holder
 on every one; on four a bystander took 4.00, half the 8, freezing 4, its `lastHitBy` 6, not the holder's (a held one's
-half by its figure; the census did not read whether it was held); and on 20230111T144448 f3805 nobody was hurt. Of the
+half by its figure; the census did not read whether it was held *(all four held, in the low hold: read 7 Dec 2026,
+this section's "Not read", below)*); and on 20230111T144448 f3805 nobody was hurt. Of the
 six thrown states over those replays seen on one pre-frame and on neither neighbour's
 (`.cache/debug/wf-f996-zero-throw.mjs`), f996's is the only back throw and the only one on which anybody but the flyer
 was hurt. A patched copy (`.cache/debug/wf-f996-cost-pop.mjs` with `wf-f996-cost-ra.mjs`, 923 replays walked)
@@ -16058,8 +16066,13 @@ leaving the whiff states, Catch and CatchDash, out of a lone holder, is not buil
 (`TKirbySpecialNDrink`, subaction 284 in `framedata-disc.json`), is no hold this reads. A flyer whose last victim
 (`x2094`) is somebody else, or whose last landing was already 1, moves no `lastAttackLanded` (`ftColl_800763C0`), and
 its swing stays unread. The 4.00 on a held victim is asked but was never seen on a cut-short swing, and where the body's
-4.00 reached a bystander on a throw the posts show, `lastHitBy` was 6 all four times: whom the game credits for it is
-not read. The six are written out (`SWING_THROWERS`), their source in the comment, not built from
+4.00 reached a bystander on a throw the posts show, `lastHitBy` was 6 all four times: ~~whom the game credits for it is
+not read~~ *read 7 Dec 2026: each of the four bystanders was herself held in the low hold, 226-228, on the frame before
+and stayed held (20230111T135343 f2949, 20210223T020647 f2669, 20210225T144324 f3622, 20220909T004852 f9312,
+`look.mjs`; the census's own list, `.cache/debug/wf-f996-held-lal1.txt`), so the 8 was halved for a hit on a held
+fighter not her holder's, freezing 4. `ftColl_8007861C` writes the hit's credit first, then `ftCo_8008EC90`'s held
+branch ends in `ftCommon_800804FC`, which writes 6 over it for a fighter on the ground: 7a, "Two readings left unread,
+read"*. The six are written out (`SWING_THROWERS`), their source in the comment, not built from
 `framedata-disc.json`, for which `src/framedata.mjs` has no lookup of a thrown state's subaction; the Ice Climbers' and
 Mr. Game & Watch's names match slippi-js's, but no cut-short swing by either has been seen. The scratch walk ran before
 the damage-and-freeze test and the review's change, the harness's arm before the review's change only; the defaults
