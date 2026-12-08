@@ -8295,7 +8295,10 @@ the Falco's does on f7167 — and a flinchless one only as a fresh freeze; neith
 it was ported, the last two by the review of 29 Oct 2026, off the decomp. Each would leave `x2094` holding a fighter
 the gate does not see, and pass over a Vanish that landed; none turned up among the 774. By the same code, another of
 the owner's hits on the victim booked after the Vanish's on its frame would turn the 20 to its own move
-(`ftColl_800763C0`) — read, not checked on any hit; in what order the game books one frame's hits is not read here. A
+(`ftColl_800763C0`) — read, not checked on any hit; in what order the game books one frame's hits is not read here *(in part since, 8 Dec 2026: the fighters' collision
+procs run in port order, so their hits on one victim book in their attackers' port order, inferred, not checked
+apart -- "Two hits on a held fighter, every one halved but the holder's — shipped", its "Not read, or not covered";
+where an item's hit books against a fighter's is still not read)*. A
 Zelda transformed into Sheik was not checked apart from the rest, and the keep on a missing `lastAttackLanded` is
 defensive: it changed nothing where it was checked.
 
@@ -8858,7 +8861,15 @@ the six was, and no other answer changed. `SDS_NO_TWO_FREEZES_SHORT=1` turns it 
 **Not read, and not covered.** A fighter read off the frame before is never asked, nor an item's owner, nor a victim
 held, carried, thrown or command-grabbed, nor a freeze at the cap. No refusal had the two stale readings disagreeing,
 so that path is untried, and a true single hit would be turned down where the rebuilt stale factor is wrong, which the
-counts found nowhere. What sets `x1964` is not read; it can only lengthen a freeze. `scripts/read-ftcommondata.mjs`
+counts found nowhere. ~~What sets `x1964` is not read~~ *Read 8 Dec 2026, off the decomp at cf1955f: a special
+shield's catch. A fighter's `shield_unk0` and `shield_unk1` are set only in a Marth's or Roy's Counter
+(`ftmarsspeciallw.c`, ext_attr x60), a Peach's Toad (`ftpeachspecialn.c`, xA8) and a Kirby's copy of it
+(`ftkirbyspecialpeach.c`), and cleared on a state change (`fighter.c`). A fighter's hit caught there writes the
+catcher's `shield_unk0` into both fighters' `x1964` (`ftcoll.c`, the shield-hit path), and an item's its `shield_unk1`
+into the item's `xCC0` and, where the hurtbox's `x42_b4` is set, the catcher's `x1964`. The Counter's own figure was
+read off the disc before, 11 for a Marth and 13 for a Roy, and counted on the catches (7a, "A Counter's catch is a shield's freeze, no
+landing — built"); this note had not been joined to it. The Toad's xA8 is not read off the
+disc.*; it can only lengthen a freeze. `scripts/read-ftcommondata.mjs`
 does not print `x194`. The four right answers moved now rest on the rules after exact damage. Two other designs are
 unmeasured: deferring rather than refusing — the two-hit rules asked first, the fit standing where they name nobody,
 as the item signature's two-hit deferral does, which would leave f5659 on exact damage — and the recorded launch as a
@@ -16940,7 +16951,8 @@ same frame; and the pairing's one candidate was the holder.
   skeptic; not posed).
 - *The figure.* fround(3 × 1.0) × 0.5 = 1.50, halved as any hit on a held fighter but the holder's (inlineB3, x128).
 - *The lander's freeze is set, not raised.* `Fighter_procCollResolve` sets a lander's freeze to CalcHitlag(x1914), the
-  largest whole of the damage — halved where it was — that she dealt on the frame, raised only to a clank's x1964 and cut
+  largest whole of the damage — halved where it was — that she dealt on the frame, raised only to ~~a clank's~~ *a special shield's catch's (8 Dec 2026: a clank writes `int_value`, not x1964; "One hit
+freezes its lander and its victim alike", its note on what sets x1964)* x1964 and cut
   to 20, as "One hit freezes its lander and its victim alike" reads it; it does not keep the longer of that and her
   countdown. Measured (`synth/overwrite-drop.mjs`, over the native-record games at walks 1743-2939 in three thirds of 399,
   `synth/overwrite-drop-3-1.txt` and the cost skeptic's `verify-cost/overwrite-drop-3-0.txt` and `-3-2.txt`, Ice

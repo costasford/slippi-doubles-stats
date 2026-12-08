@@ -6212,7 +6212,8 @@ function resolveViaHeldHalf(frames, frameNumber, victimIndex, playerIndices, cha
 //     says her phys, and so her animation, ran. She takes fround(3 x 1.0) x 0.5 = 1.50,
 //     halved as a non-holder's hit on a held fighter (ftColl_80076ED8's inlineB3), and freezes 3.
 //   - Fighter_procCollResolve sets a lander's freeze to ftCommon_CalcHitlag(x1914), x1914 the largest whole of the
-//     (halved) damage it dealt on the frame, raised only to a clank's x1964 and cut to 20; it does not keep the longer
+//     (halved) damage it dealt on the frame, raised only to x1964 (a special shield's catch -- not a clank, which
+//     writes int_value: corrected 8 Dec 2026, ftcoll.c at cf1955f) and cut to 20; it does not keep the longer
 //     of that and the countdown (read at 2f8eab8; measured, .cache/debug/inv-5086/synth/overwrite-drop.mjs and the cost
 //     skeptic's two other thirds: 21 of 21 falls of 2 or more over the native-record games at walks 1743-2939 land on
 //     hitlag((int) d)). So the Sheik's landing on the Jigglypuff set her freeze to hitlag(1) = 3, the same as her
