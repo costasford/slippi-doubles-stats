@@ -121,7 +121,8 @@ export const CROUCH_CANCEL_STATES = [0x27, 0x29];
  * So it is read off the hit frame's pre-frame (src/replayFlags.mjs, readPreFrames): its state, the
  * one whose interrupt runs, and its stick and buttons, the very inputs that interrupt reads. Not
  * modelled: the states whose interrupt opens partway -- landing, the end of an attack, hitstun --
- * which crouch only once it has; a platform drop out of Squat; a smash fired off a C-stick pushed a
+ * which crouch only once it has; ~~a platform drop out of Squat~~ (read since 9 Dec 2026, droppedThroughPlatform,
+ * below); a smash fired off a C-stick pushed a
  * frame early. Those are read as not crouched, as the frame before reads them.
  *
  * Measured over every scoreable replay's one-hit frames whose freeze the crouch would shorten
@@ -262,6 +263,53 @@ function chargingOnHit(frames, pre, group, i, k, name) {
   return k - j < sc.chargeFrames;
 }
 
+/*
+ * A drop through a platform out of Squat, the one the header above leaves unmodelled, read since 9 Dec 2026
+ * (platform-drop; SDS_NO_PLATFORM_DROP=1 reads such a victim crouched again). Squat's interrupt runs ftCo_80099F9C,
+ * which arms the drop -- mv.co.pass.x0 set, x4 = ftCommonData x470 -- where pass.x0 is clear (ftCo_Squat_Enter clears
+ * it), the stick's y is at or below -x464 and its timer active_timer.lstick.y is under x468, on a platform; each later
+ * Squat interrupt counts x4 down, and at 0, still on a platform, enters Pass (ftCo_8009A228): airborne, self_vel.y x46C
+ * (ftCo_Squat.c, ftCo_Pass.c at doldecomp cf1955f). The timer is fighter.c's: 0 on the frame the stick's y crosses
+ * vertical_stick_smash_deadzone (+0xC) from inside it, counting up while it stays out, 254 inside. Off the disc
+ * (scripts/read-ftcommondata.mjs, "the platform drop"): 0.25, 0.66, 6, -0.5 and 2. So a drop armed on a frame's
+ * interrupt enters Pass two frames on, before that frame's collisions, and a hit there resolves out of the crouch. The
+ * replay shows no platform, so the fall stands in for it: the victim's y on the hit frame below the frame before's by
+ * at least Pass's 0.5, the fall the step gives (x46C less the fighter's gravity).
+ *
+ * Found by the launch probe (2026-10 20261014T153037 f760, a Mario in Squat on Yoshi's Story's platform taking a Young
+ * Link's up aerial and launched in full); counted by scripts/probe-crouch-at-hit.mjs over the native-record games at
+ * walks 1700-3000 (9 Dec 2026): of 2,421 one-hit victims crouchedAtHit read crouched, 33 fell more than 0.3 on the hit
+ * frame, 32 of them in Squat and frozen in full -- each armed by this clock exactly two frames before the hit
+ * (.cache/debug/squat-pass/arm-check.mjs) -- and one in SquatWait on a floor that itself sank 0.37, frozen two thirds,
+ * armed by none.
+ */
+const PASS_DEADZONE = 0.25; // vertical_stick_smash_deadzone, +0xC
+const PASS_STICK = 0.66; // x464
+const PASS_WITHIN = 6; // x468
+const PASS_FALL = -0.5; // x46C
+const PASS_WAIT = 2; // x470
+function droppedThroughPlatform(frames, pre, group, i, number, post) {
+  if (process.env.SDS_NO_PLATFORM_DROP === "1") return false;
+  const at = (n) => preFrameAt(pre, group, i, n);
+  if (at(number)?.state !== SQUAT) return false;
+  const before = frames[number - 1]?.[group]?.[i]?.post;
+  if (!before || !(post.positionY - before.positionY <= PASS_FALL + 1e-4)) return false;
+  let entered = number;
+  while (at(entered - 1)?.state === SQUAT) entered--;
+  if (entered > number - PASS_WAIT) return false;
+  let timer = 254;
+  for (let n = entered - 30; n <= number - PASS_WAIT; n++) {
+    const y = at(n)?.y ?? 0;
+    const was = at(n - 1)?.y ?? 0;
+    if (y <= -PASS_DEADZONE) timer = was <= -PASS_DEADZONE ? Math.min(254, timer + 1) : 0;
+    else if (y >= PASS_DEADZONE) timer = was >= PASS_DEADZONE ? Math.min(254, timer + 1) : 0;
+    else timer = 254;
+    // The first arming in this Squat is the only one: pass.x0 then blocks another until Squat is entered again.
+    if (n >= entered && y <= -PASS_STICK && timer < PASS_WITHIN) return n === number - PASS_WAIT;
+  }
+  return false;
+}
+
 /** Puts post.crouchedAtHit on every fighter's post where the replay's pre-frames say it, from readPreFrames' or packPreFrames' packing. */
 export function attachCrouchAtHit(frames, pre) {
   if (!pre || !frames) return frames;
@@ -276,7 +324,7 @@ export function attachCrouchAtHit(frames, pre) {
         const now = post && preFrameAt(pre, group, Number(i), number);
         if (!now) continue;
         const buttonsBefore = preFrameAt(pre, group, Number(i), number - 1)?.buttons ?? 0;
-        post.crouchedAtHit = crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post));
+        post.crouchedAtHit = (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post));
         if (chargeGame) {
           const before = frames[number - 1]?.[group]?.[i]?.post;
           const name = group === "followers" ? "Nana" : INTERNAL_NAMES[before?.internalCharacterId];

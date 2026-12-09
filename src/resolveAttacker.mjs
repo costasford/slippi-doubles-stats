@@ -13510,7 +13510,10 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   // 20260727T193531 f7925, a Fox's down aerial on a Fox falling onto the floor, recorded as its jab reset's bounce to the
   // digit (OUTSTANDING.md 7a, "Five more: armour entered on the hit frame, steeper and slicker floors, a landing a frame
   // early, a landing jab reset").
-  const landedIntoDown = process.env.SDS_NO_LANDING_JAB !== "1" && [185, 193].includes(victim.actionStateId) && stopped(victimWas, victim);
+  // Read by the state alone since the same day (landing-jab-state; SDS_NO_LANDING_JAB_STATE=1 asks the fall again):
+  // DownDamage is entered only from a down state, so a victim not down on the frame before went into DownBound on this
+  // one -- a launch from the ground that never left it among them (the probe's 2026-11 20261105T163326 f2997).
+  const landedIntoDown = process.env.SDS_NO_LANDING_JAB !== "1" && [185, 193].includes(victim.actionStateId) && (process.env.SDS_NO_LANDING_JAB_STATE !== "1" ? !DOWN_STATES.includes(victimWas.actionStateId) : stopped(victimWas, victim));
   const jabReset = (DOWN_STATES.includes(victimWas.actionStateId) || landedIntoDown) && dealt < JAB_RESET_UNDER;
   const recorded = [victim.selfInducedSpeeds?.attackX ?? 0, victim.selfInducedSpeeds?.attackY ?? 0];
   const measured = Math.hypot(recorded[0], recorded[1]);

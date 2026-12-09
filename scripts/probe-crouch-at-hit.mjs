@@ -99,7 +99,10 @@ function unpacked(packed) {
 }
 
 // The reading under test is the one built: src/knockback.mjs's crouchedAtHit.
-const confusion = { model: new Map(), before: new Map() };
+const confusion = { model: new Map(), before: new Map(), built: new Map() };
+// Since 9 Dec 2026 the crouch as built too, post.crouchedAtHit (src/knockback.mjs, attachCrouchAtHit: crouchedAtHit with
+// the landing crouch and the platform drop beside it), and with --list each hit it reads wrongly, as "built wrong".
+const builtWrong = [];
 const tallyConfusion = (which, said, truth) => {
   const key = `said ${said ? "crouched" : "not"} | froze ${truth ? "two thirds" : "in full"}`;
   confusion[which].set(key, (confusion[which].get(key) ?? 0) + 1);
@@ -182,6 +185,12 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         const previousButtons = pre.get((F[k]?.frame ?? k) - 1)?.[v]?.buttons ?? 0;
         tallyConfusion("model", crouchedAtHit(input.state, input.y, input.buttons, previousButtons), froze === "froze two thirds");
         tallyConfusion("before", before === SQUAT || before === SQUAT_WAIT, froze === "froze two thirds");
+        tallyConfusion("built", now.crouchedAtHit === true, froze === "froze two thirds");
+        if (LIST && (now.crouchedAtHit === true) !== (froze === "froze two thirds")) builtWrong.push(`built wrong, read ${now.crouchedAtHit ? "crouched" : "not"}, ${froze}: ${replayLabel(path.basename(file))} f${k} P${v} was st${before} pre st${input.state} y ${input.y.toFixed(4)} buttons ${input.buttons.toString(16)} before ${previousButtons.toString(16)} -> st${now.actionStateId} counter ${was.actionStateCounter}`);
+        // A census, 9 Dec 2026: a victim read crouched whose y fell on the hit frame, as a drop through a platform out of
+        // Squat runs before the collisions (2026-10 20261014T153037 f760, a Mario on Yoshi's Story's platform), by the freeze.
+        if (crouchedAtHit(input.state, input.y, input.buttons, previousButtons)) bump("read crouched, by whether the victim fell more than 0.3 on the hit frame", `${now.positionY < was.positionY - 0.3 ? "fell" : "stood"} | ${froze}`);
+        if (LIST && crouchedAtHit(input.state, input.y, input.buttons, previousButtons) && now.positionY < was.positionY - 0.3) lines.unshift(`fell, read crouched, ${froze}: ${replayLabel(path.basename(file))} f${k} P${v} st${before} pre st${input.state} y ${input.y.toFixed(4)} buttons ${input.buttons.toString(16)} dy ${(now.positionY - was.positionY).toFixed(3)} y0 ${was.positionY.toFixed(2)} -> st${now.actionStateId}`);
       }
       // The launch beside the freeze: ftCo_Damage_CalcKnockback cuts it by kb_squat_mul (0.666667 on
       // the disc) for the same two motion states the freeze is cut for, read at the same moment.
@@ -227,7 +236,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
     }
   }
 }
-for (const [which, label] of [["before", "the crouch read off the frame before (the rules today)"], ["model", "the crouch at the hit, read off the hit frame's state and inputs"]]) {
+for (const [which, label] of [["before", "the crouch read off the frame before (the rules today)"], ["model", "the crouch at the hit, read off the hit frame's state and inputs"], ["built", "the crouch as built, post.crouchedAtHit"]]) {
   console.log(`${label}:`);
   for (const [key, n] of [...confusion[which]].sort()) console.log(`  ${String(n).padStart(7)}  ${key}`);
 }
@@ -244,3 +253,4 @@ for (const [part, m] of rows) {
 console.log("\nnot crouching the frame before, the stick below -0.6875 -- by the pre-frame state (the state whose interrupt runs on the hit's frame): two thirds / in full");
 for (const [st, t] of [...byPreState].filter(([, t]) => t.twoThirds > 0).sort((a, b) => b[1].twoThirds - a[1].twoThirds)) console.log(`  st${String(st).padEnd(12)} ${String(t.twoThirds).padStart(5)} / ${String(t.full).padStart(5)}`);
 for (const line of lines.slice(0, 60)) console.log("  " + line);
+for (const line of builtWrong) console.log("  " + line);

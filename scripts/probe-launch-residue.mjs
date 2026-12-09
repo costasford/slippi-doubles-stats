@@ -85,7 +85,7 @@ import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { attackerByInstance, computedSpecialDamages, dairRearm, firefoxTravelStates, hitboxesMadeFor } from "../src/resolveAttacker.mjs";
 import { getMoveHitboxes, getSmashCharge } from "../src/framedata.mjs";
 import { moveIdOf } from "../src/staleMoves.mjs";
-import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL } from "../src/knockback.mjs";
+import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED } from "../src/knockback.mjs";
 import { charactersOnFrame } from "../src/replayFlags.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 // Every grab's slot-1 box, off the disc table by its Catch and CatchDash actions, for the grab-frame transfer below.
@@ -351,7 +351,12 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // recorded (0.44736, 0.98329) -- 1.308 cos 290 and 0.8 x 1.308 |sin 290|, the jab reset's bounce, to the digit.
       const wsj = was.selfInducedSpeeds ?? {};
       const landingFall = (wsj.y ?? 0) + (wsj.attackY ?? 0);
-      const landedIntoDown = process.env.SDS_NO_PROBE_LANDING_JAB !== "1" && [185, 193].includes(now.actionStateId) && (was.hitlagRemaining ?? 0) < 2 && landingFall < 0 && now.positionY - was.positionY > landingFall + 0.05;
+      // Since 9 Dec 2026 read by the state alone (landing-jab-state; SDS_NO_PROBE_LANDING_JAB_STATE=1 asks the fall again):
+      // DownDamage is entered only from a down state, so a victim not down on the frame before and in DownDamage now went
+      // into DownBound on this frame -- a fall stopped, or a launch from the ground that never left it: 2026-11
+      // 20261105T163326 f2997, a Jigglypuff launched from the floor at f2992, frozen through f2996 at y 0, missing her
+      // tech on f2997 as a Fox's down aerial landed, recorded as its jab reset to the digit.
+      const landedIntoDown = process.env.SDS_NO_PROBE_LANDING_JAB !== "1" && [185, 193].includes(now.actionStateId) && (process.env.SDS_NO_PROBE_LANDING_JAB_STATE !== "1" ? !DOWN_STATES.includes(was.actionStateId) : (was.hitlagRemaining ?? 0) < 2 && landingFall < 0 && now.positionY - was.positionY > landingFall + 0.05);
       const jabReset = (DOWN_STATES.includes(was.actionStateId) || landedIntoDown) && damage < X428_JAB_RESET_UNDER;
       // A launch upward into a floor steeper than it: since 8 Dec 2026 (uphill-slide; SDS_NO_PROBE_UPHILL_SLIDE=1 leaves it
       // out). Seven rows of the 116 at ef10ef9 recorded speed / predicted = 0.71934, cos 44, each a 361 box below tumble
@@ -376,6 +381,11 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
           if (jabReset && intoFloor(box.angle) && s < -Math.sin(rad(X1E8_BOUNCE_MARGIN))) variants.push({ label: `${label} jab reset`, speed: Math.hypot(speed * c, X1EC_BOUNCE * speed * s), angle: box.angle });
         };
         shaped("plain", S);
+        // A cape's hit turns its victim around at a fixed speed along the box's angle, not the formula's (CAPE_ELEMENT in
+        // src/knockback.mjs, ftCo_800C3598), as the resolver's launch rules read it, since 9 Dec 2026 (probe-cape;
+        // SDS_NO_PROBE_CAPE=1): 2026-10 20261020T171626 f662 and 2026-12 20261204T231343 f1908, a Dr. Mario's and a
+        // Mario's 346, each recorded at 2.0 and 110 degrees, the victim's state unchanged.
+        if (process.env.SDS_NO_PROBE_CAPE !== "1" && box.element === CAPE_ELEMENT) variants.push({ label: "cape", speed: CAPE_AIR_SPEED, angle: box.angle }, { label: "cape", speed: CAPE_GROUND_SPEED * Math.abs(c), angle: box.angle });
         if (armoured != null) shaped("armoured", armoured);
         if (victimCharging) shaped("victim charging", S * KB_SMASHCHARGE_MUL);
         if (charged) shaped("attacker charged", charged);
@@ -492,6 +502,22 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const surface = process.env.SDS_NO_PROBE_SURFACE_FRICTION !== "1" && onGround && before && (before.hitlagRemaining ?? 0) < 2 && laid(O2) && met > 0.001 && met < 3 * friction && Math.abs(met - friction) > 0.002 ? recover(decayed(met)) : null;
       const within = (r, v) => r && r.can && v.speed >= r.lo * 0.998 - 0.002 && v.speed <= r.hi * 1.002 + 0.002;
       const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v) || within(touched, v) || within(surface, v);
+      // A hit inside a cape's turn makes no reaction, since 9 Dec 2026 (cape-turn; SDS_NO_PROBE_CAPE_TURN=1): the cape's
+      // reversal (ftCo_800C3598, ftCo_0C35.c at doldecomp cf1955f) sets x2220_b4 for ftCommonData x648 frames, 8 off the
+      // disc, counted down every frame by ftCo_800C37A0, which flips the victim's facing at 0; ftCo_8008EC90 sends a hit
+      // on a victim with x2220_b4 set down inlineB2, its damage and freeze landing and its launch standing. Read off the
+      // posts: a hit on the victim at a frame c of the 7 before, her facing flipping on c + 8, her state unchanged from c
+      // through the hit, and her recorded launch the one posted the frame before. 20250412T210830 f5222 and 2026-11
+      // 20261124T100857 f10222, a Dr. Mario's cape and his Super Sheet, each followed within the turn by a Jigglypuff's
+      // forward aerial.
+      const capeTurn = process.env.SDS_NO_PROBE_CAPE_TURN !== "1" && Math.abs(R[0] - O[0]) < 1e-4 && Math.abs(R[1] - O[1]) < 1e-4 && [...Array(7).keys()].some((i) => {
+        const c = k - 1 - i;
+        const at = F[c]?.players?.[v]?.post, pre = F[c - 1]?.players?.[v]?.post;
+        const turned = F[c + 8]?.players?.[v]?.post, unturned = F[c + 7]?.players?.[v]?.post;
+        if (!at || !pre || !turned || !unturned || !(at.percent - pre.percent > 0.001)) return false;
+        for (let u = c; u <= k; u++) if (F[u]?.players?.[v]?.post?.actionStateId !== pre.actionStateId) return false;
+        return turned.facingDirection === -unturned.facingDirection && unturned.facingDirection === pre.facingDirection;
+      });
       // A census, 9 Dec 2026, asked of no class: a victim whose fall the posts show stopped on the hit frame, its old
       // launch still rising or falling, the combine read by which old launch fits: the vector decayed in the air, or its x
       // with y zeroed by the landing.
@@ -565,10 +591,14 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
           ? `combine${combined.label === "plain" ? "" : " + " + combined.label.replace("plain ", "")}`
           : other
             ? `${fits(other) ? "" : "combine + "}${other.label.replace(/^plain uphill/, "uphill")}`
-            : predictions.some(({ S }) => LOOSE(S, measured) || LOOSE(S - LAUNCH_DECAY, measured))
-              ? "loose only"
-              : "none";
+            : capeTurn
+              ? "no reaction in a cape's turn"
+              : predictions.some(({ S }) => LOOSE(S, measured) || LOOSE(S - LAUNCH_DECAY, measured))
+                ? "loose only"
+                : "none";
       bump(`class | ${cls}`);
+      // A census of the crouch misreadings (9 Dec 2026): which way the reading went, the victim's state the frame before and now.
+      if (cls.startsWith("crouch misread")) bump(`crouch misread, by reading and states | read ${crouched ? "crouched" : "not"} | was st${was.actionStateId} -> st${now.actionStateId} | freeze ${(() => { const full = Math.trunc(Math.trunc(damage) / 3 + 3); const two = Math.trunc(full * 2 / 3); return now.hitlagRemaining === full ? "full" : now.hitlagRemaining === two ? "two thirds" : "neither"; })()}`);
       const by = direct ?? combined ?? other;
       if (by && (cls === "slide" || cls === "uphill slide" || cls === "bounce" || cls === "jab reset")) bump(`${cls} by the hitbox's angle | ${by.angle}`);
       if (cls === "none" || cls === "loose only") bump(`not reproduced, by attacker | ${attackerName}`);

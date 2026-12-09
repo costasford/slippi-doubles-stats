@@ -136,6 +136,20 @@ const FIELDS = [
   ["the cape", 0x64c, "f", "the launch speed of a cape hit on an airborne victim -- ftCo_800C3598's x64C"],
   ["the cape", 0x650, "f", "... on a grounded one, laid along the floor -- x650"],
   ["the cape", 0x648, "i", "the frames a caped victim turns, x2220_b4 set, a hit on them meanwhile making no reaction -- ftCo_0C35.c's x648, ftCo_8008EC90"],
+  // A drop through a platform out of Squat (ftCo_Pass.c, ftCo_Squat.c at doldecomp cf1955f): ftCo_80099F9C arms it, the
+  // countdown run by Squat's own interrupt, Pass entered at 0 with its own fall.
+  // The C-stick's attack checks fire on the frame the stick crosses their threshold, cstick[1] short of it and cstick[0]
+  // at or past it (ft/ft_0DF1.c at doldecomp cf1955f).
+  ["the C-stick", 0x3c, "f", "dash_smash_stick_threshold: |x| crossing it, a side smash off the C-stick -- ftCo_800DF1C8"],
+  ["the C-stick", 0xcc, "f", "y rising past it -- ftCo_800DF2D8"],
+  ["the C-stick", 0xd4, "f", "y falling past it -- ftCo_800DF3A8"],
+  ["the C-stick", 0xdc, "f", "|x| crossing it, or ... -- ftCo_800DF478"],
+  ["the C-stick", 0xe0, "f", "... |y| crossing it -- ftCo_800DF478"],
+  ["the platform drop", 0x0c, "f", "vertical_stick_smash_deadzone: the stick's y timer (active_timer.lstick.y) is 0 on the frame it crosses this, either way, from inside, counts up while it stays out, 254 inside -- fighter.c"],
+  ["the platform drop", 0x464, "f", "the stick's y at or below whose negative a fighter on a platform drops -- ftCo_80099F1C's x464"],
+  ["the platform drop", 0x468, "f", "... within this many frames of the stick's push -- x468, against active_timer.lstick.y"],
+  ["the platform drop", 0x46c, "f", "Pass's self_vel.y as it is entered -- ftCo_8009A228's x46C"],
+  ["the platform drop", 0x470, "f", "the frames Squat waits between arming the drop and entering Pass -- ftCo_80099F9C's x470"],
 ];
 let group = null;
 for (const [g, offset, kind, what] of FIELDS) {

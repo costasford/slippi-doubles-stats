@@ -30995,8 +30995,9 @@ c98b967, 22 were each the probe's own misreading of something already understood
     "the cape") -- counted down every frame by ftCo_800C37A0, which flips the victim's facing at 0 and clears the bit;
     ftCo_8008EC90 (ftCo_Damage.c) sends a hit on a victim with x2220_b4 set down inlineB2, no reaction: its damage and
     freeze land, its launch and state stand. The Fox's facing flipped at f5223, eight frames after the cape at f5215,
-    hitlag and all, so the forward aerial at f5222 landed on his turn's last frame. Understood; read by neither the probe
-    nor the resolver, a hit inside a cape's turn met once.*
+    hitlag and all, so the forward aerial at f5222 landed on his turn's last frame. Understood; ~~read by neither the probe
+    nor the resolver, a hit inside a cape's turn met once~~ read by the probe since (cape-turn, below), met twice; the
+    resolver reads a launch left standing as none written (`launchWritten`), so needs nothing.*
   - 20260708T190355 f296, a Fox's forward aerial on a Captain Falcon thrown up (released at 265), whose own body had
     landed its 6 on another fighter at 291, freezing him 5: his recorded y (2.5767) below his old launch's decayed
     2.70255, which no combine keeps, and no Fox forward aerial figure gives.
@@ -31037,6 +31038,47 @@ keeping it, and the air figure landed; the ground script's 30 was all either rea
 - **The resolver** (punch-carry; `SDS_NO_PUNCH_CARRY=1`): the four states in `ENTRY_CARRIED_HITBOX_STATES`
   (`src/framedata.mjs`), so that `windowRunOf` reads a window begun on the change frame as the state before's, as it reads
   the Cyclone's. Measured by arm `punch-carry` against `four-reads` (`.cache/arms/punch-carry/`): one answer moved, right to right, f1036 itself, from the contested signature to the two-hit launch rule, which now reads the carried 27; every other answer on every set and every stale-probe line the same, and November's 43,364 and December's 9,835 hits the same.
+
+### The other sets' residue read: a cape, a jab reset from the floor, a platform drop
+
+(9 Dec 2026.) The launch probe's residue on the October, November and December sets, 6, 7 and 2 rows at 5960685
+(`.cache/debug/carried-run/out29-2026-1*.txt`), read row by row.
+- **A cape's launch, 2 rows** (probe-cape; `SDS_NO_PROBE_CAPE=1`): the probe offered a cape box the formula's speed. A
+  cape hit turns its victim at a fixed speed along the box's angle (`CAPE_ELEMENT`, `CAPE_AIR_SPEED`,
+  `CAPE_GROUND_SPEED` in `src/knockback.mjs`), as the resolver's launch rules have read it (`SDS_NO_CAPE_LAUNCH=1`):
+  2026-10 20261020T171626 f662 and 2026-12 20261204T231343 f1908, a Dr. Mario's and a Mario's 346, each recorded at 2.0
+  and 110 degrees.
+- **A jab reset read by the state, 1 row** (landing-jab-state; the probe's `SDS_NO_PROBE_LANDING_JAB_STATE=1`, the
+  resolver's `SDS_NO_LANDING_JAB_STATE=1`). landing-jab ("Five more", above) asked for a fall stopped on the hit frame;
+  but DownDamage (185, 193) is entered only from a down state (ftCo_DownDamage.c at doldecomp cf1955f, inferred from
+  its callers), so a victim not in a down state on the frame before went into DownBound on the hit frame whatever her y
+  did. 2026-11 20261105T163326 f2997: a Jigglypuff launched along the floor at f2992, frozen at y 0 through f2996,
+  entering DownBound on f2997 as a Fox's down aerial landed, recorded as its jab reset to the digit -- no fall to stop.
+  Built in the resolver too (`landedIntoDown` in `launchModelFits`); arm `jab-state` against `punch-carry` (`.cache/arms/jab-state/`): every answer and every stale-probe line the same on every set, 7 of 7 compared, and November's 43,364 and December's 9,835 hits the same -- a reading that follows the game, moving no figure.
+- **No reaction inside a cape's turn, 1 row** (cape-turn; `SDS_NO_PROBE_CAPE_TURN=1`): the reading of 20250412T210830
+  f5222 ("The 7 left", above) put in the probe -- a hit on the victim at a frame c of the 7 before, her facing flipping
+  on c + 8, her state unchanged from c through the hit, her recorded launch the frame before's -- classed "no reaction
+  in a cape's turn". f5222 and 2026-11 20261124T100857 f10222, a Dr. Mario's Super Sheet on a Peach followed within the
+  turn by a Jigglypuff's back aerial. The resolver needs nothing: a launch left standing reads as none written
+  (`launchWritten` in `src/resolveAttacker.mjs`).
+- **A platform drop out of Squat, the crouch the hit resolves in** (platform-drop; `SDS_NO_PLATFORM_DROP=1`;
+  `droppedThroughPlatform` in `src/knockback.mjs`, beside `crouchedAtHit`, whose header listed it unmodelled).
+  2026-10 20261014T153037 f760: a Mario in Squat on Yoshi's Story's platform, stick at -0.99, taking a Young Link's up
+  aerial (15) and launched in full, 1.6354 at 80 degrees to the digit, frozen in full -- and his y fell 0.595 on the hit
+  frame. Squat's interrupt arms the drop (`ftCo_80099F9C`: the stick at or below -x464 within x468 frames of its push,
+  on a platform), counts x470 frames and enters Pass (`ftCo_8009A228`, self_vel.y x46C), before the frame's
+  collisions (ftCo_Squat.c, ftCo_Pass.c; the push timer, active_timer.lstick.y, fighter.c's, zeroed where the stick
+  crosses vertical_stick_smash_deadzone; doldecomp cf1955f). Off the disc (`scripts/read-ftcommondata.mjs`, "the
+  platform drop"): 0.25, 0.66, 6, -0.5 and 2. Counted by `scripts/probe-crouch-at-hit.mjs` over walks 1700-3000: of
+  2,421 one-hit victims `crouchedAtHit` read crouched, 33 fell more than 0.3 on the hit frame, 32 in Squat and frozen in
+  full, every one armed by that clock exactly two frames before the hit (`.cache/debug/squat-pass/arm-check.mjs`), and
+  one in SquatWait on a floor that itself sank 0.37, frozen two thirds, armed by none. The replay shows no platform, so
+  the fall stands in for it: at least Pass's 0.5 on the hit frame. In the launch probe it takes "crouch misread" from 224
+  to 190 on the main range, 59 to 44, 55 to 47 and 13 to 10 on the other three, all into plain, and f760 (`res32`).
+  Measured by arm `drop` against `jab-state` (`.cache/arms/drop/`): one answer moved, right to right, 20230312T011048 f3531 in both the sidecar scoring and `lastHitBy`'s, from the thrown rule to the thrown-body rule -- why a crouch moved it not read; every other answer and every stale-probe line the same, November's and December's hits the same.
+- The residue left (`res32*`): main 5 -- f296, f4356, f11780 and f1436 not understood, f4466 understood and not read
+  ("The 7 left", above) -- and October 4, November 5, December 1, not yet read. And "crouch misread" holds 190 rows on the main range, which no reading has
+  taken yet.
 
 ### The repository checked before publication — built
 
