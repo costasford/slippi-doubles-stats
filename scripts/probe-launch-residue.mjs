@@ -82,7 +82,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
-import { attackerByInstance, computedSpecialDamages } from "../src/resolveAttacker.mjs";
+import { attackerByInstance, computedSpecialDamages, firefoxTravelStates, hitboxesMadeFor } from "../src/resolveAttacker.mjs";
 import { getMoveHitboxes, getSmashCharge } from "../src/framedata.mjs";
 import { moveIdOf } from "../src/staleMoves.mjs";
 import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL } from "../src/knockback.mjs";
@@ -125,6 +125,8 @@ const fresh = (n, w) => !!n && n.hitlagRemaining > 0 && !(w?.hitlagRemaining != 
 const heldOrThrown = (s) => (s >= 0xdf && s <= 0xe8) || (s >= 0xef && s <= 0xf2) || (s >= 266 && s <= 304);
 const throwing = (s) => s >= 0xdb && s <= 0xde;
 const rad = (deg) => (deg * Math.PI) / 180;
+// The steepest floor a launch has been seen laid along: Pokemon Stadium's 49.54 degrees (the alongFloor note below).
+const STEEPEST_FLOOR_SEEN = 49.54;
 const intoFloor = (angle) => angle != null && angle > 180 && angle < 360;
 
 // The charge a fighter held their smash for, read as smashChargeMultiplier reads it.
@@ -197,7 +199,15 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (items.some((it) => it.owner === truth && Math.hypot(it.positionX - now.positionX, it.positionY - now.positionY) <= 40)) continue;
       const attackerName = nameOn(hurt ? F[k - 1] : F[k], truth);
       const victimName = nameOn(F[k], v);
-      const boxes = attackerName ? (getMoveHitboxes(attackerName, state) ?? []) : [];
+      // A run carried across states (Luigi's Cyclone, 357 and 358; a Rollout; the Squall Hammer) read as the resolver's
+      // launch rules read it, every window its maker's (hitboxesMadeFor), since 8 Dec 2026: 2c's lead on the Cyclone's
+      // rows. SDS_NO_PROBE_CARRIED_RUN=1 reads the state's own table again.
+      const ownBoxes = attackerName ? ((process.env.SDS_NO_PROBE_CARRIED_RUN === "1" ? getMoveHitboxes(attackerName, state) : hitboxesMadeFor(F, hurt ? k - 1 : k, truth, attackerName, state)) ?? []) : [];
+      // A Fox or Falco hurt on the frame his charge became its travel (2d, "A Firefox's travel, landing as its fighter is
+      // hit"): the travel's hitboxes, as the resolver's firefoxTravelAfter reads them, since 8 Dec 2026, every one of the
+      // 27 rows of 354 such a hit. SDS_NO_PROBE_FIREFOX_TRAVEL=1 reads the charge's again.
+      const travel = hurt && attackerName && process.env.SDS_NO_PROBE_FIREFOX_TRAVEL !== "1" ? firefoxTravelStates(attackerName, aw) : null;
+      const boxes = travel ? travel.flatMap((s) => getMoveHitboxes(attackerName, s) ?? []) : ownBoxes;
       const weight = weightOf(victimName);
       if (!boxes.length || weight == null) continue;
       const sp = now.selfInducedSpeeds ?? {};
@@ -252,7 +262,14 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // Every way the game could have turned each hitbox's launch into what was recorded, in the
       // order a hit is classed by. Each is a speed, and the slide's is checked against a vector
       // lying along a floor.
-      const alongFloor = Math.abs(R[1]) <= 0.6 * Math.abs(R[0]);
+      // The floor's steepest slope: 31 degrees (|y| <= 0.6|x|) until 8 Dec 2026, when a census of every grounded,
+      // freshly frozen victim launched off level (isAirborne false on the hit frame and the one before, read raw by
+      // slippi-js) over the native-record games on stages 3, 28, 31 and 32 found such launches on Pokemon Stadium alone,
+      // recurring at 33.02 (16), 45.00 (11), 46.36 (11), 30.31 (10) and 49.54 (9) degrees among others -- its
+      // transformed floors, inferred from launches, not read off the stage (.cache/debug/floor-slope/census-raw.mjs,
+      // census-raw-ps.txt). 18 of the 180 rows left at 2dc9241 plus the three families were such slides past 31 degrees
+      // (steep-rows.mjs). SDS_NO_PROBE_STEEP_FLOOR=1 restores the 0.6.
+      const alongFloor = Math.abs(R[1]) <= (process.env.SDS_NO_PROBE_STEEP_FLOOR === "1" ? 0.6 : Math.tan(rad(STEEPEST_FLOOR_SEEN + 0.5))) * Math.abs(R[0]);
       const jabReset = DOWN_STATES.includes(was.actionStateId) && damage < X428_JAB_RESET_UNDER;
       const variants = [];
       for (const { box, S, charged, computed, adjusted } of predictions) {

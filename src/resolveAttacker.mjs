@@ -10214,13 +10214,18 @@ function carried(state) {
 // another rule, the same player each (7 in the main collection, 2 in the second set and 24 over the older replays);
 // nothing turned wrong or open.
 const FIREFOX_CHARGE_TRAVEL = { 353: [355, 356], 354: [356] };
-function firefoxTravelAfter(characterName, post) {
+// The travel states a charge on its last frame becomes, or null: the test firefoxTravelAfter asks, exported for
+// scripts/probe-launch-residue.mjs (8 Dec 2026), which reads the travel's hitboxes for a Fox or Falco hurt as it lands.
+export function firefoxTravelStates(characterName, post) {
   if (process.env.SDS_NO_FIREFOX_TRAVEL === "1" || (characterName !== "Fox" && characterName !== "Falco")) return null;
   const travel = FIREFOX_CHARGE_TRAVEL[post.actionStateId];
   const charge = travel ? getMoveDamageWindows(characterName, post.actionStateId) : null;
   const length = charge?.totalFrames ?? (travel && process.env.SDS_NO_FIREFOX_CHARGE_END !== "1" ? getMoveAnimationLength(characterName, post.actionStateId) : null);
   if (length == null || post.actionStateCounter < length) return null;
-  return travel.flatMap((state) => hitboxDamagesOn(characterName, state, 0));
+  return travel;
+}
+function firefoxTravelAfter(characterName, post) {
+  return firefoxTravelStates(characterName, post)?.flatMap((state) => hitboxDamagesOn(characterName, state, 0)) ?? null;
 }
 
 // A Link's or Young Link's down aerial after it lands. ftlinkattackair.c at 79b13a3 (Matching), which both run
@@ -13149,7 +13154,8 @@ function windowRunOf(frames, frameNumber, idx, characterName, state, group = "pl
 }
 // The hitboxes a fighter in `state` has as the launch rules read them, every window its maker's (windowRunOf): each
 // state of the run gives the hitboxes whose windows it made, with those windows; `state`'s own hitboxes otherwise.
-function hitboxesMadeFor(frames, frameNumber, idx, characterName, state, group = "players") {
+// Exported for scripts/probe-launch-residue.mjs (8 Dec 2026), which asks a launch of the run's hitboxes.
+export function hitboxesMadeFor(frames, frameNumber, idx, characterName, state, group = "players") {
   const run = windowRunOf(frames, frameNumber, idx, characterName, state, group);
   if (!run) return getMoveHitboxes(characterName, state);
   const out = [];

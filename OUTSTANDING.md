@@ -4255,9 +4255,15 @@ still not traced.*
 **What is left** (291, by the move the record's attacker was in): Luigi's Cyclone (`SpecialLw`, 357), 34, a few percent
 over every hitbox of its own — not read; *(A lead since, not checked, the merge session's review of 14181f2: 7a,
 "Luigi's Cyclone carried, read per window — built" -- a 357 run entered from 358 at counter 6 or later carries 358's 9s;
-`scripts/probe-launch-residue.mjs` reads the state's own hitboxes.)* Fox's Firefox (354), 27, the
-frame-data gap "The errors the two rules make" records; Pikachu's Thunder Jolt, 18, a projectile the
-probe takes for its owner's body. Across the moves, 26 are ×1.2 exactly — victims charging a smash
+`scripts/probe-launch-residue.mjs` reads the state's own hitboxes.)* *(Checked 8 Dec 2026: the probe reading the
+carried run as the resolver's launch rules do, `hitboxesMadeFor`, every one of the 34 is reproduced, and a Rollout's
+in 350 with them -- the probe's gap, not the game's; 7a, "The launch probe's three families, read".)* Fox's Firefox
+(354), 27, the frame-data gap "The errors the two rules make" records *(every one 2d's travel landing as its Fox is
+hurt, which the probe read off the charge; read as `firefoxTravelAfter` reads it since 8 Dec 2026, 27 of 27
+reproduced; the same section)*; Pikachu's ~~Thunder Jolt, 18, a projectile the
+probe takes for its owner's body~~ *(wrong: no item of his lay near any of them; 357 is his Quick Attack's zip in the
+air, and its first run carries the start's 3 where the disc's 2 was read -- 18 of 18 reproduced since, 8 Dec 2026;
+the same section)*. Across the moves, 26 are ×1.2 exactly — victims charging a smash
 the probe's test (the animation counter still for two frames) missed *(read and built 8 Dec 2026, 7a, "A victim's smash charge read as the game reads it — built": 31 of the 291
 in all, the 291 now 260)* — and 18 the slide's speed
 exactly along floors steeper than the 31° the probe allows, several at 45°, which Pokémon Stadium's
@@ -30704,6 +30710,54 @@ harness) -- the victim's down smash read as charging, the launch now fitting the
 the off-gate pass 0 changed, both stale-probe outputs the same line for line. The November and December held-out sets (`.cache/arms/victim-charge2-nov`, `-dec`, against `body-on-body-nov` and
 `held-2026-12-bob`): 0 of 43,364 and 0 of 9,835 answers changed, ALL 41,131 and 9,323 right with none wrong. The
 reading changes what the launch rules may offer, not what they answer: the one hit it moved was already right.
+
+### The launch probe's three families, read — and Pikachu's Quick Attack zip carried, built
+
+(8 Dec 2026, after the victim's smash charge, the probe's residue 260.) 2c's "What is left" named three families by the
+move the record's attacker was in. Each was read on the replays and the decomp; two were the probe's own gaps.
+- *Luigi's Cyclone, 34.* 2c's lead, never checked: the probe read 357's own hitboxes, where a run entered from 358
+  carries 358's (7a, "Luigi's Cyclone carried, read per window — built"). The probe asks `hitboxesMadeFor` now,
+  exported for it (`SDS_NO_PROBE_CARRIED_RUN=1` reads the state's own table again): every one of the 34 reproduced,
+  and a Jigglypuff's Rollout in 350 entered from 358 beside them; none new (`.cache/debug/carried-run/res.json`).
+- *Fox's Firefox charge, 27.* Every one a 14 (one 12.74, 14 × 0.91) landed as the Fox was himself hit into a damage
+  state, the frame before his charge's last, 354 at 42 (`.cache/debug/carried-run/ff.mjs`, the first eight read):
+  2d's "A Firefox's travel, landing as its fighter is hit", which the probe read off the charge's 2, as the rules did
+  before `firefoxTravelAfter`. The probe reads the travel's hitboxes there now, through `firefoxTravelStates`, the
+  same test split out of `firefoxTravelAfter` and exported, the resolver's answers unchanged by the split
+  (`SDS_NO_PROBE_FIREFOX_TRAVEL=1`): 27 of 27 reproduced, none new (`res2.json`).
+- *Pikachu's 357, 18* -- not Thunder Jolt, as 2c had it: no item of his lay near any (`pika.mjs`). 357 is
+  `ftPk_MS_SpecialAirHiStart1`, his Quick Attack's zip in the air (`ft/kinds/ftPikachu/forward.h` at doldecomp
+  cf1955f, 341 + 16), every hit on its counter 14, all 3s, where the disc gives the zip a 2 and its start, 356, a 3,
+  both made on frame 13 (PlPk.dat, `src/data/framedata-disc.json`). `src/framedata.mjs`' MEASURED_STATES had recorded
+  it ("which the replays put at 3") and read it as a range of 2 to 3. Read off `ftpikachuspecialhi.c` (cf1955f): the
+  start, 353 on the ground and 356 in the air, runs its 13 frames and, as its animation ends, enters the zip at frame
+  13 with flags 10 -- Ft_MF_KeepGfx and Ft_MF_SkipHit (`ft/forward.h`) -- so the start's 3 stays out; the zip ends into
+  SpecialHiEnd (355, 358) with KeepGfx alone, which clears it, and a second zip from there (`mv.pk.specialhi.x8`) enters
+  the zip at 12 first, with KeepGfx alone, and runs the animation a frame, which makes the zip's own 2 on 13, before
+  entering it again at 13 with flags 10. Measured over every Pikachu game of the main collection, the victim's
+  `lastHitBy` the Pikachu, frozen afresh (`.cache/debug/pika-qa/census2.mjs`, `census2.txt`): of 134 hits in a zip, one
+  entered from the start dealt 3 on 53 and a staled 3 on 5 (2.73, 2.46), never a 2; one entered from the end dealt 2 on
+  60 and a staled 2 on 15; the last a 7 that was no zip's. Pichu runs the same code, and her zip makes no hitbox.
+
+**Built.** The zip's entry from the start carries the start's hitbox: `ENTRY_CARRIED_HITBOX_STATES`' Pikachu, 354 from
+353 and 357 from 356 (`src/framedata.mjs`), read by the resolver's `windowRunOf` as every carry is -- the start's window
+made on its own frame 13, the zip's own window at 13 never begun in the zip; a zip entered from the end keeps its own.
+quick-attack-carry, `SDS_NO_QUICK_ATTACK_CARRY=1` leaving Pikachu out. The probe: 18 of 18 reproduced, none new
+(`res3.json`). Its residue 260 → 225 → 198 → 180, none 120 and loose 60 (`out3.txt`). Every set against `victim-charge2` (arm `qa-carry`, `.cache/arms/qa-carry`, `node scripts/every-set.mjs` on 2dc9241 with this change uncommitted; `.cache/every-set-qa-carry.log`): every answer the same -- main 208,513, the second set 53,157, the sidecars 668,310, the older replays 652,708 and off their gate 19,639 -- and every stale-probe line; the November and December sets the same too, 43,364 and 9,835 hits, 0 changed (`.cache/arms/qa-carry-nov`, `-dec`). No hit the harnesses score turned on the zip's 3: the change is the launch rules' reading made true, answering nothing new.
+
+**The probe's floor, read since.** The probe took a slide as laid along a floor only where its launch lay within 31
+degrees of level (|y| ≤ 0.6|x|). 18 of the 180 rows were Fox's and Falco's down smash (69, angle 290) and a Mario's 66
+(280) slid at their speed × |cos θ| to 1%, at 33.02 to 49.54 degrees (`.cache/debug/floor-slope/steep-rows.mjs`). The
+floors were read off launches, not off any stage's geometry: every launch of a victim grounded on the hit frame and the
+one before (the post-frame's `isAirborne`, which the frame cache does not keep, read raw by slippi-js), frozen afresh
+with damage and launched off level, over the native-record games (walks 1743-2939) on stages 3, 28, 31 and 32
+(`census-raw.mjs`, `census-raw-ps.txt`). Only Pokemon Stadium (3, 243 games) had any, 86 launches, at 33.02 (16), 45.00 (11),
+46.36 (11), 30.31 (10), 49.54 (9), 6.04 (4), 0.40 (4), 34.99 (3) and single ones -- its transformed floors; Dream Land,
+Battlefield and Final Destination launch a grounded victim level. The probe's bound is now the steepest seen, 49.54, half a
+degree over (`STEEPEST_FLOOR_SEEN`; `SDS_NO_PROBE_STEEP_FLOOR=1` restores the 0.6): the 18 gone, none new, its residue
+162, none 102 and loose 60 (`res4.json`, `out4.txt`). The resolver's `STEEPEST_FLOOR_DEGREES` is 45, read off the second
+set's floors (2e, "A two-hit launch points the credited hitbox's way"), short of 46.36 and 49.54. A laid launch on those
+floors is ruled out by the two-hit angle and the needle angle; whether any scored hit turns on that is not measured.
 
 ### The repository checked before publication — built
 

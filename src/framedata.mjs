@@ -1735,7 +1735,9 @@ function landingHitbox(characterName, actionStateId) {
 //
 //   Pikachu 357  32 hits, all on counter 14, for 3 thirteen times, 2 twelve,
 //                a staled 1.82 four times. The disc's window opens on 13 and
-//                its damage reads 2, which the replays put at 3.
+//                its damage reads 2, which the replays put at 3. *(Read since, 8 Dec 2026:
+//                the first zip carries the start's 3, the second makes its own 2 --
+//                ENTRY_CARRIED_HITBOX_STATES' Pikachu, below.)*
 //   Bowser 362    4 hits, all on counter 32, all for 21, which is the disc's
 //                figure exactly. This one settles a contradiction the audit
 //                turned up: the disc opens the window on 32 while the vendored
@@ -1864,11 +1866,24 @@ const sheikChainCarry = () => process.env.SDS_NO_SHEIK_CHAIN !== "1";
 // state entered from the other; where the run changed before counter 6, the own state's figure, 24 of 24; at 6 or
 // later, the carried one, 114 of 114; and one, main walk 4782 f2720, whose run went 358, 357 before 6, 358 at 11,
 // dealing 357's 8. SDS_NO_CYCLONE_CARRY=1 leaves Luigi out.*
+// *And Pikachu's Quick Attack since (8 Dec 2026): the zip's first run carries the start's hitbox and its second makes
+// its own. Read off the decomp (ft/kinds/ftPikachu/ftpikachuspecialhi.c at doldecomp cf1955f): the start, 353 on the
+// ground and 356 in the air, runs its 13 frames and, as its animation ends, enters the zip, 354 and 357, at frame 13
+// with flags 10, Ft_MF_KeepGfx and Ft_MF_SkipHit (ft/forward.h), keeping the start's 3, made on its own frame 13 (PlPk.dat
+// off the disc, scripts/build-framedata-disc.mjs: 353 and 356 a 3 at 13, 354 and 357 a 2 at 13). The zip ends into
+// SpecialHiEnd, 355 and 358, with KeepGfx alone, which clears the hitboxes; a second zip from there (mv.pk.specialhi.x8)
+// first enters the zip at frame 12 with KeepGfx alone and runs the animation a frame, which makes the zip's own 2 on
+// 13, then enters it again at 13 with flags 10. Measured over every Pikachu game of the main collection, the victim's
+// lastHitBy the Pikachu, frozen afresh (.cache/debug/pika-qa/census2.mjs, census2.txt): of 134 hits in a zip, a zip
+// entered from the start dealt 3 on 53 and a staled 3 on 5, never a 2; one entered from the end dealt 2 on 60 and a
+// staled 2 on 15; the last a 7 that was no zip's. Pichu's zip makes no hitbox (PlPc.dat). The measured range below,
+// 2 to 3, was this. SDS_NO_QUICK_ATTACK_CARRY=1 leaves Pikachu out.*
 const ENTRY_CARRIED_HITBOX_STATES = {
   Jigglypuff: { 350: [358], 358: [350] },
   Luigi: { 357: [358], 358: [357] },
   "Ice Climbers": { 343: [345], 345: [343], 344: [346], 346: [344] },
   Nana: { 359: [360], 360: [359] },
+  Pikachu: { 354: [353], 357: [356] },
 };
 // hammer-carry (24 Nov 2026; SDS_NO_HAMMER_CARRY=1): the Squall Hammer's changes between the ground and the air --
 // Popo's 343 and 345 (alone), 344 and 346 (with Nana), and Nana's 359 and 360 -- pass ftPp_MF_SpecialS_Coll, the flag word
@@ -1879,7 +1894,7 @@ const ENTRY_CARRIED_HITBOX_STATES = {
 // that no window fitted (.cache/debug/climber-build/hammer/census-B2.txt). A carried state also stands noRoomFor aside
 // (src/staleMoves.mjs, hasEntryCarriedHitboxes), so the second-hit no-room test no longer reads a Popo in the Hammer. OUTSTANDING.md 7a, "Belay's open hitbox and the Squall Hammer's carry — built".
 export const hammerCarry = (characterName) => (characterName === "Ice Climbers" || characterName === "Nana") && process.env.SDS_NO_HAMMER_CARRY !== "1";
-const entryCarried = (characterName) => (characterName === "Luigi" && process.env.SDS_NO_CYCLONE_CARRY === "1" ? null : (characterName === "Ice Climbers" || characterName === "Nana") && !hammerCarry(characterName) ? null : ENTRY_CARRIED_HITBOX_STATES[characterName]);
+const entryCarried = (characterName) => (characterName === "Luigi" && process.env.SDS_NO_CYCLONE_CARRY === "1" ? null : characterName === "Pikachu" && process.env.SDS_NO_QUICK_ATTACK_CARRY === "1" ? null : (characterName === "Ice Climbers" || characterName === "Nana") && !hammerCarry(characterName) ? null : ENTRY_CARRIED_HITBOX_STATES[characterName]);
 /**
  * Whether an action state entered straight from `fromState` keeps that state's hitboxes and makes none of its own
  * (ENTRY_CARRIED_HITBOX_STATES): then getMoveHitboxes(fromState) is what is out, carried back through each such entry.
