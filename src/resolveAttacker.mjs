@@ -13493,9 +13493,17 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   const measured = Math.hypot(recorded[0], recorded[1]);
   const old = [victimWas.selfInducedSpeeds?.attackX ?? 0, victimWas.selfInducedSpeeds?.attackY ?? 0];
   // The old launch lost one frame before the hit combined with it: 0.051 in the air, the
-  // victim's traction where it lay along the floor.
-  const ranges = [combinedLaunchRange(recorded, old, LAUNCH_DECAY)];
-  if (ctx.friction != null && Math.abs(old[1]) <= 0.6 * Math.abs(old[0])) ranges.push(combinedLaunchRange(recorded, old, ctx.friction));
+  // victim's traction where it lay along the floor -- unless the victim was frozen into the hit frame (a posted freeze of
+  // 2 or more on the frame before), when it lost nothing: the decay and the friction are Fighter_procUpdate's, which runs
+  // only while x2219_b5, the freeze bit Fighter_UnkRecursiveFunc_8006D044 sets and Fighter_8006D10C clears, is clear
+  // (ft/fighter.c at doldecomp cf1955f). Measured by scripts/probe-launch-residue.mjs over walks 1700-3000 (8 Dec 2026,
+  // .cache/debug/carried-run/out5.txt): of the combined launches where only one of the whole and the decayed old launch
+  // fits, a victim frozen into the frame fitted the whole 33 times and the decayed never; one not frozen fitted the
+  // decayed 5,258 times and the whole 18. frozen-old-launch, SDS_NO_FROZEN_OLD_LAUNCH=1 decaying it again.
+  // OUTSTANDING.md 7a, "A victim frozen into the hit frame keeps its old launch whole".
+  const frozenInto = process.env.SDS_NO_FROZEN_OLD_LAUNCH !== "1" && (victimWas.hitlagRemaining ?? 0) >= 2;
+  const ranges = [combinedLaunchRange(recorded, old, frozenInto ? 0 : LAUNCH_DECAY)];
+  if (!frozenInto && ctx.friction != null && Math.abs(old[1]) <= 0.6 * Math.abs(old[0])) ranges.push(combinedLaunchRange(recorded, old, ctx.friction));
   let predicted = false;
   for (const box of boxes) {
     const damages = [box.damage ?? 0, ...(box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0)];
@@ -13842,7 +13850,10 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
   // (0-600 and 3000-5361). Nothing anywhere turned wrong or open. SDS_NO_TWO_HIT_ANGLE=1 turns it off.
   if (process.env.SDS_NO_TWO_HIT_ANGLE !== "1" && launchModelOn() && fits.length > 1) {
     const old = [vWas.selfInducedSpeeds?.attackX ?? 0, vWas.selfInducedSpeeds?.attackY ?? 0];
-    if (Math.hypot(old[0], old[1]) <= LAUNCH_DECAY + 0.01) {
+    // A victim frozen into the frame keeps its old launch whole (frozen-old-launch, at launchModelFits), so only one
+    // already gone leaves the launch the hit's own.
+    const oldGone = process.env.SDS_NO_FROZEN_OLD_LAUNCH !== "1" && (vWas.hitlagRemaining ?? 0) >= 2 ? 0 : LAUNCH_DECAY;
+    if (Math.hypot(old[0], old[1]) <= oldGone + 0.01) {
       const went = (Math.atan2(sp.attackY ?? 0, Math.abs(sp.attackX ?? 0)) * 180) / Math.PI;
       const kb = measured / KNOCKBACK_TO_SPEED;
       const sakurai = [SAKURAI_AIR_DEGREES, sakuraiGroundDegrees(kb)];

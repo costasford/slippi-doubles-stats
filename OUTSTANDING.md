@@ -30776,7 +30776,8 @@ frozen, decayed 5,258 and whole 18 (`.cache/debug/carried-run/out5.txt`). The pr
 offers no traction, for a victim frozen into the frame (`frozenInto`; `SDS_NO_PROBE_FROZEN_OLD=1` decays it again): its
 residue 162 to 116, none 73 and loose 43, 46 rows gone and none new (`res5.json`; the same with no traction offered,
 `res6.json`, `out6.txt`). The 18 not frozen that fit whole are not read. The resolver decays the old launch the same way in
-`launchModelFits` and gates the two-hit angle on it; reading them so too is not yet measured.
+`launchModelFits` and gates the two-hit angle on it; ~~reading them so too is not yet measured~~ *built and measured
+since, the same day: "A victim frozen into the hit frame keeps its old launch whole — built", below.*
 
 **Two more of the probe's own misses, read since.** (8 Dec 2026, on the 116 left at ef10ef9.)
 - *A box too quiet to be offered.* The probe dropped every hitbox whose predicted launch was 0.05 or less, so a Luigi's
@@ -30803,6 +30804,17 @@ residue 162 to 116, none 73 and loose 43, 46 rows gone and none new (`res5.json`
   would tell apart; asked last it takes none of them.
 - The resolver's `recordedLaunchSpeeds` asks the slide of a downward box alone too (`intoFloor`, angles 180-360);
   reading the uphill slide there is not built.
+
+### A victim frozen into the hit frame keeps its old launch whole — built
+
+(8 Dec 2026.) The probe's reading above, carried into the resolver. `launchModelFits` decayed the old launch by one frame
+before combining -- 0.051 in the air, the victim's traction along a floor -- and the two-hit angle took an old launch of
+0.061 or less as gone. For a victim posted at a freeze of 2 or more on the frame before, neither happens:
+`Fighter_procUpdate`'s decay and traction run only while `x2219_b5` is clear (ft/fighter.c at doldecomp cf1955f, the
+probe's note above), so the combine meets the old launch whole, and only one under 0.01 is gone. Read so in both places
+under one switch (frozen-old-launch; `SDS_NO_FROZEN_OLD_LAUNCH=1` decays it again). Measured: arm `frozen-old` against
+`steep-floor` (`.cache/every-set-frozen-old.log`), every answer of every set and every stale-probe line the same, 7 of 7
+compared; the November and December sets, 43,364 and 9,835 answers, 0 changed. Built for the reading: no answer turned on it.
 
 ### The repository checked before publication — built
 
