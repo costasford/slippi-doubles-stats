@@ -135,6 +135,7 @@ const FIELDS = [
   // ftCo_800C3538 -> ftCo_800C3598, ftCo_Damage.c, ftCo_DamageSong.c and ftCo_0C35.c at 79b13a3).
   ["the cape", 0x64c, "f", "the launch speed of a cape hit on an airborne victim -- ftCo_800C3598's x64C"],
   ["the cape", 0x650, "f", "... on a grounded one, laid along the floor -- x650"],
+  ["the cape", 0x648, "i", "the frames a caped victim turns, x2220_b4 set, a hit on them meanwhile making no reaction -- ftCo_0C35.c's x648, ftCo_8008EC90"],
 ];
 let group = null;
 for (const [g, offset, kind, what] of FIELDS) {

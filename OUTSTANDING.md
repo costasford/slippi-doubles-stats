@@ -30982,21 +30982,42 @@ c98b967, 22 were each the probe's own misreading of something already understood
   20260727T193531 f7925, a Fox's down aerial on a Fox in DamageFlyN (88) falling onto the floor, 8 free frames after his
   last hit, recorded (0.44736, 0.98329): 1.308 cos 290 and 0.8 x 1.308 |sin 290|, to the digit. 8 to 7.
 - On the other three native-record sets (`out28-2026-1*.txt` against `out23-*`): the October set's residue 13 to 6, November's 11 to 7, December's 2 to 2, none new -- the 11 taken now classed combine (8), combine + crouch misread (2) and combine + slide (1).
-- **The 7 left.** Read, not understood:
-  - 20250412T210830 f5222, a Jigglypuff's forward aerial on a Fox caped by a Dr. Mario (his 345 at the frame, the cape's
-    hit on him 7 frames before) and recorded as his old launch to the digit, the 8.28 dealt making no reaction.
+- **Built in the resolver** (9 Dec 2026): four of the five in `launchModelFits`, each with its switch -- steep-ground-old
+  (`SDS_NO_STEEP_GROUND_OLD=1`), surface-friction (`SDS_NO_SURFACE_FRICTION=1`, the victim's k-2 post passed as
+  `ctx.victimBefore` by `launchModelContext`), landed-before (`SDS_NO_LANDED_BEFORE=1`) and landing-jab
+  (`SDS_NO_LANDING_JAB=1`); the resolver reads no armour, so not armor-entry. No answer moved: arm `four-reads` against
+  `point-first` (`.cache/arms/four-reads/`), every answer and every stale-probe line the same on every set, 7 of 7
+  compared, and November's 43,364 and December's 9,835 hits the same. Readings that follow the game, moving no figure.
+- **The 7 left.** Read (two understood since, struck), not understood:
+  - ~~20250412T210830 f5222, a Jigglypuff's forward aerial on a Fox caped by a Dr. Mario (his 345 at the frame, the cape's
+    hit on him 7 frames before) and recorded as his old launch to the digit, the 8.28 dealt making no reaction.~~ *Read since (9 Dec 2026): the cape's reversal (ftCo_800C3598, ftCo_0C35.c at doldecomp
+    cf1955f) sets x2220_b4 and a turn timer, dmg.x18F4, to ftCommonData x648 -- 8, off the disc (scripts/read-ftcommondata.mjs,
+    "the cape") -- counted down every frame by ftCo_800C37A0, which flips the victim's facing at 0 and clears the bit;
+    ftCo_8008EC90 (ftCo_Damage.c) sends a hit on a victim with x2220_b4 set down inlineB2, no reaction: its damage and
+    freeze land, its launch and state stand. The Fox's facing flipped at f5223, eight frames after the cape at f5215,
+    hitlag and all, so the forward aerial at f5222 landed on his turn's last frame. Understood; read by neither the probe
+    nor the resolver, a hit inside a cape's turn met once.*
   - 20260708T190355 f296, a Fox's forward aerial on a Captain Falcon thrown up (released at 265), whose own body had
     landed its 6 on another fighter at 291, freezing him 5: his recorded y (2.5767) below his old launch's decayed
     2.70255, which no combine keeps, and no Fox forward aerial figure gives.
   - 20260709T182414 f4356, a Jigglypuff's down aerial (2) on a crouching Marth whose position moved by exactly his new
     launch on the hit frame itself, which no other row read shows; recovered at 0.599 and 70.7 degrees against the
     box's 30.
-  - 20260718T133903 f4466, a Fox's down aerial on a Falco landing into DownDamageD, its y the jab reset's 0.9673 to the
-    digit, its x an old x the combine kept, 0.63578, which no reading of the landing gives (air-decayed 0.658).
+  - ~~20260718T133903 f4466, a Fox's down aerial on a Falco landing into DownDamageD, its y the jab reset's 0.9673 to the
+    digit, its x an old x the combine kept, 0.63578, which no reading of the landing gives (air-decayed 0.658).~~ *Read
+    since (9 Dec 2026): the landing into DownBound lays the old launch along the floor's tangent, (n.y x, -n.x x), x
+    clamped to max_grounded_kb_on_landing (ftCommon_SetGroundedKnockbackIfLanded, ft/ftcommon.c at doldecomp cf1955f,
+    called by ftCo_8009794C, ftCo_DownBound.c); 0.65810 cos 15 is 0.63568, and the Falco slid out of the freeze along a
+    Pokemon Stadium floor at 14.97 degrees (f4477, 0.12777 over 0.47795). Understood; not read by the probe, which has no
+    floor normal off the replay.*
   - 20250425T160216 f1036 (a Donkey Kong's 373 on a Sheik), 20260720T173227 f11780 (a Jigglypuff's forward aerial on a
-    Samus needing 2.75% more) and 20260805T204729 f1436 (a Marth's neutral aerial on a Falco in DownBoundU), not read past
+    Samus in DownBoundD (191) needing 2.75% more -- and launched down and behind, 217.7 degrees, (-2.580, -1.993), which
+    no 361 box gives on any floor read here, DI included: a direction not understood, more than a speed) and 20260805T204729 f1436 (a Marth's neutral aerial on a Falco in DownBoundU), not read past
     their figures.
-  - And 20260730T150855 f4677, the coin's hit through a Yoshi's armour, above.
+  - And 20260730T150855 f4677, the coin's hit through a Yoshi's armour, above. Ruled out since (9 Dec 2026): the armour
+    is set by ftYs_JumpAerial_Enter alone and cleared by every Fighter_ChangeMotionState (fighter.c at doldecomp cf1955f),
+    and the one double jump that skips that entry is a held Screw Attack's (ft_800D2D0C, ft_0D27.c), so a jump with no
+    armour 36 frames in is not explained by its entry. Still not understood.
 
 ### The repository checked before publication — built
 

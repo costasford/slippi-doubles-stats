@@ -13480,7 +13480,7 @@ function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, 
   const victimChargeFactors = typeof vNow?.chargingAtHit === "boolean" ? [vNow.chargingAtHit ? SMASH_CHARGING_KNOCKBACK : 1] : null;
   const friction = GROUND_FRICTION[victimName] ?? GROUND_FRICTION[groundFrictionData.aliases?.[victimName]] ?? null;
   const punchFactors = group === "players" ? punchFactorsFor(frames, frameNumber, characterByIndex, candidateIdx, attackerName, state) : null;
-  return { attackerName, state, charge, victimCharging, victimChargeFactors, friction, attackerPosts: [was, now], punchFactors };
+  return { attackerName, state, charge, victimCharging, victimChargeFactors, friction, attackerPosts: [was, now], punchFactors, victimBefore: vBefore };
 }
 // The percent a hit's knockback reads, before the frame's hits: the glass's point, and a fighter's own move's damage,
 // charged on the frame ahead of them (point-first, since 9 Dec 2026; SDS_NO_POINT_FIRST=1 reads the posted percent
@@ -13501,7 +13501,17 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   const dealt = hitDamage(victim, victimWas);
   const percent = Math.trunc(percentBeforeHits(victim, victimWas)) + dealt;
   const cut = !ctx.caught && knockbackCrouched(victim, victimWas) ? CROUCH_CANCEL : 1;
-  const jabReset = DOWN_STATES.includes(victimWas.actionStateId) && dealt < JAB_RESET_UNDER;
+  // A victim's fall the frame before, its own y speed and its launch's, and whether the posts show it stopped: on the hit
+  // frame (landedOn) or on the frame before (landedBefore, read off ctx.victimBefore, k-2).
+  const fallOf = (post) => (post?.selfInducedSpeeds?.y ?? 0) + (post?.selfInducedSpeeds?.attackY ?? 0);
+  const stopped = (from, to) => !!from && !!to && (from.hitlagRemaining ?? 0) < 2 && fallOf(from) < 0 && to.positionY - from.positionY > fallOf(from) + 0.05;
+  // A tumbling victim landing in the hit frame's physics is put in DownBound before the collision and jab-reset, ending
+  // the frame in DownDamage (185, 193) (landing-jab, since 9 Dec 2026; SDS_NO_LANDING_JAB=1): the launch probe's
+  // 20260727T193531 f7925, a Fox's down aerial on a Fox falling onto the floor, recorded as its jab reset's bounce to the
+  // digit (OUTSTANDING.md 7a, "Five more: armour entered on the hit frame, steeper and slicker floors, a landing a frame
+  // early, a landing jab reset").
+  const landedIntoDown = process.env.SDS_NO_LANDING_JAB !== "1" && [185, 193].includes(victim.actionStateId) && stopped(victimWas, victim);
+  const jabReset = (DOWN_STATES.includes(victimWas.actionStateId) || landedIntoDown) && dealt < JAB_RESET_UNDER;
   const recorded = [victim.selfInducedSpeeds?.attackX ?? 0, victim.selfInducedSpeeds?.attackY ?? 0];
   const measured = Math.hypot(recorded[0], recorded[1]);
   const old = [victimWas.selfInducedSpeeds?.attackX ?? 0, victimWas.selfInducedSpeeds?.attackY ?? 0];
@@ -13516,7 +13526,24 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   // OUTSTANDING.md 7a, "A victim frozen into the hit frame keeps its old launch whole".
   const frozenInto = process.env.SDS_NO_FROZEN_OLD_LAUNCH !== "1" && (victimWas.hitlagRemaining ?? 0) >= 2;
   const ranges = [combinedLaunchRange(recorded, old, frozenInto ? 0 : LAUNCH_DECAY)];
-  if (!frozenInto && ctx.friction != null && Math.abs(old[1]) <= 0.6 * Math.abs(old[0])) ranges.push(combinedLaunchRange(recorded, old, ctx.friction));
+  // Laid along a floor as steep as the steepest seen, not the 0.6 (31 degrees) of the level floors (steep-ground-old,
+  // since 9 Dec 2026; SDS_NO_STEEP_GROUND_OLD=1 restores the 0.6): the probe's 20260727T192409 f5017, a Fox's old launch
+  // laid at 33.02 degrees on Pokemon Stadium, less his traction.
+  const groundSlope = process.env.SDS_NO_STEEP_GROUND_OLD === "1" ? 0.6 : Math.tan(((STEEPEST_FLOOR_DEGREES + 0.5) * Math.PI) / 180);
+  const laid = (o) => Math.abs(o[1]) <= groundSlope * Math.abs(o[0]);
+  if (!frozenInto && ctx.friction != null && laid(old)) ranges.push(combinedLaunchRange(recorded, old, ctx.friction));
+  // The floor's own friction: the ground step takes ft_GetGroundFrictionMultiplier x traction x x200 off
+  // xF0_ground_kb_vel (ft/fighter.c at doldecomp cf1955f), the multiplier the floor material's (mpColl_8004CA6C,
+  // mpLib_800569EC, a per-stage table in the executable, mp/mplib.c), not in the replay -- so read off the victim's own
+  // last step, its laid old launch's fall from k-2 to k-1, where it differs from the traction (surface-friction, since
+  // 9 Dec 2026; SDS_NO_SURFACE_FRICTION=1). The probe's 20260729T155343 f4216 and 20260804T191002 f4752, x1.5 on two
+  // Pokemon Stadium floors.
+  const before = ctx.victimBefore;
+  const oldBefore = [before?.selfInducedSpeeds?.attackX ?? 0, before?.selfInducedSpeeds?.attackY ?? 0];
+  const met = Math.hypot(...oldBefore) - Math.hypot(...old);
+  if (process.env.SDS_NO_SURFACE_FRICTION !== "1" && !frozenInto && ctx.friction != null && before && (before.hitlagRemaining ?? 0) < 2 && laid(old) && laid(oldBefore) && met > 0.001 && met < 3 * ctx.friction && Math.abs(met - ctx.friction) > 0.002) {
+    ranges.push(combinedLaunchRange(recorded, old, met));
+  }
   // A victim in Landing (42) on the frame before, her posted old launch still rising or falling, is grounded on the hit
   // frame, where Fighter_procUpdate keeps x8c_kb_vel.x less traction as xF0_ground_kb_vel and lays it along the floor
   // before the hit combines (ft/fighter.c at doldecomp cf1955f): the old launch the combine meets is that x and no y on
@@ -13524,7 +13551,11 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   // walks 1700-3000: of 180 such hits the laid old launch fits 159, 53 that nothing else does, the vector decayed in the
   // air 82, 7 alone; read so, the probe's residue fell from 94 to 54 (OUTSTANDING.md 7a, "A just-landed victim's
   // old launch, laid along the floor").
-  if (process.env.SDS_NO_LANDED_LAID !== "1" && !frozenInto && ctx.friction != null && victimWas.actionStateId === 42 && Math.abs(old[1]) > 0.1) {
+  // And a victim that landed on the frame before in any state, its fall stopped there as the posts show it (landed-before,
+  // since 9 Dec 2026; SDS_NO_LANDED_BEFORE=1): the probe's 20260626T192835 f3820, a Peach in DamageAir snapped to the floor
+  // a frame before a Shine, her launch posted as the air vector still.
+  const landedBefore = process.env.SDS_NO_LANDED_BEFORE !== "1" && stopped(ctx.victimBefore, victimWas);
+  if (process.env.SDS_NO_LANDED_LAID !== "1" && !frozenInto && ctx.friction != null && (victimWas.actionStateId === 42 || landedBefore) && Math.abs(old[1]) > 0.1) {
     ranges.push(combinedLaunchRange(recorded, [Math.sign(old[0]) * Math.max(0, Math.abs(old[0]) - ctx.friction), 0], 0));
   }
   // A launch laid up a floor steeper than it (uphill-slide; SDS_NO_UPHILL_SLIDE=1): ftCo_Damage.c (doldecomp cf1955f)
