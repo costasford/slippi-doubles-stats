@@ -266,7 +266,14 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // coin, its weight-set 90 at 72 degrees 79.9 to the digit -- which nothing read in the decomp explains (the census
       // below; out15*.txt). A Bowser's armor0 is 0 off the disc; a Nana's is 5 (her +C8, set by ftNn_Init_OnDeath), not
       // read here -- the probe scores no Nana.
-      const armor = process.env.SDS_NO_PROBE_YOSHI_ARMOR !== "1" && nameOn(F[k - 1], v) === "Yoshi" && was.actionStateId === 27 ? 120 : 0;
+      // And a Yoshi posted in 27 on the hit frame itself, entered there (armor-entry, since 9 Dec 2026;
+      // SDS_NO_PROBE_ARMOR_ENTRY=1): his double jump entered from his input or interrupt, ahead of the hits, armoured as
+      // they land -- ftCo_Damage_CalcKnockback reads the fighter as it stands at the collision. A hit the armour floors
+      // to 0 makes no reaction, so he stays in 27 and keeps his old launch: 20260730T150855 f633, a Jigglypuff's up tilt
+      // (56) on a Yoshi in DamageN3 (80) on the frame before, 8.00 at a knockback of 85.6, his recorded launch his old
+      // one to the digit.
+      const armourEntered = process.env.SDS_NO_PROBE_ARMOR_ENTRY !== "1" && now.actionStateId === 27 && was.actionStateId !== 27;
+      const armor = process.env.SDS_NO_PROBE_YOSHI_ARMOR !== "1" && nameOn(F[k - 1], v) === "Yoshi" && (was.actionStateId === 27 || armourEntered) ? 120 : 0;
       const applied = (speed) => speed * cut;
       // The specials whose damage is computed as they swing (2e), as the whole numbers they set.
       const special = moveIdOf(attackerName, state) === 18;
@@ -330,7 +337,15 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // census-raw-ps.txt). 18 of the 180 rows left at 2dc9241 plus the three families were such slides past 31 degrees
       // (steep-rows.mjs). SDS_NO_PROBE_STEEP_FLOOR=1 restores the 0.6.
       const alongFloor = Math.abs(R[1]) <= (process.env.SDS_NO_PROBE_STEEP_FLOOR === "1" ? 0.6 : Math.tan(rad(STEEPEST_FLOOR_SEEN + 0.5))) * Math.abs(R[0]);
-      const jabReset = DOWN_STATES.includes(was.actionStateId) && damage < X428_JAB_RESET_UNDER;
+      // And a tumbling victim landing in the hit frame's physics, put in DownBound before the collision and so jab-reset,
+      // ending it in DownDamage (185, 193), since 9 Dec 2026 (landing-jab; SDS_NO_PROBE_LANDING_JAB=1): its fall, the
+      // frame before's y speed and launch, below 0 and stopped as the posts show it. 20260727T193531 f7925, a Fox's down
+      // aerial (1.308 at 290) on a Fox in DamageFlyN (88) falling onto the floor at y 0, 8 free frames after his last hit,
+      // recorded (0.44736, 0.98329) -- 1.308 cos 290 and 0.8 x 1.308 |sin 290|, the jab reset's bounce, to the digit.
+      const wsj = was.selfInducedSpeeds ?? {};
+      const landingFall = (wsj.y ?? 0) + (wsj.attackY ?? 0);
+      const landedIntoDown = process.env.SDS_NO_PROBE_LANDING_JAB !== "1" && [185, 193].includes(now.actionStateId) && (was.hitlagRemaining ?? 0) < 2 && landingFall < 0 && now.positionY - was.positionY > landingFall + 0.05;
+      const jabReset = (DOWN_STATES.includes(was.actionStateId) || landedIntoDown) && damage < X428_JAB_RESET_UNDER;
       // A launch upward into a floor steeper than it: since 8 Dec 2026 (uphill-slide; SDS_NO_PROBE_UPHILL_SLIDE=1 leaves it
       // out). Seven rows of the 116 at ef10ef9 recorded speed / predicted = 0.71934, cos 44, each a 361 box below tumble
       // on a grounded victim, its launch pointing 45.00, 46.36 or 49.54 degrees, Pokemon Stadium's slopes: the ground
@@ -422,7 +437,17 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // combines (Fighter_procUpdate, ft/fighter.c at doldecomp cf1955f). Read so since 8 Dec 2026 (landed-laid;
       // SDS_NO_PROBE_LANDED_LAID=1): the census below found the laid old launch fitting 159 of 180 such hits, 53 that
       // nothing else fits, the vector decayed in the air 82, 7 alone (out11.txt).
-      const landedLaid = process.env.SDS_NO_PROBE_LANDED_LAID !== "1" && !frozenInto && was.actionStateId === 42 && Math.abs(O[1]) > 0.1 && friction != null;
+      // And a victim that landed on the frame before in any state, its fall stopped there as the posts show it, since 9 Dec
+      // 2026 (landed-before; SDS_NO_PROBE_LANDED_BEFORE=1): the landing posts the air vector still, and the ground step
+      // lays it on the hit frame. 20260626T192835 f3820, a Peach in DamageAir (76) falling, snapped to the floor at y 0
+      // on f3819 with her launch posted (0.21103, 0.20379); 0.21103 less her traction 0.1 beside a Shine's -2.3526 is the
+      // recorded -2.2416.
+      const pre = F[k - 2]?.players?.[v]?.post;
+      const preO = [pre?.selfInducedSpeeds?.attackX ?? 0, pre?.selfInducedSpeeds?.attackY ?? 0];
+      const preOm = Math.hypot(...preO);
+      const preFall = (pre?.selfInducedSpeeds?.y ?? 0) + (preOm > LAUNCH_DECAY ? (preO[1] * (preOm - LAUNCH_DECAY)) / preOm : 0);
+      const landedBefore = process.env.SDS_NO_PROBE_LANDED_BEFORE !== "1" && pre && (pre.hitlagRemaining ?? 0) < 2 && preFall < 0 && was.positionY - pre.positionY > preFall + 0.05;
+      const landedLaid = process.env.SDS_NO_PROBE_LANDED_LAID !== "1" && !frozenInto && (was.actionStateId === 42 || landedBefore) && Math.abs(O[1]) > 0.1 && friction != null;
       // Offered beside the other two, as the resolver's ranges are: put in their place it lost one row the traction's vector
       // fitted (20260804T202310 f5681, an old launch of y -0.125 laid level enough for it), out12.txt.
       const landed = landedLaid ? recover([Math.sign(O[0]) * Math.max(0, Math.abs(O[0]) - friction), 0]) : null;
@@ -439,9 +464,27 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const fall = (ws.y ?? 0) + Od[1];
       const landedOnHit = process.env.SDS_NO_PROBE_LANDED_ON_HIT !== "1" && !frozenInto && Math.abs(O[1]) > 0.1 && fall < 0 && now.positionY - was.positionY > fall + 0.05;
       const touched = landedOnHit ? recover([Od[0], 0]) : null;
-      const onGround = !frozenInto && friction != null && om > 0 && Math.abs(O[1]) <= 0.6 * Math.abs(O[0]) ? recover(decayed(friction)) : null;
+      // An old launch laid along a floor as steep as the steepest seen, since 9 Dec 2026 (steep-ground-old;
+      // SDS_NO_PROBE_STEEP_GROUND_OLD=1 restores the 0.6, 31 degrees, which alongFloor left on 8 Dec 2026):
+      // 20260727T192409 f5017, a Fox's old launch laid at 33.02 degrees, a Pokemon Stadium floor, losing his traction 0.08
+      // a frame along its slope, a down aerial's slide adding nothing to it, recorded as the old launch less 0.08.
+      const groundSlope = process.env.SDS_NO_PROBE_STEEP_GROUND_OLD === "1" ? 0.6 : Math.tan(rad(STEEPEST_FLOOR_SEEN + 0.5));
+      const onGround = !frozenInto && friction != null && om > 0 && Math.abs(O[1]) <= groundSlope * Math.abs(O[0]) ? recover(decayed(friction)) : null;
+      // The floor's own friction, read off the victim's last step, since 9 Dec 2026 (surface-friction;
+      // SDS_NO_PROBE_SURFACE_FRICTION=1): the ground step takes ft_GetGroundFrictionMultiplier x traction x x200 off
+      // xF0_ground_kb_vel (fighter.c at doldecomp cf1955f), the multiplier the floor's material's
+      // (mpColl_8004CA6C -> mpLib_800569EC, mpLib_803BF248[grkind].x4[(u8) flags]->x0, mplib.c), 1 for the climbers --
+      // a table in the executable, not in the replay. So the friction the victim met is read off its own posts: its old
+      // launch's fall from k-2 to k-1, both laid along a floor and unfrozen, offered beside the traction where it differs.
+      // 20260729T155343 f4216, a Fox on Pokemon Stadium losing 0.08 a frame until his floor changed and 0.12 (x1.5) after,
+      // recorded at the hit as his old launch less 0.12 -- his traction alone gave 0.08.
+      const before = F[k - 2]?.players?.[v]?.post;
+      const O2 = [before?.selfInducedSpeeds?.attackX ?? 0, before?.selfInducedSpeeds?.attackY ?? 0];
+      const met = Math.hypot(...O2) - om;
+      const laid = (o) => Math.abs(o[1]) <= groundSlope * Math.abs(o[0]);
+      const surface = process.env.SDS_NO_PROBE_SURFACE_FRICTION !== "1" && onGround && before && (before.hitlagRemaining ?? 0) < 2 && laid(O2) && met > 0.001 && met < 3 * friction && Math.abs(met - friction) > 0.002 ? recover(decayed(met)) : null;
       const within = (r, v) => r && r.can && v.speed >= r.lo * 0.998 - 0.002 && v.speed <= r.hi * 1.002 + 0.002;
-      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v) || within(touched, v);
+      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v) || within(touched, v) || within(surface, v);
       // A census, 9 Dec 2026, asked of no class: a victim whose fall the posts show stopped on the hit frame, its old
       // launch still rising or falling, the combine read by which old launch fits: the vector decayed in the air, or its x
       // with y zeroed by the landing.

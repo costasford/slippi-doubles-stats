@@ -30844,7 +30844,8 @@ is in the old x the ground step began from, which the replay does not post -- no
 Shine rows left, four -- 20250422T205934 f6640, 20260718T124417 f7385, 20260720T160816 f7798, 20260804T191607 f1934 --
 were grab-frame transfers, the Shine's victim caught on the frame by a grab whose slot-1 box launched her, which the
 probe now reads ("Three more of the probe's misses read", below); the old-x guess was never checked. The fifth,
-20260626T192835 f3820, a loose fit with no grabber, is unread.*
+20260626T192835 f3820, a loose fit with no grabber, is unread.* *Read since: a landing a frame early, in DamageAir
+("Five more", below).*
 - **Built in the resolver** (9 Dec 2026): `launchModelFits` offers the same old launch, its x less the victim's traction
   and its y 0, beside its other ranges, for a victim in Landing (42) on the frame before whose posted old launch still
   rises or falls by more than 0.1, not frozen into the hit (landed-laid; `SDS_NO_LANDED_LAID=1`). Measured: arm
@@ -30939,8 +30940,63 @@ c98b967, 22 were each the probe's own misreading of something already understood
   self-damage, written by its script in the same Anim, offered the same way. 19 to 16, the three plain, nothing else
   moved. Counted over every native-record set (`out23*.txt`): 6 hits charged a point on their frame, all the glass's;
   the point read first fits 5 alone and the sixth either way, the percent without it none alone. No self-damage met a
-  hit. The resolver reads the percent without it (`launchModelFits` and four other launch readings) -- not yet built.
-- The 16 left, none read.
+  hit. ~~The resolver reads the percent without it (`launchModelFits` and four other launch readings) -- not yet built.~~
+  *Built since (9 Dec 2026, point-first; `SDS_NO_POINT_FIRST=1`): `percentBeforeHits` in `src/resolveAttacker.mjs`, read
+  by `launchModelFits`, `ownHitOnLaunch`, `releaseAndHit`, `resolveViaTwoHitLaunch` and `resolveViaTwoSourceSplit`.
+  No answer moved: arm `point-first` against `landed-laid` (`.cache/arms/point-first/`, every-set.mjs), every answer
+  and every stale-probe line the same on every set, 7 of 7 compared; November's 43,364 and December's 9,835 hits the same (`.cache/arms/point-first-nov/`, `-dec/`). The reading
+  follows the game's order and moves no figure on these sets; why the six such hits' answers stood is not read.*
+- The 16 left (9 read since, below), none read.
+
+### Five more: armour entered on the hit frame, steeper and slicker floors, a landing a frame early, a landing jab reset
+
+(9 Dec 2026; the same probe and walks, each reading measured alone on the one before, `res24`-`res28`, `out24`-`out28`, in
+`.cache/debug/carried-run/`, its switches by run in `runs-17-19.txt`.) Of the 16 rows left at 64f0e51, 9 more, none new:
+- **A Yoshi's double jump entered on the hit frame, 1 row** (armor-entry; `SDS_NO_PROBE_ARMOR_ENTRY=1`). 20260730T150855
+  f633, a Jigglypuff's up tilt (56) on a Yoshi in DamageN3 (80) on the frame before and in 27 after, 8.00 dealt at a
+  knockback of 85.6: his double jump entered from his input ahead of the hits, armoured (120) as they land, since
+  `ftCo_Damage_CalcKnockback` reads the fighter as he stands at the collision; floored to 0, the hit makes no reaction
+  and he keeps his old launch, recorded to the digit. 16 to 15.
+- **An old launch laid along a floor past 31 degrees, 2 rows** (steep-ground-old; `SDS_NO_PROBE_STEEP_GROUND_OLD=1`).
+  The probe's test for an old launch laid along the ground kept the 0.6 (31 degrees) the floor-slope reading left at 8 Dec
+  2026; widened to the steepest floor seen, as the new launch's was: 20260727T192409 f5017, a Fox's old launch at 33.02
+  degrees on Pokemon Stadium, less his traction, beside a down aerial's slide, and a Sheik's forward tilt on an Ice
+  Climber at 45. 15 to 13.
+- **A floor's own friction, 2 rows** (surface-friction; `SDS_NO_PROBE_SURFACE_FRICTION=1`). The ground step takes
+  `ft_GetGroundFrictionMultiplier` x traction x `x200` off `xF0_ground_kb_vel` (ft/fighter.c at doldecomp cf1955f), the
+  multiplier the floor material's -- `mpColl_8004CA6C`, `mpLib_800569EC`, `mpLib_803BF248[grkind].x4[(u8) flags]->x0`
+  (mp/mpcoll.c, mp/mplib.c), 1 for the climbers (ft/ft_081B.c) -- a table in the executable, not in the replay, not
+  read off the disc here. Read instead off the victim's own last step, the fall of its laid old launch from k-2 to k-1:
+  20260729T155343 f4216, a Fox losing 0.08 a frame on Pokemon Stadium until his floor changed and 0.12 after, and
+  20260804T191002 f4752, a Marth losing 0.09 against his 0.06 on a Stadium floor at y 2.5 -- x1.5 both, each recorded
+  as his old launch less the floor's friction beside the new launch's x (1.02823, 1.4294 cos 44, to the digit). 13 to 11.
+  Four of the 16 were on Pokemon Stadium (stage 3, `readStageId`).
+- **A victim that landed on the frame before, in any state, 3 rows** (landed-before; `SDS_NO_PROBE_LANDED_BEFORE=1`):
+  landed-laid (above) read for Landing (42) alone; a fall stopped on k-1, as the posts show it, posts the air vector
+  still, and the ground step lays it on the hit frame. 20260626T192835 f3820, a Peach in DamageAir (76) snapped to the
+  floor at y 0 on f3819 with her launch posted (0.21103, 0.20379): 0.21103 less her traction 0.1, beside a Shine's
+  -2.3526, is the recorded -2.2416 -- the fifth Shine row, left unread when the other four turned out grab
+  transfers ("A just-landed victim's old launch", above); and a Jigglypuff's forward aerial and a Ganondorf's back aerial the same way. 11 to 8.
+- **A landing jab reset, 1 row** (landing-jab; `SDS_NO_PROBE_LANDING_JAB=1`): a tumbling victim landing in the hit
+  frame's physics enters DownBound before the collision and is jab-reset, ending the frame in DownDamage (185, 193).
+  20260727T193531 f7925, a Fox's down aerial on a Fox in DamageFlyN (88) falling onto the floor, 8 free frames after his
+  last hit, recorded (0.44736, 0.98329): 1.308 cos 290 and 0.8 x 1.308 |sin 290|, to the digit. 8 to 7.
+- On the other three native-record sets (`out28-2026-1*.txt` against `out23-*`): the October set's residue 13 to 6, November's 11 to 7, December's 2 to 2, none new -- the 11 taken now classed combine (8), combine + crouch misread (2) and combine + slide (1).
+- **The 7 left.** Read, not understood:
+  - 20250412T210830 f5222, a Jigglypuff's forward aerial on a Fox caped by a Dr. Mario (his 345 at the frame, the cape's
+    hit on him 7 frames before) and recorded as his old launch to the digit, the 8.28 dealt making no reaction.
+  - 20260708T190355 f296, a Fox's forward aerial on a Captain Falcon thrown up (released at 265), whose own body had
+    landed its 6 on another fighter at 291, freezing him 5: his recorded y (2.5767) below his old launch's decayed
+    2.70255, which no combine keeps, and no Fox forward aerial figure gives.
+  - 20260709T182414 f4356, a Jigglypuff's down aerial (2) on a crouching Marth whose position moved by exactly his new
+    launch on the hit frame itself, which no other row read shows; recovered at 0.599 and 70.7 degrees against the
+    box's 30.
+  - 20260718T133903 f4466, a Fox's down aerial on a Falco landing into DownDamageD, its y the jab reset's 0.9673 to the
+    digit, its x an old x the combine kept, 0.63578, which no reading of the landing gives (air-decayed 0.658).
+  - 20250425T160216 f1036 (a Donkey Kong's 373 on a Sheik), 20260720T173227 f11780 (a Jigglypuff's forward aerial on a
+    Samus needing 2.75% more) and 20260805T204729 f1436 (a Marth's neutral aerial on a Falco in DownBoundU), not read past
+    their figures.
+  - And 20260730T150855 f4677, the coin's hit through a Yoshi's armour, above.
 
 ### The repository checked before publication — built
 

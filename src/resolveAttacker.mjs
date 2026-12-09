@@ -4322,7 +4322,7 @@ function ownHitOnLaunch(frames, frameNumber, victimIndex, playerIndices, charact
       const own = Math.fround(box.damage * f);
       for (const strike of [null, ...strikes]) {
         const logged = own + (strike?.landed ?? 0);
-        const percent = Math.trunc(vWas.percent) + logged;
+        const percent = Math.trunc(percentBeforeHits(vNow, vWas)) + logged;
         const kbOwn = knockbackUnits(box, box.damage, percent, weight);
         const kbStrike = strike?.box ? knockbackUnits(strike.box, strike.box.damage, percent, weight) : null;
         // The log's credit: the own hit alone; of two, the larger knockback, where both are known and not a near tie.
@@ -4420,7 +4420,7 @@ function releaseAndHit(frames, frameNumber, victimIndex, playerIndices, characte
           continue;
         }
         const striker = strike?.index;
-        const percent = Math.trunc(vWas.percent) + sum;
+        const percent = Math.trunc(percentBeforeHits(vNow, vWas)) + sum;
         const kbOwn = own ? knockbackUnits(own.box, own.box.damage, percent, weight) : null;
         const kbStrike = strike?.box ? knockbackUnits(strike.box, strike.box.damage, percent, weight) : null;
         const credit = !strike ? holder : !own ? striker : ownOrStrikerByKnockback(holder, striker, kbOwn, kbStrike);
@@ -13482,11 +13482,24 @@ function launchModelContext(frames, frameNumber, frame, prevFrame, victimIndex, 
   const punchFactors = group === "players" ? punchFactorsFor(frames, frameNumber, characterByIndex, candidateIdx, attackerName, state) : null;
   return { attackerName, state, charge, victimCharging, victimChargeFactors, friction, attackerPosts: [was, now], punchFactors };
 }
+// The percent a hit's knockback reads, before the frame's hits: the glass's point, and a fighter's own move's damage,
+// charged on the frame ahead of them (point-first, since 9 Dec 2026; SDS_NO_POINT_FIRST=1 reads the posted percent
+// alone). The off-camera tick is taken in Fighter_procAnim, proc link 1 (its x1910 counter and Fighter_TakeDamage_8006CC7C
+// of ftCommonData x7B4, ft/fighter.c at doldecomp cf1955f), and a move's self-damage by its script in the same Anim, both
+// before Fighter_procAttackColl (13) computes the knockback off (s32) x1830_percent (ftColl_GetDamageCount, ftcoll.c);
+// hitDamage takes the point off the hit's damage, so it goes back ahead of the truncation. Read by the launch probe
+// (scripts/probe-launch-residue.mjs, point-first): over every native-record set, 6 hits charged the glass's point on
+// their frame, the point first fitting 5 alone and the sixth either way, the posted percent none alone (OUTSTANDING.md
+// 7a, "And three more: a landing on the hit frame, a re-made down aerial, the glass's point read first").
+function percentBeforeHits(now, was) {
+  if (process.env.SDS_NO_POINT_FIRST === "1" || !now || !(now.glassCharge || now.selfDamage)) return was.percent;
+  return was.percent + Math.max(0, now.percent - was.percent - hitDamage(now, was));
+}
 // ctx.caught: a victim caught on the frame by a grab and struck held (resolveViaCaughtAndStruck) -- the hit resolved in
 // CapturePulled, not a crouch, and the damage dealt was halved, which the stale floor below reads unhalved.
 function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   const dealt = hitDamage(victim, victimWas);
-  const percent = Math.trunc(victimWas.percent) + dealt;
+  const percent = Math.trunc(percentBeforeHits(victim, victimWas)) + dealt;
   const cut = !ctx.caught && knockbackCrouched(victim, victimWas) ? CROUCH_CANCEL : 1;
   const jabReset = DOWN_STATES.includes(victimWas.actionStateId) && dealt < JAB_RESET_UNDER;
   const recorded = [victim.selfInducedSpeeds?.attackX ?? 0, victim.selfInducedSpeeds?.attackY ?? 0];
@@ -13779,7 +13792,7 @@ function resolveViaTwoHitLaunch(frames, frameNumber, victimIndex, playerIndices,
     })
   )
     return null;
-  const percent = Math.trunc(vWas.percent) + sum;
+  const percent = Math.trunc(percentBeforeHits(vNow, vWas)) + sum;
   // The crouch the hit resolves in, as launchFitsBoxes reads it (knockbackCrouched, above).
   const crouch = knockbackCrouched(vNow, vWas) ? CROUCH_CANCEL : 1;
   const near = (speed) => speed > 0 && Math.abs(speed - measured) <= LAUNCH_SPEED_TOLERANCE * Math.max(speed, measured) + 0.01;
@@ -14948,7 +14961,7 @@ function resolveViaTwoSourceSplit(frames, frameNumber, victimIndex, playerIndice
   if (!splitProjectiles() && !(vNow.hitlagRemaining < plainOne) && !electricFreeze && !byAttackers) return null;
   const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
   if (weight == null) return null;
-  const percent = Math.trunc(vWas.percent) + sum;
+  const percent = Math.trunc(percentBeforeHits(vNow, vWas)) + sum;
   const hits = new Map();
   for (const j of playerIndices) {
     if (j === victimIndex) continue;
