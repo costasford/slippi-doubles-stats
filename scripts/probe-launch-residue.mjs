@@ -343,13 +343,32 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // SDS_NO_PROBE_FROZEN_OLD=1 decays it again; the census line below asks either way.
       const frozenInto = process.env.SDS_NO_PROBE_FROZEN_OLD !== "1" && (was.hitlagRemaining ?? 0) >= 2;
       const inAir = recover(frozenInto ? O : Od);
+      // A victim in Landing (42) on the frame before is grounded on the hit frame, its posted old launch still rising or
+      // falling: the ground step keeps its x less traction, laid along the floor (y 0 on a level one), before the hit
+      // combines (Fighter_procUpdate, ft/fighter.c at doldecomp cf1955f). Read so since 8 Dec 2026 (landed-laid;
+      // SDS_NO_PROBE_LANDED_LAID=1): the census below found the laid old launch fitting 159 of 180 such hits, 53 that
+      // nothing else fits, the vector decayed in the air 82, 7 alone (out11.txt).
+      const landedLaid = process.env.SDS_NO_PROBE_LANDED_LAID !== "1" && !frozenInto && was.actionStateId === 42 && Math.abs(O[1]) > 0.1 && friction != null;
+      // Offered beside the other two, as the resolver's ranges are: put in their place it lost one row the traction's vector
+      // fitted (20260804T202310 f5681, an old launch of y -0.125 laid level enough for it), out12.txt.
+      const landed = landedLaid ? recover([Math.sign(O[0]) * Math.max(0, Math.abs(O[0]) - friction), 0]) : null;
       const onGround = !frozenInto && friction != null && om > 0 && Math.abs(O[1]) <= 0.6 * Math.abs(O[0]) ? recover(decayed(friction)) : null;
       const within = (r, v) => r && r.can && v.speed >= r.lo * 0.998 - 0.002 && v.speed <= r.hi * 1.002 + 0.002;
-      const combines = (v) => within(inAir, v) || within(onGround, v);
+      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v);
       if (om > 0.3 && tFree != null && tFree >= XFC_COMBINE_AFTER) {
         const asWhole = recover(O), asDecayed = recover(decayed(LAUNCH_DECAY));
         const fitWhole = variants.some((v) => within(asWhole, v)), fitDecayed = variants.some((v) => within(asDecayed, v));
         if (fitWhole !== fitDecayed) bump(`old launch, whole or decayed | victim ${(was.hitlagRemaining ?? 0) >= 2 ? "frozen into k" : "not frozen  "} | ${fitWhole ? "whole fits" : "decayed fits"}`);
+      }
+      // A census, 8 Dec 2026, asked of no class: a victim in Landing (42) on the frame before, its posted old launch still
+      // rising or falling, is grounded on the hit frame, where Fighter_procUpdate keeps x8c_kb_vel.x as xF0_ground_kb_vel,
+      // takes traction off it and lays it along the floor (ft/fighter.c at doldecomp cf1955f) before the hit combines.
+      // Which old launch fits: the vector decayed in the air, the x laid less traction, or the x laid whole.
+      if (was.actionStateId === 42 && Math.abs(O[1]) > 0.1 && friction != null && tFree != null && tFree >= XFC_COMBINE_AFTER) {
+        const toward = (x, by) => Math.sign(x) * Math.max(0, Math.abs(x) - by);
+        const asVector = recover(Od), laidLess = recover([toward(O[0], friction), 0]), laidWhole = recover([O[0], 0]);
+        const tag = [["vector", asVector], ["laid less traction", laidLess], ["laid whole", laidWhole]].filter(([, r]) => variants.some((v) => within(r, v))).map(([n]) => n).join(" + ") || "none";
+        bump(`old launch of a victim landed the frame before | fits: ${tag}`);
       }
       // The uphill slide is asked after every other reading, the combine's included: a hit another fits is left as it was
       // (11 of the 27 it fits at first, put ahead of the bounce, were combines, air cuts and four others; the victim's

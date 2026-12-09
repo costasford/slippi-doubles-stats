@@ -30816,6 +30816,27 @@ under one switch (frozen-old-launch; `SDS_NO_FROZEN_OLD_LAUNCH=1` decays it agai
 `steep-floor` (`.cache/every-set-frozen-old.log`), every answer of every set and every stale-probe line the same, 7 of 7
 compared; the November and December sets, 43,364 and 9,835 answers, 0 changed. Built for the reading: no answer turned on it.
 
+### A just-landed victim's old launch, laid along the floor
+
+(8 Dec 2026.) Eleven of the probe's 94 rows at 69dc41e were a Fox's or Falco's Shine (360), most on a victim in Landing
+(42) on the frame before (six of the eleven), and on all eight of Fox's the recorded launch's y was exactly 0, on five
+of them though the old launch posted the frame before still had a y of 0.17-1.53. The combine cannot give that: `ftCo_Damage_CalcVel` (ftCo_Damage.c at doldecomp
+cf1955f, `.cache/debug/uphill/`) keeps the old y where the new is 0, neither branch firing. So the old launch the hit met
+had no y. A victim posted in Landing has come down after the frame's physics ran, so on the hit frame she is grounded,
+and `Fighter_procUpdate`'s ground step keeps `x8c_kb_vel.x` as `xF0_ground_kb_vel`, takes her traction off it, and lays it
+along the floor (ft/fighter.c at cf1955f) before the hit's collision: an old launch of that x, less traction, and no y on
+a level floor. The probe asked only the vector decayed in the air, or by traction where the old launch already lay level
+(`|y| <= 0.6|x|`). Counted by a census over walks 1700-3000 (`out11.txt`), of the 180 hits on a victim in Landing the frame
+before, her old launch's y over 0.1, 10 or more frames outside hitlag since her last hit and not frozen into the frame:
+the laid old launch fits 159, 53 that no other reading does; the vector decayed in the air 82, 7 alone; 9 neither. The
+probe now offers the laid old launch beside its other two (landed-laid; `SDS_NO_PROBE_LANDED_LAID=1`): its residue 94 to
+54, none 42 and loose 12, 40 rows gone, among them six of the eleven Shines and 26 of the 38 loose, none new, every
+other class the same but the combines that took the 40 (`res13.json`, `out13.txt`). Put in place of the other two it
+lost one, 20260804T202310 f5681, a Jigglypuff's 217 whose old launch, y -0.125, lay level enough for the traction's vector
+(`out12.txt`). The Shine rows the laid reading did not fit need 98.4-99.7% of the Shine's figure; the traction each would
+need differs between two Fox victims (0.047 and 0.072), and a weight-set knockback does not move with percent, so the gap
+is in the old x the ground step began from, which the replay does not post -- not read.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on
