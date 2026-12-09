@@ -30845,6 +30845,12 @@ Shine rows left, four -- 20250422T205934 f6640, 20260718T124417 f7385, 20260720T
 were grab-frame transfers, the Shine's victim caught on the frame by a grab whose slot-1 box launched her, which the
 probe now reads ("Three more of the probe's misses read", below); the old-x guess was never checked. The fifth,
 20260626T192835 f3820, a loose fit with no grabber, is unread.*
+- **Built in the resolver** (9 Dec 2026): `launchModelFits` offers the same old launch, its x less the victim's traction
+  and its y 0, beside its other ranges, for a victim in Landing (42) on the frame before whose posted old launch still
+  rises or falls by more than 0.1, not frozen into the hit (landed-laid; `SDS_NO_LANDED_LAID=1`). Measured: arm
+  `landed-laid` against `uphill-slide` (`.cache/every-set-landed-laid.log`), every answer of every set and every
+  stale-probe line the same, 7 of 7 compared; the November and December sets, 43,364 and 9,835 answers, 0 changed. Built
+  for the reading.
 
 ### Knockback armour, read off the disc: a Yoshi's double jump
 

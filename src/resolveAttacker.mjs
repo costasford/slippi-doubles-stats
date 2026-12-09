@@ -13504,6 +13504,16 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   const frozenInto = process.env.SDS_NO_FROZEN_OLD_LAUNCH !== "1" && (victimWas.hitlagRemaining ?? 0) >= 2;
   const ranges = [combinedLaunchRange(recorded, old, frozenInto ? 0 : LAUNCH_DECAY)];
   if (!frozenInto && ctx.friction != null && Math.abs(old[1]) <= 0.6 * Math.abs(old[0])) ranges.push(combinedLaunchRange(recorded, old, ctx.friction));
+  // A victim in Landing (42) on the frame before, her posted old launch still rising or falling, is grounded on the hit
+  // frame, where Fighter_procUpdate keeps x8c_kb_vel.x less traction as xF0_ground_kb_vel and lays it along the floor
+  // before the hit combines (ft/fighter.c at doldecomp cf1955f): the old launch the combine meets is that x and no y on
+  // a level floor. Offered beside the two above (landed-laid; SDS_NO_LANDED_LAID=1). The probe's census, 8 Dec 2026, over
+  // walks 1700-3000: of 180 such hits the laid old launch fits 159, 53 that nothing else does, the vector decayed in the
+  // air 82, 7 alone; read so, the probe's residue fell from 94 to 54 (OUTSTANDING.md 7a, "A just-landed victim's
+  // old launch, laid along the floor").
+  if (process.env.SDS_NO_LANDED_LAID !== "1" && !frozenInto && ctx.friction != null && victimWas.actionStateId === 42 && Math.abs(old[1]) > 0.1) {
+    ranges.push(combinedLaunchRange(recorded, [Math.sign(old[0]) * Math.max(0, Math.abs(old[0]) - ctx.friction), 0], 0));
+  }
   // A launch laid up a floor steeper than it (uphill-slide; SDS_NO_UPHILL_SLIDE=1): ftCo_Damage.c (doldecomp cf1955f)
   // takes a grounded victim's launch by floor_angle, the angle between the floor's normal and the launch, and below tumble
   // at 90 degrees or more keeps its x as xF0_ground_kb_vel and sets it along the floor's tangent -- so a box of elevation
