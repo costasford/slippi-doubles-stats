@@ -30842,6 +30842,31 @@ lost one, 20260804T202310 f5681, a Jigglypuff's 217 whose old launch, y -0.125, 
 need differs between two Fox victims (0.047 and 0.072), and a weight-set knockback does not move with percent, so the gap
 is in the old x the ground step began from, which the replay does not post -- not read.
 
+### Knockback armour, read off the disc: a Yoshi's double jump
+
+(8 Dec 2026.) Five of the probe's 54 rows at 152a8b3 were hits on a Yoshi in JumpAerialF (27) the frame before -- a
+Luigi's 65, 66 and 69, a Jigglypuff's 60 -- each launched at the prediction's knockback less exactly 120 (237.9 to 117.9,
+156.8 to 36.8, 177.4 to 57.4, 127.0 to 7.0, 217.3 to 97.3). 2c has said since it was written that `ftCo_Damage_CalcKnockback`
+"takes armour off"; nothing here had read what armour any fighter has. Read now (ftCo_Damage.c, ftCo_JumpAerial.c,
+ftkoopa.c, ftnana.c, fighter.c at doldecomp cf1955f; `.cache/debug/uphill/`, `.cache/debug/frozen-old/`): after the crouch,
+ice, smash-charge and scale multipliers the knockback loses the larger of `dmg.armor0` and `dmg.armor1` (plus
+`metal_armor` for a metal fighter) and is raised to `kb_min`, 0 off PlCo.dat (`scripts/read-ftcommondata.mjs` already
+printed it). `ftYs_JumpAerial_Enter` sets `armor1` to Yoshi's attribute +8, **120** off PlYs.dat, which every state change
+clears (the state-change routine in fighter.c); his double jump's own callback, `ftYs_JumpAerial_Anim_Cb`, clears nothing.
+A Bowser's `armor0` is set to his +0, **0**; a Nana's to her +C8, **5**, by `ftNn_Init_OnDeath` (Popo's +C8 is 5 too, and
+nothing gives it to him). All three printed by `scripts/read-fighter-attributes.mjs` since. No other writer of either
+field was found, by name or by its offset, 0x18B4.
+- Counted by the probe (a line per hit) over every scored hit on a Yoshi in 27 the frame before -- walks 1700-3000 and the
+  October and November sets, December having none: 11 fit armoured, at counters 1 to 59 of the jump, and one unarmoured,
+  20260730T150855 f4677, a Dr. Mario's Super Jump Punch coin, its weight-set 90 at 72 degrees giving 79.9 on a Yoshi, the
+  recorded launch to the digit and its direction, 36 frames into a double jump entered from Fall with his jumps going 1
+  to 0 (`out15*.txt`). Nothing read explains it: `ftColl_80079AB0` computes a weight-set knockback as any other, and every
+  hit with knockback reaches `ftCo_Damage_CalcKnockback` from `Fighter_procCollResolve`. **Not understood.**
+- So the probe offers the armoured speed beside the unarmoured, not in its place (yoshi-armor;
+  `SDS_NO_PROBE_YOSHI_ARMOR=1`): 54 to 49, the five gone, none new, the readable hits the same 159,794 (`res16.json`,
+  `out16.txt`). Put in its place it lost f4677 (`out14.txt`). The resolver reads no armour; a Nana's 5 is not measured --
+  the probe scores no Nana.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

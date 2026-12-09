@@ -176,6 +176,15 @@ console.log(`  Marth's Shield Breaker      +0 charge steps ${ms.a.i32(ms.ext + 0
   const ys = by("Yoshi");
   console.log(`  Yoshi's Egg Roll           +C0 ${ys.a.f32(ys.ext + 0xc0)}, +C4 ${ys.a.f32(ys.ext + 0xc4)}: damage = (s32)(xC4 x (xC0 + |speed|)), at least 1`);
 }
+// The knockback armor a fighter's hit is cut by after every multiplier (ftCo_Damage.c at doldecomp cf1955f: kb_applied
+// less the larger of dmg.armor0 and dmg.armor1, plus ftCommonData's metal_armor for a metal fighter, at least kb_min),
+// cleared on a spawn (fighter.c) and armor1 on every state change: a Yoshi's double jump sets armor1 to his +8
+// (ftYs_JumpAerial_Enter, ftCo_JumpAerial.c), a Bowser armor0 to his +0 (ftkoopa.c), a Nana armor0 to her +C8 on her
+// death (ftNn_Init_OnDeath, ftnana.c). Read 8 Dec 2026.
+{
+  const ys = by("Yoshi"), kp = by("Bowser"), nn = by("Nana"), pp = by("Popo");
+  console.log(`\nknockback armor (dmg.armor0 / armor1)\n  Yoshi's double jump +8 ${ys.a.f32(ys.ext + 0x8)}, Bowser +0 ${kp.a.f32(kp.ext + 0x0)}, Nana +C8 ${nn.a.f32(nn.ext + 0xc8)} (Popo's +C8 ${pp.a.f32(pp.ext + 0xc8)})`);
+}
 console.log(`  Jigglypuff's Rollout        +80 ${pr.a.f32(pr.ext + 0x80)}, +84 ${pr.a.f32(pr.ext + 0x84)}: damage = trunc(x84 x (x80 + |speed|)); +CC ${pr.a.f32(pr.ext + 0xcc)}, no hitbox below it`);
 // The Blaster's shot speed, x14_FOX_BLASTER_VEL (ftFox/types.h at 79b13a3), which a shot fired from a throw is made
 // with (it_8029C6CC, ftfoxspecialn.c): how far it goes on its first frame.

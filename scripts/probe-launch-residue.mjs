@@ -232,6 +232,17 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const victimCharging = typeof now.chargingAtHit !== "boolean" && !!vb && vb.actionStateId === was.actionStateId && vb.actionStateCounter === was.actionStateCounter && !!getSmashCharge(nameOn(F[k - 1], v), was.actionStateId);
       const victimChargingGame = now.chargingAtHit === true;
       const cut = (crouched ? CROUCH_CANCEL : 1) * (victimChargingGame ? KB_SMASHCHARGE_MUL : 1);
+      // Knockback armour, taken off after every multiplier and floored at kb_min, 0 (ftCo_Damage_CalcKnockback,
+      // ftCo_Damage.c at doldecomp cf1955f; kb_min off PlCo.dat by scripts/read-ftcommondata.mjs): a Yoshi's double jump,
+      // JumpAerialF (27), sets armor1 to his +8, 120 off PlYs.dat (scripts/read-fighter-attributes.mjs), cleared on his
+      // next state change. Read since 8 Dec 2026 (yoshi-armor; SDS_NO_PROBE_YOSHI_ARMOR=1), offered beside the unarmoured
+      // speed, not in its place: of every hit on a Yoshi in 27 the frame before over walks 1700-3000 and the October and
+      // November sets, 11 fit armoured, at counters 1 to 59, and one unarmoured -- 20260730T150855 f4677, a Dr. Mario's
+      // coin, its weight-set 90 at 72 degrees 79.9 to the digit -- which nothing read in the decomp explains (the census
+      // below; out15*.txt). A Bowser's armor0 is 0 off the disc; a Nana's is 5 (her +C8, set by ftNn_Init_OnDeath), not
+      // read here -- the probe scores no Nana.
+      const armor = process.env.SDS_NO_PROBE_YOSHI_ARMOR !== "1" && nameOn(F[k - 1], v) === "Yoshi" && was.actionStateId === 27 ? 120 : 0;
+      const applied = (speed) => speed * cut;
       // The specials whose damage is computed as they swing (2e), as the whole numbers they set.
       const special = moveIdOf(attackerName, state) === 18;
       const rolling = special && attackerName === "Jigglypuff" && state >= 346 && state <= 363;
@@ -252,11 +263,11 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       };
       const predictions = boxes
         .map((box) => {
-          const S = (launchSpeed(box, box.damage ?? 0, percent, weight) ?? 0) * cut;
-          const charged = charge > 1 ? (launchSpeed(box, Math.trunc(Math.fround((box.damage ?? 0) * charge)), percent, weight) ?? 0) * cut : null;
-          const computed = [...new Set([...computedDamages(box), ...resolverDamages(box)])].map((d) => (launchSpeed(box, d, percent, weight) ?? 0) * cut);
-          const adjusted = [...new Set((box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0 && d !== box.damage))].map((d) => (launchSpeed(box, d, percent, weight) ?? 0) * cut);
-          return { box, S, charged, computed, adjusted };
+          const S = applied(launchSpeed(box, box.damage ?? 0, percent, weight) ?? 0);
+          const charged = charge > 1 ? applied(launchSpeed(box, Math.trunc(Math.fround((box.damage ?? 0) * charge)), percent, weight) ?? 0) : null;
+          const computed = [...new Set([...computedDamages(box), ...resolverDamages(box)])].map((d) => applied(launchSpeed(box, d, percent, weight) ?? 0));
+          const adjusted = [...new Set((box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0 && d !== box.damage))].map((d) => applied(launchSpeed(box, d, percent, weight) ?? 0));
+          return { box, S, charged, computed, adjusted, armoured: armor ? Math.max(0, S - armor * KNOCKBACK_TO_SPEED) : null };
         })
         // A box whose launch is 0.05 or less is kept among the predictions where another of the move's is louder, since
         // 8 Dec 2026 (silent-box; SDS_NO_PROBE_SILENT_BOX=1 drops it again): a Luigi's Super Jump Punch past its first
@@ -296,7 +307,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const went = (Math.atan2(R[1], Math.abs(R[0])) * 180) / Math.PI;
       const uphill = process.env.SDS_NO_PROBE_UPHILL_SLIDE !== "1";
       const variants = [];
-      for (const { box, S, charged, computed, adjusted } of predictions) {
+      for (const { box, S, charged, computed, adjusted, armoured } of predictions) {
         const c = Math.cos(rad(box.angle ?? 0));
         const s = Math.sin(rad(box.angle ?? 0));
         const shaped = (label, speed) => {
@@ -309,6 +320,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
           if (jabReset && intoFloor(box.angle) && s < -Math.sin(rad(X1E8_BOUNCE_MARGIN))) variants.push({ label: `${label} jab reset`, speed: Math.hypot(speed * c, X1EC_BOUNCE * speed * s), angle: box.angle });
         };
         shaped("plain", S);
+        if (armoured != null) shaped("armoured", armoured);
         if (victimCharging) shaped("victim charging", S * KB_SMASHCHARGE_MUL);
         if (charged) shaped("attacker charged", charged);
         for (const speed of computed) shaped("computed special", speed);
@@ -373,6 +385,19 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // The uphill slide is asked after every other reading, the combine's included: a hit another fits is left as it was
       // (11 of the 27 it fits at first, put ahead of the bounce, were combines, air cuts and four others; the victim's
       // isAirborne, which would tell them apart, is not in the frame cache).
+      // A census, 8 Dec 2026, asked of no class: every hit on a Yoshi in his double jump (27) the frame before, armoured
+      // and not -- the five rows the armour read and 20260730T150855 f4677, a coin's weight-set 90 at 72 degrees fitting
+      // 79.9 unarmoured to the digit, disagree.
+      if (nameOn(F[k - 1], v) === "Yoshi" && was.actionStateId === 27) {
+        const bare = boxes.map((box) => ({ box, S: (launchSpeed(box, box.damage ?? 0, percent, weight) ?? 0) * cut }));
+        const near = (s) => Math.abs(s - measured) <= measured * 0.002 + 0.002 || (r => within(r, { speed: s }))(inAir);
+        const unarmoured = bare.filter(({ S }) => near(S));
+        const armoured = bare.filter(({ S }) => near(Math.max(0, S - 120 * KNOCKBACK_TO_SPEED)));
+        const tag = `${armoured.length ? "armoured" : ""}${armoured.length && unarmoured.length ? " + " : ""}${unarmoured.length ? "unarmoured" : ""}` || "neither";
+        bump(`yoshi double jump | fits ${tag}`);
+        const by = (armoured[0] ?? unarmoured[0])?.box;
+        console.error(`yoshi27 ${label} f${k} ${attackerName} st${state} cnt ${was.actionStateCounter} fits ${tag} box d${by?.damage} a${by?.angle} wsk${by?.weightSetKnockback ?? 0} el ${by?.element ?? "-"} measured ${measured.toFixed(4)} since ${tAll ?? "-"}`);
+      }
       const order = ["plain", "plain slide", "plain bounce", "plain air", "plain jab reset"];
       // Class by class across every hitbox, so a hitbox the plain formula fits is never filed under
       // a mechanism another hitbox of the move happens to fit.
