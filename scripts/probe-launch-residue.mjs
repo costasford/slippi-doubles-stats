@@ -309,10 +309,22 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         });
         return { lo: Math.hypot(axes[0][0], axes[1][0]), hi: Math.hypot(axes[0][1], axes[1][1]), can: Math.hypot(...old) > 0.01 };
       };
-      const inAir = recover(Od);
-      const onGround = friction != null && om > 0 && Math.abs(O[1]) <= 0.6 * Math.abs(O[0]) ? recover(decayed(friction)) : null;
+      // A victim frozen into the hit frame (posted freeze of 2 or more on k-1) runs no physics on k: Fighter_procUpdate
+      // decays x8c_kb_vel, in the air and on the ground alike, only `if (!fp->x2219_b5)`, the freeze bit (fighter.c at
+      // cf1955f, `.cache/debug/frozen-old/`), so its old launch meets the new one whole. Measured over walks 1700-3000
+      // where exactly one reading fits: frozen into k, whole 33 and decayed 0; not frozen, decayed 5,258 and whole 18
+      // (`.cache/debug/carried-run/out5.txt`; OUTSTANDING.md 7a, "The probe's old launch, frozen into the hit").
+      // SDS_NO_PROBE_FROZEN_OLD=1 decays it again; the census line below asks either way.
+      const frozenInto = process.env.SDS_NO_PROBE_FROZEN_OLD !== "1" && (was.hitlagRemaining ?? 0) >= 2;
+      const inAir = recover(frozenInto ? O : Od);
+      const onGround = !frozenInto && friction != null && om > 0 && Math.abs(O[1]) <= 0.6 * Math.abs(O[0]) ? recover(decayed(friction)) : null;
       const within = (r, v) => r && r.can && v.speed >= r.lo * 0.998 - 0.002 && v.speed <= r.hi * 1.002 + 0.002;
       const combines = (v) => within(inAir, v) || within(onGround, v);
+      if (om > 0.3 && tFree != null && tFree >= XFC_COMBINE_AFTER) {
+        const asWhole = recover(O), asDecayed = recover(decayed(LAUNCH_DECAY));
+        const fitWhole = variants.some((v) => within(asWhole, v)), fitDecayed = variants.some((v) => within(asDecayed, v));
+        if (fitWhole !== fitDecayed) bump(`old launch, whole or decayed | victim ${(was.hitlagRemaining ?? 0) >= 2 ? "frozen into k" : "not frozen  "} | ${fitWhole ? "whole fits" : "decayed fits"}`);
+      }
       const order = ["plain", "plain slide", "plain bounce", "plain air", "plain jab reset"];
       // Class by class across every hitbox, so a hitbox the plain formula fits is never filed under
       // a mechanism another hitbox of the move happens to fit.

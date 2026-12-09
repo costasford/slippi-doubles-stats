@@ -30764,6 +30764,20 @@ no answer -- arm `steep-floor` against `qa-carry` (`.cache/every-set-steep-floor
 every stale-probe line the same, 7 of 7 compared, and the November and December sets, 43,364 and 9,835 answers, 0
 changed. It stands for the reading, not a count: a launch laid up those two floors is no longer ruled out.*
 
+**The probe's old launch, frozen into the hit, read since.** (8 Dec 2026.) The probe decayed a victim's old launch by one
+frame -- 0.051 in the air, the victim's traction along a floor -- before combining it with the hit's. The decomp says a
+frozen fighter takes no such step: `Fighter_procUpdate` decays `x8c_kb_vel`, in the air and along the ground alike, only
+`if (!fp->x2219_b5)`, the freeze bit `Fighter_UnkRecursiveFunc_8006D044` sets and `Fighter_8006D10C` clears (ft/fighter.c
+at doldecomp cf1955f, read in `.cache/debug/frozen-old/`), and a victim posted at a freeze of 2 or more on the frame
+before is frozen into the hit frame (CLAUDE.md, "Measuring", the posted freeze). Counted by the probe over walks
+1700-3000, of the combined launches (old knockback over 0.3, 10 or more frames outside hitlag since the last hit) where
+exactly one of the whole and the decayed old launch fits: a victim frozen into the frame, whole 33 and decayed 0; one not
+frozen, decayed 5,258 and whole 18 (`.cache/debug/carried-run/out5.txt`). The probe now reads the old launch whole, and
+offers no traction, for a victim frozen into the frame (`frozenInto`; `SDS_NO_PROBE_FROZEN_OLD=1` decays it again): its
+residue 162 to 116, none 73 and loose 43, 46 rows gone and none new (`res5.json`; the same with no traction offered,
+`res6.json`, `out6.txt`). The 18 not frozen that fit whole are not read. The resolver decays the old launch the same way in
+`launchModelFits` and gates the two-hit angle on it; reading them so too is not yet measured.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on
