@@ -30902,10 +30902,45 @@ c98b967, 22 were each the probe's own misreading of something already understood
   less the victim's laid old launch after one more traction step (0.08342 - 0.08 = 0.00342), is 0.44394, the recorded
   launch to the digit. Read above 0.002, the tolerance's own absolute term: 31 to 27, three loose and one unfitted now
   combines, nothing else moved.
-- The 27 left, none read yet, one Shine row among them (20260626T192835 f3820, a loose fit, no grabber). Four of the five
+- The 27 left (11 read since, below), one Shine row among them (20260626T192835 f3820, a loose fit, no grabber). Four of the five
   Shine rows the section above put down to an unposted old x were these transfers -- struck there. The resolver reads the
   transfer already (`resolveViaTransferFrame`) and Nana's moves in its landing launch (`landingLaunchCandidates`); none of
   the three changes it.
+
+### And three more: a landing on the hit frame, a re-made down aerial, the glass's point read first
+
+(9 Dec 2026; the same probe and walks, each reading measured alone in turn, `res20`-`res22`, `out20`-`out22`, the census
+`out23*.txt`, in `.cache/debug/carried-run/`.) Of the 27 rows left at c4ed4cb, 11 more:
+- **A victim landing on the hit frame, 4 rows** (landed-on-hit; `SDS_NO_PROBE_LANDED_ON_HIT=1`). Three Falco back aerials
+  on fighters tumbling in DamageFly (88-90), 14-37 free frames after their last hit, fitted at about 0.7: the new launch
+  at 44.00 degrees, its x added to the old launch's x decayed in the air, and its y the new one's -- which
+  `ftCo_Damage_CalcVel` (ftCo_Damage.c at doldecomp cf1955f) writes only where the old y is no larger, so the old y was 0
+  at the hit. Each victim's position snapped onto a platform on the hit frame -- 20250422T202423 f3615 (Yoshi's Story, y
+  23.45), 20260708T193459 f3240 (Battlefield, 27.2, the replay's `lastGroundId` 1 to 4), 20260804T182059 f3570 (Yoshi's
+  Story, 42.0, 3 to 4), read raw (`.cache/debug/uphill/landing-on-hit.mjs`): it touched down in the frame's physics,
+  before the hits, the landing zeroing its launch's y and keeping its x, and the hit found it grounded, a 361 at the
+  ground Sakurai's 44 (the air's is 45). Read off the posts -- the frame before's fall (its y speed and its launch's
+  decayed y) below 0 and the victim ending the hit frame higher than that fall puts it -- the old launch (x, 0) offered
+  beside the others: 27 to 23, the three and an Ice Climbers' jab, all combines, none new. The posts' test is no clean
+  landing test: of the 1,080 hits it passes, 141 fit only the vector decayed in the air, 49 only (x, 0), 814 either and
+  76 neither (`out20.txt`), so it is asked beside the vector, not in its place. The resolver does not read it.
+- **A Link's or Young Link's down aerial re-made after its bounce, 4 rows** (dair-rearm; `SDS_NO_PROBE_DAIR_REARM=1`):
+  6.88 to 8.00 dealt against the script's 20 and 22 or 14 and 16 -- the hitboxes re-made thirty frames on at the ext_attr
+  figures (2e, "A Link's down aerial, cleared as it lands and re-made thirty frames on"), read by the resolver's exported
+  `dairRearm`, each of the move's boxes offered at each figure: 23 to 19, the four alone. The resolver's launch rules do
+  not read the re-made figures.
+- **The glass's point read ahead of the hits, 3 rows** (point-first; `SDS_NO_PROBE_POINT_FIRST=1`). Three 361 aerials fit
+  loosely at 1.007-1.008, each needing exactly 1% more than `trunc(percent before) + damage`, each victim charged the
+  glass's point on the hit frame (`post.glassCharge`; 20250424T211440 f5466, 20250418T225635 f3936, 20260625T194731
+  f3606). The off-camera tick is taken in `Fighter_procAnim`, proc link 1 (its `x1910` counter and
+  `Fighter_TakeDamage_8006CC7C` of `ftCommonData` `x7B4`, ft/fighter.c at cf1955f), before `Fighter_procAttackColl` (13)
+  computes the knockback off `(s32) x1830_percent` (`ftColl_GetDamageCount`, ftcoll.c), so the percent read is the
+  point's ahead of the truncation; `hitDamage` takes it off the hit's damage, and the probe added it nowhere. A move's
+  self-damage, written by its script in the same Anim, offered the same way. 19 to 16, the three plain, nothing else
+  moved. Counted over every native-record set (`out23*.txt`): 6 hits charged a point on their frame, all the glass's;
+  the point read first fits 5 alone and the sixth either way, the percent without it none alone. No self-damage met a
+  hit. The resolver reads the percent without it (`launchModelFits` and four other launch readings) -- not yet built.
+- The 16 left, none read.
 
 ### The repository checked before publication — built
 

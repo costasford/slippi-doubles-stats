@@ -82,7 +82,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
-import { attackerByInstance, computedSpecialDamages, firefoxTravelStates, hitboxesMadeFor } from "../src/resolveAttacker.mjs";
+import { attackerByInstance, computedSpecialDamages, dairRearm, firefoxTravelStates, hitboxesMadeFor } from "../src/resolveAttacker.mjs";
 import { getMoveHitboxes, getSmashCharge } from "../src/framedata.mjs";
 import { moveIdOf } from "../src/staleMoves.mjs";
 import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL } from "../src/knockback.mjs";
@@ -240,7 +240,16 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const R = [sp.attackX ?? 0, sp.attackY ?? 0];
       const measured = Math.hypot(...R);
       if (measured < 0.05) continue;
-      const percent = Math.trunc(was.percent) + damage;
+      // The glass's point, and a fighter's own move's damage, charged on the hit frame ahead of the hits, since 9 Dec 2026
+      // (point-first; SDS_NO_PROBE_POINT_FIRST=1): the off-camera tick is taken in Fighter_procAnim (proc link 1; its
+      // x1910 counter and Fighter_TakeDamage_8006CC7C of ftCommonData x7B4, ft/fighter.c at doldecomp cf1955f), and a
+      // move's self-damage by its script in the same Anim, both before Fighter_procAttackColl (13) computes the knockback
+      // off (s32) x1830_percent (ftColl_GetDamageCount, ftcoll.c). hitDamage takes the point off the hit's damage, so the
+      // percent read must put it back ahead of the truncation. Three of the 27 rows at c4ed4cb, each charged the glass's
+      // point on the hit frame (post.glassCharge), fit exactly 1% higher: 20250424T211440 f5466, 20250418T225635 f3936,
+      // 20260625T194731 f3606 (.cache/debug/uphill/pct-test.mjs, extra-point.mjs).
+      const point = process.env.SDS_NO_PROBE_POINT_FIRST !== "1" && (now.glassCharge || now.selfDamage) ? Math.max(0, now.percent - was.percent - damage) : 0;
+      const percent = Math.trunc(was.percent + point) + damage;
       const crouched = now.crouchedAtHit === true;
       const charge = chargeOf(F, hurt ? k - 1 : k, truth, attackerName, state, group);
       // A victim charging a smash: held in a smash state with the animation counter standing still.
@@ -277,13 +286,22 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         if (process.env.SDS_NO_PROBE_RESOLVER_SPECIALS === "1" || attackerName === "Donkey Kong") return [];
         return computedSpecialDamages(box, { attackerName, state, attackerPosts: [aw, a] });
       };
+      // A Link's or Young Link's down aerial re-made after its bounce, since 9 Dec 2026 (dair-rearm;
+      // SDS_NO_PROBE_DAIR_REARM=1): its hitboxes cleared as it lands and made again thirty frames on at the ext_attr figures
+      // off the disc, Link's 6, 8, 8 and Young Link's 8, 9, 9 (2e, "A Link's down aerial, cleared as it lands and re-made
+      // thirty frames on"), read by the resolver's dairRearm. Four of the 27 rows at c4ed4cb dealt 6.88 to 8.00 against the
+      // script's 20 and 22 or 14 and 16. Each of the move's boxes offered at each figure, the figure alone not tied to its
+      // box.
+      const stateFrame = hurt ? k - 1 : k;
+      const rearmed = byNana || process.env.SDS_NO_PROBE_DAIR_REARM === "1" || !attackerName ? null : dairRearm(F, k, stateFrame, truth, attackerName, F[stateFrame].players[truth].post.actionStateCounter);
       const predictions = boxes
         .map((box) => {
           const S = applied(launchSpeed(box, box.damage ?? 0, percent, weight) ?? 0);
           const charged = charge > 1 ? applied(launchSpeed(box, Math.trunc(Math.fround((box.damage ?? 0) * charge)), percent, weight) ?? 0) : null;
           const computed = [...new Set([...computedDamages(box), ...resolverDamages(box)])].map((d) => applied(launchSpeed(box, d, percent, weight) ?? 0));
           const adjusted = [...new Set((box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0 && d !== box.damage))].map((d) => applied(launchSpeed(box, d, percent, weight) ?? 0));
-          return { box, S, charged, computed, adjusted, armoured: armor ? Math.max(0, S - armor * KNOCKBACK_TO_SPEED) : null };
+          const remade = [...new Set(rearmed ?? [])].map((d) => applied(launchSpeed(box, d, percent, weight) ?? 0));
+          return { box, S, charged, computed, adjusted, remade, armoured: armor ? Math.max(0, S - armor * KNOCKBACK_TO_SPEED) : null };
         })
         // A box whose launch is 0.05 or less is kept among the predictions where another of the move's is louder, since
         // 8 Dec 2026 (silent-box; SDS_NO_PROBE_SILENT_BOX=1 drops it again): a Luigi's Super Jump Punch past its first
@@ -323,7 +341,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const went = (Math.atan2(R[1], Math.abs(R[0])) * 180) / Math.PI;
       const uphill = process.env.SDS_NO_PROBE_UPHILL_SLIDE !== "1";
       const variants = [];
-      for (const { box, S, charged, computed, adjusted, armoured } of predictions) {
+      for (const { box, S, charged, computed, adjusted, remade, armoured } of predictions) {
         const c = Math.cos(rad(box.angle ?? 0));
         const s = Math.sin(rad(box.angle ?? 0));
         const shaped = (label, speed) => {
@@ -341,6 +359,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         if (charged) shaped("attacker charged", charged);
         for (const speed of computed) shaped("computed special", speed);
         for (const speed of adjusted) shaped("adjusted damage", speed);
+        for (const speed of remade) shaped("re-made down aerial", speed);
         shaped("crouch misread", crouched ? S / CROUCH_CANCEL : S * CROUCH_CANCEL);
       }
       // The grab-frame transfer, since 9 Dec 2026 (grab-transfer; SDS_NO_PROBE_GRAB_TRANSFER=1 leaves it out). A fighter in
@@ -407,9 +426,29 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // Offered beside the other two, as the resolver's ranges are: put in their place it lost one row the traction's vector
       // fitted (20260804T202310 f5681, an old launch of y -0.125 laid level enough for it), out12.txt.
       const landed = landedLaid ? recover([Math.sign(O[0]) * Math.max(0, Math.abs(O[0]) - friction), 0]) : null;
+      // A victim landing on the hit frame itself, since 9 Dec 2026 (landed-on-hit; SDS_NO_PROBE_LANDED_ON_HIT=1): airborne
+      // and falling on the frame before, it touches a floor in the frame's physics, which runs before the hits, and the
+      // landing zeroes its launch's y and keeps its x, decayed in the air; the hit then finds it grounded (its 361 at the
+      // ground Sakurai's 44) and combines with (x, 0) -- x added where the signs differ, y the new one's. Read off the
+      // posts: the frame before's fall, its own y speed and its launch's decayed y, below 0, and the victim ending the hit
+      // frame higher than that fall would put it. Three of the 27 rows at c4ed4cb, each a 361 aerial on a tumbling fighter
+      // whose position snapped onto a platform on the hit frame -- 20250422T202423 f3615 (Yoshi's Story, y 23.45),
+      // 20260708T193459 f3240 (Battlefield, 27.2), 20260804T182059 f3570 (Yoshi's Story, 42.0), the replay's raw
+      // isAirborne and lastGroundId read beside (.cache/debug/uphill/landing-on-hit.mjs) -- fit at 44.00 degrees to the
+      // digit. Offered beside the other old launches.
+      const fall = (ws.y ?? 0) + Od[1];
+      const landedOnHit = process.env.SDS_NO_PROBE_LANDED_ON_HIT !== "1" && !frozenInto && Math.abs(O[1]) > 0.1 && fall < 0 && now.positionY - was.positionY > fall + 0.05;
+      const touched = landedOnHit ? recover([Od[0], 0]) : null;
       const onGround = !frozenInto && friction != null && om > 0 && Math.abs(O[1]) <= 0.6 * Math.abs(O[0]) ? recover(decayed(friction)) : null;
       const within = (r, v) => r && r.can && v.speed >= r.lo * 0.998 - 0.002 && v.speed <= r.hi * 1.002 + 0.002;
-      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v);
+      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v) || within(touched, v);
+      // A census, 9 Dec 2026, asked of no class: a victim whose fall the posts show stopped on the hit frame, its old
+      // launch still rising or falling, the combine read by which old launch fits: the vector decayed in the air, or its x
+      // with y zeroed by the landing.
+      if (!frozenInto && Math.abs(O[1]) > 0.1 && fall < 0 && now.positionY - was.positionY > fall + 0.05 && tFree != null && tFree >= XFC_COMBINE_AFTER) {
+        const tag = [["vector", recover(Od)], ["x, y zeroed", recover([Od[0], 0])]].filter(([, r]) => variants.some((v) => within(r, v))).map(([n]) => n).join(" + ") || "none";
+        bump(`old launch of a victim landing on the hit frame | fits: ${tag}`);
+      }
       if (om > 0.3 && tFree != null && tFree >= XFC_COMBINE_AFTER) {
         const asWhole = recover(O), asDecayed = recover(decayed(LAUNCH_DECAY));
         const fitWhole = variants.some((v) => within(asWhole, v)), fitDecayed = variants.some((v) => within(asDecayed, v));
@@ -440,6 +479,18 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         bump(`yoshi double jump | fits ${tag}`);
         const by = (armoured[0] ?? unarmoured[0])?.box;
         console.error(`yoshi27 ${label} f${k} ${attackerName} st${state} cnt ${was.actionStateCounter} fits ${tag} box d${by?.damage} a${by?.angle} wsk${by?.weightSetKnockback ?? 0} el ${by?.element ?? "-"} measured ${measured.toFixed(4)} since ${tAll ?? "-"}`);
+      }
+      // A census, 9 Dec 2026, asked of no class: every readable hit charged the glass's point or its victim's own move's
+      // damage on its frame, by which percent's plain launch fits -- the point read ahead of the hits, or not.
+      if ((now.glassCharge || now.selfDamage) && now.percent - was.percent - damage > 0.001) {
+        const extra = now.percent - was.percent - damage;
+        const at = (pct) => boxes.some((box) => {
+          const s = (launchSpeed(box, box.damage ?? 0, pct, weight) ?? 0) * cut;
+          return TIGHT(s, measured) || TIGHT(s * X190_AIR, measured) || within(inAir, { speed: s }) || within(onGround, { speed: s });
+        });
+        const first = at(Math.trunc(was.percent + extra) + damage), after = at(Math.trunc(was.percent) + damage);
+        const kind = now.glassCharge ? "glass" : "self-damage";
+        bump(`point charged on the hit frame (${kind}) | ${first && after ? "both fit" : first ? "point first fits" : after ? "without it fits" : "neither"}${Math.trunc(was.percent + extra) === Math.trunc(was.percent) ? " (same whole percent)" : ""}`);
       }
       const order = ["plain", "plain slide", "plain bounce", "plain air", "plain jab reset"];
       // Class by class across every hitbox, so a hitbox the plain formula fits is never filed under
