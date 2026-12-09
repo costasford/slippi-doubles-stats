@@ -13638,11 +13638,17 @@ function electricCandidate(frames, frameNumber, victimIndex, playerIndices, char
 // knockback, then x148 x (kb - x14C) / (x150 - x14C) + 1 degrees, at most x148's 44 -- a ramp to x150's 32.099998. And
 // the steepest floor a launch has been seen laid along, 45 degrees on a single hit, inferred from recorded launches and
 // not read off any stage's geometry (the two-hit launch's angle; resolveViaTwoHitLaunch says where each was seen).
+// Since 8 Dec 2026, 49.54: a census of every victim grounded on a hit frame and the one before (isAirborne, read raw by
+// slippi-js), frozen afresh and launched off level, over the native-record games on stages 3, 28, 31 and 32, found such
+// launches on Pokemon Stadium alone, recurring at 46.36 (11) and 49.54 (9) degrees as well as 45.00 (11) and 33.02 (16)
+// -- inferred from launches still, not read off the stage (.cache/debug/floor-slope/census-raw-ps.txt; OUTSTANDING.md 7a,
+// "The launch probe's three families, read", its floor note). SDS_NO_STEEP_FLOOR_PS=1 restores 45. No answer moved on
+// any set, the November and December sets included (arm steep-floor against qa-carry, 8 Dec 2026).
 const SAKURAI_AIR_DEGREES = 45;
 const SAKURAI_GROUND_DEGREES = 44;
 const SAKURAI_RAMP_FROM = 32;
 const SAKURAI_RAMP_TO = 32.099998;
-const STEEPEST_FLOOR_DEGREES = 45;
+const STEEPEST_FLOOR_DEGREES = process.env.SDS_NO_STEEP_FLOOR_PS === "1" ? 45 : 49.54;
 function sakuraiGroundDegrees(kb) {
   return kb < SAKURAI_RAMP_FROM ? 0 : Math.min(SAKURAI_GROUND_DEGREES, SAKURAI_GROUND_DEGREES * ((kb - SAKURAI_RAMP_FROM) / (SAKURAI_RAMP_TO - SAKURAI_RAMP_FROM)) + 1);
 }

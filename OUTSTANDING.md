@@ -30746,7 +30746,8 @@ quick-attack-carry, `SDS_NO_QUICK_ATTACK_CARRY=1` leaving Pikachu out. The probe
 (`res3.json`). Its residue 260 → 225 → 198 → 180, none 120 and loose 60 (`out3.txt`). Every set against `victim-charge2` (arm `qa-carry`, `.cache/arms/qa-carry`, `node scripts/every-set.mjs` on 2dc9241 with this change uncommitted; `.cache/every-set-qa-carry.log`): every answer the same -- main 208,513, the second set 53,157, the sidecars 668,310, the older replays 652,708 and off their gate 19,639 -- and every stale-probe line; the November and December sets the same too, 43,364 and 9,835 hits, 0 changed (`.cache/arms/qa-carry-nov`, `-dec`). No hit the harnesses score turned on the zip's 3: the change is the launch rules' reading made true, answering nothing new.
 
 **The probe's floor, read since.** The probe took a slide as laid along a floor only where its launch lay within 31
-degrees of level (|y| ≤ 0.6|x|). 18 of the 180 rows were Fox's and Falco's down smash (69, angle 290) and a Mario's 66
+degrees of level (|y| ≤ 0.6|x|). 18 of the 180 rows were Fox's and Falco's ~~down smash~~ down aerial (69, AttackAirLw, angle 290; "down smash"
+in 77d7350, corrected the same day -- the down smash is 64) and a Mario's 66, his forward aerial
 (280) slid at their speed × |cos θ| to 1%, at 33.02 to 49.54 degrees (`.cache/debug/floor-slope/steep-rows.mjs`). The
 floors were read off launches, not off any stage's geometry: every launch of a victim grounded on the hit frame and the
 one before (the post-frame's `isAirborne`, which the frame cache does not keep, read raw by slippi-js), frozen afresh
@@ -30757,7 +30758,11 @@ Battlefield and Final Destination launch a grounded victim level. The probe's bo
 degree over (`STEEPEST_FLOOR_SEEN`; `SDS_NO_PROBE_STEEP_FLOOR=1` restores the 0.6): the 18 gone, none new, its residue
 162, none 102 and loose 60 (`res4.json`, `out4.txt`). The resolver's `STEEPEST_FLOOR_DEGREES` is 45, read off the second
 set's floors (2e, "A two-hit launch points the credited hitbox's way"), short of 46.36 and 49.54. A laid launch on those
-floors is ruled out by the two-hit angle and the needle angle; whether any scored hit turns on that is not measured.
+floors is ruled out by the two-hit angle and the needle angle; ~~whether any scored hit turns on that is not measured~~
+*measured since, 8 Dec 2026: the resolver's bound raised to the same 49.54 (`SDS_NO_STEEP_FLOOR_PS=1` restoring 45) moved
+no answer -- arm `steep-floor` against `qa-carry` (`.cache/every-set-steep-floor.log`), every answer of every set and
+every stale-probe line the same, 7 of 7 compared, and the November and December sets, 43,364 and 9,835 answers, 0
+changed. It stands for the reading, not a count: a launch laid up those two floors is no longer ruled out.*
 
 ### The repository checked before publication — built
 
