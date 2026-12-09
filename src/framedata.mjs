@@ -1878,7 +1878,15 @@ const sheikChainCarry = () => process.env.SDS_NO_SHEIK_CHAIN !== "1";
 // entered from the start dealt 3 on 53 and a staled 3 on 5, never a 2; one entered from the end dealt 2 on 60 and a
 // staled 2 on 15; the last a 7 that was no zip's. Pichu's zip makes no hitbox (PlPc.dat). The measured range below,
 // 2 to 3, was this. SDS_NO_QUICK_ATTACK_CARRY=1 leaves Pikachu out.*
+// *And a Donkey Kong's Giant Punch since (9 Dec 2026, punch-carry; SDS_NO_PUNCH_CARRY=1 leaves him out): its swings'
+// changes between the ground and the air, SpecialN (372) and SpecialAirN (377), SpecialNFull (373) and SpecialAirNFull
+// (378), pass ftDk_MF_SpecialN_Coll -- ftCommon_GroundAirColl_MF, which holds Ft_MF_UpdateCmd, with Ft_MF_SkipHit
+// (ft/kinds/ftDonkey/ftdonkeyspecialn.c, ftDonkey/forward.h, ftCommon/forward.h at doldecomp cf1955f) -- as the Cyclone's
+// and the Hammer's do; the charge's own switches (CollCancel) carry nothing. The launch probe's 20250425T160216 f1036: a
+// 378 at counter 17 landing into 373 at 18, the air script's 27, made in that frame's Anim, landing on a Sheik
+// (OUTSTANDING.md 7a, "Five more ...", its 7 left).*
 const ENTRY_CARRIED_HITBOX_STATES = {
+  "Donkey Kong": { 372: [377], 377: [372], 373: [378], 378: [373] },
   Jigglypuff: { 350: [358], 358: [350] },
   Luigi: { 357: [358], 358: [357] },
   "Ice Climbers": { 343: [345], 345: [343], 344: [346], 346: [344] },
@@ -1894,7 +1902,7 @@ const ENTRY_CARRIED_HITBOX_STATES = {
 // that no window fitted (.cache/debug/climber-build/hammer/census-B2.txt). A carried state also stands noRoomFor aside
 // (src/staleMoves.mjs, hasEntryCarriedHitboxes), so the second-hit no-room test no longer reads a Popo in the Hammer. OUTSTANDING.md 7a, "Belay's open hitbox and the Squall Hammer's carry — built".
 export const hammerCarry = (characterName) => (characterName === "Ice Climbers" || characterName === "Nana") && process.env.SDS_NO_HAMMER_CARRY !== "1";
-const entryCarried = (characterName) => (characterName === "Luigi" && process.env.SDS_NO_CYCLONE_CARRY === "1" ? null : characterName === "Pikachu" && process.env.SDS_NO_QUICK_ATTACK_CARRY === "1" ? null : (characterName === "Ice Climbers" || characterName === "Nana") && !hammerCarry(characterName) ? null : ENTRY_CARRIED_HITBOX_STATES[characterName]);
+const entryCarried = (characterName) => (characterName === "Donkey Kong" && process.env.SDS_NO_PUNCH_CARRY === "1" ? null : characterName === "Luigi" && process.env.SDS_NO_CYCLONE_CARRY === "1" ? null : characterName === "Pikachu" && process.env.SDS_NO_QUICK_ATTACK_CARRY === "1" ? null : (characterName === "Ice Climbers" || characterName === "Nana") && !hammerCarry(characterName) ? null : ENTRY_CARRIED_HITBOX_STATES[characterName]);
 /**
  * Whether an action state entered straight from `fromState` keeps that state's hitboxes and makes none of its own
  * (ENTRY_CARRIED_HITBOX_STATES): then getMoveHitboxes(fromState) is what is out, carried back through each such entry.

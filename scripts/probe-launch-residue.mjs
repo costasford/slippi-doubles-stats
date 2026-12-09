@@ -233,7 +233,14 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // hit"): the travel's hitboxes, as the resolver's firefoxTravelAfter reads them, since 8 Dec 2026, every one of the
       // 27 rows of 354 such a hit. SDS_NO_PROBE_FIREFOX_TRAVEL=1 reads the charge's again.
       const travel = hurt && attackerName && process.env.SDS_NO_PROBE_FIREFOX_TRAVEL !== "1" ? firefoxTravelStates(attackerName, aw) : null;
-      const boxes = travel ? travel.flatMap((s) => getMoveHitboxes(attackerName, s) ?? []) : ownBoxes;
+      // An attacker whose state changed on the hit frame, his counter running on, made his hitboxes in the frame's Anim
+      // under the state before (Fighter_procAnim, proc link 1, before the collisions at 13); a landing or a ground-air
+      // switch in between keeps them. So that state's boxes are offered too, since 9 Dec 2026 (switch-carry;
+      // SDS_NO_PROBE_SWITCH_CARRY=1): 20250425T160216 f1036, a Donkey Kong's SpecialAirNFull (378) at counter 17 landing
+      // into SpecialNFull (373) at 18, the air script's 27 landing on a Sheik, the ground script's 30 offered alone before.
+      const switched = !hurt && !travel && attackerName && process.env.SDS_NO_PROBE_SWITCH_CARRY !== "1" && aw && aw.actionStateId !== a.actionStateId && Math.abs((a.actionStateCounter ?? 0) - (aw.actionStateCounter ?? 0) - 1) < 0.01;
+      const carriedIn = switched ? (hitboxesMadeFor(F, k - 1, truth, attackerName, aw.actionStateId, group) ?? []) : [];
+      const boxes = travel ? travel.flatMap((s) => getMoveHitboxes(attackerName, s) ?? []) : [...ownBoxes, ...carriedIn];
       const weight = weightOf(victimName);
       if (!boxes.length || weight == null) continue;
       const sp = now.selfInducedSpeeds ?? {};

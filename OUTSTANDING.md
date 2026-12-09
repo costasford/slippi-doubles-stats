@@ -31010,7 +31010,8 @@ c98b967, 22 were each the probe's own misreading of something already understood
     called by ftCo_8009794C, ftCo_DownBound.c); 0.65810 cos 15 is 0.63568, and the Falco slid out of the freeze along a
     Pokemon Stadium floor at 14.97 degrees (f4477, 0.12777 over 0.47795). Understood; not read by the probe, which has no
     floor normal off the replay.*
-  - 20250425T160216 f1036 (a Donkey Kong's 373 on a Sheik), 20260720T173227 f11780 (a Jigglypuff's forward aerial on a
+  - ~~20250425T160216 f1036 (a Donkey Kong's 373 on a Sheik)~~ *(read since, below: a landing that carried the air
+    punch's 27)*, 20260720T173227 f11780 (a Jigglypuff's forward aerial on a
     Samus in DownBoundD (191) needing 2.75% more -- and launched down and behind, 217.7 degrees, (-2.580, -1.993), which
     no 361 box gives on any floor read here, DI included: a direction not understood, more than a speed) and 20260805T204729 f1436 (a Marth's neutral aerial on a Falco in DownBoundU), not read past
     their figures.
@@ -31018,6 +31019,24 @@ c98b967, 22 were each the probe's own misreading of something already understood
     is set by ftYs_JumpAerial_Enter alone and cleared by every Fighter_ChangeMotionState (fighter.c at doldecomp cf1955f),
     and the one double jump that skips that entry is a held Screw Attack's (ft_800D2D0C, ft_0D27.c), so a jump with no
     armour 36 frames in is not explained by its entry. Still not understood.
+
+### A Giant Punch landing as it lands: the air script's hitbox carried
+
+(9 Dec 2026.) The launch probe's 20250425T160216 f1036, a 27 on a Sheik from a Donkey Kong posted in SpecialNFull (373)
+at counter 18 -- the stale table's "2055 f1036, a 27 in 373, landing at neither" (7a, the Giant Punch's cache) -- was in
+SpecialAirNFull (378) at counter 17 on the frame before. A frame runs its Anim before its collisions (`Fighter_procAnim`,
+proc link 1; `Fighter_procAttackColl`, 13): 378's script made its 27 on frame 18, the landing then switched him to 373
+keeping it, and the air figure landed; the ground script's 30 was all either reading offered.
+- **The switch keeps the hitbox and catches the script up.** `ftDk_SpecialAirNFull_Coll` and the other three ground-air
+  changes of the swing, 372 and 377, 373 and 378, pass `ftDk_MF_SpecialN_Coll`: `ftCommon_GroundAirColl_MF`, which holds
+  `Ft_MF_UpdateCmd`, with `Ft_MF_SkipHit` (ftDonkey/ftdonkeyspecialn.c, ftDonkey/forward.h, ftCommon/forward.h at
+  doldecomp cf1955f) -- the Cyclone's and the Squall Hammer's pair; the charge's own changes (`CollCancel`) carry nothing.
+- **The probe** (switch-carry; `SDS_NO_PROBE_SWITCH_CARRY=1`): an attacker whose state changed on the hit frame, his
+  counter running on, offered the state before's boxes beside his own -- 7 to 6, f1036 plain, nothing else moved
+  (`res29`, `out29.txt`). On the other three native-record sets nothing moved, October 6, November 7, December 2.
+- **The resolver** (punch-carry; `SDS_NO_PUNCH_CARRY=1`): the four states in `ENTRY_CARRIED_HITBOX_STATES`
+  (`src/framedata.mjs`), so that `windowRunOf` reads a window begun on the change frame as the state before's, as it reads
+  the Cyclone's. Measured by arm `punch-carry` against `four-reads` (`.cache/arms/punch-carry/`): one answer moved, right to right, f1036 itself, from the contested signature to the two-hit launch rule, which now reads the carried 27; every other answer on every set and every stale-probe line the same, and November's 43,364 and December's 9,835 hits the same.
 
 ### The repository checked before publication — built
 
