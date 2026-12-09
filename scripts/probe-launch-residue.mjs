@@ -128,6 +128,16 @@ const rad = (deg) => (deg * Math.PI) / 180;
 // The steepest floor a launch has been seen laid along: Pokemon Stadium's 49.54 degrees (the alongFloor note below).
 const STEEPEST_FLOOR_SEEN = 49.54;
 const intoFloor = (angle) => angle != null && angle > 180 && angle < 360;
+// The elevation of a box's launch on a grounded victim, for a slide up a floor steeper than it: an angle's own, mirrored
+// past 90; a Sakurai angle's ground ramp, as the resolver's sakuraiGroundDegrees reads it (its constants copied, 0 below
+// a knockback of 32, then 44 by 32.099998), a ground launch being the only one a floor can lay.
+const upElevation = (angle, kb) => {
+  if (angle == null) return null;
+  if (angle === 361) return kb < 32 ? 0 : Math.min(44, 44 * ((kb - 32) / (32.099998 - 32)) + 1);
+  if (angle > 0 && angle <= 90) return angle;
+  if (angle > 90 && angle < 180) return 180 - angle;
+  return null;
+};
 
 // The charge a fighter held their smash for, read as smashChargeMultiplier reads it.
 function chargeOf(F, t, j, name, state) {
@@ -248,8 +258,13 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
           const adjusted = [...new Set((box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0 && d !== box.damage))].map((d) => (launchSpeed(box, d, percent, weight) ?? 0) * cut);
           return { box, S, charged, computed, adjusted };
         })
-        .filter((p) => p.S > 0.05);
-      if (!predictions.length) continue;
+        // A box whose launch is 0.05 or less is kept among the predictions where another of the move's is louder, since
+        // 8 Dec 2026 (silent-box; SDS_NO_PROBE_SILENT_BOX=1 drops it again): a Luigi's Super Jump Punch past its first
+        // frame, the 1 at angle 80 with knockback (1, 1) out on 6-23 of 355 and 356 off the disc, launches at 0.035-0.047,
+        // so its six hits stood as misses of the 20 or 25 alone, each a combine its own launch explains -- the old launch
+        // kept, the new one's x under it (20260708T175609 f2054's recorded x -0.00698 off an old 0, 0.035-0.040 at cos 80).
+        .filter((p) => p.S > (process.env.SDS_NO_PROBE_SILENT_BOX === "1" ? 0.05 : 0));
+      if (!predictions.some((p) => p.S > 0.05)) continue;
       readable++;
       // Frames since the victim was last hit: all of them, and only those outside hitlag.
       let tAll = null;
@@ -271,6 +286,15 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // (steep-rows.mjs). SDS_NO_PROBE_STEEP_FLOOR=1 restores the 0.6.
       const alongFloor = Math.abs(R[1]) <= (process.env.SDS_NO_PROBE_STEEP_FLOOR === "1" ? 0.6 : Math.tan(rad(STEEPEST_FLOOR_SEEN + 0.5))) * Math.abs(R[0]);
       const jabReset = DOWN_STATES.includes(was.actionStateId) && damage < X428_JAB_RESET_UNDER;
+      // A launch upward into a floor steeper than it: since 8 Dec 2026 (uphill-slide; SDS_NO_PROBE_UPHILL_SLIDE=1 leaves it
+      // out). Seven rows of the 116 at ef10ef9 recorded speed / predicted = 0.71934, cos 44, each a 361 box below tumble
+      // on a grounded victim, its launch pointing 45.00, 46.36 or 49.54 degrees, Pokemon Stadium's slopes: the ground
+      // Sakurai's 44 going into a floor steeper than 44, laid along it as Fighter_procUpdate lays a grounded victim's
+      // launch -- x8c_kb_vel.x kept as xF0_ground_kb_vel and set along the surface's tangent (ft/fighter.c at doldecomp
+      // cf1955f), so speed x cos e up the slope. Fitted only where the recorded launch lies along a floor at least as
+      // steep as the box's elevation e, less half a degree.
+      const went = (Math.atan2(R[1], Math.abs(R[0])) * 180) / Math.PI;
+      const uphill = process.env.SDS_NO_PROBE_UPHILL_SLIDE !== "1";
       const variants = [];
       for (const { box, S, charged, computed, adjusted } of predictions) {
         const c = Math.cos(rad(box.angle ?? 0));
@@ -278,6 +302,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         const shaped = (label, speed) => {
           variants.push({ label, speed, angle: box.angle });
           if (intoFloor(box.angle) && speed / KNOCKBACK_TO_SPEED < X160_TUMBLE_KB) variants.push({ label: `${label} slide`, speed: speed * Math.abs(c), floor: true, angle: box.angle });
+          const e = uphill ? upElevation(box.angle, speed / KNOCKBACK_TO_SPEED) : null;
+          if (e != null && e > 0.5 && e <= STEEPEST_FLOOR_SEEN + 0.5 && speed / KNOCKBACK_TO_SPEED < X160_TUMBLE_KB) variants.push({ label: `${label} uphill slide`, speed: speed * Math.cos(rad(e)), floor: true, up: e, angle: box.angle });
           if (intoFloor(box.angle) && s < -Math.sin(rad(X1E8_BOUNCE_MARGIN)) && speed / KNOCKBACK_TO_SPEED >= X160_TUMBLE_KB) variants.push({ label: `${label} bounce`, speed: Math.hypot(speed * c, X1EC_BOUNCE * speed * s), angle: box.angle });
           variants.push({ label: `${label} air`, speed: speed * X190_AIR, angle: box.angle });
           if (jabReset && intoFloor(box.angle) && s < -Math.sin(rad(X1E8_BOUNCE_MARGIN))) variants.push({ label: `${label} jab reset`, speed: Math.hypot(speed * c, X1EC_BOUNCE * speed * s), angle: box.angle });
@@ -289,7 +315,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         for (const speed of adjusted) shaped("adjusted damage", speed);
         shaped("crouch misread", crouched ? S / CROUCH_CANCEL : S * CROUCH_CANCEL);
       }
-      const fits = (v) => (v.floor ? alongFloor : true) && (TIGHT(v.speed, measured) || (v.label === "plain" && TIGHT(v.speed - LAUNCH_DECAY, measured)));
+      const fits = (v) => (v.floor ? alongFloor && (v.up == null || went >= v.up - 0.5) : true) && (TIGHT(v.speed, measured) || (v.label === "plain" && TIGHT(v.speed - LAUNCH_DECAY, measured)));
       // The old knockback, one frame of decay off it, as CalcVel meets it.
       const ws = was.selfInducedSpeeds ?? {};
       const O = [ws.attackX ?? 0, ws.attackY ?? 0];
@@ -325,6 +351,9 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         const fitWhole = variants.some((v) => within(asWhole, v)), fitDecayed = variants.some((v) => within(asDecayed, v));
         if (fitWhole !== fitDecayed) bump(`old launch, whole or decayed | victim ${(was.hitlagRemaining ?? 0) >= 2 ? "frozen into k" : "not frozen  "} | ${fitWhole ? "whole fits" : "decayed fits"}`);
       }
+      // The uphill slide is asked after every other reading, the combine's included: a hit another fits is left as it was
+      // (11 of the 27 it fits at first, put ahead of the bounce, were combines, air cuts and four others; the victim's
+      // isAirborne, which would tell them apart, is not in the frame cache).
       const order = ["plain", "plain slide", "plain bounce", "plain air", "plain jab reset"];
       // Class by class across every hitbox, so a hitbox the plain formula fits is never filed under
       // a mechanism another hitbox of the move happens to fit.
@@ -335,7 +364,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         }
         return null;
       };
-      const others = [...new Set(variants.map((v) => v.label))].filter((l) => !order.includes(l));
+      const others = [...new Set(variants.map((v) => v.label))].filter((l) => !order.includes(l)).sort((x, y) => (x === "plain uphill slide") - (y === "plain uphill slide"));
       const direct = firstOf(order, fits);
       const combined = !direct && firstOf(order, combines);
       const other = !direct && !combined && (firstOf(others, fits) ?? firstOf(others, combines));
@@ -346,13 +375,13 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         : combined
           ? `combine${combined.label === "plain" ? "" : " + " + combined.label.replace("plain ", "")}`
           : other
-            ? `${fits(other) ? "" : "combine + "}${other.label}`
+            ? `${fits(other) ? "" : "combine + "}${other.label.replace(/^plain uphill/, "uphill")}`
             : predictions.some(({ S }) => LOOSE(S, measured) || LOOSE(S - LAUNCH_DECAY, measured))
               ? "loose only"
               : "none";
       bump(`class | ${cls}`);
       const by = direct ?? combined ?? other;
-      if (by && (cls === "slide" || cls === "bounce" || cls === "jab reset")) bump(`${cls} by the hitbox's angle | ${by.angle}`);
+      if (by && (cls === "slide" || cls === "uphill slide" || cls === "bounce" || cls === "jab reset")) bump(`${cls} by the hitbox's angle | ${by.angle}`);
       if (cls === "none" || cls === "loose only") bump(`not reproduced, by attacker | ${attackerName}`);
       // Section 2c's reading of the clusters: no crouch cut, no decay, the move's closest hitbox.
       const uncut = predictions.map((p) => p.S / cut).reduce((best, x) => (Math.abs(x - measured) < Math.abs(best - measured) ? x : best));

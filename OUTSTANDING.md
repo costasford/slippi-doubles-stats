@@ -30778,6 +30778,32 @@ residue 162 to 116, none 73 and loose 43, 46 rows gone and none new (`res5.json`
 `res6.json`, `out6.txt`). The 18 not frozen that fit whole are not read. The resolver decays the old launch the same way in
 `launchModelFits` and gates the two-hit angle on it; reading them so too is not yet measured.
 
+**Two more of the probe's own misses, read since.** (8 Dec 2026, on the 116 left at ef10ef9.)
+- *A box too quiet to be offered.* The probe dropped every hitbox whose predicted launch was 0.05 or less, so a Luigi's
+  Super Jump Punch past its first frame -- the 1 at angle 80 with knockback (1, 1), out on 6-23 of 355 and 356 off the
+  disc beside the 25 and 20 on frame 5 -- was never asked, and its six hits stood as misses of the sweetspot. Each is a
+  combine its own launch explains: 0.035-0.047 at these percents, under the old launch the victim still carried
+  (0.37-2.75), the combine keeping the old, its x moved by about 0.007 (20260708T175609 f2054: -0.00698 off an old 0).
+  Such a box is now kept where another of the move's is louder (silent-box; `SDS_NO_PROBE_SILENT_BOX=1`): 116 to 110,
+  the six gone, none new, the readable hits the same 159,794 (`res7.json`, `out7.txt`).
+- *A launch up a floor steeper than it.* Seven rows had recorded speed over predicted exactly 0.71934, cos 44 -- a 361
+  box below tumble on a grounded victim, the launch pointing 45.00, 46.36 or 49.54 degrees, Pokemon Stadium's slopes.
+  ftCo_Damage.c (doldecomp cf1955f, `.cache/debug/uphill/`) takes a grounded victim's launch by `floor_angle`, the angle
+  between the floor's normal and the launch: under 90 degrees it leaves the floor whole; at 90 or more and below tumble
+  it keeps the launch's x as `xF0_ground_kb_vel` and sets the launch along the floor's tangent,
+  `(normal.y * g, -normal.x * g)`; at tumble it bounces only past `x1E8` beyond the normal. So a launch into the floor is
+  laid along it whatever its own angle -- the ground Sakurai's 44 up a slope steeper than 44 as well as a downward box on
+  a level floor -- and the probe's slide, which asked a downward box alone (angles 180-360), missed the first. The probe
+  now offers an uphill slide, speed x cos e for a box of elevation e (a 361's ground ramp, an angle mirrored past 90),
+  fitted only where the recorded launch lies along a floor at least as steep as e less half a degree and asked after
+  every other reading, the combine's included (uphill-slide; `SDS_NO_PROBE_UPHILL_SLIDE=1`): 110 to 94, none 56 and loose
+  38, 16 rows gone -- 13 of a 361 box, 3 of a 170 -- none new and no other class moved (`res10.json`, `out10.txt`). Asked
+  ahead of the bounce at first it took 11 hits other readings fit as well -- 5 combines, 3 air cuts and 3 others -- and
+  ahead of the other readings 2 (`out8.txt`, `out9.txt`), which the victim's `isAirborne`, not in the frame cache,
+  would tell apart; asked last it takes none of them.
+- The resolver's `recordedLaunchSpeeds` asks the slide of a downward box alone too (`intoFloor`, angles 180-360);
+  reading the uphill slide there is not built.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on
