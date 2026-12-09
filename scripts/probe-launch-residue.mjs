@@ -88,6 +88,10 @@ import { moveIdOf } from "../src/staleMoves.mjs";
 import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL } from "../src/knockback.mjs";
 import { charactersOnFrame } from "../src/replayFlags.mjs";
 import * as fc from "./lib/frame-cache.mjs";
+// Every grab's slot-1 box, off the disc table by its Catch and CatchDash actions, for the grab-frame transfer below.
+const DISC = JSON.parse(fs.readFileSync(new URL("../src/data/framedata-disc.json", import.meta.url), "utf8"));
+const grabSlotOne = (name) =>
+  ["Catch", "CatchDash"].flatMap((action) => (Object.values(DISC.characters[name] ?? {}).find((e) => typeof e?.name === "string" && e.name.endsWith(`_ACTION_${action}_figatree`))?.throwHitboxes ?? []).filter((h) => h.slot === 1));
 import { replayLabel } from "./lib/replay-label.mjs";
 
 const { characters } = createRequire(import.meta.url)("@slippi/slippi-js/node");
@@ -140,10 +144,10 @@ const upElevation = (angle, kb) => {
 };
 
 // The charge a fighter held their smash for, read as smashChargeMultiplier reads it.
-function chargeOf(F, t, j, name, state) {
+function chargeOf(F, t, j, name, state, group = "players") {
   const charge = name ? getSmashCharge(name, state) : null;
   if (!charge) return 1;
-  const post = (f) => F[f]?.players?.[j]?.post;
+  const post = (f) => F[f]?.[group]?.[j]?.post;
   let prev = post(t);
   if (!prev || prev.actionStateId !== state) return 1;
   let longest = 1;
@@ -199,20 +203,32 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (heldOrThrown(was.actionStateId) || heldOrThrown(now.actionStateId)) continue;
       const truth = attackerByInstance(F, k, v, idxs);
       if (truth == null || truth === v) continue;
-      const a = F[k].players[truth]?.post;
-      const aw = F[k - 1].players[truth]?.post;
-      if (!a || !aw) continue;
+      const pa = F[k].players[truth]?.post;
+      const paw = F[k - 1].players[truth]?.post;
+      if (!pa || !paw) continue;
+      // A Nana's own landing, since 9 Dec 2026 (nana-hit; SDS_NO_PROBE_NANA_HIT=1 reads Popo's state again): the record
+      // names the climbers' shared index, so a hit of hers was predicted off Popo's state. Read off hers where she shows
+      // a landing -- frozen afresh, or her lastAttackLanded turned -- and he shows none, her boxes looked up as the
+      // resolver's are (hitboxesMadeFor's group, the name "Nana"). 20260730T152034 f4022: her forward smash, 60, its 14 at
+      // 0.98 on two fighters at once, 13.72 each, frozen 7 with her, as Popo stood in his 345 unfrozen.
+      const na = F[k].followers?.[truth]?.post;
+      const naw = F[k - 1].followers?.[truth]?.post;
+      const showsLanding = (n, w) => fresh(n, w) || n.lastAttackLanded !== w.lastAttackLanded;
+      const byNana = process.env.SDS_NO_PROBE_NANA_HIT !== "1" && !!na && !!naw && showsLanding(na, naw) && !showsLanding(pa, paw);
+      const group = byNana ? "followers" : "players";
+      const a = byNana ? na : pa;
+      const aw = byNana ? naw : paw;
       const hurt = hitDamage(a, aw) > 0.001;
       const state = hurt ? aw.actionStateId : a.actionStateId;
       if (throwing(state)) continue;
       const items = [...(F[k].items ?? []), ...(F[k - 1].items ?? [])];
       if (items.some((it) => it.owner === truth && Math.hypot(it.positionX - now.positionX, it.positionY - now.positionY) <= 40)) continue;
-      const attackerName = nameOn(hurt ? F[k - 1] : F[k], truth);
+      const attackerName = byNana ? "Nana" : nameOn(hurt ? F[k - 1] : F[k], truth);
       const victimName = nameOn(F[k], v);
       // A run carried across states (Luigi's Cyclone, 357 and 358; a Rollout; the Squall Hammer) read as the resolver's
       // launch rules read it, every window its maker's (hitboxesMadeFor), since 8 Dec 2026: 2c's lead on the Cyclone's
       // rows. SDS_NO_PROBE_CARRIED_RUN=1 reads the state's own table again.
-      const ownBoxes = attackerName ? ((process.env.SDS_NO_PROBE_CARRIED_RUN === "1" ? getMoveHitboxes(attackerName, state) : hitboxesMadeFor(F, hurt ? k - 1 : k, truth, attackerName, state)) ?? []) : [];
+      const ownBoxes = attackerName ? ((process.env.SDS_NO_PROBE_CARRIED_RUN === "1" ? getMoveHitboxes(attackerName, state) : hitboxesMadeFor(F, hurt ? k - 1 : k, truth, attackerName, state, group)) ?? []) : [];
       // A Fox or Falco hurt on the frame his charge became its travel (2d, "A Firefox's travel, landing as its fighter is
       // hit"): the travel's hitboxes, as the resolver's firefoxTravelAfter reads them, since 8 Dec 2026, every one of the
       // 27 rows of 354 such a hit. SDS_NO_PROBE_FIREFOX_TRAVEL=1 reads the charge's again.
@@ -226,7 +242,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       if (measured < 0.05) continue;
       const percent = Math.trunc(was.percent) + damage;
       const crouched = now.crouchedAtHit === true;
-      const charge = chargeOf(F, hurt ? k - 1 : k, truth, attackerName, state);
+      const charge = chargeOf(F, hurt ? k - 1 : k, truth, attackerName, state, group);
       // A victim charging a smash: held in a smash state with the animation counter standing still.
       const vb = F[k - 2]?.players?.[v]?.post;
       const victimCharging = typeof now.chargingAtHit !== "boolean" && !!vb && vb.actionStateId === was.actionStateId && vb.actionStateCounter === was.actionStateCounter && !!getSmashCharge(nameOn(F[k - 1], v), was.actionStateId);
@@ -327,6 +343,29 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         for (const speed of adjusted) shaped("adjusted damage", speed);
         shaped("crouch misread", crouched ? S / CROUCH_CANCEL : S * CROUCH_CANCEL);
       }
+      // The grab-frame transfer, since 9 Dec 2026 (grab-transfer; SDS_NO_PROBE_GRAB_TRANSFER=1 leaves it out). A fighter in
+      // Catch or CatchDash (212, 214) on the frame before, launched on the frame with his lastAttackLanded turned to 1, hands
+      // the fighter his grab caught his slot-1 box -- angle 0, base 70, growth 50, his grab's 2 (a Yoshi's 3, fourteen
+      // characters' 6) off the disc -- which replaces her knockback, angle and element (ftCo_800DE854, ftCo_Thrown.c at
+      // 79b13a3; OUTSTANDING.md 2e, "a transfer on the frame the grab connects", and the resolver's grabFrame in
+      // resolveViaTransferFrame), so the striker's boxes, which this probe predicts from, never reproduce it. At the percent
+      // the transfer reads, the frame's damage less the slot-1's own: the ordinary p, or that damage counted twice where her port is the lower, her own step
+      // making the call (2e, "Read exactly since"). 15 of the 17 rows of the 49 at c98b967 launched flat (y 0) were such a
+      // frame, by a census of the posts (.cache/debug/uphill/transfer-check.mjs). Asked after every other reading.
+      const grabHolders = process.env.SDS_NO_PROBE_GRAB_TRANSFER === "1" ? [] : idxs.filter((j) => {
+        const hw = F[k - 1]?.players?.[j]?.post, hn = F[k]?.players?.[j]?.post;
+        return j !== v && !!hw && !!hn && (hw.actionStateId === 212 || hw.actionStateId === 214) && hitDamage(hn, hw) > 0.001 && hn.lastAttackLanded === 1 && Math.hypot(hn.positionX - now.positionX, hn.positionY - now.positionY) <= 40;
+      });
+      if (grabHolders.length === 1) {
+        const j = grabHolders[0];
+        for (const box of grabSlotOne(nameOn(F[k - 1], j))) {
+          // The frame's damage before the slot-1's own is added, which the knockback is read ahead of.
+          const hit = damage - (box.damage ?? 0);
+          const p = v < j ? Math.trunc(was.percent + hit) + hit : Math.trunc(was.percent) + hit;
+          const speed = launchSpeed(box, box.damage ?? 0, p, weight) ?? 0;
+          variants.push({ label: "grab transfer", speed, angle: 0 }, { label: "grab transfer air", speed: speed * X190_AIR, angle: 0 });
+        }
+      }
       const fits = (v) => (v.floor ? alongFloor && (v.up == null || went >= v.up - 0.5) : true) && (TIGHT(v.speed, measured) || (v.label === "plain" && TIGHT(v.speed - LAUNCH_DECAY, measured)));
       // The old knockback, one frame of decay off it, as CalcVel meets it.
       const ws = was.selfInducedSpeeds ?? {};
@@ -345,7 +384,11 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
           if (Math.sign(r) !== Math.sign(o) || Math.abs(r) < Math.abs(o)) return [Math.abs(r - o), Math.abs(r - o)];
           return [Math.abs(r), Math.abs(r)];
         });
-        return { lo: Math.hypot(axes[0][0], axes[1][0]), hi: Math.hypot(axes[0][1], axes[1][1]), can: Math.hypot(...old) > 0.01 };
+        // An old launch is read where it is larger than the tolerance's own absolute term, 0.002, since 9 Dec 2026
+        // (small-old; SDS_NO_PROBE_SMALL_OLD=1 restores 0.01): 20260730T142021 f1292, a Fox's down aerial laid along the
+        // floor at 0.44736 (1.308 x |cos 290|) on a Fox in Landing whose laid old launch, 0.08342 less his traction 0.08,
+        // was 0.00342, recorded 0.44394 to the digit.
+        return { lo: Math.hypot(axes[0][0], axes[1][0]), hi: Math.hypot(axes[0][1], axes[1][1]), can: Math.hypot(...old) > (process.env.SDS_NO_PROBE_SMALL_OLD === "1" ? 0.01 : 0.002) };
       };
       // A victim frozen into the hit frame (posted freeze of 2 or more on k-1) runs no physics on k: Fighter_procUpdate
       // decays x8c_kb_vel, in the air and on the ground alike, only `if (!fp->x2219_b5)`, the freeze bit (fighter.c at
@@ -408,7 +451,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         }
         return null;
       };
-      const others = [...new Set(variants.map((v) => v.label))].filter((l) => !order.includes(l)).sort((x, y) => (x === "plain uphill slide") - (y === "plain uphill slide"));
+      const rank = (l) => (l.startsWith("grab transfer") ? 2 : l === "plain uphill slide" ? 1 : 0);
+      const others = [...new Set(variants.map((v) => v.label))].filter((l) => !order.includes(l)).sort((x, y) => rank(x) - rank(y));
       const direct = firstOf(order, fits);
       const combined = !direct && firstOf(order, combines);
       const other = !direct && !combined && (firstOf(others, fits) ?? firstOf(others, combines));

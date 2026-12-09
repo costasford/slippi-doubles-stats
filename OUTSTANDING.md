@@ -30838,9 +30838,13 @@ probe now offers the laid old launch beside its other two (landed-laid; `SDS_NO_
 54, none 42 and loose 12, 40 rows gone, among them six of the eleven Shines and 26 of the 38 loose, none new, every
 other class the same but the combines that took the 40 (`res13.json`, `out13.txt`). Put in place of the other two it
 lost one, 20260804T202310 f5681, a Jigglypuff's 217 whose old launch, y -0.125, lay level enough for the traction's vector
-(`out12.txt`). The Shine rows the laid reading did not fit need 98.4-99.7% of the Shine's figure; the traction each would
+(`out12.txt`). ~~The Shine rows the laid reading did not fit need 98.4-99.7% of the Shine's figure; the traction each would
 need differs between two Fox victims (0.047 and 0.072), and a weight-set knockback does not move with percent, so the gap
-is in the old x the ground step began from, which the replay does not post -- not read.
+is in the old x the ground step began from, which the replay does not post -- not read.~~ *Wrong (9 Dec 2026): of the five
+Shine rows left, four -- 20250422T205934 f6640, 20260718T124417 f7385, 20260720T160816 f7798, 20260804T191607 f1934 --
+were grab-frame transfers, the Shine's victim caught on the frame by a grab whose slot-1 box launched her, which the
+probe now reads ("Three more of the probe's misses read", below); the old-x guess was never checked. The fifth,
+20260626T192835 f3820, a loose fit with no grabber, is unread.*
 
 ### Knockback armour, read off the disc: a Yoshi's double jump
 
@@ -30866,6 +30870,36 @@ field was found, by name or by its offset, 0x18B4.
   `SDS_NO_PROBE_YOSHI_ARMOR=1`): 54 to 49, the five gone, none new, the readable hits the same 159,794 (`res16.json`,
   `out16.txt`). Put in its place it lost f4677 (`out14.txt`). The resolver reads no armour; a Nana's 5 is not measured --
   the probe scores no Nana.
+
+### Three more of the probe's misses read: a grab's transfer, a Nana's hit, a small old launch
+
+(9 Dec 2026; `scripts/probe-launch-residue.mjs`, walks 1700-3000, each reading measured alone in turn, `res17`-`res19`
+and `out17`-`out19` in `.cache/debug/carried-run/`, the switches as `runs-17-19.txt` there says.) Of the 49 rows left at
+c98b967, 22 were each the probe's own misreading of something already understood:
+- **The grab-frame transfer, 15 rows** (grab-transfer; `SDS_NO_PROBE_GRAB_TRANSFER=1`). 17 of the 49 were launched flat, y
+  exactly 0; on 15 of them a fighter in Catch or CatchDash (212, 214) on the frame before was launched on the frame with
+  his `lastAttackLanded` turned to 1 (a census of the posts, `.cache/debug/uphill/transfer-check.mjs`): the transfer on
+  the frame the grab connects (2e, "a transfer on the frame the grab connects", shipped since 10 Oct 2026), whose slot-1
+  box replaces the caught fighter's knockback, angle and element. The probe predicts from the striker's boxes, so it
+  never fitted them. Every grab's slot-1 off the disc table is angle 0, base 70, growth 50, its damage 2 (a Yoshi's
+  CatchDash 3, fourteen characters' 6). Read at the percent the transfer reads -- the frame's damage less the slot-1's
+  own, which the knockback is computed ahead of (2e, "Read exactly since"), counted twice where the caught fighter's port
+  is the lower -- all 15 fit, 49 to 34, none new, the readable hits the same 159,794. Read first with the whole damage,
+  it fitted none: the percent is the transfer's, not the frame's.
+- **A Nana's own hit, 3 rows** (nana-hit; `SDS_NO_PROBE_NANA_HIT=1`). The record names the climbers' shared index, and
+  the probe read Popo's state: 20260730T152034 f4022's two rows were Nana's forward smash, its 14 at 0.98 on two fighters
+  at once, 13.72 each, frozen 7 with her, Popo in his 345 unfrozen. Read off Nana where she shows a landing -- frozen
+  afresh, or her `lastAttackLanded` turned -- and Popo shows none, her boxes looked up as the resolver's are
+  (`hitboxesMadeFor`'s group): 34 to 31, the three plain, and four more hits readable (159,798), all plain.
+- **A small old launch, 4 rows** (small-old; `SDS_NO_PROBE_SMALL_OLD=1`). The probe read an old launch only above 0.01;
+  20260730T142021 f1292, a Fox's down aerial on a Fox in Landing, slid along the floor at 0.44736 (1.308 x |cos 290|),
+  less the victim's laid old launch after one more traction step (0.08342 - 0.08 = 0.00342), is 0.44394, the recorded
+  launch to the digit. Read above 0.002, the tolerance's own absolute term: 31 to 27, three loose and one unfitted now
+  combines, nothing else moved.
+- The 27 left, none read yet, one Shine row among them (20260626T192835 f3820, a loose fit, no grabber). Four of the five
+  Shine rows the section above put down to an unposted old x were these transfers -- struck there. The resolver reads the
+  transfer already (`resolveViaTransferFrame`) and Nana's moves in its landing launch (`landingLaunchCandidates`); none of
+  the three changes it.
 
 ### The repository checked before publication — built
 
