@@ -30803,7 +30803,12 @@ since, the same day: "A victim frozen into the hit frame keeps its old launch wh
   ahead of the other readings 2 (`out8.txt`, `out9.txt`), which the victim's `isAirborne`, not in the frame cache,
   would tell apart; asked last it takes none of them.
 - The resolver's `recordedLaunchSpeeds` asks the slide of a downward box alone too (`intoFloor`, angles 180-360);
-  reading the uphill slide there is not built.
+  ~~reading the uphill slide there is not built~~ *built since, 8 Dec 2026: `launchModelFits` offers the same speed x cos e,
+  a 361's ground ramp by `sakuraiGroundDegrees`, only where the recorded launch lies along a floor at least as steep as e
+  less half a degree and no steeper than `STEEPEST_FLOOR_DEGREES` plus half, below tumble (uphill-slide;
+  `SDS_NO_UPHILL_SLIDE=1`). Measured: arm `uphill-slide` against `frozen-old` (`.cache/every-set-uphill-slide.log`), every
+  answer of every set and every stale-probe line the same, 7 of 7 compared; the November and December sets, 43,364 and
+  9,835 answers, 0 changed. Built for the reading.*
 
 ### A victim frozen into the hit frame keeps its old launch whole — built
 

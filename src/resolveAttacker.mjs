@@ -13504,6 +13504,22 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   const frozenInto = process.env.SDS_NO_FROZEN_OLD_LAUNCH !== "1" && (victimWas.hitlagRemaining ?? 0) >= 2;
   const ranges = [combinedLaunchRange(recorded, old, frozenInto ? 0 : LAUNCH_DECAY)];
   if (!frozenInto && ctx.friction != null && Math.abs(old[1]) <= 0.6 * Math.abs(old[0])) ranges.push(combinedLaunchRange(recorded, old, ctx.friction));
+  // A launch laid up a floor steeper than it (uphill-slide; SDS_NO_UPHILL_SLIDE=1): ftCo_Damage.c (doldecomp cf1955f)
+  // takes a grounded victim's launch by floor_angle, the angle between the floor's normal and the launch, and below tumble
+  // at 90 degrees or more keeps its x as xF0_ground_kb_vel and sets it along the floor's tangent -- so a box of elevation
+  // e going into a floor steeper than e, the ground Sakurai's 44 up Pokemon Stadium's 45-49.54 degree slopes, is
+  // recorded at speed x cos e pointing up the slope, where recordedLaunchSpeeds lays a downward box alone. Offered only
+  // where the recorded launch lies along a floor at least as steep as e, less half a degree, and no steeper than
+  // STEEPEST_FLOOR_DEGREES plus half: never on a level floor. The probe's census, 8 Dec 2026: 16 of its 110 rows, none
+  // fitted by any other reading (OUTSTANDING.md 7a, "Two more of the probe's own misses, read since").
+  const went = (Math.atan2(recorded[1], Math.abs(recorded[0])) * 180) / Math.PI;
+  const uphill = process.env.SDS_NO_UPHILL_SLIDE !== "1" && went <= STEEPEST_FLOOR_DEGREES + 0.5;
+  const upElevation = (angle, kb) => {
+    if (angle === 361) return sakuraiGroundDegrees(kb);
+    if (angle > 0 && angle <= 90) return angle;
+    if (angle > 90 && angle < 180) return 180 - angle;
+    return null;
+  };
   let predicted = false;
   for (const box of boxes) {
     const damages = [box.damage ?? 0, ...(box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0)];
@@ -13533,6 +13549,13 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
           if (launchModelNear(s, measured) || (shape === "launch" && launchModelNear(s - LAUNCH_DECAY, measured)) || ranges.some((range) => launchModelWithin(range, s))) {
             fits = true;
             break;
+          }
+        }
+        if (!fits && uphill && speed / KNOCKBACK_TO_SPEED < TUMBLE_THRESHOLD) {
+          const e = upElevation(box.angle, speed / KNOCKBACK_TO_SPEED);
+          if (e != null && e > 0.5 && went >= e - 0.5) {
+            const s = speed * Math.cos((e * Math.PI) / 180);
+            if (launchModelNear(s, measured) || ranges.some((range) => launchModelWithin(range, s))) fits = true;
           }
         }
         if (fits) break;
