@@ -121,6 +121,25 @@ export function readStateFlags(file) {
   return read ? out : null;
 }
 
+/**
+ * Each post-frame's Misc AS (0x2B, f32: in a damage state the hitstun frames left, fp->mv.co.damage.x0, which
+ * ftCo_8008F744 counts down in the Anim) and its ground or air byte (0x2F, u8, 1 airborne) -- slippi-wiki SPEC.md's
+ * post-frame update -- { players, followers }, each frame's four [misc, airborne] or null. Read since 9 Dec 2026 for the
+ * crouch at a hit (src/knockback.mjs). Null for a replay too old to carry them.
+ */
+export function readMiscAndAir(file) {
+  const out = { players: {}, followers: {} };
+  const read = scanPostFrames(file, MISC_AIR_END, (buf, pos, view) => {
+    const frame = view.getInt32(pos + 1);
+    const group = buf[pos + 6] ? out.followers : out.players;
+    (group[frame] ??= [null, null, null, null])[buf[pos + 5]] = [view.getFloat32(pos + MISC_AT), buf[pos + AIR_AT]];
+  });
+  return read ? out : null;
+}
+const MISC_AT = 0x2b;
+const AIR_AT = 0x2f;
+const MISC_AIR_END = 0x2f;
+
 /** Flag byte n (1-5) of a packed value. */
 export function flagByte(packed, n) {
   return Math.floor(packed / 2 ** (8 * (5 - n))) % 256;
@@ -210,19 +229,28 @@ export function attachCharacters(frames, characters) {
 const PRE_FRAME = 0x37;
 const PRE_STATE_AT = 0x0b;
 const PRE_STICK_Y_AT = 0x1d;
+// And the C-stick, x and y (0x21, 0x25, f32 each, slippi-wiki SPEC.md's pre-frame update), input.cstick[0], which the
+// game's C-stick attack checks compare with the frame before's (ft/ft_0DF1.c at doldecomp cf1955f; src/knockback.mjs,
+// cstickCrossed), since 9 Dec 2026.
+const PRE_CSTICK_X_AT = 0x21;
+const PRE_CSTICK_Y_AT = 0x25;
 const PRE_BUTTONS_AT = 0x2d;
 const NO_STATE = 0xffff;
 
 function packLanes(entries, first, count) {
   const out = { first, count, players: [null, null, null, null], followers: [null, null, null, null] };
-  for (const [follower, port, frame, state, y, buttons] of entries) {
+  for (const [follower, port, frame, state, y, buttons, cx = 0, cy = 0, misc = NaN, air = NO_AIR] of entries) {
     if (!(port >= 0 && port <= 3)) continue;
     const group = follower ? out.followers : out.players;
-    const lanes = (group[port] ??= { state: new Uint16Array(count).fill(NO_STATE), y: new Float32Array(count), buttons: new Uint32Array(count) });
+    const lanes = (group[port] ??= { state: new Uint16Array(count).fill(NO_STATE), y: new Float32Array(count), buttons: new Uint32Array(count), cx: new Float32Array(count), cy: new Float32Array(count), misc: new Float32Array(count).fill(NaN), air: new Uint8Array(count).fill(NO_AIR) });
     const at = frame - first;
     lanes.state[at] = state;
     lanes.y[at] = y;
     lanes.buttons[at] = buttons >>> 0;
+    lanes.cx[at] = cx;
+    lanes.cy[at] = cy;
+    lanes.misc[at] = misc;
+    lanes.air[at] = air;
   }
   return out;
 }
@@ -237,14 +265,23 @@ export function readPreFrames(file) {
   const entries = [];
   let first = Infinity;
   let last = -Infinity;
+  // Since 9 Dec 2026 the same frame's post-frame Misc AS and ground or air byte beside them (readMiscAndAir, above), for
+  // the crouch at a hit's end of hitstun (src/knockback.mjs, hitstunEndCrouch); the last copy of a rolled-back frame wins.
+  const postOf = new Map();
+  readMiscAndAirInto(file, postOf);
   const read = scanEvents(file, PRE_FRAME, PRE_BUTTONS_AT + 3, (buf, pos, view) => {
     const frame = view.getInt32(pos + 1);
     if (frame < first) first = frame;
     if (frame > last) last = frame;
-    entries.push([buf[pos + 6], buf[pos + 5], frame, view.getUint16(pos + PRE_STATE_AT), view.getFloat32(pos + PRE_STICK_Y_AT), view.getUint32(pos + PRE_BUTTONS_AT)]);
+    const post = postOf.get(`${buf[pos + 6]},${buf[pos + 5]},${frame}`);
+    entries.push([buf[pos + 6], buf[pos + 5], frame, view.getUint16(pos + PRE_STATE_AT), view.getFloat32(pos + PRE_STICK_Y_AT), view.getUint32(pos + PRE_BUTTONS_AT), view.getFloat32(pos + PRE_CSTICK_X_AT), view.getFloat32(pos + PRE_CSTICK_Y_AT), post?.[0] ?? NaN, post?.[1] ?? NO_AIR]);
   });
   return read && last >= first ? packLanes(entries, first, last - first + 1) : null;
 }
+function readMiscAndAirInto(file, out) {
+  scanPostFrames(file, MISC_AIR_END, (buf, pos, view) => out.set(`${buf[pos + 6]},${buf[pos + 5]},${view.getInt32(pos + 1)}`, [view.getFloat32(pos + MISC_AT), buf[pos + AIR_AT]]));
+}
+const NO_AIR = 255;
 
 /** The same packing from frames that carry slippi-js's pre-frames, frame.players[i].pre, as a parsed game's do. */
 export function packPreFrames(frames) {
@@ -263,7 +300,8 @@ export function packPreFrames(frames) {
         if (pre?.actionStateId == null || pre.joystickY == null || pre.buttons == null) continue;
         if (number < first) first = number;
         if (number > last) last = number;
-        entries.push([follower, Number(i), number, pre.actionStateId, pre.joystickY, pre.buttons]);
+        const post = frame[group][i]?.post;
+        entries.push([follower, Number(i), number, pre.actionStateId, pre.joystickY, pre.buttons, pre.cStickX ?? 0, pre.cStickY ?? 0, post?.miscActionState ?? NaN, post?.isAirborne == null ? NO_AIR : post.isAirborne ? 1 : 0]);
       }
     }
   }
@@ -275,7 +313,8 @@ export function preFrameAt(pre, group, port, frame) {
   const lanes = pre?.[group]?.[port];
   const at = frame - (pre?.first ?? 0);
   if (!lanes || !(at >= 0 && at < pre.count) || lanes.state[at] === NO_STATE) return null;
-  return { state: lanes.state[at], y: lanes.y[at], buttons: lanes.buttons[at] };
+  const air = lanes.air?.[at] ?? NO_AIR;
+  return { state: lanes.state[at], y: lanes.y[at], buttons: lanes.buttons[at], cx: lanes.cx?.[at] ?? 0, cy: lanes.cy?.[at] ?? 0, misc: lanes.misc?.[at] ?? NaN, airborne: air === NO_AIR ? null : air !== 0 };
 }
 
 const GAME_START = 0x36;

@@ -31075,10 +31075,54 @@ keeping it, and the air figure landed; the ground script's 30 was all either rea
   one in SquatWait on a floor that itself sank 0.37, frozen two thirds, armed by none. The replay shows no platform, so
   the fall stands in for it: at least Pass's 0.5 on the hit frame. In the launch probe it takes "crouch misread" from 224
   to 190 on the main range, 59 to 44, 55 to 47 and 13 to 10 on the other three, all into plain, and f760 (`res32`).
-  Measured by arm `drop` against `jab-state` (`.cache/arms/drop/`): one answer moved, right to right, 20230312T011048 f3531 in both the sidecar scoring and `lastHitBy`'s, from the thrown rule to the thrown-body rule -- why a crouch moved it not read; every other answer and every stale-probe line the same, November's and December's hits the same.
+  Measured by arm `drop` against `jab-state` (`.cache/arms/drop/`): one answer moved, right to right, 20230312T011048 f3531 in both the sidecar scoring and `lastHitBy`'s, from the thrown rule to the thrown-body rule -- ~~why a crouch moved it not read~~ *read since ("The crouch at a hit read through its interrupts", below): its victim, in Squat, reads uncrouched now, and froze 5, a thrown body's 6 uncrouched*; every other answer and every stale-probe line the same, November's and December's hits the same.
 - The residue left (`res32*`): main 5 -- f296, f4356, f11780 and f1436 not understood, f4466 understood and not read
-  ("The 7 left", above) -- and October 4, November 5, December 1, not yet read. And "crouch misread" holds 190 rows on the main range, which no reading has
-  taken yet.
+  ("The 7 left", above) -- and October 4, November 5, December 1, not yet read. ~~And "crouch misread" holds 190 rows on the main range, which no reading has
+  taken yet.~~ *Taken since, to 14 ("The crouch at a hit read through its interrupts", below).*
+
+### The crouch at a hit read through its interrupts — built
+
+(9 Dec 2026.) `crouchedAtHit`'s header (`src/knockback.mjs`) listed the states it leaves unmodelled; the crouch probe
+(`scripts/probe-crouch-at-hit.mjs`, walks 1700-3000, one-hit victims) now tallies the built reading,
+`post.crouchedAtHit`, against the freeze, and lists every row it reads wrong. At eead146 it read 181 wrong; four readings,
+each read off the decomp (doldecomp cf1955f) and each under a switch, take it to 13.
+- **A C-stick pushed on the frame** (cstick-cross; `SDS_NO_CSTICK_CROSS=1`): the pre-frames' C-stick (0x21, 0x25,
+  slippi-wiki SPEC.md) put in the packing (`readPreFrames`, `packPreFrames`; the cache's `.pre2.v8`, now `.pre3.v8`).
+  The interrupts' C-stick checks (ft_0DF1.c) fire on the frame the stick crosses -- |x| to 0.8, y up to 0.6625, y down to
+  -0.6625, off the disc (`scripts/read-ftcommondata.mjs`, "the C-stick") -- while the processed buttons' C-stick bits set
+  at a smaller push, so the bits stand aside for the crossing itself (`cstickCrossed`, `leavingInput`). 181 to 106.
+  Arm `cstick` against `drop` (`.cache/arms/cstick/`): two answers moved, right to right, in both the sidecar scoring and
+  `lastHitBy`'s, from the thrown rule to the thrown-body rule -- 20230102T004001 f11401 and 20220310T010818 f4997, each
+  victim in Squat or SquatWait read crouched without the switch and uncrouched with it, each frozen 5, a thrown body's 6
+  uncrouched (two thirds would freeze 3); every other answer and every stale-probe line the same, November's 43,364 and
+  December's 9,835 hits the same. drop's f3531 is the same: its switch flips that victim alone (`.cache/debug/squat-pass/thrown-moves.mjs`).
+- **A shield held in a state that asks the guard first** (held-shield; `SDS_NO_HELD_SHIELD=1`): `ftCo_80091A4C` enters
+  Guard on `HSD_PAD_LR` (1<<31) held, with shield left, and Squat's, SquatWait's, Wait's and Walk's interrupts ask it
+  ahead of the crouch (ftCo_Guard.c, ftCo_Squat.c, ftCo_SquatWait.c, ftCo_Wait.c, ftCo_Walk.c), so a victim holding it
+  there is not crouched (`GUARD_FIRST`, `HELD_SHIELD`). 106 to 78.
+- **A ground attack's end** (attack-interrupt; `SDS_NO_ATTACK_INTERRUPT=1`; `attackInterruptCrouch`): once
+  allow_interrupt is set, a jab's interrupt (44, 45) runs ftCo_800D5FB0, which crouches; a side tilt's, an up tilt's, an
+  up smash's and a down smash's (50-54, 56, 63, 64) run Wait's whole, the guard first; a side smash's (58-62) its own list,
+  the guard first (ftCo_Attack1.c, ftCo_AttackS3.c, ftCo_AttackHi3.c, ftCo_AttackHi4.c, ftCo_AttackLw4.c,
+  ftCo_AttackS4.c). A down tilt's (57) asks ftCo_Squat_CheckInput only to return, so stays out; a third jab's (46) is
+  not read. Open where allow_interrupt (the post-frame's first flag byte's 0x80) stood on the frame before, or the hit
+  frame's counter is the state's iasa (`getMoveIasa`, `src/framedata.mjs`, the vendored frame data's). Over the 72 left
+  read uncrouched and frozen two thirds, those hit on the iasa frame were 29, every one such a ground attack, against 50
+  frozen in full there -- aerials' landings (65-69), down tilts, and ground attacks with a shield held or a press. 78 to 45.
+- **The end of hitstun** (hitstun-end; `SDS_NO_HITSTUN_END=1`; `hitstunEndCrouch`): a damage state's interrupt runs
+  Wait's whole for a grounded fighter once x221C_b6 is clear, and ftCo_8008F744, in the state's Anim ahead of it, counts
+  mv.co.damage.x0 down and clears the bit at 0 (ftCo_Damage.c). Read off the frame before's post: grounded (0x2F) and the
+  bit (the fourth flag byte's 0x02) clear or x0 (Misc AS, 0x2B) at 1 or less -- both read off the file by
+  `readMiscAndAir` (`src/replayFlags.mjs`) and put in the pre-frame packing beside the stick. Over hitstun victims, the
+  stick down, read uncrouched: grounded and so open, 34 froze two thirds and 7 in full (three with a C-stick crossing on
+  the frame, two holding a shield, two in DamageN3 (80) with nothing read); airborne, all 1,964 in full. 45 to 13.
+- **The 13 left**: 8 read crouched and frozen in full -- the two DamageN3 rows above, 20260729T163425 f89 and
+  20260729T163639 f1459, and six in Squat (39) or SquatWait (42) going into a damage state, two of them with the stick up
+  (20250418T232505 f2032, 20260716T180424 f4151), not read -- and 5 read uncrouched and frozen two thirds: two in
+  SquatRv (43) at counter 3.34, two in Wait (23) at counter 0, one in 245; not read.
+- Measured together, held-shield, attack-interrupt and hitstun-end, by arm `crouch3` against `cstick`
+  (`.cache/arms/crouch3/`): every answer and every stale-probe line the same on every set, 7 of 7 compared (`.cache/debug/crouch3-tree/run.txt`, a frozen copy, `tree/TREE.txt`), November's 43,364 and December's 9,835 hits the same -- readings that follow the game, moving no figure; cstick-cross's two moves are above.
+- In the launch probe: the crouch misread classes ("crouch misread" and its bounce, slide and combine forms) from 127 rows to 14 on the main range, 28 to 2 on October's, 26 to 5 on November's and 3 to 0 on December's, every one into plain, slide, bounce or combine, the rows no reading reproduces unchanged (`res35*` against `res33*`, `.cache/debug/carried-run/`).
 
 ### The repository checked before publication — built
 

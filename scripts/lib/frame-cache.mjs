@@ -79,7 +79,9 @@ function loadCharacters(dir, file) {
 // the crouch a hit resolves in (src/knockback.mjs, attachCrouchAtHit): only that is put on the
 // posts, as post.crouchedAtHit, so the entries never carry the inputs themselves.
 function preFramesPath(dir, file) {
-  return entryPath(dir, file).replace(/\.v8$/, ".pre.v8");
+  // ".pre2" since 9 Dec 2026, when the packing took the C-stick (src/replayFlags.mjs), and ".pre3" the same day, when it
+  // took the post-frame's Misc AS and ground or air byte; the ".pre" and ".pre2" files are stale.
+  return entryPath(dir, file).replace(/\.v8$/, ".pre3.v8");
 }
 
 function loadPreFrames(dir, file) {

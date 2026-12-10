@@ -1531,6 +1531,16 @@ export function getMoveAnimationLength(characterName, actionStateId) {
   return lengths.length ? Math.max(...lengths) : null;
 }
 
+/** A state's interrupt frame, the vendored frame data's iasa (slippi-js's, src/data/framedata.json), read the way getMoveAnimationLength reads its length; null where none is given. Read by scripts/probe-crouch-at-hit.mjs since 9 Dec 2026. */
+export function getMoveIasa(characterName, actionStateId) {
+  const moves = movesFor(characterName);
+  if (!moves) return null;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => correctedMove(characterName, key, moves[key])) : [correctedSpecial(characterName, getSpecialEntry(characterName, actionStateId))];
+  const iasas = entries.map((move) => move?.iasa).filter((n) => typeof n === "number" && n > 0);
+  return iasas.length ? Math.min(...iasas) : null;
+}
+
 // How far from the victim this action state's move has been seen to connect,
 // body to body, where that passes the 30 units move timing allowed every move
 // (src/data/move-reach.json, built by scripts/build-move-reach.mjs from

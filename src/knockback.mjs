@@ -52,8 +52,8 @@
 //    scripts/probe-freeze-pairing.mjs).
 import weightData from "./data/weights.json" with { type: "json" };
 import landingLagData from "./data/landing-lag.json" with { type: "json" };
-import { preFrameAt } from "./replayFlags.mjs";
-import { getSmashCharge } from "./framedata.mjs";
+import { preFrameAt, flagByte } from "./replayFlags.mjs";
+import { getSmashCharge, getMoveIasa } from "./framedata.mjs";
 
 const WEIGHTS = weightData.weights;
 const ALIASES = weightData.aliases ?? {};
@@ -120,10 +120,13 @@ export const CROUCH_CANCEL_STATES = [0x27, 0x29];
  *
  * So it is read off the hit frame's pre-frame (src/replayFlags.mjs, readPreFrames): its state, the
  * one whose interrupt runs, and its stick and buttons, the very inputs that interrupt reads. Not
- * modelled: the states whose interrupt opens partway -- landing, the end of an attack, hitstun --
+ * modelled: the states whose interrupt opens partway -- ~~landing, the end of an attack, hitstun~~ (a normal Landing
+ * read by landingCrouch, a ground attack's end by attackInterruptCrouch and hitstun's by hitstunEndCrouch, below; the
+ * last two since 9 Dec 2026; an aerial's landing, 65-69, still not) --
  * which crouch only once it has; ~~a platform drop out of Squat~~ (read since 9 Dec 2026, droppedThroughPlatform,
- * below); a smash fired off a C-stick pushed a
- * frame early. Those are read as not crouched, as the frame before reads them.
+ * below); ~~a smash fired off a C-stick pushed a
+ * frame early~~ (a C-stick attack taken on the stick's crossing, a frame after its bit, read since 9 Dec 2026, cstickCrossed,
+ * below). Those are read as not crouched, as the frame before reads them.
  *
  * Measured over every scoreable replay's one-hit frames whose freeze the crouch would shorten
  * (scripts/probe-crouch-at-hit.mjs, 129,336 of them), the freeze the witness: this reads the crouch
@@ -141,9 +144,47 @@ const STAND_ABOVE = -0.625; // -x94
 // digital L and R, the C-stick's four directions (processed buttons bits 21-24), any trigger.
 const LEAVING_PRESSES = 0x0100 | 0x0200 | 0x0400 | 0x0800 | 0x0010 | 0x0040 | 0x0020 | 0x00f00000 | 0x80000000;
 
-/** Whether a hit landing on this frame resolves in a crouch, from the frame's pre-frame state, stick y and held buttons, and the buttons held the frame before. */
-export function crouchedAtHit(state, stickY, buttons, buttonsBefore) {
-  const pressed = (buttons & ~buttonsBefore & LEAVING_PRESSES) !== 0;
+/*
+ * The C-stick, read as the game reads it since 9 Dec 2026 (cstick-cross; SDS_NO_CSTICK_CROSS=1 reads its processed bits
+ * newly set again). The interrupts that leave or pre-empt a crouch take a C-stick attack where the stick crosses a
+ * threshold on the frame, input.cstick[1] short of it and cstick[0] at or past it (ft/ft_0DF1.c at doldecomp cf1955f):
+ * |x| past dash_smash_stick_threshold (+0x3C, 0.8 off the disc), y up past +0xCC (0.6625) or down past +0xD4
+ * (-0.6625) (scripts/read-ftcommondata.mjs, "the C-stick"). The processed buttons' C-stick bits set at a smaller push:
+ * of the 81 one-hit victims the built crouch read crouched over walks 1700-3000 who froze in full, 46 had a C-stick bit
+ * first set on the frame before the hit, in Squat or SquatWait on both frames, each stick between 0.30 and 0.79 then
+ * and past its threshold on the hit frame (.cache/debug/squat-pass/cstick-check.mjs, cstick-raw.cjs) -- an attack
+ * taken a frame after the bit, on the crossing.
+ */
+const CSTICK_SIDE = 0.8; // +0x3C
+const CSTICK_UP = 0.6625; // +0xCC
+const CSTICK_DOWN = -0.6625; // +0xD4
+const CSTICK_BITS = 0x00f00000;
+function cstickCrossed(c, before) {
+  return (Math.abs(before[0]) < CSTICK_SIDE && Math.abs(c[0]) >= CSTICK_SIDE) || (before[1] < CSTICK_UP && c[1] >= CSTICK_UP) || (before[1] > CSTICK_DOWN && c[1] <= CSTICK_DOWN);
+}
+/** Whether this frame's inputs leave or pre-empt a crouch: a leaving button newly pressed, or the C-stick's crossing where it is given. */
+function leavingInput(buttons, buttonsBefore, cstick, cstickBefore) {
+  if (cstick && cstickBefore && process.env.SDS_NO_CSTICK_CROSS !== "1") return (buttons & ~buttonsBefore & LEAVING_PRESSES & ~CSTICK_BITS) !== 0 || cstickCrossed(cstick, cstickBefore);
+  return (buttons & ~buttonsBefore & LEAVING_PRESSES) !== 0;
+}
+
+/*
+ * A shield held, not only pressed, since 9 Dec 2026 (held-shield; SDS_NO_HELD_SHIELD=1). ftCo_80091A4C enters Guard
+ * where held_buttons[0] has HSD_PAD_LR -- bit 31, the processed buttons' trigger bit (sysdolphin/baselib/controller.h)
+ * -- and the fighter has shield left, whatever was held the frame before; Squat's, SquatWait's, Wait's and Walk's
+ * interrupts ask it ahead of the crouch (ftCo_Squat.c, ftCo_SquatWait.c, ftCo_Wait.c, ftCo_Walk.c at doldecomp
+ * cf1955f). RunBrake's runs two run checks not read here (fn_800CAF78, fn_800C9CEC) before its crouch, so it is left
+ * as it was. Of the 34 one-hit victims the built crouch read crouched over walks 1700-3000 who froze in full, after
+ * cstick-cross, 28 held bit 31 on the hit frame and the frame before: 27 standing in Wait on the hit frame's pre-frame,
+ * each in another state on the frame before (Wait entered between the frame before's post and the hit frame's pre-frame, how not read), and one in SquatWait
+ * (.cache/debug/carried-run/crouch-built2.txt).
+ */
+const HELD_SHIELD = 0x80000000;
+const GUARD_FIRST = [SQUAT, SQUAT_WAIT, 0x0e, 0x0f, 0x10, 0x11];
+
+/** Whether a hit landing on this frame resolves in a crouch, from the frame's pre-frame state, stick y and held buttons, and the buttons held the frame before; and the C-stick, [x, y], on both frames where given. */
+export function crouchedAtHit(state, stickY, buttons, buttonsBefore, cstick = null, cstickBefore = null) {
+  const pressed = leavingInput(buttons, buttonsBefore, cstick, cstickBefore) || (process.env.SDS_NO_HELD_SHIELD !== "1" && GUARD_FIRST.includes(state) && (buttons & HELD_SHIELD) !== 0);
   if (state === SQUAT_WAIT) return !pressed && stickY <= STAND_ABOVE;
   if (state === SQUAT) return !pressed;
   if (ENTERS_CROUCH.includes(state)) return !pressed && stickY < CROUCH_BELOW;
@@ -209,7 +250,7 @@ const AIR_CATCH = { Samus: 357, Link: 360, "Young Link": 360 };
 function landingCrouch() {
   return process.env.SDS_NO_LANDING_CROUCH !== "1";
 }
-function crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post) {
+function crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before = null) {
   const postBefore = frames[number - 1]?.[group]?.[i]?.post;
   if (now.state !== LANDING || postBefore?.actionStateId !== LANDING) return false;
   const name = group === "followers" ? "Nana" : INTERNAL_NAMES[post.internalCharacterId];
@@ -220,7 +261,7 @@ function crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post
     while (t > number - 60 && frames[t - 1]?.[group]?.[i]?.post?.actionStateId === LANDING) t--;
     if (frames[t - 1]?.[group]?.[i]?.post?.actionStateId === AIR_CATCH[name]) return false;
   }
-  return (now.buttons & ~buttonsBefore & LEAVING_PRESSES) === 0 && now.y < CROUCH_BELOW;
+  return !leavingInput(now.buttons, buttonsBefore, [now.cx, now.cy], before && [before.cx, before.cy]) && now.y < CROUCH_BELOW;
 }
 
 /*
@@ -310,6 +351,62 @@ function droppedThroughPlatform(frames, pre, group, i, number, post) {
   return false;
 }
 
+/*
+ * A ground attack's end, another of the states the header above leaves unmodelled, read since 9 Dec 2026
+ * (attack-interrupt; SDS_NO_ATTACK_INTERRUPT=1). Once its script sets allow_interrupt, a jab's interrupt (Attack11,
+ * Attack12: 44, 45) runs the attack, jump and dash checks and then ftCo_800D5FB0, which enters Squat where the stick's y
+ * is below -x90; a side tilt's, an up tilt's, an up smash's and a down smash's (50-54, 56, 63, 64) run Wait's interrupt
+ * whole, the guard ahead of the crouch; a side smash's (58-62) its own list, the guard ahead of ftCo_800D5FB0
+ * (ftCo_Attack1.c, ftCo_AttackS3.c, ftCo_AttackHi3.c, ftCo_AttackHi4.c, ftCo_AttackLw4.c, ftCo_AttackS4.c at doldecomp
+ * cf1955f). A down tilt's (57) asks ftCo_Squat_CheckInput only to return, entering nothing, so stays out; a third
+ * jab's (46) is not read. The interrupt is open on the hit frame where allow_interrupt (fp+0x2218 bit 0, the post-frame's first flag
+ * byte's 0x80) stood on the frame before, or where the hit frame's counter is the state's iasa (the vendored frame
+ * data's, getMoveIasa), the script setting it in that frame's Anim, ahead of the interrupt. Counted by
+ * scripts/probe-crouch-at-hit.mjs over walks 1700-3000: of one-hit victims in an attack state, the stick down and the
+ * built crouch reading them uncrouched, those hit on the iasa frame froze two thirds in 29 rows, every one a ground attack
+ * here, and in full in 50: aerials (65-69), down tilts, and ground attacks with a shield held or a leaving press.
+ */
+const JAB_INTERRUPTS = [0x2c, 0x2d];
+const WAIT_INTERRUPTS = [0x32, 0x33, 0x34, 0x35, 0x36, 0x38, 0x3f, 0x40];
+const SIDE_SMASH_INTERRUPTS = [0x3a, 0x3b, 0x3c, 0x3d, 0x3e];
+function attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) {
+  if (process.env.SDS_NO_ATTACK_INTERRUPT === "1") return false;
+  const jab = JAB_INTERRUPTS.includes(now.state);
+  if (!jab && !WAIT_INTERRUPTS.includes(now.state) && !SIDE_SMASH_INTERRUPTS.includes(now.state)) return false;
+  if (!(now.y < CROUCH_BELOW)) return false;
+  const before = frames[number - 1]?.[group]?.[i]?.post;
+  if (!before || before.actionStateId !== now.state) return false;
+  const name = group === "followers" ? "Nana" : INTERNAL_NAMES[before.internalCharacterId];
+  const open = (before.stateFlags != null && (flagByte(before.stateFlags, 1) & 0x80) !== 0) || (name && getMoveIasa(name, now.state) === Math.round((before.actionStateCounter ?? 0) + 1));
+  if (!open) return false;
+  if (leavingInput(now.buttons, buttonsBefore, cstick, cstickBefore)) return false;
+  return jab || process.env.SDS_NO_HELD_SHIELD === "1" || (now.buttons & HELD_SHIELD) === 0;
+}
+
+/*
+ * The end of hitstun, the last of the states the header above leaves unmodelled that the measurements met, read since
+ * 9 Dec 2026 (hitstun-end; SDS_NO_HITSTUN_END=1). A damage state's interrupt, ftCo_Damage_IASA, runs Wait's interrupt
+ * whole for a grounded fighter once x221C_b6 is clear (ftCo_Damage.c at doldecomp cf1955f); ftCo_8008F744, run from the
+ * state's Anim ahead of the interrupt, counts mv.co.damage.x0 down by 1 and clears the bit where it reaches 0. Read off
+ * the frame before's post: grounded (its ground or air byte, 0x2F), and the bit (the fourth flag byte's 0x02) clear or
+ * x0 (Misc AS, 0x2B) at 1 or less, so open by the hit frame's interrupt; the stick below -x90 and nothing taken ahead of
+ * the crouch -- a leaving input, a held shield. Counted by scripts/probe-crouch-at-hit.mjs over walks 1700-3000 (one-hit
+ * victims in 75-91, the stick down, read uncrouched): grounded and so open, 34 froze two thirds and 7 in full -- of the
+ * 7, three with a C-stick pushed new on the frame, two holding a shield, two in DamageN3 (80) with nothing read; airborne,
+ * all 1,964 in full.
+ */
+function hitstunEndCrouch(frames, pre, group, i, number, now, buttonsBefore, cstick, cstickBefore) {
+  if (process.env.SDS_NO_HITSTUN_END === "1") return false;
+  if (!(now.state >= 75 && now.state <= 86) || !(now.y < CROUCH_BELOW)) return false;
+  const was = preFrameAt(pre, group, i, number - 1);
+  const before = frames[number - 1]?.[group]?.[i]?.post;
+  if (!was || was.airborne !== false || !before || before.stateFlags == null) return false;
+  const inHitstun = (flagByte(before.stateFlags, 4) & 0x02) !== 0;
+  if (inHitstun && !(was.misc <= 1)) return false;
+  if (leavingInput(now.buttons, buttonsBefore, cstick, cstickBefore)) return false;
+  return process.env.SDS_NO_HELD_SHIELD === "1" || (now.buttons & HELD_SHIELD) === 0;
+}
+
 /** Puts post.crouchedAtHit on every fighter's post where the replay's pre-frames say it, from readPreFrames' or packPreFrames' packing. */
 export function attachCrouchAtHit(frames, pre) {
   if (!pre || !frames) return frames;
@@ -323,8 +420,11 @@ export function attachCrouchAtHit(frames, pre) {
         const post = frame[group][i]?.post;
         const now = post && preFrameAt(pre, group, Number(i), number);
         if (!now) continue;
-        const buttonsBefore = preFrameAt(pre, group, Number(i), number - 1)?.buttons ?? 0;
-        post.crouchedAtHit = (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post));
+        const before = preFrameAt(pre, group, Number(i), number - 1);
+        const buttonsBefore = before?.buttons ?? 0;
+        const cstick = [now.cx, now.cy];
+        const cstickBefore = before && [before.cx, before.cy];
+        post.crouchedAtHit = (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore);
         if (chargeGame) {
           const before = frames[number - 1]?.[group]?.[i]?.post;
           const name = group === "followers" ? "Nana" : INTERNAL_NAMES[before?.internalCharacterId];

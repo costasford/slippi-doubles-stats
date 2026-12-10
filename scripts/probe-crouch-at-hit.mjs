@@ -51,10 +51,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { getMoveHitboxes } from "../src/framedata.mjs";
+import { getMoveHitboxes, getMoveIasa } from "../src/framedata.mjs";
 import { hitDamage } from "../src/magnifyingGlass.mjs";
 import { launchSpeed, weightOf, crouchedAtHit, LAUNCH_DECAY, SILENT_BELOW_SPEED } from "../src/knockback.mjs";
-import { readPreFrames as readPacked, preFrameAt } from "../src/replayFlags.mjs";
+import { readPreFrames as readPacked, preFrameAt, flagByte, readMiscAndAir } from "../src/replayFlags.mjs";
+const miscOf = new Map();
 import { attackerByInstance, resolveAttacker } from "../src/resolveAttacker.mjs";
 import { createStaleMoves, moveIdOf } from "../src/staleMoves.mjs";
 import * as fc from "./lib/frame-cache.mjs";
@@ -186,6 +187,25 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         tallyConfusion("model", crouchedAtHit(input.state, input.y, input.buttons, previousButtons), froze === "froze two thirds");
         tallyConfusion("before", before === SQUAT || before === SQUAT_WAIT, froze === "froze two thirds");
         tallyConfusion("built", now.crouchedAtHit === true, froze === "froze two thirds");
+        // A census (9 Dec 2026): a victim the built crouch reads not crouched, the stick below -0.6875, outside the states
+        // that crouch, by allow_interrupt (fp+0x2218 bit 0, the post-frame's first flag byte's 0x80) on the frame before.
+        if (!now.crouchedAtHit && input.y < -0.6875 && !(input.state >= 75 && input.state <= 91) && ![0x27, 0x28, 0x0e, 0x0f, 0x10, 0x11, 0x17, 0x2a].includes(input.state)) {
+          const iasa = getMoveIasa(name(v), input.state);
+          const prior = pre.get((F[k]?.frame ?? k) - 1)?.[v];
+          if (LIST && iasa != null && Math.round((was.actionStateCounter ?? 0) + 1 - iasa) === 0) builtWrong.push(`at iasa, ${froze}: ${replayLabel(path.basename(file))} f${k} P${v} ${name(v)} st${input.state} counter ${was.actionStateCounter} iasa ${iasa} bit ${was.stateFlags == null ? "?" : flagByte(was.stateFlags, 1) & 0x80 ? 1 : 0} y ${input.y.toFixed(3)} yBefore ${prior?.y?.toFixed(3)} buttons ${input.buttons.toString(16)} before ${(prior?.buttons ?? 0).toString(16)}`);
+          bump("stick down outside the crouching states, not in hitstun, by the hit frame's counter less the iasa", `${iasa == null ? "no iasa" : "counter - iasa " + Math.max(-3, Math.min(3, Math.round((was.actionStateCounter ?? 0) + 1 - iasa)))} | ${froze}`);
+        }
+        if (!now.crouchedAtHit && input.y < -0.6875 && input.state >= 75 && input.state <= 91) {
+          const prior = pre.get((F[k]?.frame ?? k) - 1)?.[v];
+          if (!miscOf.has(file)) { miscOf.clear(); miscOf.set(file, readMiscAndAir(file)); }
+          const ma = miscOf.get(file)?.players?.[F[k - 1]?.frame ?? k - 1]?.[v];
+          const hit = was.stateFlags != null && (flagByte(was.stateFlags, 4) & 0x02) !== 0;
+          const priorIn = pre.get((F[k]?.frame ?? k) - 1)?.[v];
+          if (LIST && ma && !ma[1] && (!hit || ma[0] <= 1)) builtWrong.push(`hitstun ending, ${froze}: ${replayLabel(path.basename(file))} f${k} P${v} st${input.state} left ${ma[0]} bit ${hit ? 1 : 0} y ${input.y.toFixed(3)} buttons ${input.buttons.toString(16)} before ${(priorIn?.buttons ?? 0).toString(16)}`);
+          bump("hitstun states, the stick down, read uncrouched: airborne and hitstun left on the frame before", `${ma == null ? "unread" : ma[1] ? "air" : "ground"} | ${!hit ? "out of hitstun" : ma && ma[0] <= 1 ? "left <= 1" : "left > 1"} | ${froze}`);
+          bump("hitstun states, the stick down, read uncrouched: by the hitstun bit (x221C_b6) on the frame before and its stick", `st${input.state} | bit ${was.stateFlags == null ? "?" : flagByte(was.stateFlags, 4) & 0x02 ? "set" : "clear"} | stick before ${prior && prior.y < -0.6875 ? "down" : "up"} | ${froze}`);
+        }
+        if (!now.crouchedAtHit && input.y < -0.6875 && ![0x27, 0x28, 0x0e, 0x0f, 0x10, 0x11, 0x17, 0x2a].includes(input.state)) bump("stick down outside the crouching states, by allow_interrupt on the frame before", `${input.state >= 75 && input.state <= 91 ? "hitstun" : "other"} | bit ${was.stateFlags == null ? "unread" : flagByte(was.stateFlags, 1) & 0x80 ? "set" : "clear"} | ${froze}`);
         if (LIST && (now.crouchedAtHit === true) !== (froze === "froze two thirds")) builtWrong.push(`built wrong, read ${now.crouchedAtHit ? "crouched" : "not"}, ${froze}: ${replayLabel(path.basename(file))} f${k} P${v} was st${before} pre st${input.state} y ${input.y.toFixed(4)} buttons ${input.buttons.toString(16)} before ${previousButtons.toString(16)} -> st${now.actionStateId} counter ${was.actionStateCounter}`);
         // A census, 9 Dec 2026: a victim read crouched whose y fell on the hit frame, as a drop through a platform out of
         // Squat runs before the collisions (2026-10 20261014T153037 f760, a Mario on Yoshi's Story's platform), by the freeze.
