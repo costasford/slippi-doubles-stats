@@ -116,6 +116,10 @@ const FIELDS = [
   ["the magnifying glass", 0x7b4, "i", "the damage each charge deals"],
   ["the crouch", 0x90, "f", "a stick's y below minus this enters a crouch -- ftCo_Squat_CheckInput's x90"],
   ["the crouch", 0x94, "f", "a stick's y above minus this stands up from one -- ftCo_SquatRv_CheckInput's x94"],
+  ["the tap jump", 0xc, "f", "vertical_stick_smash_deadzone: the stick's y timer restarts at 0 on the frame y crosses this either way -- fighter.c's input update"],
+  ["the tap jump", 0x70, "f", "tap_jump_threshold: a stick's y at or above this jumps -- ftCo_Jump_GetInput"],
+  ["the tap jump", 0x74, "i", "tap_jump_window: ... where the stick's y timer (active_timer.lstick.y) is under this"],
+  ["the tap jump", 0x80, "f", "relaxed_tap_jump_threshold: the lower bar some ground states ask -- fn_800CAF78"],
   // OUTSTANDING.md 2c, "What the game does to a launch after the formula".
   ["the launch after the formula", 0xfc, "i", "frames since the last hit, outside hitlag, below which a launch replaces the old one rather than combining -- ftCo_Damage_CalcVel's xFC"],
   ["the launch after the formula", 0x158, "f", "knockback x x154 from which the damage level is 1 -- ftCo_8008DCE0's x158"],

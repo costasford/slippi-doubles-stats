@@ -31119,7 +31119,42 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
 - **The 13 left**: 8 read crouched and frozen in full -- the two DamageN3 rows above, 20260729T163425 f89 and
   20260729T163639 f1459, and six in Squat (39) or SquatWait (42) going into a damage state, two of them with the stick up
   (20250418T232505 f2032, 20260716T180424 f4151), not read -- and 5 read uncrouched and frozen two thirds: two in
-  SquatRv (43) at counter 3.34, two in Wait (23) at counter 0, one in 245; not read.
+  ~~SquatRv (43)~~ *LandingFallSpecial (43; SquatRv is 41)* at counter 3.34, two in ~~Wait (23)~~ *RunBrake (23; Wait is 14)*
+  at counter 0, one in 245 *(Ottotto)*; not read. *Seven of the 13 read since, below.*
+- **Seven of the 13 read** (10 Dec 2026; each off the decomp at cf1955f, each under a switch, in `src/knockback.mjs`):
+  - *A tap jump out of Squat* (tap-jump, `SDS_NO_TAP_JUMP=1`): Squat's interrupt asks `ftCo_Jump_CheckInput`, which
+    enters KneeBend where the stick's y is at or over `tap_jump_threshold` with `active_timer.lstick.y` under
+    `tap_jump_window` -- the timer fighter.c's input update sets to 0 on the frame y crosses
+    `vertical_stick_smash_deadzone`, the one the platform drop reads. Off the disc (`scripts/read-ftcommondata.mjs`,
+    "the tap jump", read since): 0.25, 0.6625, 4. The two stick-up rows, 20250418T232505 f2032 and 20260716T180424
+    f4151: the stick crossing up the frame before, at 0.825 and 0.925 on the hit frame.
+  - *RunBrake crouches whatever is pressed* (runbrake-press, `SDS_NO_RUNBRAKE_PRESS=1`): `ftCo_RunBrake_IASA` asks a
+    relaxed tap jump, a run where its script allows, and the crouch, no attack, grab or guard. Over walks 1700-3000
+    (`.cache/debug/tapjump/lfs-census.mjs`, `lfs-census.txt`), RunBrake victims frozen afresh with the stick below -x90:
+    something pressed new, 2 of 2 froze two thirds (the two rows, a shield and an A); nothing pressed, 39 two thirds,
+    1 in full, 1 neither.
+  - *A special landing whose move let it be interrupted* (special-landing-crouch, `SDS_NO_SPECIAL_LANDING_CROUCH=1`):
+    LandingFallSpecial runs `ftCo_Landing_IASA` at the rate (0.1 + x2EC) / landing_lag, only where entered with
+    allow_interrupt; FallSpecial's landing (`ftCo_80096D28`) passes on the allow_interrupt its move stored, and of every
+    call entering FallSpecial in the decomp (31 files), every one passing arg2 0 passes true and every one passing 1
+    false. The families passing true, by each character's motion-state enum: Fox's and Falco's neutral, side and up
+    specials; Donkey Kong's neutral and up; Bowser's up; the Links' bow; Luigi's and Mario's (and Dr. Mario's) down; the
+    Ice Climbers' side; Ness's up; Pikachu's and Pichu's neutral; Samus's and Sheik's neutral; Kirby's copies not read.
+    The window is Landing's, the counter at or past the normal lag and under it plus the rate. The two rows, a Fox out
+    of Firefox at 1.672, the counter 5.017 against his lag 4. Over walks 1700-3000 (`lfs35.mjs`): an air dodge's
+    landing (false) in the window, 54, none crouched; out of FallSpecial, the two Fox rows crouched, a Samus's two Screw
+    Attacks and a Luigi's Super Jump (false) froze in full.
+  - *The teeter* (ottotto-crouch, `SDS_NO_OTTOTTO_CROUCH=1`): Ottotto and OttottoWait (245, 246) run Wait's checks, the
+    crouch after the attacks, jump and dash, with no guard (`ftCo_Ottotto.c`). The row, 20260803T162354 f1337, a teeter
+    out of a wavedash's landing, the stick at -0.7125.
+  - The crouch probe over walks 1700-3000 (`.cache/debug/tapjump/`, `off.txt`, `on.txt`, `three.txt`, `four.txt`): as
+    built, 11 wrong (6 crouched in full, 5 uncrouched two thirds) to 6 (all crouched in full), nothing else moved.
+    On the other sets, the four off against on (`off-1x.txt`, `on-1x.txt`): October 1 wrong to 0; November 5 to 3, two read uncrouched and frozen two thirds now right; December 0 and 0; nothing broken. November's 3 left, not read: 20261105T160913 f7431 (Wait, the stick -0.9, frozen in full), 20261117T231457 f4107 (RunBrake, -0.7875, nothing pressed, frozen in full, read crouched before as since), 20261121T215212 f155 (Squat, B pressed, frozen two thirds).
+  - Arms (10 Dec 2026, six workers, each on a frozen copy): `tapjump` (the tap jump alone, `.cache/debug/tapjump-tree/`) against `bounce`, and `crouch4` (all four, `.cache/debug/crouch4-tree/`) against `tapjump`, every set with the November and December sets beside: every answer and every probe line the same, 7 of 7 compared and 0 changed on both sets beside, each time. The crouch decides no answer the record does not already settle; these read the game, they move nothing scored.
+  - Left, 6, read crouched and frozen in full, not read: the two DamageN3 (80) rows; three in Squat (39) with the
+    stick fully down and nothing pressed, entered a frame or four before (20260626T183554 f10079 on a Dream Land
+    platform, 20260804T190336 f9138, 20260805T200907 f6160 on Yoshi's Story's 11.77 degree line 2); and one in Landing
+    (42) at its window on Yoshi's Story's line 6 (20260626T184058 f3607). None shows the fall a platform drop gives.
 - Measured together, held-shield, attack-interrupt and hitstun-end, by arm `crouch3` against `cstick`
   (`.cache/arms/crouch3/`): every answer and every stale-probe line the same on every set, 7 of 7 compared (`.cache/debug/crouch3-tree/run.txt`, a frozen copy, `tree/TREE.txt`), November's 43,364 and December's 9,835 hits the same -- readings that follow the game, moving no figure; cstick-cross's two moves are above.
 - In the launch probe: the crouch misread classes ("crouch misread" and its bounce, slide and combine forms) from 127 rows to 14 on the main range, 28 to 2 on October's, 26 to 5 on November's and 3 to 0 on December's, every one into plain, slide, bounce or combine, the rows no reading reproduces unchanged (`res35*` against `res33*`, `.cache/debug/carried-run/`).

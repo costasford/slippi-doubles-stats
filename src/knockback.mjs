@@ -139,6 +139,9 @@ const SQUAT_WAIT = 0x28;
 // The states whose interrupt runs ftCo_Squat_CheckInput every frame: Wait, the three Walks, RunBrake.
 const ENTERS_CROUCH = [0x0e, 0x0f, 0x10, 0x11, 0x17];
 const CROUCH_BELOW = -0.6875; // -x90
+const RUN_BRAKE = 0x17;
+const OTTOTTO = [245, 246];
+const SHIELD_PRESSES = 0x0020 | 0x0040 | 0x80000000; // digital L and R, any trigger
 const STAND_ABOVE = -0.625; // -x94
 // Pressed on the frame, any of them leaves a crouch or pre-empts entering one: A, B, X, Y, Z, the
 // digital L and R, the C-stick's four directions (processed buttons bits 21-24), any trigger.
@@ -187,7 +190,22 @@ export function crouchedAtHit(state, stickY, buttons, buttonsBefore, cstick = nu
   const pressed = leavingInput(buttons, buttonsBefore, cstick, cstickBefore) || (process.env.SDS_NO_HELD_SHIELD !== "1" && GUARD_FIRST.includes(state) && (buttons & HELD_SHIELD) !== 0);
   if (state === SQUAT_WAIT) return !pressed && stickY <= STAND_ABOVE;
   if (state === SQUAT) return !pressed;
+  // RunBrake's interrupt asks a relaxed tap jump, a turn back into a run where its script allows, and the crouch -- no
+  // attack, grab or guard -- so nothing pressed pre-empts it (runbrake-press, since 10 Dec 2026; SDS_NO_RUNBRAKE_PRESS=1
+  // reads the presses again). ftCo_RunBrake.c at doldecomp cf1955f. Measured over walks 1700-3000 of D:/Slippi/doubles,
+  // every victim in RunBrake frozen afresh with the stick below -x90 (.cache/debug/tapjump/lfs-census.mjs): something
+  // pressed new, 2 of 2 froze two thirds (20250428T183809 f1420, a shield; 20260804T184048 f7674, an A); nothing pressed,
+  // 39 two thirds, 1 in full, 1 neither.
+  if (state === RUN_BRAKE && process.env.SDS_NO_RUNBRAKE_PRESS !== "1") return stickY < CROUCH_BELOW;
   if (ENTERS_CROUCH.includes(state)) return !pressed && stickY < CROUCH_BELOW;
+  // The teeter at a ledge, Ottotto and OttottoWait (245, 246), runs Wait's checks with the crouch (ftCo_800D5FB0) after
+  // the specials, attacks, grab, jump and dash, and no guard (ftCo_Ottotto.c at doldecomp cf1955f), so a shield pressed
+  // does not pre-empt it (ottotto-crouch, since 10 Dec 2026; SDS_NO_OTTOTTO_CROUCH=1). Found in the crouch's 13 left
+  // (OUTSTANDING.md 7a): 20260803T162354 f1337, a teeter out of a wavedash's landing, the stick at -0.7125, frozen two
+  // thirds.
+  if (OTTOTTO.includes(state) && process.env.SDS_NO_OTTOTTO_CROUCH !== "1") {
+    return !leavingInput(buttons & ~SHIELD_PRESSES, buttonsBefore, cstick, cstickBefore) && stickY < CROUCH_BELOW;
+  }
   return false;
 }
 
@@ -261,6 +279,69 @@ function crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post
     while (t > number - 60 && frames[t - 1]?.[group]?.[i]?.post?.actionStateId === LANDING) t--;
     if (frames[t - 1]?.[group]?.[i]?.post?.actionStateId === AIR_CATCH[name]) return false;
   }
+  return !leavingInput(now.buttons, buttonsBefore, [now.cx, now.cy], before && [before.cx, before.cy]) && now.y < CROUCH_BELOW;
+}
+
+/*
+ * LandingFallSpecial out of a FallSpecial whose move let it be interrupted, read since 10 Dec 2026
+ * (special-landing-crouch; SDS_NO_SPECIAL_LANDING_CROUCH=1). LandingFallSpecial runs ftCo_Landing_IASA too, at the
+ * rate (0.1 + x2EC) / landing_lag, and its interrupt runs only where it was entered with allow_interrupt
+ * (ftCo_Landing.c at doldecomp cf1955f). FallSpecial's landing (ftCo_80096D28, ftCo_FallSpecial.c) enters it with the
+ * allow_interrupt the move that entered FallSpecial stored through ftCo_80096900 or ftCo_800969D8; of every call of
+ * those two in the decomp, those passing true are Fox's and Falco's Blaster, Illusion and Firefox; Donkey Kong's Giant
+ * Punch and up special; Bowser's up special; Link's and Young Link's bow; Luigi's and Mario's down specials (Dr.
+ * Mario's states are Mario's); the Ice Climbers' side special; Ness's PK Thunder; Pikachu's (and Pichu's) Thunder
+ * Jolt; Samus's Charge Shot; Sheik's needles; and Kirby's copies of three of them, not read here. Captain Falcon's,
+ * Ganondorf's, Link's, Luigi's, Mario's, Marth's, Roy's, the Ice Climbers', Peach's and Samus's up specials, Captain
+ * Falcon's and Ganondorf's side specials and an air dodge pass false. The ids are each character's motion-state enum
+ * at the same commit (forward.h; a clone's are its model's). So a landing entered from FallSpecial, entered out of one
+ * of those families, crouches on the one frame its counter stands at or past the normal landing lag and under that
+ * plus its rate, with the stick below -x90 and nothing pressed -- Landing's own window (crouchedOutOfLanding, above),
+ * at the special landing's rate. Found in the crouch's 13 left (OUTSTANDING.md 7a): 20250420T223018 f645 and
+ * 20260730T155528 f3237, a Fox out of Firefox at the rate 1.672, the counter 5.017 against his lag 4, each frozen two
+ * thirds. Over walks 1700-3000 of D:/Slippi/doubles (.cache/debug/tapjump/lfs-census.mjs, lfs35.mjs): out of an air
+ * dodge, 54 landings in the window crouched none; out of FallSpecial, the two Fox rows crouched and a Samus's two Screw
+ * Attacks and a Luigi's Super Jump, which pass false, froze in full.
+ */
+const FALL_SPECIAL = 0x23;
+const LANDING_FALL_SPECIAL = 0x2b;
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, n) => a + n);
+const FOX_FAMILIES = range(341, 359);
+const MARIO_DOWN = range(349, 350);
+const LINK_BOW = range(344, 349);
+const CLIMBERS_SIDE = [...range(343, 346), 359, 360];
+const PIKACHU_JOLT = range(341, 342);
+const INTERRUPTIBLE_FALL = {
+  Fox: FOX_FAMILIES, Falco: FOX_FAMILIES,
+  "Donkey Kong": [...range(369, 378), 381, 382],
+  Bowser: [359, 360],
+  Link: LINK_BOW, "Young Link": LINK_BOW,
+  Luigi: [357, 358],
+  Mario: MARIO_DOWN, "Dr. Mario": MARIO_DOWN,
+  Popo: CLIMBERS_SIDE, Nana: CLIMBERS_SIDE,
+  Ness: range(358, 366),
+  Pikachu: PIKACHU_JOLT, Pichu: PIKACHU_JOLT,
+  Samus: range(343, 348),
+  Sheik: range(341, 348),
+};
+function crouchedOutOfSpecialLanding(frames, number, group, i, now, buttonsBefore, post, before = null) {
+  if (process.env.SDS_NO_SPECIAL_LANDING_CROUCH === "1" || now.state !== LANDING_FALL_SPECIAL) return false;
+  const at = (n) => frames[n]?.[group]?.[i]?.post;
+  const was = at(number - 1), was2 = at(number - 2);
+  if (was?.actionStateId !== LANDING_FALL_SPECIAL || was2?.actionStateId !== LANDING_FALL_SPECIAL) return false;
+  const name = group === "followers" ? "Nana" : INTERNAL_NAMES[post.internalCharacterId];
+  const lag = landingLagData.lag[name];
+  const families = INTERRUPTIBLE_FALL[name];
+  if (lag == null || !families) return false;
+  const rate = was.actionStateCounter - was2.actionStateCounter;
+  const counter = was.actionStateCounter + rate;
+  if (!(rate > 0) || !(counter >= lag && counter < rate + lag)) return false;
+  let t = number - 1;
+  while (t > number - 120 && at(t - 1)?.actionStateId === LANDING_FALL_SPECIAL) t--;
+  if (at(t - 1)?.actionStateId !== FALL_SPECIAL) return false;
+  let u = t - 1;
+  while (u > t - 600 && at(u - 1)?.actionStateId === FALL_SPECIAL) u--;
+  if (!families.includes(at(u - 1)?.actionStateId)) return false;
   return !leavingInput(now.buttons, buttonsBefore, [now.cx, now.cy], before && [before.cx, before.cy]) && now.y < CROUCH_BELOW;
 }
 
@@ -352,6 +433,35 @@ function droppedThroughPlatform(frames, pre, group, i, number, post) {
 }
 
 /*
+ * A tap jump out of Squat, read since 10 Dec 2026 (tap-jump; SDS_NO_TAP_JUMP=1 reads such a victim crouched again).
+ * Squat's interrupt, past the specials, attacks and grab, asks ftCo_Jump_CheckInput, which enters KneeBend where
+ * ftCo_Jump_GetInput sees the stick's y at or above tap_jump_threshold (+0x70) with its timer active_timer.lstick.y
+ * under tap_jump_window (+0x74) -- the timer the platform drop reads, above (ftCo_Squat.c, ftCo_Jump.c, fighter.c at
+ * doldecomp cf1955f). Off the disc (scripts/read-ftcommondata.mjs, "the tap jump"): 0.6625 and 4. So a stick flicked
+ * up out of Squat enters KneeBend in the frame's interrupt, ahead of its collisions, and a hit there resolves out of
+ * the crouch. SquatWait's own stand at y above -x94 already reads every such stick uncrouched; Squat has no stand.
+ * Found in the crouch's 13 left (OUTSTANDING.md 7a, "The crouch at a hit read through its interrupts"): 20250418T232505
+ * f2032 and 20260716T180424 f4151, each in Squat with the stick crossing up the frame before (timer 0) and at 0.825 and
+ * 0.925 on the hit frame (timer 1), each frozen in full.
+ */
+const TAP_JUMP_STICK = 0.6625; // tap_jump_threshold, +0x70
+const TAP_JUMP_WITHIN = 4; // tap_jump_window, +0x74
+function tapJumpedOutOfSquat(pre, group, i, number) {
+  if (process.env.SDS_NO_TAP_JUMP === "1") return false;
+  const at = (n) => preFrameAt(pre, group, i, n);
+  const now = at(number);
+  if (now?.state !== SQUAT || !(now.y >= TAP_JUMP_STICK)) return false;
+  // The timer on the hit frame: 0 on the frame the stick's y crossed the deadzone upward, one more each frame it stays.
+  let timer = 0;
+  for (let n = number; n > number - TAP_JUMP_WITHIN; n--) {
+    const was = at(n - 1)?.y ?? 0;
+    if (!(was >= PASS_DEADZONE)) return timer < TAP_JUMP_WITHIN;
+    timer++;
+  }
+  return false;
+}
+
+/*
  * A ground attack's end, another of the states the header above leaves unmodelled, read since 9 Dec 2026
  * (attack-interrupt; SDS_NO_ATTACK_INTERRUPT=1). Once its script sets allow_interrupt, a jab's interrupt (Attack11,
  * Attack12: 44, 45) runs the attack, jump and dash checks and then ftCo_800D5FB0, which enters Squat where the stick's y
@@ -424,7 +534,7 @@ export function attachCrouchAtHit(frames, pre) {
         const buttonsBefore = before?.buttons ?? 0;
         const cstick = [now.cx, now.cy];
         const cstickBefore = before && [before.cx, before.cy];
-        post.crouchedAtHit = (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore);
+        post.crouchedAtHit = (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post) && !tapJumpedOutOfSquat(pre, group, Number(i), number)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || crouchedOutOfSpecialLanding(frames, number, group, i, now, buttonsBefore, post, before) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore);
         if (chargeGame) {
           const before = frames[number - 1]?.[group]?.[i]?.post;
           const name = group === "followers" ? "Nana" : INTERNAL_NAMES[before?.internalCharacterId];
