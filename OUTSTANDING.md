@@ -31150,7 +31150,7 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
     out of a wavedash's landing, the stick at -0.7125.
   - The crouch probe over walks 1700-3000 (`.cache/debug/tapjump/`, `off.txt`, `on.txt`, `three.txt`, `four.txt`): as
     built, 11 wrong (6 crouched in full, 5 uncrouched two thirds) to 6 (all crouched in full), nothing else moved.
-    On the other sets, the four off against on (`off-1x.txt`, `on-1x.txt`): October 1 wrong to 0; November 5 to 3, two read uncrouched and frozen two thirds now right; December 0 and 0; nothing broken. November's 3 left, not read: 20261105T160913 f7431 (Wait, the stick -0.9, frozen in full), 20261117T231457 f4107 (RunBrake, -0.7875, nothing pressed, frozen in full, read crouched before as since), 20261121T215212 f155 (Squat, B pressed, frozen two thirds).
+    On the other sets, the four off against on (`off-1x.txt`, `on-1x.txt`): October 1 wrong to 0; November 5 to 3, two read uncrouched and frozen two thirds now right; December 0 and 0; nothing broken. November's 3 left, not read *(two read since, "November's 3" below)*: 20261105T160913 f7431 (Wait, the stick -0.9, frozen in full), 20261117T231457 f4107 (RunBrake, -0.7875, nothing pressed, frozen in full, read crouched before as since), 20261121T215212 f155 (Squat, B pressed, frozen two thirds).
   - Arms (10 Dec 2026, six workers, each on a frozen copy): `tapjump` (the tap jump alone, `.cache/debug/tapjump-tree/`) against `bounce`, and `crouch4` (all four, `.cache/debug/crouch4-tree/`) against `tapjump`, every set with the November and December sets beside: every answer and every probe line the same, 7 of 7 compared and 0 changed on both sets beside, each time. The crouch decides no answer the record does not already settle; these read the game, they move nothing scored.
   - *A jump buffered in hitstun* (hitstun-jump-buffer, `SDS_NO_HITSTUN_JUMP_BUFFER=1`; read the same day): while
     x221C_b6 stands, `ftCo_Damage_IASA` runs `doIasa`, which on any jump `ftCo_Jump_GetInput` reads -- X or Y pressed
@@ -31161,6 +31161,32 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
     DamageN3 (80) rows: 20260729T163425 f89, Y pressed with 16 frames left, and 20260729T163639 f1459, X with 16
     (`.cache/debug/tapjump/dump30.mjs`). The crouch probe (`five.txt`, `buf-1x.txt`): main 6 wrong to 4, nothing else
     moved; the other sets unchanged. Arm `jumpbuf` (10 Dec 2026, six workers, frozen copy `.cache/debug/jumpbuf-tree/`) against `crouch4`: every answer and every probe line the same, 7 of 7, 0 changed on both sets beside.
+  - *November's 3* (read 11 Dec 2026, off the decomp at cf1955f, each under a switch, in `src/knockback.mjs`):
+    - *RunBrake's turn back into a run* (runbrake-turn, `SDS_NO_RUNBRAKE_TURN=1`): `ftCo_RunBrake_IASA` asks its
+      relaxed tap jump, then, where the script's `cmd_vars[0]` stands, the turn into TurnRun (`fn_800C9CEC`,
+      `ftCo_TurnRun.c`: the stick's x times the facing at or under `ftCommonData` x38), then the crouch. x38 off the
+      disc, -0.375 (`.cache/debug/tapjump/x38.mjs`). Every fighter's RunBrake script, subaction 14, sets
+      `cmd_vars[0]` to 1 on frame 0 and to 0 on frame 14 (Mario, Bowser, Ness, the climbers, Pikachu, Samus, Yoshi,
+      Mewtwo, Luigi, Dr. Mario, Pichu, Mr. Game & Watch) or 15 (the other fourteen), read off the disc by the cmd-var
+      scratch decoder (`.cache/debug/inv4-sleeping-puff-frames/dump-subaction-cmdvar.mjs`). The interrupt runs in
+      `Fighter_procInput`, proc link 3, after `Fighter_procAnim`, link 1 (`fighter.c`), so the script has
+      stepped once more on the hit's frame: the turn is read open where the frame before's counter plus 1 (plus 0
+      where the animation stood still, RunBrake's Anim holding it while it slides) is under the clear frame.
+      20261117T231457 f4107: a Popo on RunBrake's second frame, the stick (-0.6125, -0.7875) facing right, frozen in
+      full -- turned, not crouched.
+    - *A frozen victim runs no interrupt* (frozen-no-interrupt, `SDS_NO_FROZEN_NO_INTERRUPT=1`): `Fighter_procInput`
+      calls the interrupt only where the hitlag bit, x2219_b5, is clear, and `Fighter_procHitlag` clears it as the
+      freeze runs out (`fighter.c`), so a victim posted at 2 or more on the frame before -- the same bound the Anim
+      keeps, Measuring in `CLAUDE.md` -- is read crouched exactly where the frame began in Squat or SquatWait, whatever
+      is pressed. 20261121T215212 f155: a Fox in Squat posted at 3 on the frame before, B pressed on the hit's frame,
+      frozen two thirds.
+    - The crouch probe (`six.txt`, `six-1x.txt`): November 3 wrong to 1, the main range's 4 and October's and
+      December's 0 unchanged, every other line the same. Arm `nov3` (11 Dec 2026, six workers, frozen copy `.cache/debug/nov3-tree/`) against `jumpbuf`: every answer and every probe line the same, 7 of 7, 0 changed on both sets beside.
+    - Left, not read: 20261105T160913 f7431, a Marth in Wait on its counter 2, out of a LandingFallSpecial, the stick
+      from (0, 0) to (0.425, -0.9) on the hit's frame with nothing pressed, hit by a Fox's Firefox charge (his 353,
+      SpecialHiHold) for a plain 2 and frozen 3, in full. `ftCo_Wait_IASA` asks the crouch ahead of the turn, and
+      none of the checks ahead of it (specials, attacks, grab, guard, escape, the taunt, the jump, the dash) is met by
+      these inputs, so the decomp reads it crouched.
   - ~~Left, 6~~ *Left, 4 (the DamageN3 pair read since, above)*, read crouched and frozen in full, not read: ~~the two DamageN3 (80) rows;~~ three in Squat (39) with the
     stick fully down and nothing pressed, entered a frame or four before (20260626T183554 f10079 on a Dream Land
     platform, 20260804T190336 f9138, 20260805T200907 f6160 on Yoshi's Story's 11.77 degree line 2); and one in Landing

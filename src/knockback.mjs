@@ -142,6 +142,42 @@ const CROUCH_BELOW = -0.6875; // -x90
 const RUN_BRAKE = 0x17;
 const OTTOTTO = [245, 246];
 const SHIELD_PRESSES = 0x0020 | 0x0040 | 0x80000000; // digital L and R, any trigger
+// RunBrake's interrupt asks, between its relaxed tap jump and the crouch, the turn back into a run (fn_800C9CEC,
+// ftCo_TurnRun.c): the stick's x times the facing at or under ftCommonData x38, -0.375 off the disc, while the script's
+// cmd_vars[0] stands (ftCo_RunBrake_IASA, ftCo_RunBrake.c at doldecomp cf1955f). Every fighter's RunBrake script
+// (subaction 14) sets cmd_vars[0] to 1 on its frame 0 and back to 0 on frame 14 or 15, read off the disc
+// (.cache/debug/inv4-sleeping-puff-frames/dump-subaction-cmdvar.mjs, 11 Dec 2026). The interrupt runs in
+// Fighter_procInput (proc link 3), after Fighter_procAnim (link 1) has stepped the script a frame on (fighter.c), so
+// the turn is open where the counter on the frame before, plus the frame's step, is under the clear frame -- no step
+// where the animation stood still, as RunBrake's Anim stops it while cmd_vars[1] stands and the fighter still slides.
+// Found in November's 3 (OUTSTANDING.md 7a, "Seven of the 13 read"): 20261117T231457 f4107, a Popo in RunBrake on its
+// second frame, the stick at (-0.6125, -0.7875) facing right, frozen in full. runbrake-turn, SDS_NO_RUNBRAKE_TURN=1.
+const TURN_RUN_STICK = -0.375; // ftCommonData x38
+const RUN_BRAKE_TURN_CLEAR = Object.fromEntries([
+  ...["Mario", "Bowser", "Ness", "Popo", "Nana", "Pikachu", "Samus", "Yoshi", "Mewtwo", "Luigi", "Dr. Mario", "Pichu", "Mr. Game & Watch"].map((n) => [n, 14]),
+  ...["Fox", "Captain Falcon", "Donkey Kong", "Kirby", "Link", "Sheik", "Peach", "Jigglypuff", "Marth", "Zelda", "Young Link", "Falco", "Ganondorf", "Roy"].map((n) => [n, 15]),
+]);
+function runBrakeTurned(frames, group, i, number, now) {
+  if (process.env.SDS_NO_RUNBRAKE_TURN === "1" || now.state !== RUN_BRAKE) return false;
+  const before = frames[number - 1]?.[group]?.[i]?.post;
+  if (before?.actionStateId !== RUN_BRAKE) return false;
+  const clear = RUN_BRAKE_TURN_CLEAR[group === "followers" ? "Nana" : INTERNAL_NAMES[before.internalCharacterId]];
+  if (clear == null) return false;
+  const counter = before.actionStateCounter;
+  const earlier = frames[number - 2]?.[group]?.[i]?.post;
+  const stood = earlier?.actionStateId === RUN_BRAKE && earlier.actionStateCounter === counter;
+  if (!(counter + (stood ? 0 : 1) < clear)) return false;
+  return now.x * (before.facingDirection ?? 0) <= TURN_RUN_STICK;
+}
+// A fighter posted frozen at 2 or more on the frame before is still frozen on the frame: Fighter_procInput runs the
+// interrupt only where the hitlag bit (x2219_b5) is clear, and Fighter_procHitlag clears it only as the freeze runs
+// out (fighter.c at doldecomp cf1955f; the same rule CLAUDE.md's Measuring gives for the Anim). So nothing pressed
+// leaves the crouch and nothing enters one: the crouch is the state the frame began in, Squat or SquatWait.
+// Found in November's 3: 20261121T215212 f155, a Fox in Squat posted at 3 on the frame before, B pressed on the hit's
+// frame, frozen two thirds. frozen-no-interrupt, SDS_NO_FROZEN_NO_INTERRUPT=1.
+function frozenThrough(frames, group, i, number) {
+  return process.env.SDS_NO_FROZEN_NO_INTERRUPT !== "1" && (frames[number - 1]?.[group]?.[i]?.post?.hitlagRemaining ?? 0) >= 2;
+}
 const STAND_ABOVE = -0.625; // -x94
 // Pressed on the frame, any of them leaves a crouch or pre-empts entering one: A, B, X, Y, Z, the
 // digital L and R, the C-stick's four directions (processed buttons bits 21-24), any trigger.
@@ -569,7 +605,7 @@ export function attachCrouchAtHit(frames, pre) {
         const buttonsBefore = before?.buttons ?? 0;
         const cstick = [now.cx, now.cy];
         const cstickBefore = before && [before.cx, before.cy];
-        post.crouchedAtHit = (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post) && !tapJumpedOutOfSquat(pre, group, Number(i), number)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || crouchedOutOfSpecialLanding(frames, number, group, i, now, buttonsBefore, post, before) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore);
+        post.crouchedAtHit = frozenThrough(frames, group, Number(i), number) ? (now.state === SQUAT || now.state === SQUAT_WAIT) : (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !runBrakeTurned(frames, group, i, number, now) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post) && !tapJumpedOutOfSquat(pre, group, Number(i), number)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || crouchedOutOfSpecialLanding(frames, number, group, i, now, buttonsBefore, post, before) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore);
         if (chargeGame) {
           const before = frames[number - 1]?.[group]?.[i]?.post;
           const name = group === "followers" ? "Nana" : INTERNAL_NAMES[before?.internalCharacterId];
