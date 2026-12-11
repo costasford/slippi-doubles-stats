@@ -31140,12 +31140,14 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
   Fox in SquatWait under a Sheik's rapid jab, its y 0.0184 under the new one's) into combine; nothing else on any of the
   four sets moved but one row below (`res36*` against `res35*`). Built in the resolver's landed-laid the same way (`launchModelFits`,
   `SDS_NO_LANDED_SLOPE=1`), measured by arm `slope` against `crouch3` (`.cache/arms/slope/`): every answer and every probe line the same, 7 of 7 compared, and the November and December sets 0 changed of 43,364 and 9,835 (`.cache/debug/slope-tree/run.txt`)
-- **Not settled: 2026-10 20261019T190848 f6160**, which landed-slope moves from "none" to "combine + crouch misread air".
+- **Not settled *(settled since: squashed, below)*: 2026-10 20261019T190848 f6160**, which landed-slope moves from "none" to "combine + crouch misread air".
   A Fox in SquatWait, landed on f6159 snapping up 6.4 onto the floor, hit by a Marth's down tilt (8, bkb 25, 30 degrees),
   frozen 5, uncrouched: the new launch's y, 0.6942, is the recorded y to the digit, and its x, 1.2024, needs a laid old x
   of -0.554 beside it. His posted old x, -0.680, less his traction 0.08, gives that on a floor of 22.6 degrees, or less
   1.5 times it (0.12, "surface-friction", above) on one of 8.7; his step reads 15, from a snap the step cannot be trusted
-  through. The floor's angle there is not read.
+  through. ~~The floor's angle there is not read.~~ *Read since, 10 Dec 2026: line 58, -30.311 as laid, squashed by
+  Pokemon Stadium's transformation to -22.46, the 22.6 asked (below, "Pokemon Stadium's transformations squash their lines
+  about y = 0, measured").*
 - **A thrown body's own hitbox** (thrown-body; `SDS_NO_PROBE_THROWN_BODY=1`, in the probe). 2026-10 20261002T225237
   f2090: a Sheik, leaving her jump, took 6 credited to a Mr. Game & Watch 33 away, two frames into his own aerial and
   unfrozen; beside her a Fox he had thrown 40 frames before, in DamageFlyTop (90), froze afresh, his lastAttackLanded
