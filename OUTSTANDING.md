@@ -31115,13 +31115,14 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
   bit (the fourth flag byte's 0x02) clear or x0 (Misc AS, 0x2B) at 1 or less -- both read off the file by
   `readMiscAndAir` (`src/replayFlags.mjs`) and put in the pre-frame packing beside the stick. Over hitstun victims, the
   stick down, read uncrouched: grounded and so open, 34 froze two thirds and 7 in full (three with a C-stick crossing on
-  the frame, two holding a shield, two in DamageN3 (80) with nothing read); airborne, all 1,964 in full. 45 to 13.
+  the frame, two holding a shield, two in DamageN3 (80) with nothing read *(read since: a jump buffered in hitstun, "Seven of
+  the 13 read" below)*); airborne, all 1,964 in full. 45 to 13.
 - **The 13 left**: 8 read crouched and frozen in full -- the two DamageN3 rows above, 20260729T163425 f89 and
   20260729T163639 f1459, and six in Squat (39) or SquatWait (42) going into a damage state, two of them with the stick up
   (20250418T232505 f2032, 20260716T180424 f4151), not read -- and 5 read uncrouched and frozen two thirds: two in
   ~~SquatRv (43)~~ *LandingFallSpecial (43; SquatRv is 41)* at counter 3.34, two in ~~Wait (23)~~ *RunBrake (23; Wait is 14)*
   at counter 0, one in 245 *(Ottotto)*; not read. *Seven of the 13 read since, below.*
-- **Seven of the 13 read** (10 Dec 2026; each off the decomp at cf1955f, each under a switch, in `src/knockback.mjs`):
+- **Seven of the 13 read** *(nine since, the hitstun jump buffer below)* (10 Dec 2026; each off the decomp at cf1955f, each under a switch, in `src/knockback.mjs`):
   - *A tap jump out of Squat* (tap-jump, `SDS_NO_TAP_JUMP=1`): Squat's interrupt asks `ftCo_Jump_CheckInput`, which
     enters KneeBend where the stick's y is at or over `tap_jump_threshold` with `active_timer.lstick.y` under
     `tap_jump_window` -- the timer fighter.c's input update sets to 0 on the frame y crosses
@@ -31151,10 +31152,22 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
     built, 11 wrong (6 crouched in full, 5 uncrouched two thirds) to 6 (all crouched in full), nothing else moved.
     On the other sets, the four off against on (`off-1x.txt`, `on-1x.txt`): October 1 wrong to 0; November 5 to 3, two read uncrouched and frozen two thirds now right; December 0 and 0; nothing broken. November's 3 left, not read: 20261105T160913 f7431 (Wait, the stick -0.9, frozen in full), 20261117T231457 f4107 (RunBrake, -0.7875, nothing pressed, frozen in full, read crouched before as since), 20261121T215212 f155 (Squat, B pressed, frozen two thirds).
   - Arms (10 Dec 2026, six workers, each on a frozen copy): `tapjump` (the tap jump alone, `.cache/debug/tapjump-tree/`) against `bounce`, and `crouch4` (all four, `.cache/debug/crouch4-tree/`) against `tapjump`, every set with the November and December sets beside: every answer and every probe line the same, 7 of 7 compared and 0 changed on both sets beside, each time. The crouch decides no answer the record does not already settle; these read the game, they move nothing scored.
-  - Left, 6, read crouched and frozen in full, not read: the two DamageN3 (80) rows; three in Squat (39) with the
+  - *A jump buffered in hitstun* (hitstun-jump-buffer, `SDS_NO_HITSTUN_JUMP_BUFFER=1`; read the same day): while
+    x221C_b6 stands, `ftCo_Damage_IASA` runs `doIasa`, which on any jump `ftCo_Jump_GetInput` reads -- X or Y pressed
+    new, or the stick's tap -- stores the hitstun left (`mv.co.damage.x0`) in `x14`; once the bit clears, where `x14`
+    is set and at or under `ftCommonData` x1D0 it ORs X|Y into the frame's pressed buttons before Wait's interrupt, so
+    a grounded fighter jumps ahead of the crouch; every hit's knockback zeroes `x14` (`ftCo_Damage.c` at cf1955f).
+    x1D0 off the disc, 20.0 (`scripts/read-ftcommondata.mjs`, "the hitstun jump buffer", read since). The two
+    DamageN3 (80) rows: 20260729T163425 f89, Y pressed with 16 frames left, and 20260729T163639 f1459, X with 16
+    (`.cache/debug/tapjump/dump30.mjs`). The crouch probe (`five.txt`, `buf-1x.txt`): main 6 wrong to 4, nothing else
+    moved; the other sets unchanged. Arm `jumpbuf` (10 Dec 2026, six workers, frozen copy `.cache/debug/jumpbuf-tree/`) against `crouch4`: every answer and every probe line the same, 7 of 7, 0 changed on both sets beside.
+  - ~~Left, 6~~ *Left, 4 (the DamageN3 pair read since, above)*, read crouched and frozen in full, not read: ~~the two DamageN3 (80) rows;~~ three in Squat (39) with the
     stick fully down and nothing pressed, entered a frame or four before (20260626T183554 f10079 on a Dream Land
     platform, 20260804T190336 f9138, 20260805T200907 f6160 on Yoshi's Story's 11.77 degree line 2); and one in Landing
     (42) at its window on Yoshi's Story's line 6 (20260626T184058 f3607). None shows the fall a platform drop gives.
+    Checked against the decomp since: `Fighter_procCollResolve` takes the victim's `motion_id` at its start for the
+    hitlag, so Squat there cuts it; the one floor it sets afterwards, `x1964`, is written only by a shield clash
+    (`ftcoll.c`) and zeroed every frame (`fighter.c`), so it is no floor here either. Not read.
 - Measured together, held-shield, attack-interrupt and hitstun-end, by arm `crouch3` against `cstick`
   (`.cache/arms/crouch3/`): every answer and every stale-probe line the same on every set, 7 of 7 compared (`.cache/debug/crouch3-tree/run.txt`, a frozen copy, `tree/TREE.txt`), November's 43,364 and December's 9,835 hits the same -- readings that follow the game, moving no figure; cstick-cross's two moves are above.
 - In the launch probe: the crouch misread classes ("crouch misread" and its bounce, slide and combine forms) from 127 rows to 14 on the main range, 28 to 2 on October's, 26 to 5 on November's and 3 to 0 on December's, every one into plain, slide, bounce or combine, the rows no reading reproduces unchanged (`res35*` against `res33*`, `.cache/debug/carried-run/`).

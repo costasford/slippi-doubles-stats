@@ -120,6 +120,7 @@ const FIELDS = [
   ["the tap jump", 0x70, "f", "tap_jump_threshold: a stick's y at or above this jumps -- ftCo_Jump_GetInput"],
   ["the tap jump", 0x74, "i", "tap_jump_window: ... where the stick's y timer (active_timer.lstick.y) is under this"],
   ["the tap jump", 0x80, "f", "relaxed_tap_jump_threshold: the lower bar some ground states ask -- fn_800CAF78"],
+  ["the hitstun jump buffer", 0x1d0, "f", "a jump read in hitstun with this many frames or fewer of it left is pressed again as X|Y once it ends -- ftCo_Damage_IASA's x1D0, doIasa's x14"],
   // OUTSTANDING.md 2c, "What the game does to a launch after the formula".
   ["the launch after the formula", 0xfc, "i", "frames since the last hit, outside hitlag, below which a launch replaces the old one rather than combining -- ftCo_Damage_CalcVel's xFC"],
   ["the launch after the formula", 0x158, "f", "knockback x x154 from which the damage level is 1 -- ftCo_8008DCE0's x158"],

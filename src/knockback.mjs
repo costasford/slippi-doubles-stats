@@ -451,14 +451,48 @@ function tapJumpedOutOfSquat(pre, group, i, number) {
   const at = (n) => preFrameAt(pre, group, i, n);
   const now = at(number);
   if (now?.state !== SQUAT || !(now.y >= TAP_JUMP_STICK)) return false;
-  // The timer on the hit frame: 0 on the frame the stick's y crossed the deadzone upward, one more each frame it stays.
+  return tapJumpOn(at, number);
+}
+/** ftCo_Jump_GetInput's stick test on frame n: y at or over the threshold, its timer -- 0 on the frame y crossed the deadzone upward, one more each frame it stays -- under the window. */
+function tapJumpOn(at, n) {
+  if (!((at(n)?.y ?? 0) >= TAP_JUMP_STICK)) return false;
   let timer = 0;
-  for (let n = number; n > number - TAP_JUMP_WITHIN; n--) {
-    const was = at(n - 1)?.y ?? 0;
-    if (!(was >= PASS_DEADZONE)) return timer < TAP_JUMP_WITHIN;
+  for (let m = n; m > n - TAP_JUMP_WITHIN; m--) {
+    if (!((at(m - 1)?.y ?? 0) >= PASS_DEADZONE)) return timer < TAP_JUMP_WITHIN;
     timer++;
   }
   return false;
+}
+
+/*
+ * A jump buffered in hitstun, read since 10 Dec 2026 (hitstun-jump-buffer; SDS_NO_HITSTUN_JUMP_BUFFER=1). While
+ * x221C_b6 stands, ftCo_Damage_IASA runs doIasa, which on any jump ftCo_Jump_GetInput reads -- X or Y pressed new, or a
+ * tap of the stick -- stores the hitstun left, mv.co.damage.x0, in x14; once the bit is clear, where x14 is set and at
+ * or under ftCommonData x1D0, it ORs X|Y into the frame's pressed buttons before running Wait's interrupt, so a grounded
+ * fighter jumps there ahead of the crouch. x14 is zeroed by every hit's knockback (ftCo_Damage.c at doldecomp cf1955f).
+ * Off the disc (scripts/read-ftcommondata.mjs, "the hitstun jump buffer"): 20.0. Read off the posts: every frame since
+ * the victim's last hit (its Misc AS, x0, rising) whose interrupt ran -- the frame before posted at a freeze under 2 --
+ * with x0 above 0 after its Anim, the last with a jump input giving x14. Found in the crouch's 13 left (OUTSTANDING.md
+ * 7a), the two DamageN3 (80) rows: 20260729T163425 f89, Y pressed with 16 frames left, and 20260729T163639 f1459, X with
+ * 16, each read crouched as its hitstun ran out and frozen in full.
+ */
+const JUMP_PRESSES = 0x0c00; // X, Y
+const HITSTUN_JUMP_BUFFER = 20; // ftCommonData x1D0
+function hitstunJumpBuffered(frames, pre, group, i, number) {
+  if (process.env.SDS_NO_HITSTUN_JUMP_BUFFER === "1") return false;
+  const at = (n) => preFrameAt(pre, group, i, n);
+  const post = (n) => frames[n]?.[group]?.[i]?.post;
+  const damaged = (n) => { const st = post(n)?.actionStateId; return st >= 75 && st <= 91; };
+  let x14 = 0;
+  for (let n = number - 1; n > number - 400 && damaged(n); n--) {
+    const misc = at(n)?.misc, before = at(n - 1)?.misc;
+    if (!damaged(n - 1) || !(before >= misc)) break; // n is the last hit's frame: its knockback zeroed x14 after its interrupt
+    if ((post(n - 1)?.hitlagRemaining ?? 0) >= 2 || !(misc > 0)) continue;
+    const now = at(n), was = at(n - 1);
+    if (!now) continue;
+    if ((now.buttons & ~(was?.buttons ?? 0) & JUMP_PRESSES) !== 0 || tapJumpOn(at, n)) { x14 = misc; break; }
+  }
+  return x14 > 0 && x14 <= HITSTUN_JUMP_BUFFER;
 }
 
 /*
@@ -502,7 +536,7 @@ function attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cst
  * x0 (Misc AS, 0x2B) at 1 or less, so open by the hit frame's interrupt; the stick below -x90 and nothing taken ahead of
  * the crouch -- a leaving input, a held shield. Counted by scripts/probe-crouch-at-hit.mjs over walks 1700-3000 (one-hit
  * victims in 75-91, the stick down, read uncrouched): grounded and so open, 34 froze two thirds and 7 in full -- of the
- * 7, three with a C-stick pushed new on the frame, two holding a shield, two in DamageN3 (80) with nothing read; airborne,
+ * 7, three with a C-stick pushed new on the frame, two holding a shield, two in DamageN3 (80) with nothing read (a jump buffered in hitstun since, below); airborne,
  * all 1,964 in full.
  */
 function hitstunEndCrouch(frames, pre, group, i, number, now, buttonsBefore, cstick, cstickBefore) {
@@ -514,6 +548,7 @@ function hitstunEndCrouch(frames, pre, group, i, number, now, buttonsBefore, cst
   const inHitstun = (flagByte(before.stateFlags, 4) & 0x02) !== 0;
   if (inHitstun && !(was.misc <= 1)) return false;
   if (leavingInput(now.buttons, buttonsBefore, cstick, cstickBefore)) return false;
+  if (hitstunJumpBuffered(frames, pre, group, i, number)) return false;
   return process.env.SDS_NO_HELD_SHIELD === "1" || (now.buttons & HELD_SHIELD) === 0;
 }
 
