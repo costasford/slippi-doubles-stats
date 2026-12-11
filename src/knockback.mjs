@@ -175,6 +175,23 @@ function runBrakeTurned(frames, group, i, number, now) {
 // leaves the crouch and nothing enters one: the crouch is the state the frame began in, Squat or SquatWait.
 // Found in November's 3: 20261121T215212 f155, a Fox in Squat posted at 3 on the frame before, B pressed on the hit's
 // frame, frozen two thirds. frozen-no-interrupt, SDS_NO_FROZEN_NO_INTERRUPT=1.
+/**
+ * A victim posted in DamageAir1-3 (84-86) on a frame was in the air when the hit resolved, and so in no crouch.
+ * Below tumble `ftCo_Damage` (ftCo_Damage.c, doldecomp cf1955f) takes the hit's state off the victim's ground or air
+ * side at the hit -- `ftCo_803C5520[1]`, DamageAir1-3, in the air; `[0]`, the Hi, N and Lw rows, on the ground --
+ * and Squat's collision, `ft_80083F88` (ft_081B.c), sends a fighter no longer on the ground into Fall. Squat's,
+ * unlike Wait's `ft_80084280`, has no edge stop: a fighter sliding back against a ledge, held on it in Wait by the
+ * edge stop, who crouches on the hit's frame slides off it in `Fighter_procMap`, proc link 6, ahead of the hits,
+ * link 13 (fighter.c). 20261105T160913 f7431: a Marth held at Dream Land's ledge, x 77.271, four frames in Wait with
+ * ground speed 1.15 away from his facing, the stick to (0.425, -0.9) on the hit's frame, posted airborne at x 78.664 in
+ * DamageAir3 (86), frozen in full. A launch at tumble picks its state from the ground row whichever side, so it says
+ * nothing here. (airborne-at-hit; `SDS_NO_AIRBORNE_AT_HIT=1`.)
+ */
+const DAMAGE_AIR = [84, 85, 86];
+function airborneAtHit(post) {
+  return process.env.SDS_NO_AIRBORNE_AT_HIT !== "1" && DAMAGE_AIR.includes(post.actionStateId);
+}
+
 function frozenThrough(frames, group, i, number) {
   return process.env.SDS_NO_FROZEN_NO_INTERRUPT !== "1" && (frames[number - 1]?.[group]?.[i]?.post?.hitlagRemaining ?? 0) >= 2;
 }
@@ -605,7 +622,7 @@ export function attachCrouchAtHit(frames, pre) {
         const buttonsBefore = before?.buttons ?? 0;
         const cstick = [now.cx, now.cy];
         const cstickBefore = before && [before.cx, before.cy];
-        post.crouchedAtHit = frozenThrough(frames, group, Number(i), number) ? (now.state === SQUAT || now.state === SQUAT_WAIT) : (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !runBrakeTurned(frames, group, i, number, now) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post) && !tapJumpedOutOfSquat(pre, group, Number(i), number)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || crouchedOutOfSpecialLanding(frames, number, group, i, now, buttonsBefore, post, before) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore);
+        post.crouchedAtHit = !airborneAtHit(post) && (frozenThrough(frames, group, Number(i), number) ? (now.state === SQUAT || now.state === SQUAT_WAIT) : (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !runBrakeTurned(frames, group, i, number, now) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post) && !tapJumpedOutOfSquat(pre, group, Number(i), number)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || crouchedOutOfSpecialLanding(frames, number, group, i, now, buttonsBefore, post, before) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore));
         if (chargeGame) {
           const before = frames[number - 1]?.[group]?.[i]?.post;
           const name = group === "followers" ? "Nana" : INTERNAL_NAMES[before?.internalCharacterId];

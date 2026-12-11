@@ -31150,7 +31150,7 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
     out of a wavedash's landing, the stick at -0.7125.
   - The crouch probe over walks 1700-3000 (`.cache/debug/tapjump/`, `off.txt`, `on.txt`, `three.txt`, `four.txt`): as
     built, 11 wrong (6 crouched in full, 5 uncrouched two thirds) to 6 (all crouched in full), nothing else moved.
-    On the other sets, the four off against on (`off-1x.txt`, `on-1x.txt`): October 1 wrong to 0; November 5 to 3, two read uncrouched and frozen two thirds now right; December 0 and 0; nothing broken. November's 3 left, not read *(two read since, "November's 3" below)*: 20261105T160913 f7431 (Wait, the stick -0.9, frozen in full), 20261117T231457 f4107 (RunBrake, -0.7875, nothing pressed, frozen in full, read crouched before as since), 20261121T215212 f155 (Squat, B pressed, frozen two thirds).
+    On the other sets, the four off against on (`off-1x.txt`, `on-1x.txt`): October 1 wrong to 0; November 5 to 3, two read uncrouched and frozen two thirds now right; December 0 and 0; nothing broken. November's 3 left, not read *(~~two read since~~ all three read since: two in "November's 3" below, f7431 in "Off the ground at the hit")*: 20261105T160913 f7431 (Wait, the stick -0.9, frozen in full), 20261117T231457 f4107 (RunBrake, -0.7875, nothing pressed, frozen in full, read crouched before as since), 20261121T215212 f155 (Squat, B pressed, frozen two thirds).
   - Arms (10 Dec 2026, six workers, each on a frozen copy): `tapjump` (the tap jump alone, `.cache/debug/tapjump-tree/`) against `bounce`, and `crouch4` (all four, `.cache/debug/crouch4-tree/`) against `tapjump`, every set with the November and December sets beside: every answer and every probe line the same, 7 of 7 compared and 0 changed on both sets beside, each time. The crouch decides no answer the record does not already settle; these read the game, they move nothing scored.
   - *A jump buffered in hitstun* (hitstun-jump-buffer, `SDS_NO_HITSTUN_JUMP_BUFFER=1`; read the same day): while
     x221C_b6 stands, `ftCo_Damage_IASA` runs `doIasa`, which on any jump `ftCo_Jump_GetInput` reads -- X or Y pressed
@@ -31182,12 +31182,41 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       frozen two thirds.
     - The crouch probe (`six.txt`, `six-1x.txt`): November 3 wrong to 1, the main range's 4 and October's and
       December's 0 unchanged, every other line the same. Arm `nov3` (11 Dec 2026, six workers, frozen copy `.cache/debug/nov3-tree/`) against `jumpbuf`: every answer and every probe line the same, 7 of 7, 0 changed on both sets beside.
-    - Left, not read: 20261105T160913 f7431, a Marth in Wait on its counter 2, out of a LandingFallSpecial, the stick
+    - ~~Left, not read~~ *Read since, "Off the ground at the hit" below*: 20261105T160913 f7431, a Marth in Wait on its counter 2, out of a LandingFallSpecial, the stick
       from (0, 0) to (0.425, -0.9) on the hit's frame with nothing pressed, hit by a Fox's Firefox charge (his 353,
       SpecialHiHold) for a plain 2 and frozen 3, in full. `ftCo_Wait_IASA` asks the crouch ahead of the turn, and
       none of the checks ahead of it (specials, attacks, grab, guard, escape, the taunt, the jump, the dash) is met by
       these inputs, so the decomp reads it crouched.
-  - ~~Left, 6~~ *Left, 4 (the DamageN3 pair read since, above)*, read crouched and frozen in full, not read: ~~the two DamageN3 (80) rows;~~ three in Squat (39) with the
+  - *Off the ground at the hit* (airborne-at-hit, `SDS_NO_AIRBORNE_AT_HIT=1`; read 11 Dec 2026, off the decomp at
+    cf1955f): the crouch is entered, and then the fighter leaves the ground before the hits. Squat's collision,
+    `ft_80083F88` (`ft_081B.c`), enters Fall once the fighter is off the ground and has no edge stop; Wait's,
+    `ft_80084280`, and Landing's hold a fighter sliding outward at a ledge. Collision is `Fighter_procMap`, proc
+    link 6, ahead of the hits, link 13 (`fighter.c`). So a fighter held at a ledge who crouches on the hit's frame,
+    or who is pushed in Squat, slides off. Below tumble, `ftCo_Damage` picks the hit's state by the victim's side
+    at the hit: `ftCo_803C5520[1]`, DamageAir1-3 (84-86), in the air; `[0]`, the Hi, N and Lw rows, on the ground.
+    So a victim posted in 84-86 on a frame is read as in no crouch. A launch at tumble takes the ground row from
+    either side, so it says nothing. The four rows it reads:
+    - 20261105T160913 f7431 (November): Marth was held at Dream Land's right ledge, x 77.271, for four frames of
+      Wait, ground speed 1.15 away from his facing. He crouched on the hit's frame and is posted airborne at 78.664
+      in DamageAir3.
+    - 20260626T183554 f10079: in Squat at the left end of Dream Land's left platform (line 0 starts at x -61.393),
+      at -61.425, sliding left at 0.54. He is posted airborne at -61.886 in DamageAir3, off its end, not dropped
+      through it.
+    - 20260626T184058 f3607: in Landing, held two frames at Yoshi's Story's right ledge, x 56.000. The landing
+      crouch is entered on the hit's frame, and he is posted airborne at 57.757 in DamageAir3.
+    - 20260804T190336 f9138: in Squat four frames at Dream Land's left ledge, x -77.344, standing still. Another
+      fighter landed overlapping him on the frame before, at -77.129. He is posted 0.300 further out, airborne, in
+      DamageAir2. The push of one body on another moved him off; that is inferred from the positions, and the
+      push itself is not computed.
+    - Read, not built: 20260805T200907 f6160, the probe's last row. He was in Squat on Yoshi's Story's line 2, whose
+      left end, scaled by the stage's GroundParam 0.7 off the disc (`scripts/read-stage-bounds.mjs`), is the
+      ledge at (-56, -3.5). He was at -55.811, sliding left at 0.975, and is posted at -56.707, past it, so he slid
+      off the same way. His launch is at tumble (DamageFlyN, 88), which takes the ground row from either side, so the
+      state cannot show it. A ledge test, the posted position against the scaled ends of the line it last stood on,
+      would read it. It needs each line's neighbours and the joints that move, for one row that moves no scored
+      answer, so it is not built. f3607's (56.000, -3.500) is line 6's scaled end, the mirror ledge, exactly.
+  - The crouch probe (`seven.txt`, `seven-1x.txt`, 11 Dec 2026): the main range 4 wrong to 1 (f6160 left), November 1 to 0, October and December 0 unchanged, every other line the same. Arm `air4` (11 Dec 2026, six workers, frozen copy `.cache/debug/air4-tree/`) against `nov3`: every answer and every probe line the same, 7 of 7, 0 changed on both sets beside.
+  - ~~Left, 6~~ ~~*Left, 4 (the DamageN3 pair read since, above)*~~ *Left, 0: f10079, f9138 and f3607 read since by airborne-at-hit, and f6160 read, not built ("Off the ground at the hit", above)*, read crouched and frozen in full, not read: ~~the two DamageN3 (80) rows;~~ three in Squat (39) with the
     stick fully down and nothing pressed, entered a frame or four before (20260626T183554 f10079 on a Dream Land
     platform, 20260804T190336 f9138, 20260805T200907 f6160 on Yoshi's Story's 11.77 degree line 2); and one in Landing
     (42) at its window on Yoshi's Story's line 6 (20260626T184058 f3607). None shows the fall a platform drop gives.
