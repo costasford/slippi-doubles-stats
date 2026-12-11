@@ -1,7 +1,7 @@
 {
   "source": "Super Smash Bros. Melee (v1.02) disc image, each stage archive's coll_data root (MapCollData, mp/types.h at doldecomp cf1955f)",
   "read": "scripts/read-stage-floors.mjs, 10 Dec 2026",
-  "note": "Each floor and dynamic line by its index, the id a replay's post-frame gives as lastGroundId: its line group, the MapJoint carrying it, and its angle in degrees, left to right, as the file lays it. A joint that moves can carry its lines elsewhere; one that rotates would turn them, which this does not read.",
+  "note": "Each floor and dynamic line by its index, the id a replay's post-frame gives as lastGroundId: its line group, the MapJoint carrying it, and its angle in degrees, left to right, and its two ends (from, to: x, y, left first), as the file lays them. A joint that moves can carry its lines elsewhere; Pokemon Stadium's transformations squash theirs about y = 0 (measured off the replays, not read here), which this does not read.",
   "stages": {
     "2": {
       "name": "Fountain of Dreams",
@@ -10,42 +10,106 @@
         "0": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -19,
+            1.5
+          ],
+          "to": [
+            19,
+            1.5
+          ]
         },
         "1": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -19,
+            1.5
+          ],
+          "to": [
+            19,
+            1.5
+          ]
         },
         "2": {
           "group": "floor",
           "joint": 2,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -19,
+            1.5
+          ],
+          "to": [
+            19,
+            1.5
+          ]
         },
         "3": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -84.4634,
+            0.8317
+          ],
+          "to": [
+            -71.4458,
+            0.8317
+          ]
         },
         "4": {
           "group": "floor",
           "joint": 3,
-          "degrees": -14.9632
+          "degrees": -14.9632,
+          "from": [
+            -71.4458,
+            0.8317
+          ],
+          "to": [
+            -68.3477,
+            0.0037
+          ]
         },
         "5": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -68.3477,
+            0.0037
+          ],
+          "to": [
+            68.3477,
+            0.0037
+          ]
         },
         "6": {
           "group": "floor",
           "joint": 3,
-          "degrees": 14.9627
+          "degrees": 14.9627,
+          "from": [
+            68.3477,
+            0.0037
+          ],
+          "to": [
+            71.4459,
+            0.8317
+          ]
         },
         "7": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            71.4459,
+            0.8317
+          ],
+          "to": [
+            84.4634,
+            0.8317
+          ]
         }
       }
     },
@@ -56,477 +120,1237 @@
         "0": {
           "group": "floor",
           "joint": 1,
-          "degrees": 26.5651
+          "degrees": 26.5651,
+          "from": [
+            -70.0081,
+            0
+          ],
+          "to": [
+            -65.0081,
+            2.5
+          ]
         },
         "1": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -65.0081,
+            2.5
+          ],
+          "to": [
+            -48,
+            2.5
+          ]
         },
         "2": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -62.25,
+            37.75
+          ],
+          "to": [
+            -54.25,
+            37.75
+          ]
         },
         "3": {
           "group": "floor",
           "joint": 1,
-          "degrees": -18.4349
+          "degrees": -18.4349,
+          "from": [
+            -49.5,
+            26.5
+          ],
+          "to": [
+            -40.5,
+            23.5
+          ]
         },
         "4": {
           "group": "floor",
           "joint": 1,
-          "degrees": -45
+          "degrees": -45,
+          "from": [
+            -40.5,
+            23.5
+          ],
+          "to": [
+            -37.5,
+            20.5
+          ]
         },
         "5": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -37.5,
+            20.5
+          ],
+          "to": [
+            -36,
+            20.5
+          ]
         },
         "6": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -33,
+            50
+          ],
+          "to": [
+            -24,
+            50
+          ]
         },
         "7": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -21,
+            2.5
+          ],
+          "to": [
+            -20,
+            2.5
+          ]
         },
         "8": {
           "group": "floor",
           "joint": 1,
-          "degrees": -33.0239
+          "degrees": -33.0239,
+          "from": [
+            -20,
+            2.5
+          ],
+          "to": [
+            -10,
+            -4
+          ]
         },
         "9": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -10,
+            -4
+          ],
+          "to": [
+            5,
+            -4
+          ]
         },
         "10": {
           "group": "floor",
           "joint": 1,
-          "degrees": 49.5378
+          "degrees": 49.5378,
+          "from": [
+            5,
+            -4
+          ],
+          "to": [
+            12.25,
+            4.5
+          ]
         },
         "11": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0.0026
+          "degrees": 0.0026,
+          "from": [
+            7.75,
+            26.002
+          ],
+          "to": [
+            53.75,
+            26.0041
+          ]
         },
         "12": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            12.25,
+            4.5
+          ],
+          "to": [
+            51.75,
+            4.5
+          ]
         },
         "13": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            51.75,
+            4.5
+          ],
+          "to": [
+            54.25,
+            4.5
+          ]
         },
         "14": {
           "group": "floor",
           "joint": 1,
-          "degrees": -38.6598
+          "degrees": -38.6598,
+          "from": [
+            54.25,
+            4.5
+          ],
+          "to": [
+            56.75,
+            2.5
+          ]
         },
         "15": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            56.75,
+            2.5
+          ],
+          "to": [
+            67.375,
+            2.5
+          ]
         },
         "16": {
           "group": "floor",
           "joint": 1,
-          "degrees": -26.131
+          "degrees": -26.131,
+          "from": [
+            67.375,
+            2.5
+          ],
+          "to": [
+            74,
+            -0.75
+          ]
         },
         "17": {
           "group": "floor",
           "joint": 2,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -78,
+            37.75
+          ],
+          "to": [
+            -62.25,
+            37.75
+          ]
         },
         "18": {
           "group": "floor",
           "joint": 2,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -54.25,
+            37.75
+          ],
+          "to": [
+            -48,
+            37.75
+          ]
         },
         "19": {
           "group": "floor",
           "joint": 3,
-          "degrees": 26.6755
+          "degrees": 26.6755,
+          "from": [
+            -76.5313,
+            -0.75
+          ],
+          "to": [
+            -70.0625,
+            2.5
+          ]
         },
         "20": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -70.0625,
+            2.5
+          ],
+          "to": [
+            -25,
+            2.5
+          ]
         },
         "21": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -33.75,
+            53
+          ],
+          "to": [
+            -3.75,
+            53
+          ]
         },
         "22": {
           "group": "floor",
           "joint": 3,
-          "degrees": -34.992
+          "degrees": -34.992,
+          "from": [
+            -25,
+            2.5
+          ],
+          "to": [
+            -20,
+            -1
+          ]
         },
         "23": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -20,
+            -1
+          ],
+          "to": [
+            -10,
+            -1
+          ]
         },
         "24": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -15.75,
+            29.25
+          ],
+          "to": [
+            14.25,
+            29.25
+          ]
         },
         "25": {
           "group": "floor",
           "joint": 3,
-          "degrees": 21.8014
+          "degrees": 21.8014,
+          "from": [
+            -10,
+            -1
+          ],
+          "to": [
+            -7.5,
+            0
+          ]
         },
         "26": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -7.5,
+            0
+          ],
+          "to": [
+            20,
+            0
+          ]
         },
         "27": {
           "group": "floor",
           "joint": 3,
-          "degrees": 45
+          "degrees": 45,
+          "from": [
+            20,
+            0
+          ],
+          "to": [
+            25,
+            5
+          ]
         },
         "28": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            25,
+            5
+          ],
+          "to": [
+            70,
+            5
+          ]
         },
         "29": {
           "group": "floor",
           "joint": 3,
-          "degrees": 63.4349
+          "degrees": 63.4349,
+          "from": [
+            32.75,
+            26
+          ],
+          "to": [
+            34.75,
+            30
+          ]
         },
         "30": {
           "group": "floor",
           "joint": 3,
-          "degrees": 7.8533
+          "degrees": 7.8533,
+          "from": [
+            34.75,
+            30
+          ],
+          "to": [
+            42,
+            31
+          ]
         },
         "31": {
           "group": "floor",
           "joint": 3,
-          "degrees": -7.8533
+          "degrees": -7.8533,
+          "from": [
+            42,
+            31
+          ],
+          "to": [
+            49.25,
+            30
+          ]
         },
         "32": {
           "group": "floor",
           "joint": 3,
-          "degrees": -63.4349
+          "degrees": -63.4349,
+          "from": [
+            49.25,
+            30
+          ],
+          "to": [
+            51.25,
+            26
+          ]
         },
         "33": {
           "group": "floor",
           "joint": 3,
-          "degrees": -45
+          "degrees": -45,
+          "from": [
+            70,
+            5
+          ],
+          "to": [
+            76.5,
+            -1.5
+          ]
         },
         "34": {
           "group": "floor",
           "joint": 4,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -70,
+            0
+          ],
+          "to": [
+            70,
+            0
+          ]
         },
         "35": {
           "group": "floor",
           "joint": 4,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -55,
+            25
+          ],
+          "to": [
+            -25,
+            25
+          ]
         },
         "36": {
           "group": "floor",
           "joint": 4,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            25,
+            25
+          ],
+          "to": [
+            55,
+            25
+          ]
         },
         "37": {
           "group": "floor",
           "joint": 5,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -74.75,
+            69
+          ],
+          "to": [
+            -67.75,
+            69
+          ]
         },
         "38": {
           "group": "floor",
           "joint": 5,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -67.75,
+            75
+          ],
+          "to": [
+            -56,
+            75
+          ]
         },
         "39": {
           "group": "floor",
           "joint": 5,
-          "degrees": -17.9691
+          "degrees": -17.9691,
+          "from": [
+            -56,
+            75
+          ],
+          "to": [
+            -46.75,
+            72
+          ]
         },
         "40": {
           "group": "floor",
           "joint": 5,
-          "degrees": -32.2756
+          "degrees": -32.2756,
+          "from": [
+            -46.75,
+            72
+          ],
+          "to": [
+            -42,
+            69
+          ]
         },
         "41": {
           "group": "floor",
           "joint": 5,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -35.5,
+            52.5
+          ],
+          "to": [
+            -19.75,
+            52.5
+          ]
         },
         "42": {
           "group": "floor",
           "joint": 5,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -31.5,
+            21
+          ],
+          "to": [
+            -15,
+            21
+          ]
         },
         "43": {
           "group": "floor",
           "joint": 5,
-          "degrees": -28.6105
+          "degrees": -28.6105,
+          "from": [
+            -28,
+            1.5
+          ],
+          "to": [
+            -25.25,
+            0
+          ]
         },
         "44": {
           "group": "floor",
           "joint": 5,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -25.25,
+            0
+          ],
+          "to": [
+            -5,
+            0
+          ]
         },
         "45": {
           "group": "floor",
           "joint": 5,
-          "degrees": 14.9667
+          "degrees": 14.9667,
+          "from": [
+            -4,
+            42.75
+          ],
+          "to": [
+            21.25,
+            49.5
+          ]
         },
         "46": {
           "group": "floor",
           "joint": 5,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -3.75,
+            27.75
+          ],
+          "to": [
+            -1.25,
+            27.75
+          ]
         },
         "47": {
           "group": "floor",
           "joint": 5,
-          "degrees": -46.3639
+          "degrees": -46.3639,
+          "from": [
+            -1.25,
+            21.5
+          ],
+          "to": [
+            19.25,
+            0
+          ]
         },
         "48": {
           "group": "floor",
           "joint": 5,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -1.25,
+            27.75
+          ],
+          "to": [
+            22.5,
+            27.75
+          ]
         },
         "49": {
           "group": "floor",
           "joint": 5,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            19.25,
+            0
+          ],
+          "to": [
+            56,
+            0
+          ]
         },
         "50": {
           "group": "floor",
           "joint": 5,
-          "degrees": -6.0441
+          "degrees": -6.0441,
+          "from": [
+            56,
+            0
+          ],
+          "to": [
+            77.25,
+            -2.25
+          ]
         },
         "51": {
           "group": "floor",
           "joint": 6,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -87.75,
+            0
+          ],
+          "to": [
+            -72.5,
+            0
+          ]
         },
         "52": {
           "group": "floor",
           "joint": 6,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -72.5,
+            0
+          ],
+          "to": [
+            -70,
+            0
+          ]
         },
         "53": {
           "group": "floor",
           "joint": 6,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            70,
+            0
+          ],
+          "to": [
+            72.25,
+            0
+          ]
         },
         "54": {
           "group": "floor",
           "joint": 6,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            72.25,
+            0
+          ],
+          "to": [
+            87.75,
+            0
+          ]
         },
         "55": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -70,
+            0
+          ],
+          "to": [
+            -67.5,
+            0
+          ]
         },
         "56": {
           "group": "floor",
           "joint": 7,
-          "degrees": 18.7258
+          "degrees": 18.7258,
+          "from": [
+            -67.5,
+            0
+          ],
+          "to": [
+            -52.75,
+            5
+          ]
         },
         "57": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -52.75,
+            5
+          ],
+          "to": [
+            -21.75,
+            5
+          ]
         },
         "58": {
           "group": "floor",
           "joint": 7,
-          "degrees": -30.3112
+          "degrees": -30.3112,
+          "from": [
+            -21.75,
+            5
+          ],
+          "to": [
+            -5.5,
+            -4.5
+          ]
         },
         "59": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -5.5,
+            -4.5
+          ],
+          "to": [
+            16.75,
+            -4.5
+          ]
         },
         "60": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            7.5,
+            20
+          ],
+          "to": [
+            32.5,
+            20
+          ]
         },
         "61": {
           "group": "floor",
           "joint": 7,
-          "degrees": 45
+          "degrees": 45,
+          "from": [
+            16.75,
+            -4.5
+          ],
+          "to": [
+            17.75,
+            -3.5
+          ]
         },
         "62": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            17.75,
+            -3.5
+          ],
+          "to": [
+            22.25,
+            -3.5
+          ]
         },
         "63": {
           "group": "floor",
           "joint": 7,
-          "degrees": -45
+          "degrees": -45,
+          "from": [
+            22.25,
+            -3.5
+          ],
+          "to": [
+            23.25,
+            -4.5
+          ]
         },
         "64": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            23.25,
+            -4.5
+          ],
+          "to": [
+            51.75,
+            -4.5
+          ]
         },
         "65": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            42.5,
+            35
+          ],
+          "to": [
+            67.5,
+            35
+          ]
         },
         "66": {
           "group": "floor",
           "joint": 7,
-          "degrees": 45
+          "degrees": 45,
+          "from": [
+            51.75,
+            -4.5
+          ],
+          "to": [
+            52.75,
+            -3.5
+          ]
         },
         "67": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            52.75,
+            -3.5
+          ],
+          "to": [
+            57.25,
+            -3.5
+          ]
         },
         "68": {
           "group": "floor",
           "joint": 7,
-          "degrees": -45
+          "degrees": -45,
+          "from": [
+            57.25,
+            -3.5
+          ],
+          "to": [
+            58.25,
+            -4.5
+          ]
         },
         "69": {
           "group": "floor",
           "joint": 7,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            58.25,
+            -4.5
+          ],
+          "to": [
+            65,
+            -4.5
+          ]
         },
         "70": {
           "group": "floor",
           "joint": 7,
-          "degrees": 41.9872
+          "degrees": 41.9872,
+          "from": [
+            65,
+            -4.5
+          ],
+          "to": [
+            70,
+            0
+          ]
         },
         "112": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -40,
+            1
+          ],
+          "to": [
+            -3.5,
+            1
+          ]
         },
         "113": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 90
+          "degrees": 90,
+          "from": [
+            -40,
+            -1
+          ],
+          "to": [
+            -40,
+            1
+          ]
         },
         "114": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -40,
+            -1
+          ],
+          "to": [
+            -3.5,
+            -1
+          ]
         },
         "115": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 23.1986
+          "degrees": 23.1986,
+          "from": [
+            -3.5,
+            1
+          ],
+          "to": [
+            -1.75,
+            1.75
+          ]
         },
         "116": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 63.4349
+          "degrees": 63.4349,
+          "from": [
+            -2.25,
+            1
+          ],
+          "to": [
+            -1,
+            3.5
+          ]
         },
         "117": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 90
+          "degrees": 90,
+          "from": [
+            -2.25,
+            -1
+          ],
+          "to": [
+            -2.25,
+            1
+          ]
         },
         "118": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": -23.1986
+          "degrees": -23.1986,
+          "from": [
+            -3.5,
+            -1
+          ],
+          "to": [
+            -1.75,
+            -1.75
+          ]
         },
         "119": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -1.75,
+            1.75
+          ],
+          "to": [
+            1.75,
+            1.75
+          ]
         },
         "120": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": -63.4349
+          "degrees": -63.4349,
+          "from": [
+            -2.25,
+            -1
+          ],
+          "to": [
+            -1,
+            -3.5
+          ]
         },
         "121": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 90
+          "degrees": 90,
+          "from": [
+            -1,
+            3.5
+          ],
+          "to": [
+            -1,
+            40
+          ]
         },
         "122": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 90
+          "degrees": 90,
+          "from": [
+            -1,
+            -40
+          ],
+          "to": [
+            -1,
+            -3.5
+          ]
         },
         "123": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -1,
+            40
+          ],
+          "to": [
+            1,
+            40
+          ]
         },
         "124": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -1,
+            -40
+          ],
+          "to": [
+            1,
+            -40
+          ]
         },
         "125": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": -90
+          "degrees": -90,
+          "from": [
+            1,
+            -3.5
+          ],
+          "to": [
+            1,
+            -40
+          ]
         },
         "126": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": -66.0375
+          "degrees": -66.0375,
+          "from": [
+            1,
+            3.5
+          ],
+          "to": [
+            2,
+            1.25
+          ]
         },
         "127": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": -90
+          "degrees": -90,
+          "from": [
+            1,
+            40
+          ],
+          "to": [
+            1,
+            3.5
+          ]
         },
         "128": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -1.75,
+            -1.75
+          ],
+          "to": [
+            1.75,
+            -1.75
+          ]
         },
         "129": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": -23.1986
+          "degrees": -23.1986,
+          "from": [
+            1.75,
+            1.75
+          ],
+          "to": [
+            3.5,
+            1
+          ]
         },
         "130": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": -90
+          "degrees": -90,
+          "from": [
+            2,
+            1.25
+          ],
+          "to": [
+            2,
+            -1.25
+          ]
         },
         "131": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 66.0375
+          "degrees": 66.0375,
+          "from": [
+            1,
+            -3.5
+          ],
+          "to": [
+            2,
+            -1.25
+          ]
         },
         "132": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            3.5,
+            1
+          ],
+          "to": [
+            40,
+            1
+          ]
         },
         "133": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 23.1986
+          "degrees": 23.1986,
+          "from": [
+            1.75,
+            -1.75
+          ],
+          "to": [
+            3.5,
+            -1
+          ]
         },
         "134": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            3.5,
+            -1
+          ],
+          "to": [
+            40,
+            -1
+          ]
         },
         "135": {
           "group": "dynamic",
           "joint": 0,
-          "degrees": -90
+          "degrees": -90,
+          "from": [
+            40,
+            1
+          ],
+          "to": [
+            40,
+            -1
+          ]
         }
       }
     },
@@ -537,37 +1361,93 @@
         "0": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -8.75,
+            7.5
+          ],
+          "to": [
+            8.25,
+            7.5
+          ]
         },
         "1": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -85,
+            33.5
+          ],
+          "to": [
+            -40,
+            33.5
+          ]
         },
         "2": {
           "group": "floor",
           "joint": 1,
-          "degrees": 11.7683
+          "degrees": 11.7683,
+          "from": [
+            -80,
+            -5
+          ],
+          "to": [
+            -56,
+            0
+          ]
         },
         "3": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -56,
+            0
+          ],
+          "to": [
+            56,
+            0
+          ]
         },
         "4": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -22.5,
+            60
+          ],
+          "to": [
+            22.5,
+            60
+          ]
         },
         "5": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            40,
+            33.5
+          ],
+          "to": [
+            85,
+            33.5
+          ]
         },
         "6": {
           "group": "floor",
           "joint": 1,
-          "degrees": -11.7683
+          "degrees": -11.7683,
+          "from": [
+            56,
+            0
+          ],
+          "to": [
+            80,
+            -5
+          ]
         }
       }
     },
@@ -578,32 +1458,80 @@
         "0": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -61.3929,
+            30.1421
+          ],
+          "to": [
+            -31.7254,
+            30.1421
+          ]
         },
         "1": {
           "group": "floor",
           "joint": 1,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            31.7036,
+            30.2425
+          ],
+          "to": [
+            63.0745,
+            30.2425
+          ]
         },
         "2": {
           "group": "floor",
           "joint": 2,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -19.0181,
+            51.4253
+          ],
+          "to": [
+            19.0171,
+            51.4253
+          ]
         },
         "3": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -77.2713,
+            0.0088
+          ],
+          "to": [
+            -67.6124,
+            0.0088
+          ]
         },
         "4": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -67.6124,
+            0.0088
+          ],
+          "to": [
+            67.6124,
+            0.0088
+          ]
         },
         "5": {
           "group": "floor",
           "joint": 3,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            67.6124,
+            0.0088
+          ],
+          "to": [
+            77.2713,
+            0.0088
+          ]
         }
       }
     },
@@ -614,32 +1542,80 @@
         "0": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -85.5,
+            0
+          ],
+          "to": [
+            -75,
+            0
+          ]
         },
         "1": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -75,
+            0
+          ],
+          "to": [
+            75,
+            0
+          ]
         },
         "2": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -72,
+            34
+          ],
+          "to": [
+            -25,
+            34
+          ]
         },
         "3": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -23.5,
+            68
+          ],
+          "to": [
+            23.5,
+            68
+          ]
         },
         "4": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            25,
+            34
+          ],
+          "to": [
+            72,
+            34
+          ]
         },
         "5": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            75,
+            0
+          ],
+          "to": [
+            85.5,
+            0
+          ]
         }
       }
     },
@@ -650,17 +1626,41 @@
         "0": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -85.5657,
+            0
+          ],
+          "to": [
+            -75,
+            0
+          ]
         },
         "1": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            -75,
+            0
+          ],
+          "to": [
+            75,
+            0
+          ]
         },
         "2": {
           "group": "floor",
           "joint": 0,
-          "degrees": 0
+          "degrees": 0,
+          "from": [
+            75,
+            0
+          ],
+          "to": [
+            85.5657,
+            0
+          ]
         }
       }
     }

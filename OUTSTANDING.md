@@ -31264,11 +31264,35 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
   - The line is offered beside the step, not in its place: put in its place it lost October f6160, which the step had
     classed "combine + crouch misread air" (`out41-2026-10.txt`; "none" in `out42-2026-10.txt`), its ground id 58 at -30.311 on joint 7. A line the
     file lays is moved or turned by its joint where the stage animates it, which the reader does not read.
+    *Read since, the same day: squashed, below.*
   - With the line beside the step, every set against `out41` (`out43.txt`, `res43.json`, `out43-2026-10.txt`;
     `out42-2026-11.txt`, `out42-2026-12.txt`): on the main range "none" 1 to 0 and "loose only" 1 to 0, f4466 to
     "combine + jab reset" and f11780 to "uphill bounce", nothing else moved; October, November and December classed as
     before.
-- Left: October f6160's floor, a line on a joint of Pokemon Stadium's transformation whose pose is not read.
+- ~~Left: October f6160's floor, a line on a joint of Pokemon Stadium's transformation whose pose is not read.~~
+- **Pokemon Stadium's transformations squash their lines about y = 0, measured** (10 Dec 2026; the probe's stage-squash,
+  `SDS_NO_PROBE_STAGE_SQUASH=1`; each line's two ends in `src/data/stage-floors.json` since, `from` and `to`). October
+  20261019T190848 f6160: the Fox falls through y -3.09 at f6158 and stands on line 58 at (-21.064, 3.289) on f6159,
+  where the line as laid stands at 4.597; another fighter on line 57 (laid at 5.0) the same frame stands at 3.58. The
+  ratios, 0.7155 and 0.716, agree to three places, and on f6173 0.604 off line 57 puts line 58 at x -13.346 at 0.0526,
+  posted 0.053: joint 7 scaled in y about 0, shrinking some 0.008 a frame, which turns line 58's -30.311 to
+  atan(s tan 30.311), -22.46 at f6160's 0.707. The launch fits along any floor from about -21.5 to -23.5 (a scratch
+  override, one run per angle), so it does not tell the frame's squash from the one before's; the squash is pinned by
+  the lines' heights, not by the launch.
+  - *Over every Stadium game of the three newer sets*, 147 (`.cache/debug/stage-coll/squash-census.mjs`,
+    `squash-census.txt`): two fighters grounded on two lines of one joint on one frame, one ratio of posted y to laid
+    height off 1: equal ratios (to 0.002) on joints 1, 3, 5 and 7 in 10,625 of 12,509 pairs, equal shifts in none.
+    Not understood: the other 1,884, many where a joint rises fast and the two ratios differ by about half a frame's
+    change (two posts read against the stage a frame apart, inferred, not checked), some a line at ratio 1 beside a
+    squashed one of its joint as the census reads the joints; and joint 0's dynamic lines (112-135), every ratio off 1,
+    which no squash or shift fits. The stage's own animation, which would read the squash rather than infer it, is not
+    read.
+  - The probe lays a landed or grounded old launch along the squashed line too, the squash read off the victim's own
+    post on the hit frame, beside the line as laid and the step. Every set against `out43` (`out44*.txt`,
+    `res44*.json`): October f6160 "combine + crouch misread air" to "combine", nothing else on any set; every set's
+    residue empty. The resolver reads neither the stage's lines nor the squash.
+- Left in the launch probe on any set: nothing unread. Open beside it: the rim's 0.9875 (trajectory DI, above), the
+  squash census's 1,884 and joint 0.
 
 ### The repository checked before publication — built
 

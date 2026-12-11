@@ -193,6 +193,22 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
   const settingsChars = new Map(g.settings.players.map((p) => [p.playerIndex, p.characterId]));
   const stageFloors = process.env.SDS_NO_PROBE_STAGE_FLOOR === "1" ? null : STAGE_FLOORS[readStageId(file)]?.floors ?? null;
   // The floor's angle under fighter j on frame f, left to right, or null where the stage or the line is not read.
+  // A line squashed about y = 0 (stage-squash; SDS_NO_PROBE_STAGE_SQUASH=1): Pokemon Stadium's transformations scale a
+  // joint's lines in y about 0 as they rise and sink. Measured, not read off the stage's animation: over 147 Stadium games
+  // of the three newer sets, two fighters grounded on two lines of one joint on one frame share the ratio of their posted
+  // y to the line's height as the file lays it in 10,625 of 12,509 pairs, a shift in y in none (`.cache/debug/stage-coll/
+  // squash-census.mjs`, `squash-census.txt`; the rest not understood). So the floor fighter j stands on at frame f lies at
+  // atan(s tan theta), s that ratio off their own post, where s is not 1.
+  const squashedAt = (f, j) => {
+    if (process.env.SDS_NO_PROBE_STAGE_SQUASH === "1" || !stageFloors) return null;
+    const line = stageFloors[preOf(f, j)?.ground];
+    const post = F[f]?.players?.[j]?.post;
+    if (!line?.from || !post || line.to[0] === line.from[0]) return null;
+    const h = line.from[1] + ((post.positionX - line.from[0]) * (line.to[1] - line.from[1])) / (line.to[0] - line.from[0]);
+    const ratio = Math.abs(h) < 1 ? 1 : post.positionY / h;
+    if (!(ratio > 0) || Math.abs(ratio - 1) < 1e-3 || Math.abs(line.degrees) < 0.001) return null;
+    return (Math.atan(ratio * Math.tan(rad(line.degrees))) * 180) / Math.PI;
+  };
   const floorAt = (f, j) => { const line = stageFloors ? preOf(f, j)?.ground : null; return line == null ? null : stageFloors[line]?.degrees ?? null; };
   const nameOn = (frame, j) => characters.getCharacterInfo(charactersOnFrame(frame, settingsChars).get(j))?.name;
   // The frames each fighter was last hit on: damage with a fresh freeze, or a throw's release.
@@ -550,7 +566,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // recorded launch to the digit.
       const landedSlope = process.env.SDS_NO_PROBE_LANDED_SLOPE !== "1";
       const alongStep = (x, useRead = true) => {
-        const read = useRead ? floorAt(k, v) : null;
+        const read = useRead === "squash" ? squashedAt(k, v) : useRead ? floorAt(k, v) : null;
         if (read != null) return [x * Math.cos(rad(read)), x * Math.sin(rad(read))];
         const dx = now.positionX - was.positionX, dy = now.positionY - was.positionY;
         if (!(Math.abs(dx) > 0.05) || Math.abs(dy) > Math.tan(rad(STEEPEST_FLOOR_SEEN + 0.5)) * Math.abs(dx)) return [x, 0];
@@ -565,6 +581,9 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // The stage's line offered beside the step, not in its place: a line on a joint Pokemon Stadium's transformation moves
       // (October f6160, line 58 on joint 7, its static -30.311 not the floor) is no floor angle the file can give.
       const landedByStep = landedLaid && landedSlope && floorAt(k, v) != null ? recover(alongStep(laidX, false)) : null;
+      // And along the line as its joint squashes it, read off the victim's own height (stage-squash, above): October
+      // 20261019T190848 f6160, a Fox landed on line 58 (-30.311 as laid) at 0.707 of its height, a floor of -22.46.
+      const landedSquashed = landedLaid && landedSlope && squashedAt(k, v) != null ? recover(alongStep(laidX, "squash")) : null;
       // A victim landing on the hit frame itself, since 9 Dec 2026 (landed-on-hit; SDS_NO_PROBE_LANDED_ON_HIT=1): airborne
       // and falling on the frame before, it touches a floor in the frame's physics, which runs before the hits, and the
       // landing zeroes its launch's y and keeps its x, decayed in the air; the hit then finds it grounded (its 361 at the
@@ -612,7 +631,8 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const groundOn = process.env.SDS_NO_PROBE_GROUND_SLOPE !== "1" && !frozenInto && friction != null && Math.abs(O[1]) < 1e-6 && Math.abs(O[0]) > friction;
       const groundSloped = groundOn ? recover(alongStep(Math.sign(O[0]) * (Math.abs(O[0]) - friction))) : null;
       const groundByStep = groundOn && floorAt(k, v) != null ? recover(alongStep(Math.sign(O[0]) * (Math.abs(O[0]) - friction), false)) : null;
-      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v) || within(touched, v) || within(surface, v) || within(groundSloped, v) || within(landedByStep, v) || within(groundByStep, v) || within(touchedSloped, v) || diTurned.some((d) => within(d, v));
+      const groundSquashed = groundOn && squashedAt(k, v) != null ? recover(alongStep(Math.sign(O[0]) * (Math.abs(O[0]) - friction), "squash")) : null;
+      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v) || within(touched, v) || within(surface, v) || within(groundSloped, v) || within(landedByStep, v) || within(groundByStep, v) || within(landedSquashed, v) || within(groundSquashed, v) || within(touchedSloped, v) || diTurned.some((d) => within(d, v));
       // A hit inside a cape's turn makes no reaction, since 9 Dec 2026 (cape-turn; SDS_NO_PROBE_CAPE_TURN=1): the cape's
       // reversal (ftCo_800C3598, ftCo_0C35.c at doldecomp cf1955f) sets x2220_b4 for ftCommonData x648 frames, 8 off the
       // disc, counted down every frame by ftCo_800C37A0, which flips the victim's facing at 0; ftCo_8008EC90 sends a hit

@@ -65,7 +65,8 @@ function floorsOf(file) {
     let p = vert(a.u16(lines + id * 0x10)), q = vert(a.u16(lines + id * 0x10 + 2));
     if (q[0] < p[0]) [p, q] = [q, p];
     const degrees = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI;
-    out[id] = { group, joint: jointOf(id), degrees: Number(degrees.toFixed(4)) };
+    const r4 = (v) => Number(v.toFixed(4));
+    out[id] = { group, joint: jointOf(id), degrees: r4(degrees), from: p.map(r4), to: q.map(r4) };
   }
   return out;
 }
@@ -84,7 +85,7 @@ if (json) {
   const doc = {
     source: "Super Smash Bros. Melee (v1.02) disc image, each stage archive's coll_data root (MapCollData, mp/types.h at doldecomp cf1955f)",
     read: "scripts/read-stage-floors.mjs, 10 Dec 2026",
-    note: "Each floor and dynamic line by its index, the id a replay's post-frame gives as lastGroundId: its line group, the MapJoint carrying it, and its angle in degrees, left to right, as the file lays it. A joint that moves can carry its lines elsewhere; one that rotates would turn them, which this does not read.",
+    note: "Each floor and dynamic line by its index, the id a replay's post-frame gives as lastGroundId: its line group, the MapJoint carrying it, and its angle in degrees, left to right, and its two ends (from, to: x, y, left first), as the file lays them. A joint that moves can carry its lines elsewhere; Pokemon Stadium's transformations squash theirs about y = 0 (measured off the replays, not read here), which this does not read.",
     stages,
   };
   fs.writeFileSync(target, `${JSON.stringify(doc, null, 2)}\n`);
