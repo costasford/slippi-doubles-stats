@@ -31434,7 +31434,9 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       puts a grounded post on its line, plus 0.5 degrees a frame, is one constant through each appearance of the form:
       7,076 of 7,170 posts over 50 appearances, to 0.05 degrees, and one a frame off. Of the other 94, 76 are fighters
       down or in 355 or 63; 18, one run of one fighter on line 125 (20261008T124004 f11012-11029, the water form at
-      rest), sit 0.08 degrees off, not read.
+      rest), sit 0.08 degrees off, ~~not read~~ *past the arm's end: 40.05 to 40.06 from the hub, line 125's far end at
+      40.0125, the windmill test's 1% slack on a line's span letting them in (worked from the posted positions, 11 Dec
+      2026) -- off its line's span, as the other joints' are counted*.
     - *Where it reaches.* The launch probe's stage-squash reads a line's slope at the factor y/h off the victim's own
       post; the slope's factor is sY, which y/h is only where tY is 0, and a windmill line's slope turns by its angle.
       The probe's residue is empty on every set, so no row rests on either; the probe is left as it is. The resolver
