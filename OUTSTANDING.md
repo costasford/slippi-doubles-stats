@@ -31390,17 +31390,54 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
   - *Over every Stadium game of the three newer sets*, 147 (`.cache/debug/stage-coll/squash-census.mjs`,
     `squash-census.txt`): two fighters grounded on two lines of one joint on one frame, one ratio of posted y to laid
     height off 1: equal ratios (to 0.002) on joints 1, 3, 5 and 7 in 10,625 of 12,509 pairs, equal shifts in none.
-    Not understood: the other 1,884, many where a joint rises fast and the two ratios differ by about half a frame's
+    ~~Not understood: the other 1,884, many where a joint rises fast and the two ratios differ by about half a frame's
     change (two posts read against the stage a frame apart, inferred, not checked), some a line at ratio 1 beside a
     squashed one of its joint as the census reads the joints; and joint 0's dynamic lines (112-135), every ratio off 1,
     which no squash or shift fits. The stage's own animation, which would read the squash rather than infer it, is not
-    read.
+    read.~~ *Read since, 11 Dec 2026 (below): the "frame apart" guess was checked and is wrong for all but some 190 of
+    them (`lag-census.mjs`, `lag-census.txt`); the 1,884 are, where both fighters stand on their lines, the rise's first half,
+    where the code translates the form as well as scaling it (else a fighter thrown or off his line's span, which the
+    pair test did not ask), and joint 0 is a windmill that turns. The stage has no animation for it to read: the code moves
+    the forms.*
+  - **Read off the decomp, 11 Dec 2026: what moves the forms.** Every collision vertex is its joint's JObj's matrix
+    times the file's base position (`mpLib_80055E9C`, `mp/mplib.c` at cf1955f). A collision joint follows a JObj named
+    by a `GrJoint` triple {coll joint, gobj, jobj index}, the jobj counted depth-first through the gobj's tree
+    (`mpLib_800552B0`, `Ground_InitMapColl`, `gr/ground.c`): grpstadium.c's `grPs_803E1248` binds joints 1 and 2 to gobj
+    3's root, 3 to gobj 4's, 4 to gobj 5's, 5 to gobj 6's and 7 to gobj 9's, and the file's own link (gobj 9's desc at
+    +0x20, read off GrPs.dat) binds joint 0 to gobj 9's jobj 7. The forms' gobjs are in their own files, GrPs1.dat to
+    GrPs4.dat (`startLoad`'s index: fire, grass, water, rock), every root's JObjDesc the identity, and only gobj 6 carries
+    a joint animation (`.cache/debug/stage-coll/maphead.mjs`). The motion is code (`grStadium`'s states 4 and 5,
+    grpstadium.c), with `yakumono_param` off GrPs.dat (x14 120, x18 60) and the stage's scale, `GroundParam`'s first
+    float, 1.0: the old form's root scale y falls 0.95/120 a frame to 0.05 and holds 60 frames; the new one's rises
+    over frames n = 1 to 120 as sY = 0.95 n/120 + 0.05, translated tY = -10 (1 - n/60) while n is under 60, and the old
+    one, at 0.05, translated down the same way through the second half. So a vertex goes to y' = sY y + tY, x untouched:
+    one ratio for every line of a joint only where tY is 0 -- the census's 10,625 -- and one per line in the rise's
+    first half. f6160's "some 0.008 a frame" (above) is the sink's 0.95/120, 0.00792.
+    - *Measured* (`post-test.mjs`, `post-test2.txt`, the 147 games): both sY and tY are functions of one frame, so a
+      grounded fighter's posted y alone names it. Every grounded post on joints 1-7 off its line's resting height and
+      inside its line's span fits a whole frame of the schedule (rise, sink or the old form's descent) but those in
+      states 44 and over -- thrown (239-242), down and the like, not standing on the line -- and 10 in states 20-43 on
+      joints 5 and 6, not read. Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
+      22,259 stand at the 0.05 hold; 265 stand still while the form moves, sink frames 115-120 close enough to fit
+      together and a fighter in 233, and 2 do neither, not read.
+    - *Joint 0, the water form's windmill* (`windmill-test.mjs`, `windmill-test.txt`): `grStadium_801D1B48` turns gobj 9's
+      jobj 7 by -0.5 degrees about z every frame (`HSD_JObjAddRotationZ`); its hub at (-45, 51), jobj 6's (-45, -7.5)
+      plus jobj 7's (0, 58.5) off GrPs3.dat, its four arms 40 long as joint 0's lines lay them. At sY 1, the angle that
+      puts a grounded post on its line, plus 0.5 degrees a frame, is one constant through each appearance of the form:
+      7,076 of 7,170 posts over 50 appearances, to 0.05 degrees, and one a frame off. Of the other 94, 76 are fighters
+      down or in 355 or 63; 18, one run of one fighter on line 125 (20261008T124004 f11012-11029, the water form at
+      rest), sit 0.08 degrees off, not read.
+    - *Where it reaches.* The launch probe's stage-squash reads a line's slope at the factor y/h off the victim's own
+      post; the slope's factor is sY, which y/h is only where tY is 0, and a windmill line's slope turns by its angle.
+      The probe's residue is empty on every set, so no row rests on either; the probe is left as it is. The resolver
+      reads no stage line.
   - The probe lays a landed or grounded old launch along the squashed line too, the squash read off the victim's own
     post on the hit frame, beside the line as laid and the step. Every set against `out43` (`out44*.txt`,
     `res44*.json`): October f6160 "combine + crouch misread air" to "combine", nothing else on any set; every set's
     residue empty. The resolver reads neither the stage's lines nor the squash.
 - Left in the launch probe on any set: nothing unread. Open beside it: ~~the rim's 0.9875 (trajectory DI, above),~~ *the
-  rim read since, below;* the squash census's 1,884 and joint 0.
+  rim read since, below;* ~~the squash census's 1,884 and joint 0~~ *(read since, 11 Dec 2026: "Read off the decomp:
+  what moves the forms", above)*.
 - **The rim read: UCF's 1.0 cardinals** (11 Dec 2026; `ucfStick` in `src/replayFlags.mjs`, the raw stick bytes in
   `readPreFrames`, the cache's `.pre6.v8`; the probe's ucf-cardinal, `SDS_NO_PROBE_UCF_CARDINAL=1`). Slippi's game is
   not the vanilla executable: it runs UCF 0.84, and its "UCF Pad Buffer + 1.0 Cardinals" code is injected at 8006B460
