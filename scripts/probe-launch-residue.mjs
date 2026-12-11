@@ -86,13 +86,17 @@ import { attackerByInstance, computedSpecialDamages, dairRearm, firefoxTravelSta
 import { getMoveHitboxes, getSmashCharge } from "../src/framedata.mjs";
 import { moveIdOf } from "../src/staleMoves.mjs";
 import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED } from "../src/knockback.mjs";
-import { charactersOnFrame } from "../src/replayFlags.mjs";
+import { charactersOnFrame, readPreFrames, preFrameAt, readStageId } from "../src/replayFlags.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 // Every grab's slot-1 box, off the disc table by its Catch and CatchDash actions, for the grab-frame transfer below.
 const DISC = JSON.parse(fs.readFileSync(new URL("../src/data/framedata-disc.json", import.meta.url), "utf8"));
 const grabSlotOne = (name) =>
   ["Catch", "CatchDash"].flatMap((action) => (Object.values(DISC.characters[name] ?? {}).find((e) => typeof e?.name === "string" && e.name.endsWith(`_ACTION_${action}_figatree`))?.throwHitboxes ?? []).filter((h) => h.slot === 1));
 import { replayLabel } from "./lib/replay-label.mjs";
+// The stages' floor lines off the disc, by the id a post-frame gives as lastGroundId (scripts/read-stage-floors.mjs), read
+// since 10 Dec 2026 (stage-floor; SDS_NO_PROBE_STAGE_FLOOR=1): the floor a victim stands on, where the replay's own step
+// cannot say it.
+const STAGE_FLOORS = JSON.parse(fs.readFileSync(new URL("../src/data/stage-floors.json", import.meta.url), "utf8")).stages;
 
 const { characters } = createRequire(import.meta.url)("@slippi/slippi-js/node");
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -182,9 +186,14 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
   const g = fc.read(dir, file);
   if (!g?.settings?.players || g.settings.players.length < 3) continue;
   const F = g.frames;
+  let preLanes;
+  const preOf = (f, j) => preFrameAt((preLanes ??= readPreFrames(file)), "players", j, f);
   const label = replayLabel(path.basename(file));
   const idxs = g.settings.players.map((p) => p.playerIndex);
   const settingsChars = new Map(g.settings.players.map((p) => [p.playerIndex, p.characterId]));
+  const stageFloors = process.env.SDS_NO_PROBE_STAGE_FLOOR === "1" ? null : STAGE_FLOORS[readStageId(file)]?.floors ?? null;
+  // The floor's angle under fighter j on frame f, left to right, or null where the stage or the line is not read.
+  const floorAt = (f, j) => { const line = stageFloors ? preOf(f, j)?.ground : null; return line == null ? null : stageFloors[line]?.degrees ?? null; };
   const nameOn = (frame, j) => characters.getCharacterInfo(charactersOnFrame(frame, settingsChars).get(j))?.name;
   // The frames each fighter was last hit on: damage with a fresh freeze, or a throw's release.
   const lastHit = new Map(idxs.map((j) => [j, null]));
@@ -240,7 +249,20 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // into SpecialNFull (373) at 18, the air script's 27 landing on a Sheik, the ground script's 30 offered alone before.
       const switched = !hurt && !travel && attackerName && process.env.SDS_NO_PROBE_SWITCH_CARRY !== "1" && aw && aw.actionStateId !== a.actionStateId && Math.abs((a.actionStateCounter ?? 0) - (aw.actionStateCounter ?? 0) - 1) < 0.01;
       const carriedIn = switched ? (hitboxesMadeFor(F, k - 1, truth, attackerName, aw.actionStateId, group) ?? []) : [];
-      const boxes = travel ? travel.flatMap((s) => getMoveHitboxes(attackerName, s) ?? []) : [...ownBoxes, ...carriedIn];
+      // A thrown body's own hitbox, since 10 Dec 2026 (thrown-body; SDS_NO_PROBE_THROWN_BODY=1): every DamageFly script's
+      // hitbox 0 off the disc is a 6 at 361, knockback growth 100, base 30 (PlFx.dat and PlSk.dat subactions 177-181, read
+      // by .cache/debug/squat-pass/body-box.mjs), credited to the thrower (src/resolveAttacker.mjs, resolveViaThrownBody).
+      // Read where another fighter in DamageFly (87-91) on the hit frame and the one before, thrown by the credited
+      // attacker, his lastAttackLanded turning to 1, froze afresh within 30 of the
+      // victim on the frame, and the victim took 6: the thrower's state's boxes are not
+      // the hit. 2026-10 20261002T225237 f2090: a Sheik taking a Fox thrown by a Mr. Game & Watch 33 away in his own
+      // aerial, unfrozen, launched at 79.24, the body's figure to the digit.
+      const flyer = process.env.SDS_NO_PROBE_THROWN_BODY !== "1" && !byNana && Math.abs(damage - 6) < 0.01 && Object.entries(F[k].players ?? {}).some(([j, p]) => {
+        const q = p?.post, qw = F[k - 1]?.players?.[j]?.post;
+        return +j !== v && +j !== truth && q && qw && q.actionStateId >= 87 && q.actionStateId <= 91 && qw.actionStateId >= 87 && qw.actionStateId <= 91 && q.lastHitBy === truth && q.lastAttackLanded === 1 && qw.lastAttackLanded !== 1 && (q.hitlagRemaining ?? 0) > (qw.hitlagRemaining ?? 0) && Math.hypot(q.positionX - now.positionX, q.positionY - now.positionY) <= 30;
+      });
+      const BODY_BOX = { damage: 6, angle: 361, knockbackGrowth: 100, baseKnockback: 30, weightSetKnockback: 0, element: "normal", hitGrounded: true, hitAerial: true, windows: [] };
+      const boxes = flyer ? [BODY_BOX] : travel ? travel.flatMap((s) => getMoveHitboxes(attackerName, s) ?? []) : [...ownBoxes, ...carriedIn];
       const weight = weightOf(victimName);
       if (!boxes.length || weight == null) continue;
       const sp = now.selfInducedSpeeds ?? {};
@@ -279,7 +301,14 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // to 0 makes no reaction, so he stays in 27 and keeps his old launch: 20260730T150855 f633, a Jigglypuff's up tilt
       // (56) on a Yoshi in DamageN3 (80) on the frame before, 8.00 at a knockback of 85.6, his recorded launch his old
       // one to the digit.
-      const armourEntered = process.env.SDS_NO_PROBE_ARMOR_ENTRY !== "1" && now.actionStateId === 27 && was.actionStateId !== 27;
+      // And one whose double jump the hit took him out of on the frame it was entered, since 10 Dec 2026 (armor-press;
+      // SDS_NO_PROBE_ARMOR_PRESS=1): posted in a damage state, so 27 shows nowhere, but in his first jump or a fall on the
+      // frame before with X or Y pressed new on the hit frame's pre-frame, the interrupt entering the double jump ahead of
+      // the hits. 2026-11 20261124T103452 f10817: a Yoshi in JumpB (26) pressing Y, a Falco's back aerial (15, 361) at
+      // 154.16 recorded at 34.16, less his 120, to the digit.
+      const pressedJump = () => { const n = preOf(k, v), b = preOf(k - 1, v); return !!n && !!b && (n.buttons & ~b.buttons & 0x0c00) !== 0; };
+      const armourPressed = process.env.SDS_NO_PROBE_ARMOR_PRESS !== "1" && nameOn(F[k - 1], v) === "Yoshi" && [25, 26, 29, 30].includes(was.actionStateId) && now.actionStateId !== 27 && pressedJump();
+      const armourEntered = (process.env.SDS_NO_PROBE_ARMOR_ENTRY !== "1" && now.actionStateId === 27 && was.actionStateId !== 27) || armourPressed;
       const armor = process.env.SDS_NO_PROBE_YOSHI_ARMOR !== "1" && nameOn(F[k - 1], v) === "Yoshi" && (was.actionStateId === 27 || armourEntered) ? 120 : 0;
       const applied = (speed) => speed * cut;
       // The specials whose damage is computed as they swing (2e), as the whole numbers they set.
@@ -376,6 +405,25 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
           if (intoFloor(box.angle) && speed / KNOCKBACK_TO_SPEED < X160_TUMBLE_KB) variants.push({ label: `${label} slide`, speed: speed * Math.abs(c), floor: true, angle: box.angle });
           const e = uphill ? upElevation(box.angle, speed / KNOCKBACK_TO_SPEED) : null;
           if (e != null && e > 0.5 && e <= STEEPEST_FLOOR_SEEN + 0.5 && speed / KNOCKBACK_TO_SPEED < X160_TUMBLE_KB) variants.push({ label: `${label} uphill slide`, speed: speed * Math.cos(rad(e)), floor: true, up: e, angle: box.angle });
+          // And at tumble, a box rising at e bounced off a floor steeper than e + x1E8, since 10 Dec 2026 (uphill-bounce;
+          // SDS_NO_PROBE_UPHILL_BOUNCE=1): ftCo_8008DCE0 bounces a kb_level 3 launch whose floor_angle passes 90 + x1E8
+          // whichever way the box points (ftCo_Damage.c at doldecomp cf1955f), the floor's tilt putting a rising launch into
+          // it. 2026-10 20261020T171626 f5081: a grounded Captain Falcon under a Dr. Mario's back aerial (8, 28 degrees,
+          // 2.9123), recorded (-2.5714, -1.0938) -- 2.9123 cos 28 and -0.8 x 2.9123 sin 28 to the digit.
+          // Or off a floor steeper than the steepest seen, read off the victim's own step from k-1 to k: 2026-12
+          // 20261204T231105 f4328, a Jigglypuff sliding down a 58 degree floor in LandingAirLw, a Luigi's back aerial's 361
+          // (44 on the ground) bounced to -37.7 degrees, x hypot(cos 44, 0.8 sin 44), to the digit.
+          // Or on a floor read off the stage, by the game's own test: the floor's normal more than 90 + x1E8 degrees from the
+          // launch, rising at e the way the recorded launch runs (stage-floor). Main 20260720T173227 f11780: a Samus lying on
+          // Pokemon Stadium's line 32, -63.435 degrees, a 361 at 44 up and to the left 109.4 degrees from its normal.
+          const stageBounce = (e) => {
+            const read = floorAt(k, v) ?? floorAt(k - 1, v);
+            if (read == null) return false;
+            const n = [-Math.sin(rad(read)), Math.cos(rad(read))], d = [Math.sign(R[0]) * Math.cos(rad(e)), Math.sin(rad(e))];
+            return n[0] * d[0] + n[1] * d[1] < Math.cos(rad(90 + X1E8_BOUNCE_MARGIN));
+          };
+          const stepFloor = () => { const dx = Math.abs(now.positionX - was.positionX), dy = Math.abs(now.positionY - was.positionY); return dx > 0.05 ? (Math.atan2(dy, dx) * 180) / Math.PI : 0; };
+          if (process.env.SDS_NO_PROBE_UPHILL_BOUNCE !== "1" && e != null && e > 0.5 && (e + X1E8_BOUNCE_MARGIN <= STEEPEST_FLOOR_SEEN + 0.5 || stepFloor() >= e + X1E8_BOUNCE_MARGIN || stageBounce(e)) && speed / KNOCKBACK_TO_SPEED >= X160_TUMBLE_KB) variants.push({ label: `${label} uphill bounce`, speed: speed * Math.hypot(Math.cos(rad(e)), X1EC_BOUNCE * Math.sin(rad(e))), up: e, angle: box.angle });
           if (intoFloor(box.angle) && s < -Math.sin(rad(X1E8_BOUNCE_MARGIN)) && speed / KNOCKBACK_TO_SPEED >= X160_TUMBLE_KB) variants.push({ label: `${label} bounce`, speed: Math.hypot(speed * c, X1EC_BOUNCE * speed * s), angle: box.angle });
           variants.push({ label: `${label} air`, speed: speed * X190_AIR, angle: box.angle });
           if (jabReset && intoFloor(box.angle) && s < -Math.sin(rad(X1E8_BOUNCE_MARGIN))) variants.push({ label: `${label} jab reset`, speed: Math.hypot(speed * c, X1EC_BOUNCE * speed * s), angle: box.angle });
@@ -449,6 +497,34 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // SDS_NO_PROBE_FROZEN_OLD=1 decays it again; the census line below asks either way.
       const frozenInto = process.env.SDS_NO_PROBE_FROZEN_OLD !== "1" && (was.hitlagRemaining ?? 0) >= 2;
       const inAir = recover(frozenInto ? O : Od);
+      // A freeze running out on the hit frame turns the old launch by trajectory DI first, since 10 Dec 2026 (di-turn;
+      // SDS_NO_PROBE_DI_TURN=1): a damage state's post-hitlag callback, ftCo_Damage_OnExitHitlag, calls ftCo_8008E5A4,
+      // which turns x8c_kb_vel by x1A8's 18 degrees times the stick's part across it squared over its length squared, the
+      // length kept (ftCo_Damage.c at doldecomp cf1955f), before the frame's decay and the hit. The stick it reads is the
+      // one posted on the frame before: Fighter_procHitlag runs ahead of the frame's input, and over 100 games of
+      // 2026-11 (one in four), every airborne freeze in a damage state running out with no new hit, the stick of k-1
+      // fits 3,203 of 3,546 turns where the stick moved, k's alone 36 (`.cache/debug/squat-pass/di-census.txt`, the first
+      // 80). And a stick posted at the rim, 0.9875 on one axis, is 1.0 to the game in 1,282 of 2,029 such turns and the
+      // posted 0.9875 in 747, mixed within one game and one port and not by the raw value (`di-rim.txt`, `di-rim2.txt`):
+      // not understood, so both are offered. 2026-11 20261121T214236 f6329: a Ganondorf frozen 4 to 1 by a hit that dealt
+      // nothing, his stick -0.9875 on f6328, read at -1.0: old (0.19594, 0.18918) to (0.13421, 0.17604), beside a Sheik's
+      // back aerial's 361 to the recorded x to the digit.
+      const diTurned = [];
+      if (process.env.SDS_NO_PROBE_DI_TURN !== "1" && (was.hitlagRemaining ?? 0) > 0 && (was.hitlagRemaining ?? 0) <= 1 && was.actionStateId >= 75 && was.actionStateId <= 91 && om > 0.00316) {
+        const s = preOf(k - 1, v);
+        const RIM = 0.987500011920929;
+        const sticks = s ? [[s.x, s.y]] : [];
+        if (s && Math.abs(Math.abs(s.x) - RIM) < 1e-6 && Math.abs(s.y) < 1e-6) sticks.push([Math.sign(s.x), 0]);
+        if (s && Math.abs(Math.abs(s.y) - RIM) < 1e-6 && Math.abs(s.x) < 1e-6) sticks.push([0, Math.sign(s.y)]);
+        for (const [sx, sy] of sticks) {
+          if (!sx && !sy) continue;
+          let turn = (O[1] * sx - O[0] * sy) ** 2 / (om * om);
+          if (O[0] * sy - O[1] * sx < 0) turn = -turn;
+          const a = Math.atan2(O[1], O[0]) + (18 * Math.PI / 180) * turn;
+          const T = [om * Math.cos(a), om * Math.sin(a)];
+          diTurned.push(recover(om > LAUNCH_DECAY ? T.map((x) => (x * (om - LAUNCH_DECAY)) / om) : [0, 0]));
+        }
+      }
       // A victim in Landing (42) on the frame before is grounded on the hit frame, its posted old launch still rising or
       // falling: the ground step keeps its x less traction, laid along the floor (y 0 on a level one), before the hit
       // combines (Fighter_procUpdate, ft/fighter.c at doldecomp cf1955f). Read so since 8 Dec 2026 (landed-laid;
@@ -464,10 +540,31 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const preOm = Math.hypot(...preO);
       const preFall = (pre?.selfInducedSpeeds?.y ?? 0) + (preOm > LAUNCH_DECAY ? (preO[1] * (preOm - LAUNCH_DECAY)) / preOm : 0);
       const landedBefore = process.env.SDS_NO_PROBE_LANDED_BEFORE !== "1" && pre && (pre.hitlagRemaining ?? 0) < 2 && preFall < 0 && was.positionY - pre.positionY > preFall + 0.05;
-      const landedLaid = process.env.SDS_NO_PROBE_LANDED_LAID !== "1" && !frozenInto && (was.actionStateId === 42 || landedBefore) && Math.abs(O[1]) > 0.1 && friction != null;
+      // Laid along the floor, not level, since 10 Dec 2026 (landed-slope; SDS_NO_PROBE_LANDED_SLOPE=1): the ground step
+      // keeps xF0_ground_kb_vel and makes the velocity of it along the floor, (normal.y, -normal.x) times it (fighter.c, and
+      // ftCo_8008DCE0 lays a launch the same way, ftCo_Damage.c, at doldecomp cf1955f); the floor read off the victim's own
+      // ground step from k-1 to k, level where it moved too little to say or steeper than the steepest floor seen. And asked
+      // where the old launch's y is above 0.01, not 0.1. 2026-11 20261113T204705 f8389: a Jigglypuff landed into SquatWait
+      // on f8388, her old launch posted (0.10319, 0.07741), stepping down a floor at -11.72 degrees; 0.10319 less her traction
+      // 0.09, laid along it, (0.01291, -0.00268), combined by ftCo_Damage_CalcVel with a Peach down smash's 140, is the
+      // recorded launch to the digit.
+      const landedSlope = process.env.SDS_NO_PROBE_LANDED_SLOPE !== "1";
+      const alongStep = (x, useRead = true) => {
+        const read = useRead ? floorAt(k, v) : null;
+        if (read != null) return [x * Math.cos(rad(read)), x * Math.sin(rad(read))];
+        const dx = now.positionX - was.positionX, dy = now.positionY - was.positionY;
+        if (!(Math.abs(dx) > 0.05) || Math.abs(dy) > Math.tan(rad(STEEPEST_FLOOR_SEEN + 0.5)) * Math.abs(dx)) return [x, 0];
+        const h = Math.hypot(dx, dy), ux = Math.abs(dx) / h, uy = (dy * Math.sign(dx)) / h;
+        return [x * ux, Math.abs(x) * uy * Math.sign(x)];
+      };
+      const landedLaid = process.env.SDS_NO_PROBE_LANDED_LAID !== "1" && !frozenInto && (was.actionStateId === 42 || landedBefore) && Math.abs(O[1]) > (landedSlope ? 0.01 : 0.1) && friction != null;
       // Offered beside the other two, as the resolver's ranges are: put in their place it lost one row the traction's vector
       // fitted (20260804T202310 f5681, an old launch of y -0.125 laid level enough for it), out12.txt.
-      const landed = landedLaid ? recover([Math.sign(O[0]) * Math.max(0, Math.abs(O[0]) - friction), 0]) : null;
+      const laidX = Math.sign(O[0]) * Math.max(0, Math.abs(O[0]) - friction);
+      const landed = landedLaid ? recover(landedSlope ? alongStep(laidX) : [laidX, 0]) : null;
+      // The stage's line offered beside the step, not in its place: a line on a joint Pokemon Stadium's transformation moves
+      // (October f6160, line 58 on joint 7, its static -30.311 not the floor) is no floor angle the file can give.
+      const landedByStep = landedLaid && landedSlope && floorAt(k, v) != null ? recover(alongStep(laidX, false)) : null;
       // A victim landing on the hit frame itself, since 9 Dec 2026 (landed-on-hit; SDS_NO_PROBE_LANDED_ON_HIT=1): airborne
       // and falling on the frame before, it touches a floor in the frame's physics, which runs before the hits, and the
       // landing zeroes its launch's y and keeps its x, decayed in the air; the hit then finds it grounded (its 361 at the
@@ -481,6 +578,11 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const fall = (ws.y ?? 0) + Od[1];
       const landedOnHit = process.env.SDS_NO_PROBE_LANDED_ON_HIT !== "1" && !frozenInto && Math.abs(O[1]) > 0.1 && fall < 0 && now.positionY - was.positionY > fall + 0.05;
       const touched = landedOnHit ? recover([Od[0], 0]) : null;
+      // And laid along the floor it lands on, read off the stage (stage-floor): main 20260718T133903 f4466, a Falco landing
+      // on Pokemon Stadium's line 45, 14.967 degrees, as a Fox's down aerial jab-resets him: his x 0.65811 decayed in the
+      // air, times cos 14.967, is the recorded 0.63578, its y 0.17 under the bounce's.
+      const touchedFloor = landedOnHit ? floorAt(k, v) : null;
+      const touchedSloped = touchedFloor != null && Math.abs(touchedFloor) > 0.001 ? recover([Od[0] * Math.cos(rad(touchedFloor)), Od[0] * Math.sin(rad(touchedFloor))]) : null;
       // An old launch laid along a floor as steep as the steepest seen, since 9 Dec 2026 (steep-ground-old;
       // SDS_NO_PROBE_STEEP_GROUND_OLD=1 restores the 0.6, 31 degrees, which alongFloor left on 8 Dec 2026):
       // 20260727T192409 f5017, a Fox's old launch laid at 33.02 degrees, a Pokemon Stadium floor, losing his traction 0.08
@@ -501,7 +603,16 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       const laid = (o) => Math.abs(o[1]) <= groundSlope * Math.abs(o[0]);
       const surface = process.env.SDS_NO_PROBE_SURFACE_FRICTION !== "1" && onGround && before && (before.hitlagRemaining ?? 0) < 2 && laid(O2) && met > 0.001 && met < 3 * friction && Math.abs(met - friction) > 0.002 ? recover(decayed(met)) : null;
       const within = (r, v) => r && r.can && v.speed >= r.lo * 0.998 - 0.002 && v.speed <= r.hi * 1.002 + 0.002;
-      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v) || within(touched, v) || within(surface, v);
+      // A grounded old launch posted level (its y 0, xF0_ground_kb_vel alone) on a sloped floor, since 10 Dec 2026
+      // (ground-slope; SDS_NO_PROBE_GROUND_SLOPE=1): its velocity runs along the floor, so laid along the victim's own step
+      // from k-1 to k as landed-slope lays it. 2026-11 20261127T174142 f5169: a Jigglypuff sliding down a -11.77 degree floor
+      // lying down (183), posted (1.8255, 0), her step (1.699, -0.354) -- 1.8255 less her traction 0.09 along it --
+      // combined with a Fox's Firefox travel (14, 80 degrees, (-0.6959, 3.9465)), each part of the other sign, to the
+      // recorded (1.0031, 3.5926).
+      const groundOn = process.env.SDS_NO_PROBE_GROUND_SLOPE !== "1" && !frozenInto && friction != null && Math.abs(O[1]) < 1e-6 && Math.abs(O[0]) > friction;
+      const groundSloped = groundOn ? recover(alongStep(Math.sign(O[0]) * (Math.abs(O[0]) - friction))) : null;
+      const groundByStep = groundOn && floorAt(k, v) != null ? recover(alongStep(Math.sign(O[0]) * (Math.abs(O[0]) - friction), false)) : null;
+      const combines = (v) => within(inAir, v) || within(onGround, v) || within(landed, v) || within(touched, v) || within(surface, v) || within(groundSloped, v) || within(landedByStep, v) || within(groundByStep, v) || within(touchedSloped, v) || diTurned.some((d) => within(d, v));
       // A hit inside a cape's turn makes no reaction, since 9 Dec 2026 (cape-turn; SDS_NO_PROBE_CAPE_TURN=1): the cape's
       // reversal (ftCo_800C3598, ftCo_0C35.c at doldecomp cf1955f) sets x2220_b4 for ftCommonData x648 frames, 8 off the
       // disc, counted down every frame by ftCo_800C37A0, which flips the victim's facing at 0; ftCo_8008EC90 sends a hit
@@ -578,7 +689,7 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
         }
         return null;
       };
-      const rank = (l) => (l.startsWith("grab transfer") ? 2 : l === "plain uphill slide" ? 1 : 0);
+      const rank = (l) => (l.startsWith("grab transfer") ? 2 : l === "plain uphill slide" || l === "plain uphill bounce" ? 1 : 0);
       const others = [...new Set(variants.map((v) => v.label))].filter((l) => !order.includes(l)).sort((x, y) => rank(x) - rank(y));
       const direct = firstOf(order, fits);
       const combined = !direct && firstOf(order, combines);

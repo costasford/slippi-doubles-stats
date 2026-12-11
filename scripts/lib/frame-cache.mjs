@@ -80,8 +80,9 @@ function loadCharacters(dir, file) {
 // posts, as post.crouchedAtHit, so the entries never carry the inputs themselves.
 function preFramesPath(dir, file) {
   // ".pre2" since 9 Dec 2026, when the packing took the C-stick (src/replayFlags.mjs), and ".pre3" the same day, when it
-  // took the post-frame's Misc AS and ground or air byte; the ".pre" and ".pre2" files are stale.
-  return entryPath(dir, file).replace(/\.v8$/, ".pre3.v8");
+  // took the post-frame's Misc AS and ground or air byte, and ".pre4" since 10 Dec 2026, when it took the stick's x, and
+  // ".pre5" the same day, when it took the post-frame's last ground id; the ".pre" to ".pre4" files are stale.
+  return entryPath(dir, file).replace(/\.v8$/, ".pre5.v8");
 }
 
 function loadPreFrames(dir, file) {

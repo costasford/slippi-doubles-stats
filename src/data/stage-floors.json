@@ -1,0 +1,668 @@
+{
+  "source": "Super Smash Bros. Melee (v1.02) disc image, each stage archive's coll_data root (MapCollData, mp/types.h at doldecomp cf1955f)",
+  "read": "scripts/read-stage-floors.mjs, 10 Dec 2026",
+  "note": "Each floor and dynamic line by its index, the id a replay's post-frame gives as lastGroundId: its line group, the MapJoint carrying it, and its angle in degrees, left to right, as the file lays it. A joint that moves can carry its lines elsewhere; one that rotates would turn them, which this does not read.",
+  "stages": {
+    "2": {
+      "name": "Fountain of Dreams",
+      "file": "GrIz.dat",
+      "floors": {
+        "0": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "1": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "2": {
+          "group": "floor",
+          "joint": 2,
+          "degrees": 0
+        },
+        "3": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "4": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": -14.9632
+        },
+        "5": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "6": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 14.9627
+        },
+        "7": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        }
+      }
+    },
+    "3": {
+      "name": "Pokemon Stadium",
+      "file": "GrPs.dat",
+      "floors": {
+        "0": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 26.5651
+        },
+        "1": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "2": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "3": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": -18.4349
+        },
+        "4": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": -45
+        },
+        "5": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "6": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "7": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "8": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": -33.0239
+        },
+        "9": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "10": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 49.5378
+        },
+        "11": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0.0026
+        },
+        "12": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "13": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "14": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": -38.6598
+        },
+        "15": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "16": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": -26.131
+        },
+        "17": {
+          "group": "floor",
+          "joint": 2,
+          "degrees": 0
+        },
+        "18": {
+          "group": "floor",
+          "joint": 2,
+          "degrees": 0
+        },
+        "19": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 26.6755
+        },
+        "20": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "21": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "22": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": -34.992
+        },
+        "23": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "24": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "25": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 21.8014
+        },
+        "26": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "27": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 45
+        },
+        "28": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "29": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 63.4349
+        },
+        "30": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 7.8533
+        },
+        "31": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": -7.8533
+        },
+        "32": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": -63.4349
+        },
+        "33": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": -45
+        },
+        "34": {
+          "group": "floor",
+          "joint": 4,
+          "degrees": 0
+        },
+        "35": {
+          "group": "floor",
+          "joint": 4,
+          "degrees": 0
+        },
+        "36": {
+          "group": "floor",
+          "joint": 4,
+          "degrees": 0
+        },
+        "37": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 0
+        },
+        "38": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 0
+        },
+        "39": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": -17.9691
+        },
+        "40": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": -32.2756
+        },
+        "41": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 0
+        },
+        "42": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 0
+        },
+        "43": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": -28.6105
+        },
+        "44": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 0
+        },
+        "45": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 14.9667
+        },
+        "46": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 0
+        },
+        "47": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": -46.3639
+        },
+        "48": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 0
+        },
+        "49": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": 0
+        },
+        "50": {
+          "group": "floor",
+          "joint": 5,
+          "degrees": -6.0441
+        },
+        "51": {
+          "group": "floor",
+          "joint": 6,
+          "degrees": 0
+        },
+        "52": {
+          "group": "floor",
+          "joint": 6,
+          "degrees": 0
+        },
+        "53": {
+          "group": "floor",
+          "joint": 6,
+          "degrees": 0
+        },
+        "54": {
+          "group": "floor",
+          "joint": 6,
+          "degrees": 0
+        },
+        "55": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "56": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 18.7258
+        },
+        "57": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "58": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": -30.3112
+        },
+        "59": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "60": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "61": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 45
+        },
+        "62": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "63": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": -45
+        },
+        "64": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "65": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "66": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 45
+        },
+        "67": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "68": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": -45
+        },
+        "69": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 0
+        },
+        "70": {
+          "group": "floor",
+          "joint": 7,
+          "degrees": 41.9872
+        },
+        "112": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 0
+        },
+        "113": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 90
+        },
+        "114": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 0
+        },
+        "115": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 23.1986
+        },
+        "116": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 63.4349
+        },
+        "117": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 90
+        },
+        "118": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": -23.1986
+        },
+        "119": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 0
+        },
+        "120": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": -63.4349
+        },
+        "121": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 90
+        },
+        "122": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 90
+        },
+        "123": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 0
+        },
+        "124": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 0
+        },
+        "125": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": -90
+        },
+        "126": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": -66.0375
+        },
+        "127": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": -90
+        },
+        "128": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 0
+        },
+        "129": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": -23.1986
+        },
+        "130": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": -90
+        },
+        "131": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 66.0375
+        },
+        "132": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 0
+        },
+        "133": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 23.1986
+        },
+        "134": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": 0
+        },
+        "135": {
+          "group": "dynamic",
+          "joint": 0,
+          "degrees": -90
+        }
+      }
+    },
+    "8": {
+      "name": "Yoshi's Story",
+      "file": "GrSt.dat",
+      "floors": {
+        "0": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "1": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "2": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 11.7683
+        },
+        "3": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "4": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "5": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "6": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": -11.7683
+        }
+      }
+    },
+    "28": {
+      "name": "Dream Land N64",
+      "file": "GrOp.dat",
+      "floors": {
+        "0": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "1": {
+          "group": "floor",
+          "joint": 1,
+          "degrees": 0
+        },
+        "2": {
+          "group": "floor",
+          "joint": 2,
+          "degrees": 0
+        },
+        "3": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "4": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        },
+        "5": {
+          "group": "floor",
+          "joint": 3,
+          "degrees": 0
+        }
+      }
+    },
+    "31": {
+      "name": "Battlefield",
+      "file": "GrNBa.dat",
+      "floors": {
+        "0": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "1": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "2": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "3": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "4": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "5": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        }
+      }
+    },
+    "32": {
+      "name": "Final Destination",
+      "file": "GrNLa.dat",
+      "floors": {
+        "0": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "1": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        },
+        "2": {
+          "group": "floor",
+          "joint": 0,
+          "degrees": 0
+        }
+      }
+    }
+  }
+}

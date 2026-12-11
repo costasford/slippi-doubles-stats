@@ -541,7 +541,9 @@ export const DOWN_STATES = [183, 184, 185, 191, 192, 193];
  *                          along the floor at speed x |cos(angle)|, and at tumble, more than 10 degrees into it, it
  *                          bounces (ftCo_8008DCE0 at 79b13a3) -- shapes made here only for an angle past 180.
  *                          Nothing is lost at 0; floors have been seen to 49.54 degrees (STEEPEST_FLOOR_DEGREES in
- *                          src/resolveAttacker.mjs); how often a fit is lost is not measured
+ *                          src/resolveAttacker.mjs); how often a fit is lost is not measured -- a rising box laid up such a
+ *                          floor (uphill-slide) and, since 10 Dec 2026, bounced off one (uphill-bounce) are read beside
+ *                          these in launchModelFits
  * @param {object} options  jabReset: the victim was lying down and took under JAB_RESET_UNDER on the frame
  * @returns {{speed: number, shape: string}[]}
  */

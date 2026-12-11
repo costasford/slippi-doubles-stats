@@ -31124,6 +31124,152 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
   (`.cache/arms/crouch3/`): every answer and every stale-probe line the same on every set, 7 of 7 compared (`.cache/debug/crouch3-tree/run.txt`, a frozen copy, `tree/TREE.txt`), November's 43,364 and December's 9,835 hits the same -- readings that follow the game, moving no figure; cstick-cross's two moves are above.
 - In the launch probe: the crouch misread classes ("crouch misread" and its bounce, slide and combine forms) from 127 rows to 14 on the main range, 28 to 2 on October's, 26 to 5 on November's and 3 to 0 on December's, every one into plain, slide, bounce or combine, the rows no reading reproduces unchanged (`res35*` against `res33*`, `.cache/debug/carried-run/`).
 
+### The other sets' launch residue: an old launch laid along a sloped floor
+
+(10 Dec 2026.) The launch probe's residue on the other sets after the crouch readings (`res35-2026-1*`,
+`.cache/debug/carried-run/`): October 4, November 5, December 1, unchanged by them. Read so far:
+- **A landing's old launch laid along the floor, not level** (landed-slope; `SDS_NO_PROBE_LANDED_SLOPE=1`, in
+  `scripts/probe-launch-residue.mjs`). 2026-11 20261113T204705 f8389: a Jigglypuff landed into SquatWait on f8388, her
+  old launch posted (0.10319, 0.07741), hit by a Peach's down smash (14, 140 degrees) on a floor stepping down at -11.72
+  degrees. Recorded less predicted is (+0.0129, -0.0027), a vector along that floor; `ftCo_Damage_CalcVel` adds an old
+  component of the other sign and keeps the new one where it is the larger of one sign (ftCo_Damage.c at doldecomp
+  cf1955f), so the old launch was (0.0129, -0.0027): her x 0.10319 less her traction 0.09, laid along the floor, is
+  (0.01291, -0.00268). landed-laid ("Five more", above) laid it level (y 0) and asked only where the old y was above
+  0.1; landed-slope lays it along the floor read off the victim's own step from k-1 to k (level where it moved under
+  0.05 or steeper than the steepest floor seen) and asks above 0.01. It takes f8389 and 2026-10 20261001T214141 f8874 (a
+  Fox in SquatWait under a Sheik's rapid jab, its y 0.0184 under the new one's) into combine; nothing else on any of the
+  four sets moved but one row below (`res36*` against `res35*`). Built in the resolver's landed-laid the same way (`launchModelFits`,
+  `SDS_NO_LANDED_SLOPE=1`), measured by arm `slope` against `crouch3` (`.cache/arms/slope/`): every answer and every probe line the same, 7 of 7 compared, and the November and December sets 0 changed of 43,364 and 9,835 (`.cache/debug/slope-tree/run.txt`)
+- **Not settled: 2026-10 20261019T190848 f6160**, which landed-slope moves from "none" to "combine + crouch misread air".
+  A Fox in SquatWait, landed on f6159 snapping up 6.4 onto the floor, hit by a Marth's down tilt (8, bkb 25, 30 degrees),
+  frozen 5, uncrouched: the new launch's y, 0.6942, is the recorded y to the digit, and its x, 1.2024, needs a laid old x
+  of -0.554 beside it. His posted old x, -0.680, less his traction 0.08, gives that on a floor of 22.6 degrees, or less
+  1.5 times it (0.12, "surface-friction", above) on one of 8.7; his step reads 15, from a snap the step cannot be trusted
+  through. The floor's angle there is not read.
+- **A thrown body's own hitbox** (thrown-body; `SDS_NO_PROBE_THROWN_BODY=1`, in the probe). 2026-10 20261002T225237
+  f2090: a Sheik, leaving her jump, took 6 credited to a Mr. Game & Watch 33 away, two frames into his own aerial and
+  unfrozen; beside her a Fox he had thrown 40 frames before, in DamageFlyTop (90), froze afresh, his lastAttackLanded
+  turning to 1, and her instanceHitBy is the thrower's instanceId -- the body's hit ("A thrown body's own hitbox, read off
+  the disc", 2e). Every DamageFly script's hitbox 0 is a 6 at 361, knockback growth 100, base 30 (PlFx.dat and PlSk.dat
+  subactions 177-181, `extractHitboxes` through `.cache/debug/squat-pass/body-box.mjs`): at her 53 that is 79.2421, recorded
+  79.2414. The probe offered the thrower's state's boxes; it now offers the body's where a fighter in DamageFly on the
+  frame and the one before, thrown by the credited attacker, froze afresh within 30 of the victim, his lastAttackLanded
+  turning to 1, and she took 6. A first cut asking only the hit frame's state took a fighter hit beside her by the same
+  move (20261020T170021 f2521), so the frame before is asked too. On October: f2090 and 15 more hits read into plain, nothing
+  else moved (`res37-2026-10`).
+- **A rising box bounced off a steep floor** (uphill-bounce; the probe's `SDS_NO_PROBE_UPHILL_BOUNCE=1`, the resolver's
+  `SDS_NO_UPHILL_BOUNCE=1`). 2026-10 20261020T171626 f5081: a grounded Captain Falcon under a Dr. Mario's back aerial (8,
+  28 degrees, 2.9123) recorded (-2.5714, -1.0938) -- 2.9123 cos 28 and -0.8 x 2.9123 sin 28 to the digit, leaving at
+  -23.05 degrees against atan(-0.8 tan 28)'s -23.04. ftCo_8008DCE0 bounces a kb_level 3 launch whose floor_angle passes 90
+  + x1E8 whichever way its box points (ftCo_Damage.c at doldecomp cf1955f), so a box rising at e bounces off a floor
+  steeper than e + 10; the probe and `recordedLaunchSpeeds` made the bounce only for a box pointing down, the latter's
+  header saying how often a fit is lost was not measured. The tumble twin of uphill-slide ("Two more of the probe's own
+  misses, read since", above): offered by the probe at tumble for an elevation e (a 361 at its ground ramp) with e + 10
+  within the steepest floor seen, asked after every other reading; by the resolver beside its uphill slide where the
+  recorded launch points within a degree of atan(-0.8 tan e), below level. On October it takes f5081 alone, nothing else
+  moved (`res38-2026-10`); October's residue is then f6160's partial fit alone. And 2026-11 20261121T210731 f11503: a
+  Sheik grounded in LandingAirB under a Sheik's forward aerial (13, staled to 11.05, 25 degrees), launched at the box's
+  speed times hypot(cos 25, 0.8 sin 25), 0.9673, and -20.46 degrees, atan(-0.8 tan 25), both to the digit (`res38-2026-11`). And 2026-12 20261204T231105 f4328, off a floor steeper than the steepest seen: a
+  Jigglypuff sliding down a 58 degree floor in LandingAirLw (her ground step (0.18, -0.29) a frame), a Luigi's back aerial's
+  361 at the ground ramp's 44 pointing 104 degrees from the floor's normal, recorded at -37.7 degrees and 0.909 of its
+  speed, atan(-0.8 tan 44) and hypot(cos 44, 0.8 sin 44), to the digit. So the bounce asks the floor off the victim's own
+  step from k-1 to k too, where it is steeper than e + 10 (`res40-2026-12`). `STEEPEST_FLOOR_DEGREES` (49.54) is left as
+  it stands; a floor of 58 degrees has now been seen, its stage not read.
+- **A double jump entered as the hit lands, read off the press** (armor-press; `SDS_NO_PROBE_ARMOR_PRESS=1`, the probe
+  alone, as its armour reading is: the resolver reads no armour). 2026-11 20261124T103452 f10817: a Yoshi in JumpB (26),
+  posted in DamageFlyLw (85) on the hit frame, so his double jump (27) shows in no post; his pre-frame on the hit frame has
+  Y pressed new (0x0800), and the interrupt enters 27 ahead of the hits. A Falco's back aerial (15, 361) at 154.16 recorded
+  at 34.16, less his 120 (+8 off PlYs.dat), to the digit. armor-entry ("Five more", above) asked for 27 posted on the hit
+  frame; armor-press asks a Yoshi in his first jump or a fall (25, 26, 29, 30) on the frame before, X or Y pressed new.
+  On November it takes f10817 alone (`res39-2026-11`).
+- **Trajectory DI as a freeze runs out on the hit frame** (di-turn; the probe's `SDS_NO_PROBE_DI_TURN=1`; not built in the
+  resolver). 2026-11 20261121T214236 f6329: a Ganondorf in DamageLw3, airborne, frozen 4 to 1 from f6325 by a hit that
+  dealt nothing (his percent standing at 22.22), his old launch (0.19594, 0.18918) held through it; his freeze runs out on
+  the hit frame, where a Sheik's back aerial lands (6, 361: at 45 degrees in the air, 0.98532, the recorded y 0.69673 to
+  the digit). The recorded x needs an old x of +0.13421 beside it, and the posted one decayed is 0.15925.
+  ftCo_Damage_OnExitHitlag turns the launch by trajectory DI as a freeze ends (ftCo_8008E5A4: the stick's part across the
+  launch, squared over the launch's length squared, times x1A8's 18 degrees, the length kept; ftCo_Damage.c at doldecomp
+  cf1955f), then the frame's decay (the order changes nothing to five places): with his stick at -1.0 that is
+  (0.13421, 0.17604), to the digit; at the posted -0.9875, 0.13488.
+  - *Which stick, measured.* A census over the first 80 games of 2026-11, every airborne freeze in a damage state running
+    out with no new hit (`.cache/debug/squat-pass/di-census.cjs`, `di-census.txt`): where the stick moved across k-1, k
+    and k+1, the stick posted on k-1 fits 3,203 of 3,546 turns and k's alone 36, so the DI reads the frame before's stick
+    (inferred: Fighter_procHitlag runs ahead of the frame's input update; the pre-frame hook reads fp+0x620 inside the
+    input update, slippi-ssbm-asm `Recording/SendGamePreFrame.asm` at d0ce23a, read only). Solved over the 1/80 lattice,
+    the misfits were nearly all a stick posted at the rim, 0.9875 on one axis, turning as 1.0 (`di-census2.txt`).
+  - *The rim, measured and not understood.* Over 100 games of 2026-11 (one in four), the turns whose k-1 stick posts an
+    axis at 0.9875 and where the two values give different turns: 1.0 fits 1,282, the posted 0.9875 747, both mixed within
+    one game and one port, and not decided by the raw stick value (`di-rim.cjs`, `di-rim.txt`, `di-rim2.txt`). So the
+    replay does not record the stick the DI reads at the rim; what makes it 1.0 is not read. The probe offers both. The
+    pre-frame packing carries the stick's x since (`readPreFrames`, `preFrameAt`'s `x`; the cache's `.pre4.v8`, `.pre5.v8`
+    since the ground id joined it).
+  - On November the residue's last row; nothing else moved (`res41-2026-11`).
+- **A grounded old launch posted level on a sloped floor** (ground-slope; the probe's `SDS_NO_PROBE_GROUND_SLOPE=1`, the
+  resolver's `SDS_NO_GROUND_SLOPE=1`). 2026-11 20261127T174142 f5169: a Jigglypuff lying down (183) sliding down a -11.77
+  degree floor, her old launch posted (1.8255, 0) -- xF0_ground_kb_vel alone, its y posted 0 -- her step from k-1 to k
+  (1.699, -0.354), that less her traction 0.09 along the floor; a Fox's Firefox travel (14, 80 degrees, facing left:
+  (-0.6959, 3.9465)) meets it with each part of the other sign, summed by ftCo_Damage_CalcVel, (1.0031, 3.5925) against the
+  recorded (1.0031, 3.5926). The old launch laid along the floor read off the victim's step, as landed-slope lays a
+  landing's, offered beside the level one. On November it takes f5169, and one row read before as "combine + air" reads as
+  "combine" (not identified) (`res40-2026-11`).
+- **The resolver's uphill bounce off the victim's step, and its ground-slope, measured** by arm `bounce` against `slope`
+  on a frozen tree (`.cache/debug/bounce-tree/tree`, `.cache/arms/bounce/`): every answer and every probe line the same, 7 of 7
+  compared, and the November and December sets 0 changed of 43,364 and 9,835 (`.cache/debug/bounce-tree/run.txt`). Like
+  landed-slope, they widen what `launchModelFits` accepts and change no answer today.
+- **On the main range** (walks 1700-3000), with every reading above, against `out36` (`out41.txt`, `res41.json`): 159,831
+  labelled hits that predict a launch, 33 more, the thrown body's (32 plain, 1 combine); "none" 4 to 1, combine 8,824
+  to 8,828. Ablated replay by replay: walk 2293 (20260708T190355) f296 is taken by di-turn, and walks 2336 f4356 and 2828
+  f1436 by ground-slope; each returns to "none" with its switch alone set. Left: f4466 ("none") and f11780 ("loose only").
+  October's classes are those of `out38-2026-10` exactly, its residue empty (`out41-2026-10.txt`); November's and
+  December's residue empty (`res41-2026-11`, `res40-2026-12`).
+- **Read, the floor not read: main 20260718T133903 f4466** (walk 2511). A Falco in DamageFlyRoll falling at (0.6731,
+  2.1865) lands on the hit frame on Pokemon Stadium (stage 3), his ground id 43 to 45, his y snapping up 9.2, as a Fox's
+  down aerial (3, 290, 1.28667) jab-resets him into DownDamageD (193): the bounce, (cos 290, -0.8 sin 290) x 1.28667, is
+  (0.4401, 0.96726), the recorded y to the digit. The recorded x, 0.63578, is the larger of the two x's under
+  ftCo_Damage_CalcVel, so the old launch's, and it is his air-decayed x, 0.65811, laid along a floor of 14.97 degrees
+  rising to the right (x normal.y), its y +0.170 under the bounce's: landed-on-hit laid along a slope. The step from k-1
+  to k is the snap, not the floor, so the floor's angle is not read off the replay. October f6160 is Pokemon Stadium too
+  (ground id 58). ~~Both wait on a reader of the stage's collision lines off the disc, which this project does not have.~~
+  *Read since, 10 Dec 2026: line 45 on Pokemon Stadium lies at 14.967 degrees off the disc, the inferred 14.97 (below,
+  "The stages' floors read off the disc").*
+- **Read, the floor not read: main 20260720T173227 f11780** (walk 2558, "loose only"). A Samus lying still in
+  DownBoundD (191) on Pokemon Stadium, hit by a Jigglypuff's forward aerial (12, staled to 10.08; 361, at the ground's
+  44, 3.58624), launched at 37.688 degrees below level, 3.25989: atan(-0.8 tan 44) and 3.58624 x hypot(cos 44, 0.8 sin
+  44), each part to seven places, so a tumble bounce (ftCo_8008DCE0, floor_angle over 90 + x1E8). That asks a floor of 54
+  degrees or steeper under her; the probe's bounce reads one only up to the steepest seen, 49.54, or off the victim's
+  step, and she lies still. ~~Inferred, not read: the floor is not read.~~ *Read since, 10 Dec 2026: her ground id is
+  line 32, at -63.435 degrees off the disc, past the 54 asked (below, "The stages' floors read off the disc").*
+- So every row left on the main range and October is a floor on Pokemon Stadium (stage 3) whose angle the replay does not
+  give: f6160 (22.6 or 8.7 degrees), f4466 (14.97), f11780 (54 or more). Next: read the stage's collision lines off the
+  disc, which would settle the three and put a read figure in place of the inferred `STEEPEST_FLOOR_DEGREES`.
+- ~~Left on the other sets: October f6160's floor; on the main range f4466's and f11780's floors; nothing else.~~
+  *Two of the three read since; below.*
+- **The stages' floors read off the disc** (10 Dec 2026; `scripts/read-stage-floors.mjs` into
+  `src/data/stage-floors.json`; the probe's stage-floor, `SDS_NO_PROBE_STAGE_FLOOR=1`). Each stage archive's
+  `coll_data` root, MapCollData (mp/types.h at doldecomp cf1955f): its vertices, its lines of 0x10 bytes (two vertex
+  indices first), the five line groups' ranges and the MapJoints that carry them. A post-frame's `lastGroundId` (0x30)
+  is the line's index: read for six stages (Fountain of Dreams, Pokemon Stadium, Yoshi's Story, Dream Land, Battlefield,
+  Final Destination); Brinstar Depths, which rotates, is not read; Pokemon
+  Stadium's four transformation archives (GrPs1-4) lay the same lines as GrPs. What the file settles:
+  - Pokemon Stadium's steepest floors are lines 29 and 32, 63.435 degrees either way (joint 3), and its line 10, at
+    49.538, is the floor `STEEPEST_FLOOR_DEGREES` and the probe's `STEEPEST_FLOOR_SEEN` had inferred from launches as
+    49.54. The inferred bound is left as it stands: it is the steepest floor a launch below tumble was seen laid along,
+    and nothing seen asks it raised.
+  - Yoshi's Story's lines 2 and 6 lie at 11.768 degrees, November f5169's floor read off her step (ground-slope).
+  - main f4466: ground id 45, 14.967 degrees, the 14.97 inferred; laid along it the probe classes the row "combine + jab
+    reset". main f11780: ground id 32, -63.435 degrees, steeper than the 54 asked; the bounce test reads the line and
+    classes it "uphill bounce".
+  - The post-frame's ground id rides beside the pre-frames since (`readPreFrames`, `preFrameAt`'s `ground`, read off
+    0x30 by a second post-frame scan so that an older replay keeps its misc and air bytes; the cache's `.pre5.v8`).
+  - The line is offered beside the step, not in its place: put in its place it lost October f6160, which the step had
+    classed "combine + crouch misread air" (`out41-2026-10.txt`; "none" in `out42-2026-10.txt`), its ground id 58 at -30.311 on joint 7. A line the
+    file lays is moved or turned by its joint where the stage animates it, which the reader does not read.
+  - With the line beside the step, every set against `out41` (`out43.txt`, `res43.json`, `out43-2026-10.txt`;
+    `out42-2026-11.txt`, `out42-2026-12.txt`): on the main range "none" 1 to 0 and "loose only" 1 to 0, f4466 to
+    "combine + jab reset" and f11780 to "uphill bounce", nothing else moved; October, November and December classed as
+    before.
+- Left: October f6160's floor, a line on a joint of Pokemon Stadium's transformation whose pose is not read.
+
 ### The repository checked before publication — built
 
 (29-30 Nov 2026, the owner's "lets start with the check then": what pushing the repository and serving the page on

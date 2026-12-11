@@ -31,7 +31,7 @@ import { windowCounter } from "./scriptClock.mjs";
 import { hammerCarry } from "./framedata.mjs";
 import { windowFrame, newHitListBetween, openWindowEnd, getPummelHitFrame, getPummelDamageRange, getMoveHitFrameWindows, makesNoHitbox, getMoveDamageRange, getMoveHitboxDamages, getMoveReach, getThrowReleaseDamage, isOneHitListMove, moveCouldBeElectric, getMoveHitboxes, getThrowHitboxes, getSmashCharge, smashChargeScale, getHoldTransfer, getMoveDamageWindows, getSubactionIndex, getReachTransfer, hitboxReaches, getMoveAnimationLength, carriesHitboxesFrom, hasEntryCarriedHitboxes } from "./framedata.mjs";
 import { flagByte, charactersOnFrame, selectIdOnFrame, settingsCharacters } from "./replayFlags.mjs";
-import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED, KNOCKBACK_TO_SPEED, TUMBLE_THRESHOLD } from "./knockback.mjs";
+import { launchSpeed, knockbackUnits, weightOf, SILENT_BELOW_SPEED, CROUCH_CANCEL, CROUCH_CANCEL_STATES, LAUNCH_DECAY, recordedLaunchSpeeds, combinedLaunchRange, JAB_RESET_UNDER, SMASH_CHARGING_KNOCKBACK, DOWN_STATES, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED, KNOCKBACK_TO_SPEED, TUMBLE_THRESHOLD, BOUNCE_KEEP, BOUNCE_BEYOND_DEGREES } from "./knockback.mjs";
 import groundFrictionData from "./data/ground-friction.json" with { type: "json" };
 import kirbyStarData from "./data/kirby-star-damage.json" with { type: "json" };
 import turnipFaces from "./data/turnip-faces.json" with { type: "json" };
@@ -13558,8 +13558,30 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
   // since 9 Dec 2026; SDS_NO_LANDED_BEFORE=1): the probe's 20260626T192835 f3820, a Peach in DamageAir snapped to the floor
   // a frame before a Shine, her launch posted as the air vector still.
   const landedBefore = process.env.SDS_NO_LANDED_BEFORE !== "1" && stopped(ctx.victimBefore, victimWas);
-  if (process.env.SDS_NO_LANDED_LAID !== "1" && !frozenInto && ctx.friction != null && (victimWas.actionStateId === 42 || landedBefore) && Math.abs(old[1]) > 0.1) {
-    ranges.push(combinedLaunchRange(recorded, [Math.sign(old[0]) * Math.max(0, Math.abs(old[0]) - ctx.friction), 0], 0));
+  // Laid along the floor, not level, since 10 Dec 2026 (landed-slope; SDS_NO_LANDED_SLOPE=1): the ground step makes the
+  // velocity of xF0_ground_kb_vel along the floor, (normal.y, -normal.x) times it, the floor read off the victim's own
+  // step from k-1 to k -- level where she moved under 0.05 or steeper than the steepest floor seen -- and asked where the
+  // old y is above 0.01. The probe's 2026-11 20261113T204705 f8389, a Jigglypuff's 0.10319 less her traction 0.09 laid
+  // down a -11.72 degree floor, recorded beside a Peach's down smash to the digit (OUTSTANDING.md 7a, "The other sets'
+  // launch residue: an old launch laid along a sloped floor").
+  const landedSlope = process.env.SDS_NO_LANDED_SLOPE !== "1";
+  if (process.env.SDS_NO_LANDED_LAID !== "1" && !frozenInto && ctx.friction != null && (victimWas.actionStateId === 42 || landedBefore) && Math.abs(old[1]) > (landedSlope ? 0.01 : 0.1)) {
+    const laidX = Math.sign(old[0]) * Math.max(0, Math.abs(old[0]) - ctx.friction);
+    const dx = (victim.positionX ?? 0) - (victimWas.positionX ?? 0), dy = (victim.positionY ?? 0) - (victimWas.positionY ?? 0);
+    const along = landedSlope && Math.abs(dx) > 0.05 && Math.abs(dy) <= groundSlope * Math.abs(dx) && dy !== 0;
+    const h = Math.hypot(dx, dy);
+    ranges.push(combinedLaunchRange(recorded, along ? [(laidX * Math.abs(dx)) / h, (laidX * dy * Math.sign(dx)) / h] : [laidX, 0], 0));
+  }
+  // A grounded old launch posted level (y 0, xF0_ground_kb_vel alone) on a sloped floor runs along it (ground-slope, since
+  // 10 Dec 2026; SDS_NO_GROUND_SLOPE=1): laid along the victim's step from k-1 to k as above, less her traction. The
+  // probe's 2026-11 20261127T174142 f5169, a Jigglypuff sliding down a -11.77 degree floor lying down, combined with a
+  // Firefox's travel to the digit (OUTSTANDING.md 7a, "The other sets' launch residue: an old launch laid along a sloped
+  // floor").
+  if (process.env.SDS_NO_GROUND_SLOPE !== "1" && !frozenInto && ctx.friction != null && Math.abs(old[1]) < 1e-6 && Math.abs(old[0]) > ctx.friction) {
+    const gx = Math.sign(old[0]) * (Math.abs(old[0]) - ctx.friction);
+    const dx = (victim.positionX ?? 0) - (victimWas.positionX ?? 0), dy = (victim.positionY ?? 0) - (victimWas.positionY ?? 0);
+    const h = Math.hypot(dx, dy);
+    if (Math.abs(dx) > 0.05 && dy !== 0 && Math.abs(dy) <= groundSlope * Math.abs(dx)) ranges.push(combinedLaunchRange(recorded, [(gx * Math.abs(dx)) / h, (gx * dy * Math.sign(dx)) / h], 0));
   }
   // A launch laid up a floor steeper than it (uphill-slide; SDS_NO_UPHILL_SLIDE=1): ftCo_Damage.c (doldecomp cf1955f)
   // takes a grounded victim's launch by floor_angle, the angle between the floor's normal and the launch, and below tumble
@@ -13612,6 +13634,25 @@ function launchModelFits(boxes, victim, victimWas, weight, ctx) {
           const e = upElevation(box.angle, speed / KNOCKBACK_TO_SPEED);
           if (e != null && e > 0.5 && went >= e - 0.5) {
             const s = speed * Math.cos((e * Math.PI) / 180);
+            if (launchModelNear(s, measured) || ranges.some((range) => launchModelWithin(range, s))) fits = true;
+          }
+        }
+        // And at tumble the same floor bounces it (uphill-bounce, since 10 Dec 2026; SDS_NO_UPHILL_BOUNCE=1): ftCo_8008DCE0
+        // bounces a kb_level 3 launch whose floor_angle passes 90 + x1E8, CalcVel(pos.x, -pos.y x1EC), whichever way the
+        // box points (ftCo_Damage.c at doldecomp cf1955f), so a box rising at e off a floor steeper than e + 10 leaves at
+        // atan(-0.8 tan e), speed x hypot(cos e, 0.8 sin e). Offered only where the recorded launch points that way within a
+        // degree, below level. The probe's 2026-10 20261020T171626 f5081: a grounded Captain Falcon under a Dr. Mario's back
+        // aerial (8, 28 degrees), recorded at -23.05 degrees, 2.9123 cos 28 and -0.8 x 2.9123 sin 28 to the digit
+        // (OUTSTANDING.md 7a, "The other sets' launch residue: an old launch laid along a sloped floor").
+        if (!fits && process.env.SDS_NO_UPHILL_BOUNCE !== "1" && went < -0.5 && speed / KNOCKBACK_TO_SPEED >= TUMBLE_THRESHOLD) {
+          const e = upElevation(box.angle, speed / KNOCKBACK_TO_SPEED);
+          const r = e == null ? 0 : (e * Math.PI) / 180;
+          // Or off a floor steeper than the steepest seen, read off the victim's own step from k-1 to k: the probe's 2026-12
+          // 20261204T231105 f4328, a Jigglypuff sliding down a 58 degree floor, a 361 at 44 bounced to -37.7 degrees.
+          const sdx = Math.abs((victim.positionX ?? 0) - (victimWas.positionX ?? 0)), sdy = Math.abs((victim.positionY ?? 0) - (victimWas.positionY ?? 0));
+          const stepFloor = sdx > 0.05 ? (Math.atan2(sdy, sdx) * 180) / Math.PI : 0;
+          if (e != null && e > 0.5 && (e + BOUNCE_BEYOND_DEGREES <= STEEPEST_FLOOR_DEGREES + 0.5 || stepFloor >= e + BOUNCE_BEYOND_DEGREES) && Math.abs(went - (Math.atan(-BOUNCE_KEEP * Math.tan(r)) * 180) / Math.PI) < 1) {
+            const s = speed * Math.hypot(Math.cos(r), BOUNCE_KEEP * Math.sin(r));
             if (launchModelNear(s, measured) || ranges.some((range) => launchModelWithin(range, s))) fits = true;
           }
         }
