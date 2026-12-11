@@ -31470,6 +31470,17 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
     `ftCo_8009A080` (800998A4, 8009A0B8), and tumble in `ftCo_DamageFall_IASA` (800908F4) -- the functions by the
     symbols' addresses at cf1955f. A reading here that follows the vanilla decomp through one of them is reading a
     game Slippi does not run; none of them has been met by a residue row.
+    - *One of them reaches a reading here: the dashback out of crouch* ("UCF DBOOC SquatRv Fix", injected at 800D65EC in
+      `ftCo_SquatRv_CheckInput`; decoded by hand from its compiled words in the same .ini, 11 Dec 2026). It keeps the
+      vanilla load of x94, 0.625, and where the stick's x timer (`fp+0x670`, `active_timer.lstick.x`, ft_types.h at
+      cf1955f) is under 1 and the stick passes a rim test, (trunc(|x| 80 - 0.0001) + 2)^2 + (trunc(|y| 80 - 0.0001) + 2)^2
+      over 6400, it uses 0.59: SquatWait leaves for SquatRv only above -0.59 on such a frame. SquatWait's interrupt asks the
+      dash first (`ftCo_SquatWait_IASA`, ftCo_SquatWait.c), so the fix holds the crouch one frame for a dash to come. The
+      crouch reading (`crouchedAtHit`, `src/knockback.mjs`) stands SquatWait up above -0.625 as vanilla does, so a victim
+      in SquatWait, the x timer 0, the rim passed, y in (-0.625, -0.59] and no dash, is crouched in Slippi and read
+      standing. Not built: the replay does not post the x timer, and the crouch probe has no row off on any set, so no
+      scored hit has fallen in the window. (Its dash needs |x| 0.8 or more, past the rim below -0.625, so the reading's
+      silence on the dash is right.)
 - **The launch probe's last crouch rows, read** (11 Dec 2026). After the crouch readings built since `out44` (dd61c1b to
   1f3132e), the probe's crouch misread classes stood at 3 on the main range and none on the other sets
   (`.cache/debug/carried-run/out45*.txt`; 14, 2, 5 and 0 at `out44`). Listed (`list45-crouch*.txt`), each was already
