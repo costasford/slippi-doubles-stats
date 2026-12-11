@@ -86,7 +86,7 @@ import { attackerByInstance, computedSpecialDamages, dairRearm, firefoxTravelSta
 import { getMoveHitboxes, getSmashCharge } from "../src/framedata.mjs";
 import { moveIdOf } from "../src/staleMoves.mjs";
 import { launchSpeed, weightOf, KNOCKBACK_TO_SPEED, LAUNCH_DECAY, CROUCH_CANCEL, CAPE_ELEMENT, CAPE_AIR_SPEED, CAPE_GROUND_SPEED } from "../src/knockback.mjs";
-import { charactersOnFrame, readPreFrames, preFrameAt, readStageId } from "../src/replayFlags.mjs";
+import { charactersOnFrame, readPreFrames, preFrameAt, readStageId, ucfStick } from "../src/replayFlags.mjs";
 import * as fc from "./lib/frame-cache.mjs";
 // Every grab's slot-1 box, off the disc table by its Catch and CatchDash actions, for the grab-frame transfer below.
 const DISC = JSON.parse(fs.readFileSync(new URL("../src/data/framedata-disc.json", import.meta.url), "utf8"));
@@ -273,9 +273,14 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // victim on the frame, and the victim took 6: the thrower's state's boxes are not
       // the hit. 2026-10 20261002T225237 f2090: a Sheik taking a Fox thrown by a Mr. Game & Watch 33 away in his own
       // aerial, unfrozen, launched at 79.24, the body's figure to the digit.
+      // And a flyer hurt on the frame, since 11 Dec 2026 (body-hurt; SDS_NO_PROBE_BODY_HURT=1): his lastHitBy names the
+      // thrower on the frame before and the fighter who hit him now, as resolveViaThrownBody's thrownBodyBooked reads it.
+      // Main 20250420T221846 f4203: a Fox thrown up by a Ganondorf 32 frames before (OUTSTANDING.md 2e, "A thrown body past
+      // the 30-frame edge") trades with a Marth's aerial, the Fox taking 13 and his body landing on the Marth, 6 at 361 on
+      // a Marth at 38, 70.76 knockback, 2.1227 at 45 degrees, the recorded (1.5010, 1.5010) to the digit.
       const flyer = process.env.SDS_NO_PROBE_THROWN_BODY !== "1" && !byNana && Math.abs(damage - 6) < 0.01 && Object.entries(F[k].players ?? {}).some(([j, p]) => {
         const q = p?.post, qw = F[k - 1]?.players?.[j]?.post;
-        return +j !== v && +j !== truth && q && qw && q.actionStateId >= 87 && q.actionStateId <= 91 && qw.actionStateId >= 87 && qw.actionStateId <= 91 && q.lastHitBy === truth && q.lastAttackLanded === 1 && qw.lastAttackLanded !== 1 && (q.hitlagRemaining ?? 0) > (qw.hitlagRemaining ?? 0) && Math.hypot(q.positionX - now.positionX, q.positionY - now.positionY) <= 30;
+        return +j !== v && +j !== truth && q && qw && q.actionStateId >= 87 && q.actionStateId <= 91 && qw.actionStateId >= 87 && qw.actionStateId <= 91 && (q.lastHitBy === truth || (process.env.SDS_NO_PROBE_BODY_HURT !== "1" && qw.lastHitBy === truth && hitDamage(q, qw) > 0.001)) && q.lastAttackLanded === 1 && qw.lastAttackLanded !== 1 && (q.hitlagRemaining ?? 0) > (qw.hitlagRemaining ?? 0) && Math.hypot(q.positionX - now.positionX, q.positionY - now.positionY) <= 30;
       });
       const BODY_BOX = { damage: 6, angle: 361, knockbackGrowth: 100, baseKnockback: 30, weightSetKnockback: 0, element: "normal", hitGrounded: true, hitAerial: true, windows: [] };
       const boxes = flyer ? [BODY_BOX] : travel ? travel.flatMap((s) => getMoveHitboxes(attackerName, s) ?? []) : [...ownBoxes, ...carriedIn];
@@ -295,7 +300,18 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // 20260625T194731 f3606 (.cache/debug/uphill/pct-test.mjs, extra-point.mjs).
       const point = process.env.SDS_NO_PROBE_POINT_FIRST !== "1" && (now.glassCharge || now.selfDamage) ? Math.max(0, now.percent - was.percent - damage) : 0;
       const percent = Math.trunc(was.percent + point) + damage;
-      const crouched = now.crouchedAtHit === true;
+      // A victim caught on the hit frame is held when the hits resolve, not crouching, since 11 Dec 2026 (caught-uncrouched;
+      // SDS_NO_PROBE_CAUGHT_UNCROUCHED=1): the grab step runs before the attack step, and resolveViaCaughtAndStruck in
+      // src/resolveAttacker.mjs reads such a hit uncrouched (launchModelFits' ctx.caught); its catcher test is read here --
+      // exactly one other fighter in Catch or CatchDash (212, 214) on the frame before, in a damage state (75-91) unhurt on
+      // this one. The posts' crouchedAtHit, read off the inputs, does not know of the catch. Main 20260729T161819 f949: a
+      // Fox two frames into Squat, the stick held down, caught by a Jigglypuff and struck by a Fox's up tilt, 12 halved to
+      // 6.00, launched at the 12's 3.1776 uncrouched.
+      const caughtNow = process.env.SDS_NO_PROBE_CAUGHT_UNCROUCHED !== "1" && was.actionStateId != null && !(was.actionStateId >= 212 && was.actionStateId <= 241) && Object.entries(F[k].players ?? {}).filter(([j, p]) => {
+        const q = p?.post, qw = F[k - 1]?.players?.[j]?.post;
+        return +j !== v && q && qw && (qw.actionStateId === 212 || qw.actionStateId === 214) && q.actionStateId >= 75 && q.actionStateId <= 91 && !(hitDamage(q, qw) > 0.001);
+      }).length === 1;
+      const crouched = now.crouchedAtHit === true && !caughtNow;
       const charge = chargeOf(F, hurt ? k - 1 : k, truth, attackerName, state, group);
       // A victim charging a smash: held in a smash state with the animation counter standing still.
       const vb = F[k - 2]?.players?.[v]?.post;
@@ -522,16 +538,19 @@ for (const file of walk(ROOT).slice(FROM, LIMIT)) {
       // fits 3,203 of 3,546 turns where the stick moved, k's alone 36 (`.cache/debug/squat-pass/di-census.txt`, the first
       // 80). And a stick posted at the rim, 0.9875 on one axis, is 1.0 to the game in 1,282 of 2,029 such turns and the
       // posted 0.9875 in 747, mixed within one game and one port and not by the raw value (`di-rim.txt`, `di-rim2.txt`):
-      // not understood, so both are offered. 2026-11 20261121T214236 f6329: a Ganondorf frozen 4 to 1 by a hit that dealt
+      // ~~not understood, so both are offered~~ read since 11 Dec 2026: UCF 0.84's 1.0 cardinals, off the raw stick
+      // (ucfStick in src/replayFlags.mjs; ucf-cardinal, SDS_NO_PROBE_UCF_CARDINAL=1 offering both again, as a replay
+      // older than 3.15.0, which carries no raw y, still is). 2026-11 20261121T214236 f6329: a Ganondorf frozen 4 to 1 by a hit that dealt
       // nothing, his stick -0.9875 on f6328, read at -1.0: old (0.19594, 0.18918) to (0.13421, 0.17604), beside a Sheik's
       // back aerial's 361 to the recorded x to the digit.
       const diTurned = [];
       if (process.env.SDS_NO_PROBE_DI_TURN !== "1" && (was.hitlagRemaining ?? 0) > 0 && (was.hitlagRemaining ?? 0) <= 1 && was.actionStateId >= 75 && was.actionStateId <= 91 && om > 0.00316) {
         const s = preOf(k - 1, v);
         const RIM = 0.987500011920929;
-        const sticks = s ? [[s.x, s.y]] : [];
-        if (s && Math.abs(Math.abs(s.x) - RIM) < 1e-6 && Math.abs(s.y) < 1e-6) sticks.push([Math.sign(s.x), 0]);
-        if (s && Math.abs(Math.abs(s.y) - RIM) < 1e-6 && Math.abs(s.x) < 1e-6) sticks.push([0, Math.sign(s.y)]);
+        const game = process.env.SDS_NO_PROBE_UCF_CARDINAL !== "1" ? ucfStick(s) : null;
+        const sticks = game ? [game] : s ? [[s.x, s.y]] : [];
+        if (!game && s && Math.abs(Math.abs(s.x) - RIM) < 1e-6 && Math.abs(s.y) < 1e-6) sticks.push([Math.sign(s.x), 0]);
+        if (!game && s && Math.abs(Math.abs(s.y) - RIM) < 1e-6 && Math.abs(s.x) < 1e-6) sticks.push([0, Math.sign(s.y)]);
         for (const [sx, sy] of sticks) {
           if (!sx && !sy) continue;
           let turn = (O[1] * sx - O[0] * sy) ** 2 / (om * om);

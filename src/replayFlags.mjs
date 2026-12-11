@@ -244,14 +244,20 @@ const PRE_STICK_X_AT = 0x19;
 const PRE_CSTICK_X_AT = 0x21;
 const PRE_CSTICK_Y_AT = 0x25;
 const PRE_BUTTONS_AT = 0x2d;
+// And the raw stick bytes, x at 0x3B and y at 0x40 (int8 each; slippi-wiki SPEC.md at 3a85ce8, y since 3.15.0), which
+// the recorder reads off the game's raw pad buffer (project-slippi/slippi-ssbm-asm Recording/SendGamePreFrame.asm at
+// d0ce23a, read only), since 11 Dec 2026, for UCF 0.84's 1.0 cardinals (ucfStick, below).
+const PRE_RAW_X_AT = 0x3b;
+const PRE_RAW_Y_AT = 0x40;
+const NO_RAW = 0x7fff;
 const NO_STATE = 0xffff;
 
 function packLanes(entries, first, count) {
   const out = { first, count, players: [null, null, null, null], followers: [null, null, null, null] };
-  for (const [follower, port, frame, state, y, buttons, cx = 0, cy = 0, misc = NaN, air = NO_AIR, x = 0, ground = NO_GROUND] of entries) {
+  for (const [follower, port, frame, state, y, buttons, cx = 0, cy = 0, misc = NaN, air = NO_AIR, x = 0, ground = NO_GROUND, rx = NO_RAW, ry = NO_RAW] of entries) {
     if (!(port >= 0 && port <= 3)) continue;
     const group = follower ? out.followers : out.players;
-    const lanes = (group[port] ??= { state: new Uint16Array(count).fill(NO_STATE), y: new Float32Array(count), buttons: new Uint32Array(count), cx: new Float32Array(count), cy: new Float32Array(count), x: new Float32Array(count), ground: new Uint16Array(count).fill(NO_GROUND), misc: new Float32Array(count).fill(NaN), air: new Uint8Array(count).fill(NO_AIR) });
+    const lanes = (group[port] ??= { state: new Uint16Array(count).fill(NO_STATE), y: new Float32Array(count), buttons: new Uint32Array(count), cx: new Float32Array(count), cy: new Float32Array(count), x: new Float32Array(count), ground: new Uint16Array(count).fill(NO_GROUND), misc: new Float32Array(count).fill(NaN), air: new Uint8Array(count).fill(NO_AIR), rx: new Int16Array(count).fill(NO_RAW), ry: new Int16Array(count).fill(NO_RAW) });
     const at = frame - first;
     lanes.state[at] = state;
     lanes.y[at] = y;
@@ -262,6 +268,8 @@ function packLanes(entries, first, count) {
     lanes.ground[at] = ground;
     lanes.misc[at] = misc;
     lanes.air[at] = air;
+    lanes.rx[at] = rx;
+    lanes.ry[at] = ry;
   }
   return out;
 }
@@ -280,12 +288,16 @@ export function readPreFrames(file) {
   // the crouch at a hit's end of hitstun (src/knockback.mjs, hitstunEndCrouch); the last copy of a rolled-back frame wins.
   const postOf = new Map();
   readMiscAndAirInto(file, postOf);
+  // And the raw stick bytes where the replay is new enough to carry raw y (3.15.0), the last copy winning.
+  const rawOf = new Map();
+  scanEvents(file, PRE_FRAME, PRE_RAW_Y_AT, (buf, pos, view) => rawOf.set(`${buf[pos + 6]},${buf[pos + 5]},${view.getInt32(pos + 1)}`, [view.getInt8(pos + PRE_RAW_X_AT), view.getInt8(pos + PRE_RAW_Y_AT)]));
   const read = scanEvents(file, PRE_FRAME, PRE_BUTTONS_AT + 3, (buf, pos, view) => {
     const frame = view.getInt32(pos + 1);
     if (frame < first) first = frame;
     if (frame > last) last = frame;
     const post = postOf.get(`${buf[pos + 6]},${buf[pos + 5]},${frame}`);
-    entries.push([buf[pos + 6], buf[pos + 5], frame, view.getUint16(pos + PRE_STATE_AT), view.getFloat32(pos + PRE_STICK_Y_AT), view.getUint32(pos + PRE_BUTTONS_AT), view.getFloat32(pos + PRE_CSTICK_X_AT), view.getFloat32(pos + PRE_CSTICK_Y_AT), post?.[0] ?? NaN, post?.[1] ?? NO_AIR, view.getFloat32(pos + PRE_STICK_X_AT), post?.[2] ?? NO_GROUND]);
+    const raw = rawOf.get(`${buf[pos + 6]},${buf[pos + 5]},${frame}`);
+    entries.push([buf[pos + 6], buf[pos + 5], frame, view.getUint16(pos + PRE_STATE_AT), view.getFloat32(pos + PRE_STICK_Y_AT), view.getUint32(pos + PRE_BUTTONS_AT), view.getFloat32(pos + PRE_CSTICK_X_AT), view.getFloat32(pos + PRE_CSTICK_Y_AT), post?.[0] ?? NaN, post?.[1] ?? NO_AIR, view.getFloat32(pos + PRE_STICK_X_AT), post?.[2] ?? NO_GROUND, raw?.[0] ?? NO_RAW, raw?.[1] ?? NO_RAW]);
   });
   return read && last >= first ? packLanes(entries, first, last - first + 1) : null;
 }
@@ -298,7 +310,10 @@ function readMiscAndAirInto(file, out) {
 }
 const NO_AIR = 255;
 
-/** The same packing from frames that carry slippi-js's pre-frames, frame.players[i].pre, as a parsed game's do. */
+/**
+ * The same packing from frames that carry slippi-js's pre-frames, frame.players[i].pre, as a parsed game's do. slippi-js
+ * parses no raw y, so the raw lanes stay unknown here.
+ */
 export function packPreFrames(frames) {
   const entries = [];
   let first = Infinity;
@@ -330,7 +345,29 @@ export function preFrameAt(pre, group, port, frame) {
   if (!lanes || !(at >= 0 && at < pre.count) || lanes.state[at] === NO_STATE) return null;
   const air = lanes.air?.[at] ?? NO_AIR;
   const ground = lanes.ground?.[at] ?? NO_GROUND;
-  return { state: lanes.state[at], ground: ground === NO_GROUND ? null : ground, x: lanes.x?.[at] ?? 0, y: lanes.y[at], buttons: lanes.buttons[at], cx: lanes.cx?.[at] ?? 0, cy: lanes.cy?.[at] ?? 0, misc: lanes.misc?.[at] ?? NaN, airborne: air === NO_AIR ? null : air !== 0 };
+  const rx = lanes.rx?.[at] ?? NO_RAW;
+  const ry = lanes.ry?.[at] ?? NO_RAW;
+  return { state: lanes.state[at], ground: ground === NO_GROUND ? null : ground, x: lanes.x?.[at] ?? 0, y: lanes.y[at], buttons: lanes.buttons[at], cx: lanes.cx?.[at] ?? 0, cy: lanes.cy?.[at] ?? 0, misc: lanes.misc?.[at] ?? NaN, airborne: air === NO_AIR ? null : air !== 0, rx: rx === NO_RAW ? null : rx, ry: ry === NO_RAW ? null : ry };
+}
+
+/**
+ * The stick the game reads, where it is not the one the replay posts: Slippi runs UCF 0.84, whose 1.0 cardinals
+ * (project-slippi/Ishiiruka Data/Sys/GameSettings/GALE01r2.ini at 7333463, "UCF Pad Buffer + 1.0 Cardinals", injected
+ * at 8006B460) rewrite input.lstick[0] inside Fighter_procInput at +0x750, after the pre-frame recorder's hook at +0x3D0
+ * (8006B0E0; Fighter_procInput at 8006AD10, size 0xB1C, doldecomp config/GALE01/symbols.txt at cf1955f). Its routine,
+ * decoded by hand from the compiled words (slippi-ssbm-asm External/UCF 0.84/UCF at d0ce23a, read only): a raw x of 80
+ * or more either way with a raw y within 6 of 0 is x = +-1.0, y = 0; else a raw y of 80 or more with a raw x within 6
+ * is y = +-1.0, x = 0. The vanilla clamp truncates such a stick to 0.9875 (79/80), which the replay posts. Measured on
+ * trajectory DI (ftCo_8008E5A4), which reads the stick's size: over 12 games of 2026-11, 311 turns with a stick posted
+ * at 0.9875 on one axis, the rule's 1.0 or 0.9875 the turn's own in 311 (`.cache/debug/squat-pass/di-rawy.txt`; the
+ * stick the turn implies, `di-solve.txt`, is the posted one for every other value). Returns [x, y], or null where the
+ * replay carries no raw y (older than 3.15.0) and the stick the game read at the rim is not known.
+ */
+export function ucfStick(pre) {
+  if (!pre || pre.rx == null || pre.ry == null) return null;
+  if (Math.abs(pre.rx) >= 80 && Math.abs(pre.ry) <= 6) return [Math.sign(pre.rx), 0];
+  if (Math.abs(pre.ry) >= 80 && Math.abs(pre.rx) <= 6) return [0, Math.sign(pre.ry)];
+  return [pre.x, pre.y];
 }
 
 const GAME_START = 0x36;

@@ -30088,7 +30088,8 @@ resolver again, the truth still read off the original.
   item's misc bytes 3.2.0. The readings the frame cache attaches off a stripped field -- the glass's charges,
   self-damage, the breakout mark -- are attached again on the copy. Below 3.0, which has no item event at all, it
   refuses: not modelled. The animation index (3.11.0) and the UCF stick bytes (3.15.0, 3.17.0) are read by nothing in
-  `src/` (grep, 5 Dec 2026); a player's display name and connect code (3.9.0) are not attribution's, and the session
+  `src/` (grep, 5 Dec 2026) *(the raw stick's x and y read since 11 Dec 2026 by `readPreFrames` for `ucfStick`, which
+  the launch probe alone asks; the resolver still reads neither)*; a player's display name and connect code (3.9.0) are not attribution's, and the session
   view already counts a player with no code apart (`src/session.mjs`).
 - **Two readings of it.** Blind, as every harness here asks -- the victim's `lastHitBy` and the record both hidden on the
   asked frame -- the rules standing alone. And as the page asks (`SDS_KEEP_LAST_HIT_BY=1`, new): the record hidden,
@@ -31302,10 +31303,12 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
     (inferred: Fighter_procHitlag runs ahead of the frame's input update; the pre-frame hook reads fp+0x620 inside the
     input update, slippi-ssbm-asm `Recording/SendGamePreFrame.asm` at d0ce23a, read only). Solved over the 1/80 lattice,
     the misfits were nearly all a stick posted at the rim, 0.9875 on one axis, turning as 1.0 (`di-census2.txt`).
-  - *The rim, measured and not understood.* Over 100 games of 2026-11 (one in four), the turns whose k-1 stick posts an
+  - *The rim, measured ~~and not understood~~ (read since, "The rim read: UCF's 1.0 cardinals" below).* Over 100 games of 2026-11 (one in four), the turns whose k-1 stick posts an
     axis at 0.9875 and where the two values give different turns: 1.0 fits 1,282, the posted 0.9875 747, both mixed within
-    one game and one port, and not decided by the raw stick value (`di-rim.cjs`, `di-rim.txt`, `di-rim2.txt`). So the
-    replay does not record the stick the DI reads at the rim; what makes it 1.0 is not read. The probe offers both. The
+    one game and one port, and not decided by the raw stick value (`di-rim.cjs`, `di-rim.txt`, `di-rim2.txt`) *(by raw x
+    alone; raw y decides it, below)*. So the
+    replay does not record the stick the DI reads at the rim; ~~what makes it 1.0 is not read. The probe offers both.~~ *what
+    makes it 1.0 is read since, below; the probe offers both only where a replay carries no raw y.* The
     pre-frame packing carries the stick's x since (`readPreFrames`, `preFrameAt`'s `x`; the cache's `.pre4.v8`, `.pre5.v8`
     since the ground id joined it).
   - On November the residue's last row; nothing else moved (`res41-2026-11`).
@@ -31396,8 +31399,60 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
     post on the hit frame, beside the line as laid and the step. Every set against `out43` (`out44*.txt`,
     `res44*.json`): October f6160 "combine + crouch misread air" to "combine", nothing else on any set; every set's
     residue empty. The resolver reads neither the stage's lines nor the squash.
-- Left in the launch probe on any set: nothing unread. Open beside it: the rim's 0.9875 (trajectory DI, above), the
-  squash census's 1,884 and joint 0.
+- Left in the launch probe on any set: nothing unread. Open beside it: ~~the rim's 0.9875 (trajectory DI, above),~~ *the
+  rim read since, below;* the squash census's 1,884 and joint 0.
+- **The rim read: UCF's 1.0 cardinals** (11 Dec 2026; `ucfStick` in `src/replayFlags.mjs`, the raw stick bytes in
+  `readPreFrames`, the cache's `.pre6.v8`; the probe's ucf-cardinal, `SDS_NO_PROBE_UCF_CARDINAL=1`). Slippi's game is
+  not the vanilla executable: it runs UCF 0.84, and its "UCF Pad Buffer + 1.0 Cardinals" code is injected at 8006B460
+  (project-slippi/Ishiiruka `Data/Sys/GameSettings/GALE01r2.ini` at 7333463), inside `Fighter_procInput` (8006AD10,
+  size 0xB1C, doldecomp `config/GALE01/symbols.txt` at cf1955f) at +0x750 -- after the pre-frame recorder's hook at
+  +0x3D0 (8006B0E0, slippi-ssbm-asm `Recording/SendGamePreFrame.asm` at d0ce23a). So the replay posts
+  `input.lstick[0]` as the vanilla clamp left it, and the game reads it as UCF rewrites it. The routine, decoded by hand
+  from its compiled words (slippi-ssbm-asm `External/UCF 0.84/UCF` at d0ce23a, GPL-3.0, read only): a raw x 80 or more
+  from centre either way with a raw y within 6 of it gives x = +-1.0, y = 0; else the same with the axes swapped. The
+  vanilla clamp (`HSD_PadClampCheck3`, `sysdolphin/baselib/controller.c` at cf1955f) scales a stick past the rim back to
+  it and truncates each axis, so a raw (100, 3) posts 79/80, 0.9875. SmashBoards' UCF page describes the change as
+  the centre half of the 0.9875 range, 6 units each side, output as 1.0 (as a search quotes it; the page refuses
+  automated fetches, so not read here). The raw bytes the rule reads are the pre-frame's 0x3B and 0x40 (int8; raw y
+  since 3.15.0, slippi-wiki SPEC.md at 3a85ce8, which names them "for UCF"), read off the bytes, slippi-js parsing raw x
+  alone.
+  - *Measured* on trajectory DI, which reads the stick's size: the stick a turn implies, solved off the turn's angle
+    (the decay is radial), is the posted one for every posted value but 0.9875, where it is exactly 0.9875 (126) or
+    exactly 1.0 (185), nothing between (12 games of 2026-11, `.cache/debug/squat-pass/di-solve.cjs`, `di-solve.txt`); and
+    the rule names which in 311 of 311 (`di-rawy.cjs`, `di-rawy.txt`): raw y 1-6 off the axis in every 1.0, 7-15 in every
+    0.9875. Over the October and December sets (`di-rawy-10.txt`, `di-rawy-12.txt`, every game): the rule names the turn's stick in 8,657 of 8,660 and 1,220 of 1,221. The four left fit no stick at all: three launches recorded with y exactly 0, cut after the turn (inferred: a collision, not read), and one recorded unturned and undecayed, the old launch whole (October 20261025T213217 f9231), so they say nothing of the stick (`di-rawy-other.cjs`).
+  - *Where it can matter.* The rule leaves the posted off-axis as it was (a raw 6 or under clamps under the 0.2875
+    deadzone, so it is posted 0 already) and moves the main axis from 0.9875 to 1.0 only, so a threshold under 0.9875 --
+    the crouch's -0.6875, the tap jump's, the C-stick's -- reads the same either way; a reading of the stick's size does
+    not. In this project only the launch probe's di-turn reads one, and the resolver reads no trajectory DI (above).
+    The launch probe with the rule against `out44` (`out45*.txt`, `res45*.json`, `.cache/debug/carried-run/`): no trajectory-DI row moved on any set, and November asked with `SDS_NO_PROBE_UCF_CARDINAL=1` (`out45off-2026-11.txt`) gives the same output and JSON byte for byte, so the rule alone fits every rim turn the two values had fitted. The rest of the change against `out44` is the crouch readings built since (below).
+  - *UCF's other gameplay codes, read and not measured* (the same .ini, each tagged affects-gameplay): the dashback in
+    `ftCo_Turn_IASA` (800C9A44), a squat's reverse in `ftCo_SquatRv_CheckInput` (800D65EC), SDI in
+    `ftCo_Damage_OnEveryHitlag` (8008E54C), shield SDI in `ftCo_80093240` (80093294), shield drop in `ftCo_80099894` and
+    `ftCo_8009A080` (800998A4, 8009A0B8), and tumble in `ftCo_DamageFall_IASA` (800908F4) -- the functions by the
+    symbols' addresses at cf1955f. A reading here that follows the vanilla decomp through one of them is reading a
+    game Slippi does not run; none of them has been met by a residue row.
+- **The launch probe's last crouch rows, read** (11 Dec 2026). After the crouch readings built since `out44` (dd61c1b to
+  1f3132e), the probe's crouch misread classes stood at 3 on the main range and none on the other sets
+  (`.cache/debug/carried-run/out45*.txt`; 14, 2, 5 and 0 at `out44`). Listed (`list45-crouch*.txt`), each was already
+  understood elsewhere and the probe did not read it:
+  - main 20260805T200907 f6160: the Squat slid off Yoshi's Story's ledge, read and not built ("Off the ground at the
+    hit", above).
+  - main 20260729T161819 f949: a Fox two frames into Squat, the stick held down and nothing pressed, caught by a
+    Jigglypuff (Catch, 212, into DamageN1 unhurt) and struck by a Fox's up tilt on one frame: 12 halved to 6.00,
+    launched at the 12's 3.1776 uncrouched and frozen in full -- resolveViaCaughtAndStruck's case (2e), the grab run
+    before the hits, the victim held there. The posts' `crouchedAtHit`, read off the inputs, does not know of the
+    catch; the resolver's rule reads it uncrouched by its own context. The probe reads it now (caught-uncrouched,
+    `SDS_NO_PROBE_CAUGHT_UNCROUCHED=1`): the rule's catcher test, one other fighter in Catch or CatchDash going into a
+    damage state unhurt.
+  - main 20250420T221846 f4203 ("crouch misread air"): the Fox thrown up by a Ganondorf 32 frames before ("A thrown
+    body past the 30-frame edge", 2e) trades with the Marth's aerial, his body's 6 at 361 on the Marth at 38 giving
+    70.76, 2.1227 at 45 degrees, the recorded (1.5010, 1.5010) to the digit; the probe's thrown-body test asked the
+    flyer's `lastHitBy` to name the thrower on the hit frame, where the Marth's hit had just turned it. It reads a flyer
+    hurt on the frame whose `lastHitBy` named the thrower on the frame before now (body-hurt,
+    `SDS_NO_PROBE_BODY_HURT=1`). Before it, the probe read the boxes of the Ganondorf's own state, a forward smash
+    (60), in the body's place, and the "crouch misread air" class was one of them fitting by coincidence.
+  - The probe with both readings and the rule (`out46*.txt`, `.cache/debug/carried-run/`), against `out45`: on the main range "crouch misread" 2 to 1 (f6160) and "crouch misread air" 1 to 0, f949 and f4203 now plain, and one labelled hit more, plain; on 2026-10 one labelled hit more, plain; 2026-11 and 2026-12 the same line for line. The two hits added are body-hurt's, a thrown body whose flyer was hurt on the frame landing beside a thrower standing in Wait (14), whose state makes no hitbox, so the probe could not read them before: main 20250417T203459 f8618 (a Peach's body on a Sheik) and 2026-10 20261014T163635 f3910 (a Young Link's on a Mario), each fitting plain as the body's 6 (named by a scratch copy printing each flyer body-hurt alone admits, `.cache/debug/squat-pass/bodyhurt-main.err`; 2026-10 asked with `SDS_NO_PROBE_BODY_HURT=1`, `out46nobody-2026-10.txt`, the same as `out45` line for line). Arm `ucf5` on a frozen copy of the tree (`.cache/debug/ucf5-tree/`) against `air4`: every answer and every probe line the same, 7 of 7 compared, and 2026-11 and 2026-12 0 changed of 43,364 and 9,835 -- the resolver reads none of it.
 
 ### The repository checked before publication — built
 
