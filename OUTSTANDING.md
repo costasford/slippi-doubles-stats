@@ -31420,7 +31420,12 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       states 44 and over -- thrown (239-242), down and the like, not standing on the line -- and 10 in states 20-43 on
       joints 5 and 6, not read *(all ten in Landing or LandingFallSpecial, 42 or 43, 1.4 to 4.9 below their lines, the
       same fighter's next post on the line; a contact swept between the line's last two positions, the guess, checked
-      and fits none of them, `.cache/debug/stage-coll/landing-check.mjs`, `landing-check.txt`)*. Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
+      and fits none of them, `.cache/debug/stage-coll/landing-check.mjs`, `landing-check.txt`). Three of
+      them are on joint 6, the permanent base's outer floors (lines 51-54 at y 0), which no `GrJoint` binds and which
+      so never moves: on a line at 0 any post the translation's range holds fits a frame, so joint 6's 37 fits are
+      no motion. Over its 305,234 grounded posts on those floors, 3 are a Landing below y 0, each grounded the frame
+      before, not landing from the air, so no landing collision guess fits them either (`base-below.mjs`); 572 in states
+      44 and over, not standing. Not read.)*. Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
       22,259 stand at the 0.05 hold; 265 stand still while the form moves, sink frames 115-120 close enough to fit
       together and a fighter in 233, and 2 do neither, not read.
     - *Joint 0, the water form's windmill* (`windmill-test.mjs`, `windmill-test.txt`): `grStadium_801D1B48` turns gobj 9's
