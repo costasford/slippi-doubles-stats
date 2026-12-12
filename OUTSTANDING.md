@@ -16,7 +16,7 @@
 > the repository's Settings, Pages' source set to GitHub Actions~~ *(done 3 Dec 2026, at the owner's "PUSH": the same
 > section, "Published"; the page at https://costasford.github.io/slippi-doubles-stats/)*.
 
-> **What is open (4 Dec 2026, at d331f68; its rows brought up to date 5 Dec 2026, a row added 11 Dec 2026).** Every scored hit of every kind in every set is answered right ("Where
+> **What is open (4 Dec 2026, at d331f68; its rows brought up to date 5 Dec 2026, a row added 11 Dec 2026 and one 12 Dec 2026).** Every scored hit of every kind in every set is answered right ("Where
 > it stands"; ~~the last full run, 27 Nov 2026, arm `base-435d9c4`, its folder `.cache/arms/base-bd0bf4a` by the hash before the
 > rewrite~~ *the last full run, 11 Dec 2026, arm `ucf5` on 32341b5's code, the totals the same as 27 Nov's*; CLAUDE.md's "Measuring"). What is left is residue
 > read and not built, readings built and never met, and decisions that are the owner's. Each row names its section.
@@ -41,6 +41,7 @@
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
 > | The launch probe and the crouch probe (read 8-11 Dec 2026) | every row of both read on every set since 11 Dec 2026, the rim (UCF 0.84's 1.0 cardinals) and Pokemon Stadium's forms read off the code (7a, "The rim read: UCF's 1.0 cardinals"; "Read off the decomp, 11 Dec 2026: what moves the forms") | one row, f6160's Squat slid off a ledge, read and not built: a ledge test needs each line's neighbours, for a row that moves no scored answer; UCF's other gameplay codes read and never met | a scored hit or a residue row that rests on one (7a, "Off the ground at the hit"; "The rim read", its last bullet) |
+> | The landing dip, a fighter posted grounded below the floor the frame after landing (read 12 Dec 2026) | read off the decomp: the collision box eased over two sub-steps and cut after the first by a line end or a wall; 24 of 33 predicted with Yoshi's Story in, 21 to the depth to 0.01, 8 false alarms | which of Pokemon Stadium's form walls are live is not recorded, and the posts time it only where a fighter stands on the form; nothing reads a dip | a scored hit or a residue row that rests on one (7a, the dip notes under "Read off the decomp, 11 Dec 2026: what moves the forms") |
 > | ~~A peel stat~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | nothing computes it; the census says a per-event "peel" claiming the escape would over-credit about sevenfold | a new definition | the owner's definition (7a, "Peels, censused ...") |
 
 > **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).**
@@ -31537,9 +31538,16 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       f5610, near which nobody stood on form 5's raised lines: the posts cannot time a form's live window where no
       fighter stands on it, and the stage's own timer is not recorded*. *Not read*: the forms' live windows, and the 5 the game-shaped test still misses -- two at Stadium's -70 to -71
       (line 37), a Sheik's tech roll at 55, a Captain Falcon's 247 into 183 mid-line at -29.2, a Sheik's wavedash
-      at -33.3 -- and the false alarms above. Yoshi's Story's 6 are not scored: its replay ground ids do not
+      at -33.3 -- and the false alarms above. ~~Yoshi's Story's 6 are not scored: its replay ground ids do not
       follow the file's line order (x 83.9 named as a line at -6 to 6), and its root's scale, 0.7, is inferred off its
-      top platform's 15.75. The 10 Stadium posts above are the same shape and are
+      top platform's 15.75.~~ *Wrong on both counts, read the same day: the ids do follow the file's order -- over 12
+      October games every replay id's grounded posts lie on its file line at 0.7 (33.5 at 23.45, 60 at 42, -5 at -3.5,
+      line 6's 56 to 80 at 39.2 to 56), but line 0, Randall, the cloud on joint 0, which travels, so a post on it lies
+      anywhere (`yoshi-ids.mjs`) -- and the 0.7 is no inference: it is the stage's `GroundParam` +0, read off the disc in
+      the stage-bounds table below, as is Battlefield's 0.8. Scored with Yoshi's Story in, Randall passed over
+      (`dip-predict8y.mjs`, `dip-predict8y.txt`): 24 of 33 found, 21 at the depth to 0.01, 8 false alarms in 12,412
+      landings -- Yoshi's Story's 4 off Randall all found to 0.01, no false alarm there; its other 2 dips are on
+      Randall, not read.* The 10 Stadium posts above are the same shape and are
       taken to be this dip, not matched one by one. Nothing here reads a dip into any rule: the launch probe reads a
       victim's step from k-1 to k, and a dip on either frame would show there as a sloped floor.)* Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
       22,259 stand at the 0.05 hold; 265 stand still while the form moves, sink frames 115-120 close enough to fit
