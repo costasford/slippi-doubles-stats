@@ -176,7 +176,7 @@ export function App() {
           {session && (
             <button type="button" className={`game-tab session-tab${selected === "session" ? " selected" : ""}`} onClick={() => setSelected("session")} aria-current={selected === "session" ? "true" : undefined}>
               <span className="file">Session</span>
-              <span className="status">{session.games} games added up</span>
+              <span className="status">{session.games} game{session.games === 1 ? "" : "s"} added up</span>
             </button>
           )}
           {entries.map((e) => (
@@ -220,7 +220,8 @@ export function App() {
           <ul>
             {skipped.slice(0, 200).map((name, i) => (
               <li key={i} className="file">
-                {name}
+                {/* A skipped file's path can carry a folder's name: with names hidden, only its kind is shown. */}
+                {hideNames ? `File ${i + 1}${/\.[^./\\]+$/.exec(name)?.[0] ?? ""}` : name}
               </li>
             ))}
             {skipped.length > 200 && <li>and {skipped.length - 200} more</li>}

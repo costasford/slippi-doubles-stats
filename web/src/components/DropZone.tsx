@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 // so it is called until it returns none). A browser without entries falls back to the files the drop lists.
 async function filesOfDrop(data: DataTransfer): Promise<File[]> {
   const entries = [...data.items].map((item) => item.webkitGetAsEntry?.()).filter((e): e is FileSystemEntry => e != null);
-  if (entries.length === 0) return [...data.files].sort((a, b) => a.name.localeCompare(b.name));
+  // Taken now: the drop's lists are emptied once the event returns, before the walk below has finished.
+  const listed = [...data.files].sort((a, b) => a.name.localeCompare(b.name));
+  if (entries.length === 0) return listed;
   const files: File[] = [];
   const walk = async (entry: FileSystemEntry): Promise<void> => {
     if (entry.isFile) {
@@ -21,7 +23,13 @@ async function filesOfDrop(data: DataTransfer): Promise<File[]> {
     }
   };
   const pathOf = new Map<File, string>();
-  for (const entry of entries) await walk(entry);
+  try {
+    for (const entry of entries) await walk(entry);
+  } catch {
+    // A file or folder the browser would not read (moved or deleted as it was dropped, or refused): the files the drop
+    // listed, rather than nothing; a folder among them is skipped as not .slp.
+    return listed;
+  }
   return files.sort((a, b) => (pathOf.get(a) ?? a.name).localeCompare(pathOf.get(b) ?? b.name));
 }
 

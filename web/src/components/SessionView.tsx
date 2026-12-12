@@ -24,7 +24,7 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
     <article className="game session">
       <header className="game-header">
         <h2>
-          Session <span className="muted">· {totals.games} games</span>
+          Session <span className="muted">· {totals.games} game{totals.games === 1 ? "" : "s"}</span>
         </h2>
         <p className="muted small">
           Every game read, added up per player. A player is matched from game to game by connect code only.
