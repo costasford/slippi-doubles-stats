@@ -17,8 +17,8 @@
 > section, "Published"; the page at https://costasford.github.io/slippi-doubles-stats/)*.
 
 > **What is open (4 Dec 2026, at d331f68; its rows brought up to date 5 Dec 2026, a row added 11 Dec 2026).** Every scored hit of every kind in every set is answered right ("Where
-> it stands"; the last full run, 27 Nov 2026, arm `base-435d9c4`, its folder `.cache/arms/base-bd0bf4a` by the hash before the
-> rewrite; CLAUDE.md's "Measuring"). What is left is residue
+> it stands"; ~~the last full run, 27 Nov 2026, arm `base-435d9c4`, its folder `.cache/arms/base-bd0bf4a` by the hash before the
+> rewrite~~ *the last full run, 11 Dec 2026, arm `ucf5` on 32341b5's code, the totals the same as 27 Nov's*; CLAUDE.md's "Measuring"). What is left is residue
 > read and not built, readings built and never met, and decisions that are the owner's. Each row names its section.
 >
 > | item | what it rests on | why it is not built | what would reopen it |
@@ -1048,6 +1048,17 @@ and 16 fewer left open; it is recorded as a trade in 8b rather than presented as
 fourth took one away again, and the fifth five more, with nothing traded.
 
 ## Where it stands
+
+> **Measured again, 11 Dec 2026**: arm `ucf5` (`.cache/arms/ucf5/`), every set by `scripts/every-set.mjs` on a frozen
+> copy (`.cache/debug/ucf5-tree/tree`, its `src/` and `scripts/lib/` the same as 32341b5's file for file, `diff -rq`).
+> Twenty-eight arms ran after `base-bd0bf4a` below, `ucf5` the last, each against the one before; ten changed answers (the
+> December builds, each recorded in its own section of 7a: `smash-restart`, `hurt-field-melee`, `held-b`,
+> `stale-nov`, `unwritten`, `open-rows`, `victim-charge2`, `punch-carry`, `drop`, `cstick`), the rest none
+> (each arm's `compare-*.txt`). The totals did not move: every ALL row of the main collection, the second set and the
+> regenerated records, and of the older replays' four ranges, the same as `base-bd0bf4a`'s line for line, 0 wrong and 0
+> open; the two held-out sets 0 wrong and 0 open too, November labelled 41,131, broken 1,668, flinchless 512, December
+> 9,323, 363, 120 (`.cache/arms/air4-nov.txt`, `air4-dec.txt`; `ucf5`'s answers on both the same as `air4`'s).
+> Every figure below stands.
 
 > **Measured again, 27 Nov 2026**, the first full run of `scripts/every-set.mjs` (CLAUDE.md, "Measuring"): arm
 > `base-435d9c4` on a frozen copy of 435d9c4 (`.cache/debug/every-set-bd0bf4a/tree`, `run.log`), compared with `climb`,
