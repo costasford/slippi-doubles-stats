@@ -31632,6 +31632,32 @@ from its cache) ran, each held by all three; none a blocker.
   `worker-Br8eg8eV.js`). Not checked there: a replay dropped on the live page (the build check ran the built worker on
   every fixture in the run).
 
+### The page's December code reviewed — four fixes built
+
+(11-12 Dec 2026, 4a3388c, ca4291a, 58041e6.) The resolver's and the stats' December builds were each measured on every
+set; the page's new code (`web/src/lib/`, the session view, the who-hit-whom matrix, the teamwork table, the 2v1 rows, the
+queue, the drop zone, the sample games) had been checked only by `scripts/check-build.mjs` and the smoke test, so it was
+read line by line, beside `src/session.mjs` and `src/outnumbered.mjs`. "Hide names and codes" was traced to every place a
+name, a code or a file name reaches the screen -- the report through `anonymise`, the session view through its own
+`nameOf`, the pairings, the tooltips, the copied text, the "this is me" note -- and found to hide them all but one. What
+was wrong, each checked in the browser on the sample games and by the build, the build check and the smoke test:
+- a KO's "show" link or a punish's "Trade" link followed again to the punish already shown did nothing after scrolling
+  away, the scroll keyed on the highlighted punish alone: scrollY 6,033 then 0 on the old code, 6,033 both times on the
+  new, each show now numbered (4a3388c);
+- with names hidden, the list of skipped non-replay files still printed each path, which can carry a folder's name: now
+  "File N" and its extension (ca4291a);
+- a session of one game -- a replay read twice -- read "1 games" (ca4291a);
+- a dropped folder whose walk failed (a file moved or refused as it was dropped) silently added nothing: the drop's own
+  file list, taken before the walk, is used instead (ca4291a; the walk's failure itself not reproduced, the fallback
+  path run by a synthetic drop);
+- the matrix's "On opponents" counted a player's own cell, a flinchless hit by their own bomb, contrary to its own
+  docblock and to `src/hitMatrix.mjs`'s test, which reads opponents by team, so that the row could exceed the player's
+  Damage done: the own cell is now shaded and left out (58041e6). Latent on the newer sets: no own cell in 454 games of
+  November and December (`.cache/debug/stage-coll/own-cells.mjs`).
+Nothing else read was wrong: the session's pooling (a ratio by summed count and total), its duplicate key and its pairs;
+the 2v1s against the owner's definition; the queue's restart, stop and clear; the teamwork table. Not read: the older
+components the December work only touched (the stats, kills and punish tables beyond their December lines).
+
 ## 8. What the sources say that this project does not yet use
 
 A survey of the decompilation, the disc data already extracted, and the public frame
