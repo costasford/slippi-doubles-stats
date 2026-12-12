@@ -29901,6 +29901,16 @@ highlighting, focusing and scrolling to its card; at desktop width the punishes 
 nothing scrolls. **Not checked**: a real phone (iOS Safari or Android Chrome), its file picker, and a screen reader
 on the cards (a table restyled as blocks may lose its table semantics in some browsers).
 
+*Checked again 12 Dec 2026, at the owner's word ("you can do a phone pass on the computer here"), in the browser pane's
+mobile emulation (375 x 812, a touch screen: `(pointer: coarse)` matches) on the live page at 4c2c03a and its three
+sample games: the page 375 px wide, no element past the screen outside a table's own scroll; the stats table, who hit
+whom, the kills and the session's players scrolling inside their boxes, the punishes cards; a KO's "show" jumping to and
+highlighting its card; a "?" opened by a tap 3 px outside it, the larger hit area at work. One target was under 24 px:
+the "Hide names and codes" label, 152 x 19, given the same -6 px hit area (`web/src/styles.css`'s last rule), the
+"Clear" button 8 px beside it, so the area stops 2 px short; a tap 4 px above the label toggles it on the dev server,
+the look unchanged. A screenshot taken mid-scroll showed the stats table's cells unpainted, held labels alone; taken
+again after two seconds every cell was there, a capture of the scroll in flight, not the page.*
+
 ### Issue forms, SECURITY.md and CONTRIBUTING.md — built
 
 (4 Dec 2026, items 3 and 4 of the plan's "Project health", under the owner's "keep building the plan out".) Three
