@@ -36,7 +36,7 @@
 > | ~~Whole-stock assists and a per-player Assists row~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
 > | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | ~~A held-out set, a modern public fixture, a sample replay on the page~~ *a sample replay and a modern public fixture built 5 Dec 2026: three of the owner's games, names and codes made up (7a, "Three sample replays on the page — built")* | every figure is in-sample | ~~each needs games recorded with players who agree to it~~ the samples carry no real name or code | -- |
-> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of 43,373 scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")*; *a second, the owner's December replays, 57 teams games, measured 8 Dec 2026: 2 wrong and 0 open of 9,835, the two one frame of two thrown bodies meeting, built (7a, "A second held-out set: the December replays — measured, its two errors built")* | -- | -- |
+> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of ~~43,373~~ 43,364 (the first total counted the 9 labelled-silent hits twice; corrected 11 Dec 2026, its table's note) scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")*; *a second, the owner's December replays, 57 teams games, measured 8 Dec 2026: 2 wrong and 0 open of 9,835, the two one frame of two thrown bodies meeting, built (7a, "A second held-out set: the December replays — measured, its two errors built")* | -- | -- |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
@@ -30283,13 +30283,20 @@ a new folder in place, `D:/Slippi/2026-11`: 397 replays of 2 to 30 Nov 2026, 251
 
 | kind | scored | right | wrong | open |
 |---|---|---|---|---|
-| labelled | 41,140 | 41,126 | 2 | 3 |
+| labelled | ~~41,140~~ *41,131* | 41,126 | 2 | 3 |
 | broken | 1,668 | 1,668 | 0 | 0 |
 | flinchless | 512 | 512 | 0 | 0 |
 | self (`lastHitBy` the victim's own) | 12 | 12 | 0 | 0 |
 | labelled-silent | 9 | 9 | 0 | 0 |
 | unmoved | 32 | 32 | 0 | 0 |
-| **all** | **43,373** | **43,359** | **2** | **3** |
+| **all** | ~~**43,373**~~ ***43,364*** | **43,359** | **2** | **3** |
+
+> **Corrected 11 Dec 2026.** The labelled row's 41,140 is every labelled hit with a valid `lastHitBy`; the record
+> names the attacker on 41,131 of them (the run's own summary, `.cache/arms/held-2026-11/summary.txt`, its line
+> "labelled hits: 41140, the instance names the attacker on 41131"), and the other 9 are the labelled-silent row's, scored
+> apart against `lastHitBy`. Counted in both rows, they made the total 43,373; the hits scored are 43,364, which the
+> six ALL rows sum to and which every later run's answers file holds. Right stays 43,359, 99.99% (99.988%). Found
+> while putting the figure in `README.md`; every later "43,373 of 43,373" below is 43,364 of 43,364.
 
 What it says: the rules alone, which the older replays depend on, answer 99.99% of hits right on games they never saw,
 against 100% in-sample; on a 3.16+ replay like these the page reads the record first, so its own answers are right on
@@ -30361,7 +30368,7 @@ Measured, every set as one arm (`node scripts/every-set.mjs held-b --baseline hu
 - the older replays (`--records` and the four ranges, the off-gate hits too) and both stale probes: nothing changed.
 
 The November set itself, the guard in (`SDS_ANSWERS` to `.cache/arms/held-c-nov`, 83 s; `.cache/held-c-nov.txt`):
-the five changed, all to right, and nothing else -- 43,373 of 43,373 scored hits right. It is no longer held out: these
+the five changed, all to right, and nothing else -- ~~43,373 of 43,373~~ *43,364 of 43,364* scored hits right. It is no longer held out: these
 five were read off it.
 
 ### The November set's stale rows, read
@@ -30442,7 +30449,7 @@ printed (`queues.mjs`):
 The November set on the new code: the probe (`.cache/debug/nov-stale/probe-nov-after.txt`) gives the table's factor on
 **30,377 of 30,380** hits, the three left the two the probe misgrades and the up smash not read, above *(the forward smash, read and built 7 Dec
 2026, and the two printed by design or passed over: "The last open stale rows, read — built")*. The harness
-(`SDS_ANSWERS` to `.cache/arms/stale-nov-nov`, 85 s; `.cache/stale-nov-nov.txt`): **43,373 of 43,373** still, its
+(`SDS_ANSWERS` to `.cache/arms/stale-nov-nov`, 85 s; `.cache/stale-nov-nov.txt`): **~~43,373 of 43,373~~ *43,364 of 43,364*** still, its
 summary lines the same as `held-c-nov`'s, 14 answers moving from move timing to exact damage, every one right, all on
 the built rows' games.
 
@@ -30498,7 +30505,7 @@ outcome. 28 hits changed method, every one right before and after:
 
 The November set: the probe's output the same, line for line (`.cache/debug/nov-stale/probe-nov-u.txt`, 30,377 of
 30,380), and the harness's 43,364 answers the same, hit for hit (`SDS_ANSWERS` to `.cache/arms/unwritten-nov`;
-`.cache/unwritten-nov.txt`), 43,373 of 43,373.
+`.cache/unwritten-nov.txt`), ~~43,373 of 43,373~~ *43,364 of 43,364*.
 
 What the first Jigglypuff row's freeze was, and the Fox's, is not read: a clash of a fighter's hitbox with an item's
 or another fighter's is the guess for both. The reading says only that neither landed on a fighter.
@@ -30580,7 +30587,7 @@ outcome. Hits that changed method, every one right before and after, move timing
   second set reads 36,745, 36,740 at the table's factor and 5 by design, none too stale and none with no factor.
 
 The November set: the harness's 43,364 answers the same but one, f2450's hit moving from move timing to exact damage,
-right both ways (`SDS_ANSWERS` to `.cache/arms/open-rows-nov`; `.cache/open-rows-nov.txt`), 43,373 of 43,373; the
+right both ways (`SDS_ANSWERS` to `.cache/arms/open-rows-nov`; `.cache/open-rows-nov.txt`), ~~43,373 of 43,373~~ *43,364 of 43,364*; the
 probe (`.cache/debug/nov-stale/probe-nov-final.txt`) reads 30,379 hits, 30,378 at the table's factor, f145 by design and f5125 passed over: none off.
 
 **No row of the probe is off on any set.** What stays unread is named where it stands: ~~why a held Nana's lastHitBy
@@ -30672,8 +30679,8 @@ contested signature credited each hit to the other flyer.
   thrower by `throwerOf`. December with it, arm `.cache/arms/held-2026-12-bob`: 9,835 of 9,835. Every set as one arm
   (`scripts/every-set.mjs`, arm `.cache/arms/body-on-body` against `open-rows`, the stale probe on both native-record
   sets, the main collection, the second set, `--records` and the older replays' four ranges): every answer and every
-  probe line the same, 7 of 7 compared. The November held-out set with it, arm `.cache/arms/body-on-body-nov`: 43,373
-of 43,373 as before, its 43,364 answers against `open-rows-nov`'s by `scripts/diff-answers.mjs`, 0 changed.
+  probe line the same, 7 of 7 compared. The November held-out set with it, arm `.cache/arms/body-on-body-nov`: ~~43,373
+of 43,373~~ *43,364 of 43,364* as before, its 43,364 answers against `open-rows-nov`'s by `scripts/diff-answers.mjs`, 0 changed.
 
 ### A victim's smash charge read as the game reads it — built
 
