@@ -31449,8 +31449,36 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       those posted grounded below the floor the frame after and back on it the frame after that, one a Marth's up
       special landing at the edge from 7.6 below; none of the ten on a rolled-back frame (slippi-js's
       `getRollbackFrames`, one game with none at all); every one of the eleven read landed from below its line.
-      What the game does on that second frame not read (`fd-dip.mjs`, `fd-below-landings.mjs`, `landing-run.mjs`,
-      `landing-rollback.mjs`, 11 Dec 2026).)*. Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
+      ~~What the game does on that second frame not read~~ *read since, 12 Dec 2026, below* (`fd-dip.mjs`,
+      `fd-below-landings.mjs`, `landing-run.mjs`, `landing-rollback.mjs`, 11 Dec 2026).)*. *(The dip read, 12 Dec 2026,
+      over the 38 a census of the September-December sets found, 237,495 landings in 802 games (`dip-census.mjs`,
+      `dip-census.txt`, in `.cache/debug/stage-coll/` as are the rest). Read off the decomp (cf1955f, mp/mpcoll.c and
+      ft/ft_081B.c): a grounded collision puts the fighter where its collision box's bottom sits on the floor
+      (`mpColl_800488F4`, `cur_pos.y += y`), and the box a grounded fighter wants has its bottom at the feet
+      (`mpColl_LoadECB_JObj`, flags 5, `bottom_y = 0`) where an airborne one's is at its lowest bone; but the box is
+      eased, not set: `mpColl_80043754` splits a frame's move into `x / 6 + 1` sub-steps where x, the largest of the move
+      and the box's change, is over 6, and `mpCollInterpolateECB` moves the box 1/(steps - step) of the way each
+      sub-step, so it arrives only on the last; and the ground step ends the loop early (`x34_flags.b5`) where the
+      fighter leaves its line's end -- Landing's teeter snap at the edge (`mpColl_8004A678_Floor`, `ftCo_Landing_Coll`'s
+      flags 1) or the search for another floor (`mpColl_80046904`) -- or meets a wall. A move cut after the first of two
+      sub-steps leaves the fighter below the floor by half the air box's lift, and the next frame, the box already
+      eased, puts him back. *Measured*: in 25 of the 38 the depth is half the air box's lift to 0.01 -- the box posed
+      off the disc by `scripts/lib/geometry.mjs` at its six bones (`ftData` +0x44) in the air state one frame on at
+      the landing frame, 2.473 of 4.946, 3.7397 of 7.479 and so on (`dip-ecb2.mjs`, `dip-read.mjs`, `dip-read.txt`) --
+      18 of them pinned on a line's end, x the same on the next frame (Battlefield's at its root's scale, 0.8, and
+      Yoshi's Story's at 0.7: `stage-floors.json` holds the file's own units), one of them entering OttottoWait as the
+      teeter does, and 7 mid-line on Pokemon Stadium and Yoshi's Story. Three more are Samus's ball, no landing at all:
+      her bomb's grounded state (355) collides with a fixed box off her attributes (`ftSs_SpecialLwBomb_Coll`,
+      `ftSs_DatAttrs` +0x84), its bottom 2.0 off the disc (`samus-box.mjs`), so she posts 2 below the floor while the
+      ball's box is on: 441 of 1,276 grounded 355 posts in 120 games of hers at y 0 lines (`samus-bomb-y.mjs`). The
+      dip is no player's nudge: the nearest other fighter on L+1 is within 8 across and 15 up or down of 3 dips, and of 34 of
+      254 ordinary landings (`dip-nudge.mjs`). *Not read*: what gives a move its two sub-steps -- x as posed (the move
+      and the box's change) is over 6 for 16 of the dips and for 2,859 of 12,443 landings in their games that do not
+      dip, and of the landings pinned on a line's end 22 dip and 193 do not, most with a box as lifted
+      (`dip-at-end.mjs`, `dip-at-end.txt`); what ends the 7 mid-line moves early; and the 10 whose depth is no fraction
+      k/steps of the posed lift, a pose off or another cause. The 10 Stadium posts above are the same shape and are
+      taken to be this dip, not matched one by one. Nothing here reads a dip into any rule: the launch probe reads a
+      victim's step from k-1 to k, and a dip on either frame would show there as a sloped floor.)* Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
       22,259 stand at the 0.05 hold; 265 stand still while the form moves, sink frames 115-120 close enough to fit
       together and a fighter in 233, and 2 do neither, not read.
     - *Joint 0, the water form's windmill* (`windmill-test.mjs`, `windmill-test.txt`): `grStadium_801D1B48` turns gobj 9's
