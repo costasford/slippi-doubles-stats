@@ -18,7 +18,7 @@
 
 > **What is open (4 Dec 2026, at d331f68; its rows brought up to date 5 Dec 2026, a row added 11 Dec 2026 and one 12 Dec 2026).** Every scored hit of every kind in every set is answered right ("Where
 > it stands"; ~~the last full run, 27 Nov 2026, arm `base-435d9c4`, its folder `.cache/arms/base-bd0bf4a` by the hash before the
-> rewrite~~ *the last full run, 11 Dec 2026, arm `ucf5` on 32341b5's code, the totals the same as 27 Nov's*; CLAUDE.md's "Measuring"). What is left is residue
+> rewrite~~ ~~*the last full run, 11 Dec 2026, arm `ucf5` on 32341b5's code, the totals the same as 27 Nov's*~~ *the last full run, 12 Dec 2026, arm `ledge` on 3af1378's code with the ledge test, every answer the same as `ucf5`'s*; CLAUDE.md's "Measuring"). What is left is residue
 > read and not built, readings built and never met, and decisions that are the owner's. Each row names its section.
 >
 > | item | what it rests on | why it is not built | what would reopen it |
@@ -40,7 +40,7 @@
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
-> | The launch probe and the crouch probe (read 8-11 Dec 2026) | every row of both read on every set since 11 Dec 2026, the rim (UCF 0.84's 1.0 cardinals) and Pokemon Stadium's forms read off the code (7a, "The rim read: UCF's 1.0 cardinals"; "Read off the decomp, 11 Dec 2026: what moves the forms") | one row, f6160's Squat slid off a ledge, read and not built: a ledge test needs each line's neighbours, for a row that moves no scored answer; UCF's other gameplay codes read and never met | a scored hit or a residue row that rests on one (7a, "Off the ground at the hit"; "The rim read", its last bullet) |
+> | The launch probe and the crouch probe (read 8-11 Dec 2026) | every row of both read on every set since 11 Dec 2026, the rim (UCF 0.84's 1.0 cardinals) and Pokemon Stadium's forms read off the code (7a, "The rim read: UCF's 1.0 cardinals"; "Read off the decomp, 11 Dec 2026: what moves the forms") | ~~one row, f6160's Squat slid off a ledge, read and not built: a ledge test needs each line's neighbours, for a row that moves no scored answer;~~ *none since 12 Dec 2026: f6160's Squat slid off a ledge read by a ledge test once the reader gave each line's neighbours (7a, "A Squat slid off a ledge — built")*; UCF's other gameplay codes read and never met | a scored hit or a residue row that rests on one (7a, "Off the ground at the hit"; "The rim read", its last bullet) |
 > | The landing dip, a fighter posted grounded below the floor the frame after landing (read 12 Dec 2026) | read off the decomp: the collision box eased over two sub-steps and cut after the first by a line end or a wall; 24 of 33 predicted with Yoshi's Story in, 21 to the depth to 0.01, 8 false alarms | which of Pokemon Stadium's form walls are live is not recorded, and the posts time it only where a fighter stands on the form; nothing reads a dip | a scored hit or a residue row that rests on one (7a, the dip notes under "Read off the decomp, 11 Dec 2026: what moves the forms") |
 > | ~~A peel stat~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | nothing computes it; the census says a per-event "peel" claiming the escape would over-credit about sevenfold | a new definition | the owner's definition (7a, "Peels, censused ...") |
 
@@ -1049,6 +1049,11 @@ and 16 fewer left open; it is recorded as a trade in 8b rather than presented as
 fourth took one away again, and the fifth five more, with nothing traded.
 
 ## Where it stands
+
+> **Measured again, 12 Dec 2026**: arm `ledge` (`.cache/arms/ledge/`), every set by `scripts/every-set.mjs` on a frozen
+> copy (`.cache/debug/ledge-tree/tree`, 3af1378 with the ledge test, `TREE.txt`), against `ucf5`: every answer and every
+> stale-probe line the same, 7 of 7 compared, and the two held-out sets' 43,364 and 9,835 hits 0 changed
+> (`.cache/debug/ledge-tree/run.txt`). Twenty-nine arms after `base-bd0bf4a`, `ledge` the last. Every figure below stands.
 
 > **Measured again, 11 Dec 2026**: arm `ucf5` (`.cache/arms/ucf5/`), every set by `scripts/every-set.mjs` on a frozen
 > copy (`.cache/debug/ucf5-tree/tree`, its `src/` and `scripts/lib/` the same as 32341b5's file for file, `diff -rq`).
@@ -31239,15 +31244,35 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       fighter landed overlapping him on the frame before, at -77.129. He is posted 0.300 further out, airborne, in
       DamageAir2. The push of one body on another moved him off; that is inferred from the positions, and the
       push itself is not computed.
-    - Read, not built: 20260805T200907 f6160, the probe's last row. He was in Squat on Yoshi's Story's line 2, whose
+    - ~~Read, not built~~ *Built since 12 Dec 2026 ("A Squat slid off a ledge — built", below)*: 20260805T200907 f6160, the probe's last row. He was in Squat on Yoshi's Story's line 2, whose
       left end, scaled by the stage's GroundParam 0.7 off the disc (`scripts/read-stage-bounds.mjs`), is the
       ledge at (-56, -3.5). He was at -55.811, sliding left at 0.975, and is posted at -56.707, past it, so he slid
       off the same way. His launch is at tumble (DamageFlyN, 88), which takes the ground row from either side, so the
       state cannot show it. A ledge test, the posted position against the scaled ends of the line it last stood on,
-      would read it. It needs each line's neighbours and the joints that move, for one row that moves no scored
-      answer, so it is not built. f3607's (56.000, -3.500) is line 6's scaled end, the mirror ledge, exactly.
+      would read it. ~~It needs each line's neighbours and the joints that move, for one row that moves no scored
+      answer, so it is not built.~~ *Built without the joints: the lines whose ends they move are passed over (below).* f3607's (56.000, -3.500) is line 6's scaled end, the mirror ledge, exactly.
+  - *A Squat slid off a ledge — built* (slid-off-ledge, `SDS_NO_SLID_OFF_LEDGE=1`, `slidOffLedge` in `src/knockback.mjs`;
+    12 Dec 2026). The ledge test f6160 wanted: a victim grounded on a floor line on the frame before (the post-frame's
+    last ground id, packed beside the pre-frames) and posted on the hit's frame more than 0.2 past one of its ends that
+    meets no floor is read in no crouch. The ends are `src/data/stage-floors.json`'s, scaled by the stage's GroundParam,
+    which `scripts/read-stage-floors.mjs` now writes beside each line's two link pairs -- MapLine's id0 pair, the line
+    beside on its joint, and its id1 pair, a floor on another joint (mp/types.h at doldecomp cf1955f) -- and its flags.
+    An end meets no floor where neither link names a floor line. Read by the id0 pair alone, as first built, three
+    crouched victims on Pokemon Stadium's main floor, line 34, read slid off as they walked onto its permanent outer
+    floors, 52 and 53 (main 20250414T231621 f8903; 20260708T175019 f528 and f2461): line 34 meets them by its id1 links
+    alone, the only id1 links on the six stages. The margin: over 339 October games, no grounded post on a line the file
+    places, held and thrown fighters left out, stands more than 0.100 past such an end
+    (`.cache/debug/stage-coll/ledge-check3.mjs`). Fountain of Dreams' lines 0 and 1, whose posts stand up to 35 past the
+    file's ends (moved by joints not read), and Yoshi's Story's Randall, line 0, are passed over (`LINES_NOT_PLACED`).
+    Measured (`.cache/debug/ledge/`): the crouch probe on the main range moves f6160 alone, "said crouched | froze in
+    full" 1 to 0 (`seven2.txt` against `.cache/debug/tapjump/seven.txt`), October, November and December the same line
+    for line (`seven-1x.txt`); the launch probe over walks 1700-3000 moves f6160 alone, "crouch misread" 1 to 0, into
+    plain (`out-off.txt`, `out-on.txt`). Arm `ledge` (a frozen copy, `.cache/debug/ledge-tree/`) against `ucf5`: every
+    answer and every stale-probe line the same, 7 of 7 compared, and November's 43,364 and December's 9,835 hits 0
+    changed (`run.txt`) -- a reading that follows the game, moving no scored answer. The page reads it as the CLI does:
+    `computeDoublesStats` passes the stage id, and the packed pre-frames carry the ground id.
   - The crouch probe (`seven.txt`, `seven-1x.txt`, 11 Dec 2026): the main range 4 wrong to 1 (f6160 left), November 1 to 0, October and December 0 unchanged, every other line the same. Arm `air4` (11 Dec 2026, six workers, frozen copy `.cache/debug/air4-tree/`) against `nov3`: every answer and every probe line the same, 7 of 7, 0 changed on both sets beside.
-  - ~~Left, 6~~ ~~*Left, 4 (the DamageN3 pair read since, above)*~~ *Left, 0: f10079, f9138 and f3607 read since by airborne-at-hit, and f6160 read, not built ("Off the ground at the hit", above)*, read crouched and frozen in full, not read: ~~the two DamageN3 (80) rows;~~ three in Squat (39) with the
+  - ~~Left, 6~~ ~~*Left, 4 (the DamageN3 pair read since, above)*~~ *Left, 0: f10079, f9138 and f3607 read since by airborne-at-hit, and f6160 ~~read, not built~~ built since 12 Dec 2026 by slid-off-ledge ("Off the ground at the hit", above)*, read crouched and frozen in full, not read: ~~the two DamageN3 (80) rows;~~ three in Squat (39) with the
     stick fully down and nothing pressed, entered a frame or four before (20260626T183554 f10079 on a Dream Land
     platform, 20260804T190336 f9138, 20260805T200907 f6160 on Yoshi's Story's 11.77 degree line 2); and one in Landing
     (42) at its window on Yoshi's Story's line 6 (20260626T184058 f3607). None shows the fall a platform drop gives.
@@ -31628,8 +31653,8 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
   1f3132e), the probe's crouch misread classes stood at 3 on the main range and none on the other sets
   (`.cache/debug/carried-run/out45*.txt`; 14, 2, 5 and 0 at `out44`). Listed (`list45-crouch*.txt`), each was already
   understood elsewhere and the probe did not read it:
-  - main 20260805T200907 f6160: the Squat slid off Yoshi's Story's ledge, read and not built ("Off the ground at the
-    hit", above).
+  - main 20260805T200907 f6160: the Squat slid off Yoshi's Story's ledge, ~~read and not built~~ *read by slid-off-ledge
+    since 12 Dec 2026* ("Off the ground at the hit", above).
   - main 20260729T161819 f949: a Fox two frames into Squat, the stick held down and nothing pressed, caught by a
     Jigglypuff (Catch, 212, into DamageN1 unhurt) and struck by a Fox's up tilt on one frame: 12 halved to 6.00,
     launched at the 12's 3.1776 uncrouched and frozen in full -- resolveViaCaughtAndStruck's case (2e), the grab run

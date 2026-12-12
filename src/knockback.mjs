@@ -52,6 +52,7 @@
 //    scripts/probe-freeze-pairing.mjs).
 import weightData from "./data/weights.json" with { type: "json" };
 import landingLagData from "./data/landing-lag.json" with { type: "json" };
+import stageFloorsData from "./data/stage-floors.json" with { type: "json" };
 import { preFrameAt, flagByte } from "./replayFlags.mjs";
 import { getSmashCharge, getMoveIasa } from "./framedata.mjs";
 
@@ -190,6 +191,39 @@ function runBrakeTurned(frames, group, i, number, now) {
 const DAMAGE_AIR = [84, 85, 86];
 function airborneAtHit(post) {
   return process.env.SDS_NO_AIRBORNE_AT_HIT !== "1" && DAMAGE_AIR.includes(post.actionStateId);
+}
+
+/**
+ * A victim posted past a ledge on the hit's frame had slid off it ahead of the hits, and so was in no crouch -- the
+ * same slide as airborne-at-hit's (Squat's collision has no edge stop), read where the launch takes the ground row
+ * whichever side and the state cannot show it. Read off the frame before's ground id (the post-frame's last ground,
+ * packed beside the pre-frames) and the line's ends in src/data/stage-floors.json, scaled by the stage's GroundParam:
+ * on the frame before he stood grounded on a floor line, and on the hit's frame he is posted more than LEDGE_MARGIN
+ * past one of its ends that meets no floor (MapLine's prev_id0 or next_id0 a wall or none, and its prev_id1 or
+ * next_id1, a floor on another joint, none: Pokemon Stadium's main floor meets its permanent outer floors, 52 and 53,
+ * by its id1 links alone, and read by id0 alone three crouched victims walking onto them read slid off, 12 Dec 2026).
+ * The margin: over 339 October games, no grounded post on a fixed line, held and thrown fighters (212-242) left out,
+ * stands more than 0.100 past such an end (.cache/debug/stage-coll/ledge-check3.mjs, 12 Dec 2026). Fountain of
+ * Dreams' lines 0 and 1 stand up to 35 past by the file's ends there, carried by joints this does not read, and
+ * Yoshi's Story's line 0 is Randall, which travels: lines whose ends the file does not place (LINES_NOT_PLACED) are
+ * passed over.
+ * Found on main 20260805T200907 f6160: a fighter in Squat on Yoshi's Story's line 2, its left end (-80, -5) x 0.7 the
+ * ledge at (-56, -3.5), sliding left at 0.975 from -55.811, posted at -56.707 in DamageFlyN (88), frozen in full.
+ * (slid-off-ledge; `SDS_NO_SLID_OFF_LEDGE=1`.)
+ */
+const LEDGE_MARGIN = 0.2;
+const LINES_NOT_PLACED = { 2: [0, 1], 8: [0] };
+function slidOffLedge(pre, group, i, number, post, stageId) {
+  if (process.env.SDS_NO_SLID_OFF_LEDGE === "1" || stageId == null || post?.positionX == null) return false;
+  const stage = stageFloorsData.stages[stageId];
+  const was = preFrameAt(pre, group, i, number - 1);
+  if (!stage || !was || was.airborne !== false || was.ground == null) return false;
+  if (LINES_NOT_PLACED[stageId]?.includes(was.ground)) return false;
+  const line = stage.floors[was.ground];
+  if (!line || line.group !== "floor" || !line.neighbours) return false;
+  const edge = (ids) => ids.every((id) => stage.floors[id]?.group !== "floor");
+  const x = post.positionX;
+  return (edge(line.neighbours[0]) && x < line.from[0] * stage.scale - LEDGE_MARGIN) || (edge(line.neighbours[1]) && x > line.to[0] * stage.scale + LEDGE_MARGIN);
 }
 
 function frozenThrough(frames, group, i, number) {
@@ -606,7 +640,7 @@ function hitstunEndCrouch(frames, pre, group, i, number, now, buttonsBefore, cst
 }
 
 /** Puts post.crouchedAtHit on every fighter's post where the replay's pre-frames say it, from readPreFrames' or packPreFrames' packing. */
-export function attachCrouchAtHit(frames, pre) {
+export function attachCrouchAtHit(frames, pre, stageId = null) {
   if (!pre || !frames) return frames;
   const chargeGame = process.env.SDS_NO_VICTIM_CHARGE_GAME !== "1";
   const landing = landingCrouch();
@@ -622,7 +656,7 @@ export function attachCrouchAtHit(frames, pre) {
         const buttonsBefore = before?.buttons ?? 0;
         const cstick = [now.cx, now.cy];
         const cstickBefore = before && [before.cx, before.cy];
-        post.crouchedAtHit = !airborneAtHit(post) && (frozenThrough(frames, group, Number(i), number) ? (now.state === SQUAT || now.state === SQUAT_WAIT) : (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !runBrakeTurned(frames, group, i, number, now) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post) && !tapJumpedOutOfSquat(pre, group, Number(i), number)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || crouchedOutOfSpecialLanding(frames, number, group, i, now, buttonsBefore, post, before) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore));
+        post.crouchedAtHit = !airborneAtHit(post) && !slidOffLedge(pre, group, Number(i), number, post, stageId) && (frozenThrough(frames, group, Number(i), number) ? (now.state === SQUAT || now.state === SQUAT_WAIT) : (crouchedAtHit(now.state, now.y, now.buttons, buttonsBefore, cstick, cstickBefore) && !runBrakeTurned(frames, group, i, number, now) && !droppedThroughPlatform(frames, pre, group, Number(i), number, post) && !tapJumpedOutOfSquat(pre, group, Number(i), number)) || (landing && crouchedOutOfLanding(frames, number, group, i, now, buttonsBefore, post, before)) || crouchedOutOfSpecialLanding(frames, number, group, i, now, buttonsBefore, post, before) || attackInterruptCrouch(frames, group, i, number, now, buttonsBefore, cstick, cstickBefore) || hitstunEndCrouch(frames, pre, group, Number(i), number, now, buttonsBefore, cstick, cstickBefore));
         if (chargeGame) {
           const before = frames[number - 1]?.[group]?.[i]?.post;
           const name = group === "followers" ? "Nana" : INTERNAL_NAMES[before?.internalCharacterId];

@@ -1,11 +1,12 @@
 {
   "source": "Super Smash Bros. Melee (v1.02) disc image, each stage archive's coll_data root (MapCollData, mp/types.h at doldecomp cf1955f)",
-  "read": "scripts/read-stage-floors.mjs, 10 Dec 2026",
-  "note": "Each floor and dynamic line by its index, the id a replay's post-frame gives as lastGroundId: its line group, the MapJoint carrying it, and its angle in degrees, left to right, and its two ends (from, to: x, y, left first), as the file lays them. A joint that moves can carry its lines elsewhere; Pokemon Stadium's transformations squash theirs about y = 0 (measured off the replays, not read here), which this does not read.",
+  "read": "scripts/read-stage-floors.mjs, 10 Dec 2026; neighbours, flags and scale 12 Dec 2026",
+  "note": "Each floor and dynamic line by its index, the id a replay's post-frame gives as lastGroundId: its line group, the MapJoint carrying it, and its angle in degrees, left to right, and its two ends (from, to: x, y, left first), as the file lays them; the lines met at those ends (neighbours: [[left id0, left id1], [right id0, right id1]], MapLine +4 and +8, +6 and +A, -1 for none; an id not a floor line here is a wall; the id1 link a floor on another joint), and the line's +E flags (0x100 a platform dropped through, 0x200 a ledge). Each stage's scale is its grGroundParam +0, the scale the map is loaded under; the ends are the file's, unscaled. A joint that moves can carry its lines elsewhere; Pokemon Stadium's transformations squash theirs about y = 0 (measured off the replays, not read here), which this does not read.",
   "stages": {
     "2": {
       "name": "Fountain of Dreams",
       "file": "GrIz.dat",
+      "scale": 0.75,
       "floors": {
         "0": {
           "group": "floor",
@@ -18,7 +19,18 @@
           "to": [
             19,
             1.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "1": {
           "group": "floor",
@@ -31,7 +43,18 @@
           "to": [
             19,
             1.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "2": {
           "group": "floor",
@@ -44,7 +67,18 @@
           "to": [
             19,
             1.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "3": {
           "group": "floor",
@@ -57,7 +91,18 @@
           "to": [
             -71.4458,
             0.8317
-          ]
+          ],
+          "neighbours": [
+            [
+              23,
+              -1
+            ],
+            [
+              4,
+              -1
+            ]
+          ],
+          "flags": 514
         },
         "4": {
           "group": "floor",
@@ -70,7 +115,18 @@
           "to": [
             -68.3477,
             0.0037
-          ]
+          ],
+          "neighbours": [
+            [
+              3,
+              -1
+            ],
+            [
+              5,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "5": {
           "group": "floor",
@@ -83,7 +139,18 @@
           "to": [
             68.3477,
             0.0037
-          ]
+          ],
+          "neighbours": [
+            [
+              4,
+              -1
+            ],
+            [
+              6,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "6": {
           "group": "floor",
@@ -96,7 +163,18 @@
           "to": [
             71.4459,
             0.8317
-          ]
+          ],
+          "neighbours": [
+            [
+              5,
+              -1
+            ],
+            [
+              7,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "7": {
           "group": "floor",
@@ -109,13 +187,25 @@
           "to": [
             84.4634,
             0.8317
-          ]
+          ],
+          "neighbours": [
+            [
+              6,
+              -1
+            ],
+            [
+              22,
+              -1
+            ]
+          ],
+          "flags": 514
         }
       }
     },
     "3": {
       "name": "Pokemon Stadium",
       "file": "GrPs.dat",
+      "scale": 1,
       "floors": {
         "0": {
           "group": "floor",
@@ -128,7 +218,18 @@
           "to": [
             -65.0081,
             2.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              52
+            ],
+            [
+              1,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "1": {
           "group": "floor",
@@ -141,7 +242,18 @@
           "to": [
             -48,
             2.5
-          ]
+          ],
+          "neighbours": [
+            [
+              0,
+              -1
+            ],
+            [
+              94,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "2": {
           "group": "floor",
@@ -154,7 +266,18 @@
           "to": [
             -54.25,
             37.75
-          ]
+          ],
+          "neighbours": [
+            [
+              91,
+              17
+            ],
+            [
+              76,
+              18
+            ]
+          ],
+          "flags": 4
         },
         "3": {
           "group": "floor",
@@ -167,7 +290,18 @@
           "to": [
             -40.5,
             23.5
-          ]
+          ],
+          "neighbours": [
+            [
+              77,
+              -1
+            ],
+            [
+              4,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "4": {
           "group": "floor",
@@ -180,7 +314,18 @@
           "to": [
             -37.5,
             20.5
-          ]
+          ],
+          "neighbours": [
+            [
+              3,
+              -1
+            ],
+            [
+              5,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "5": {
           "group": "floor",
@@ -193,7 +338,18 @@
           "to": [
             -36,
             20.5
-          ]
+          ],
+          "neighbours": [
+            [
+              4,
+              -1
+            ],
+            [
+              98,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "6": {
           "group": "floor",
@@ -206,7 +362,18 @@
           "to": [
             -24,
             50
-          ]
+          ],
+          "neighbours": [
+            [
+              99,
+              -1
+            ],
+            [
+              78,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "7": {
           "group": "floor",
@@ -219,7 +386,18 @@
           "to": [
             -20,
             2.5
-          ]
+          ],
+          "neighbours": [
+            [
+              79,
+              -1
+            ],
+            [
+              8,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "8": {
           "group": "floor",
@@ -232,7 +410,18 @@
           "to": [
             -10,
             -4
-          ]
+          ],
+          "neighbours": [
+            [
+              7,
+              -1
+            ],
+            [
+              9,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "9": {
           "group": "floor",
@@ -245,7 +434,18 @@
           "to": [
             5,
             -4
-          ]
+          ],
+          "neighbours": [
+            [
+              8,
+              -1
+            ],
+            [
+              10,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "10": {
           "group": "floor",
@@ -258,7 +458,18 @@
           "to": [
             12.25,
             4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              9,
+              -1
+            ],
+            [
+              12,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "11": {
           "group": "floor",
@@ -271,7 +482,18 @@
           "to": [
             53.75,
             26.0041
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "12": {
           "group": "floor",
@@ -284,7 +506,18 @@
           "to": [
             51.75,
             4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              10,
+              -1
+            ],
+            [
+              13,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "13": {
           "group": "floor",
@@ -297,7 +530,18 @@
           "to": [
             54.25,
             4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              12,
+              -1
+            ],
+            [
+              14,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "14": {
           "group": "floor",
@@ -310,7 +554,18 @@
           "to": [
             56.75,
             2.5
-          ]
+          ],
+          "neighbours": [
+            [
+              13,
+              -1
+            ],
+            [
+              15,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "15": {
           "group": "floor",
@@ -323,7 +578,18 @@
           "to": [
             67.375,
             2.5
-          ]
+          ],
+          "neighbours": [
+            [
+              14,
+              -1
+            ],
+            [
+              16,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "16": {
           "group": "floor",
@@ -336,7 +602,18 @@
           "to": [
             74,
             -0.75
-          ]
+          ],
+          "neighbours": [
+            [
+              15,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "17": {
           "group": "floor",
@@ -349,7 +626,18 @@
           "to": [
             -62.25,
             37.75
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              2
+            ]
+          ],
+          "flags": 260
         },
         "18": {
           "group": "floor",
@@ -362,7 +650,18 @@
           "to": [
             -48,
             37.75
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              2
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 260
         },
         "19": {
           "group": "floor",
@@ -375,7 +674,18 @@
           "to": [
             -70.0625,
             2.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              20,
+              -1
+            ]
+          ],
+          "flags": 2
         },
         "20": {
           "group": "floor",
@@ -388,7 +698,18 @@
           "to": [
             -25,
             2.5
-          ]
+          ],
+          "neighbours": [
+            [
+              19,
+              -1
+            ],
+            [
+              22,
+              -1
+            ]
+          ],
+          "flags": 2
         },
         "21": {
           "group": "floor",
@@ -401,7 +722,18 @@
           "to": [
             -3.75,
             53
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 260
         },
         "22": {
           "group": "floor",
@@ -414,7 +746,18 @@
           "to": [
             -20,
             -1
-          ]
+          ],
+          "neighbours": [
+            [
+              20,
+              -1
+            ],
+            [
+              23,
+              -1
+            ]
+          ],
+          "flags": 2
         },
         "23": {
           "group": "floor",
@@ -427,7 +770,18 @@
           "to": [
             -10,
             -1
-          ]
+          ],
+          "neighbours": [
+            [
+              22,
+              -1
+            ],
+            [
+              25,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "24": {
           "group": "floor",
@@ -440,7 +794,18 @@
           "to": [
             14.25,
             29.25
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 260
         },
         "25": {
           "group": "floor",
@@ -453,7 +818,18 @@
           "to": [
             -7.5,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              23,
+              -1
+            ],
+            [
+              26,
+              -1
+            ]
+          ],
+          "flags": 2
         },
         "26": {
           "group": "floor",
@@ -466,7 +842,18 @@
           "to": [
             20,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              25,
+              -1
+            ],
+            [
+              27,
+              49
+            ]
+          ],
+          "flags": 2
         },
         "27": {
           "group": "floor",
@@ -479,7 +866,18 @@
           "to": [
             25,
             5
-          ]
+          ],
+          "neighbours": [
+            [
+              26,
+              47
+            ],
+            [
+              28,
+              -1
+            ]
+          ],
+          "flags": 2
         },
         "28": {
           "group": "floor",
@@ -492,7 +890,18 @@
           "to": [
             70,
             5
-          ]
+          ],
+          "neighbours": [
+            [
+              27,
+              -1
+            ],
+            [
+              33,
+              -1
+            ]
+          ],
+          "flags": 2
         },
         "29": {
           "group": "floor",
@@ -505,7 +914,18 @@
           "to": [
             34.75,
             30
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              30,
+              -1
+            ]
+          ],
+          "flags": 258
         },
         "30": {
           "group": "floor",
@@ -518,7 +938,18 @@
           "to": [
             42,
             31
-          ]
+          ],
+          "neighbours": [
+            [
+              29,
+              -1
+            ],
+            [
+              31,
+              -1
+            ]
+          ],
+          "flags": 258
         },
         "31": {
           "group": "floor",
@@ -531,7 +962,18 @@
           "to": [
             49.25,
             30
-          ]
+          ],
+          "neighbours": [
+            [
+              30,
+              -1
+            ],
+            [
+              32,
+              -1
+            ]
+          ],
+          "flags": 258
         },
         "32": {
           "group": "floor",
@@ -544,7 +986,18 @@
           "to": [
             51.25,
             26
-          ]
+          ],
+          "neighbours": [
+            [
+              31,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 258
         },
         "33": {
           "group": "floor",
@@ -557,7 +1010,18 @@
           "to": [
             76.5,
             -1.5
-          ]
+          ],
+          "neighbours": [
+            [
+              28,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 2
         },
         "34": {
           "group": "floor",
@@ -570,7 +1034,18 @@
           "to": [
             70,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              52
+            ],
+            [
+              -1,
+              53
+            ]
+          ],
+          "flags": 0
         },
         "35": {
           "group": "floor",
@@ -583,7 +1058,18 @@
           "to": [
             -25,
             25
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "36": {
           "group": "floor",
@@ -596,7 +1082,18 @@
           "to": [
             55,
             25
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "37": {
           "group": "floor",
@@ -609,7 +1106,18 @@
           "to": [
             -67.75,
             69
-          ]
+          ],
+          "neighbours": [
+            [
+              101,
+              -1
+            ],
+            [
+              103,
+              -1
+            ]
+          ],
+          "flags": 513
         },
         "38": {
           "group": "floor",
@@ -622,7 +1130,18 @@
           "to": [
             -56,
             75
-          ]
+          ],
+          "neighbours": [
+            [
+              103,
+              -1
+            ],
+            [
+              39,
+              -1
+            ]
+          ],
+          "flags": 1
         },
         "39": {
           "group": "floor",
@@ -635,7 +1154,18 @@
           "to": [
             -46.75,
             72
-          ]
+          ],
+          "neighbours": [
+            [
+              38,
+              -1
+            ],
+            [
+              40,
+              -1
+            ]
+          ],
+          "flags": 1
         },
         "40": {
           "group": "floor",
@@ -648,7 +1178,18 @@
           "to": [
             -42,
             69
-          ]
+          ],
+          "neighbours": [
+            [
+              39,
+              -1
+            ],
+            [
+              80,
+              -1
+            ]
+          ],
+          "flags": 1
         },
         "41": {
           "group": "floor",
@@ -661,7 +1202,18 @@
           "to": [
             -19.75,
             52.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 261
         },
         "42": {
           "group": "floor",
@@ -674,7 +1226,18 @@
           "to": [
             -15,
             21
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 261
         },
         "43": {
           "group": "floor",
@@ -687,7 +1250,18 @@
           "to": [
             -25.25,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              83,
+              -1
+            ],
+            [
+              44,
+              -1
+            ]
+          ],
+          "flags": 1
         },
         "44": {
           "group": "floor",
@@ -700,7 +1274,18 @@
           "to": [
             -5,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              43,
+              -1
+            ],
+            [
+              104,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "45": {
           "group": "floor",
@@ -713,7 +1298,18 @@
           "to": [
             21.25,
             49.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 261
         },
         "46": {
           "group": "floor",
@@ -726,7 +1322,18 @@
           "to": [
             -1.25,
             27.75
-          ]
+          ],
+          "neighbours": [
+            [
+              105,
+              -1
+            ],
+            [
+              84,
+              48
+            ]
+          ],
+          "flags": 6
         },
         "47": {
           "group": "floor",
@@ -739,7 +1346,18 @@
           "to": [
             19.25,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              84,
+              -1
+            ],
+            [
+              49,
+              27
+            ]
+          ],
+          "flags": 6
         },
         "48": {
           "group": "floor",
@@ -752,7 +1370,18 @@
           "to": [
             22.5,
             27.75
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              46
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 261
         },
         "49": {
           "group": "floor",
@@ -765,7 +1394,18 @@
           "to": [
             56,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              47,
+              26
+            ],
+            [
+              50,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "50": {
           "group": "floor",
@@ -778,7 +1418,18 @@
           "to": [
             77.25,
             -2.25
-          ]
+          ],
+          "neighbours": [
+            [
+              49,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 3
         },
         "51": {
           "group": "floor",
@@ -791,7 +1442,18 @@
           "to": [
             -72.5,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              106,
+              -1
+            ],
+            [
+              52,
+              -1
+            ]
+          ],
+          "flags": 512
         },
         "52": {
           "group": "floor",
@@ -804,7 +1466,18 @@
           "to": [
             -70,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              51,
+              -1
+            ],
+            [
+              85,
+              55
+            ]
+          ],
+          "flags": 512
         },
         "53": {
           "group": "floor",
@@ -817,7 +1490,18 @@
           "to": [
             72.25,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              111,
+              70
+            ],
+            [
+              54,
+              -1
+            ]
+          ],
+          "flags": 512
         },
         "54": {
           "group": "floor",
@@ -830,7 +1514,18 @@
           "to": [
             87.75,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              53,
+              -1
+            ],
+            [
+              89,
+              -1
+            ]
+          ],
+          "flags": 512
         },
         "55": {
           "group": "floor",
@@ -843,7 +1538,18 @@
           "to": [
             -67.5,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              52
+            ],
+            [
+              56,
+              -1
+            ]
+          ],
+          "flags": 2
         },
         "56": {
           "group": "floor",
@@ -856,7 +1562,18 @@
           "to": [
             -52.75,
             5
-          ]
+          ],
+          "neighbours": [
+            [
+              55,
+              -1
+            ],
+            [
+              57,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "57": {
           "group": "floor",
@@ -869,7 +1586,18 @@
           "to": [
             -21.75,
             5
-          ]
+          ],
+          "neighbours": [
+            [
+              56,
+              -1
+            ],
+            [
+              58,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "58": {
           "group": "floor",
@@ -882,7 +1610,18 @@
           "to": [
             -5.5,
             -4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              57,
+              -1
+            ],
+            [
+              59,
+              -1
+            ]
+          ],
+          "flags": 4
         },
         "59": {
           "group": "floor",
@@ -895,7 +1634,18 @@
           "to": [
             16.75,
             -4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              58,
+              -1
+            ],
+            [
+              61,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "60": {
           "group": "floor",
@@ -908,7 +1658,18 @@
           "to": [
             32.5,
             20
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 260
         },
         "61": {
           "group": "floor",
@@ -921,7 +1682,18 @@
           "to": [
             17.75,
             -3.5
-          ]
+          ],
+          "neighbours": [
+            [
+              59,
+              -1
+            ],
+            [
+              62,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "62": {
           "group": "floor",
@@ -934,7 +1706,18 @@
           "to": [
             22.25,
             -3.5
-          ]
+          ],
+          "neighbours": [
+            [
+              61,
+              -1
+            ],
+            [
+              63,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "63": {
           "group": "floor",
@@ -947,7 +1730,18 @@
           "to": [
             23.25,
             -4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              62,
+              -1
+            ],
+            [
+              64,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "64": {
           "group": "floor",
@@ -960,7 +1754,18 @@
           "to": [
             51.75,
             -4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              63,
+              -1
+            ],
+            [
+              66,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "65": {
           "group": "floor",
@@ -973,7 +1778,18 @@
           "to": [
             67.5,
             35
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 260
         },
         "66": {
           "group": "floor",
@@ -986,7 +1802,18 @@
           "to": [
             52.75,
             -3.5
-          ]
+          ],
+          "neighbours": [
+            [
+              64,
+              -1
+            ],
+            [
+              67,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "67": {
           "group": "floor",
@@ -999,7 +1826,18 @@
           "to": [
             57.25,
             -3.5
-          ]
+          ],
+          "neighbours": [
+            [
+              66,
+              -1
+            ],
+            [
+              68,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "68": {
           "group": "floor",
@@ -1012,7 +1850,18 @@
           "to": [
             58.25,
             -4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              67,
+              -1
+            ],
+            [
+              69,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "69": {
           "group": "floor",
@@ -1025,7 +1874,18 @@
           "to": [
             65,
             -4.5
-          ]
+          ],
+          "neighbours": [
+            [
+              68,
+              -1
+            ],
+            [
+              70,
+              -1
+            ]
+          ],
+          "flags": 10
         },
         "70": {
           "group": "floor",
@@ -1038,7 +1898,18 @@
           "to": [
             70,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              69,
+              -1
+            ],
+            [
+              -1,
+              53
+            ]
+          ],
+          "flags": 10
         },
         "112": {
           "group": "dynamic",
@@ -1051,7 +1922,18 @@
           "to": [
             -3.5,
             1
-          ]
+          ],
+          "neighbours": [
+            [
+              113,
+              -1
+            ],
+            [
+              115,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "113": {
           "group": "dynamic",
@@ -1064,7 +1946,18 @@
           "to": [
             -40,
             1
-          ]
+          ],
+          "neighbours": [
+            [
+              114,
+              -1
+            ],
+            [
+              112,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "114": {
           "group": "dynamic",
@@ -1077,7 +1970,18 @@
           "to": [
             -3.5,
             -1
-          ]
+          ],
+          "neighbours": [
+            [
+              113,
+              -1
+            ],
+            [
+              118,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "115": {
           "group": "dynamic",
@@ -1090,7 +1994,18 @@
           "to": [
             -1.75,
             1.75
-          ]
+          ],
+          "neighbours": [
+            [
+              112,
+              -1
+            ],
+            [
+              119,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "116": {
           "group": "dynamic",
@@ -1103,7 +2018,18 @@
           "to": [
             -1,
             3.5
-          ]
+          ],
+          "neighbours": [
+            [
+              117,
+              -1
+            ],
+            [
+              121,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "117": {
           "group": "dynamic",
@@ -1116,7 +2042,18 @@
           "to": [
             -2.25,
             1
-          ]
+          ],
+          "neighbours": [
+            [
+              120,
+              -1
+            ],
+            [
+              116,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "118": {
           "group": "dynamic",
@@ -1129,7 +2066,18 @@
           "to": [
             -1.75,
             -1.75
-          ]
+          ],
+          "neighbours": [
+            [
+              114,
+              -1
+            ],
+            [
+              128,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "119": {
           "group": "dynamic",
@@ -1142,7 +2090,18 @@
           "to": [
             1.75,
             1.75
-          ]
+          ],
+          "neighbours": [
+            [
+              115,
+              -1
+            ],
+            [
+              129,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "120": {
           "group": "dynamic",
@@ -1155,7 +2114,18 @@
           "to": [
             -1,
             -3.5
-          ]
+          ],
+          "neighbours": [
+            [
+              117,
+              -1
+            ],
+            [
+              122,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "121": {
           "group": "dynamic",
@@ -1168,7 +2138,18 @@
           "to": [
             -1,
             40
-          ]
+          ],
+          "neighbours": [
+            [
+              116,
+              -1
+            ],
+            [
+              123,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "122": {
           "group": "dynamic",
@@ -1181,7 +2162,18 @@
           "to": [
             -1,
             -3.5
-          ]
+          ],
+          "neighbours": [
+            [
+              124,
+              -1
+            ],
+            [
+              120,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "123": {
           "group": "dynamic",
@@ -1194,7 +2186,18 @@
           "to": [
             1,
             40
-          ]
+          ],
+          "neighbours": [
+            [
+              121,
+              -1
+            ],
+            [
+              127,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "124": {
           "group": "dynamic",
@@ -1207,7 +2210,18 @@
           "to": [
             1,
             -40
-          ]
+          ],
+          "neighbours": [
+            [
+              122,
+              -1
+            ],
+            [
+              125,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "125": {
           "group": "dynamic",
@@ -1220,7 +2234,18 @@
           "to": [
             1,
             -40
-          ]
+          ],
+          "neighbours": [
+            [
+              131,
+              -1
+            ],
+            [
+              124,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "126": {
           "group": "dynamic",
@@ -1233,7 +2258,18 @@
           "to": [
             2,
             1.25
-          ]
+          ],
+          "neighbours": [
+            [
+              127,
+              -1
+            ],
+            [
+              130,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "127": {
           "group": "dynamic",
@@ -1246,7 +2282,18 @@
           "to": [
             1,
             3.5
-          ]
+          ],
+          "neighbours": [
+            [
+              123,
+              -1
+            ],
+            [
+              126,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "128": {
           "group": "dynamic",
@@ -1259,7 +2306,18 @@
           "to": [
             1.75,
             -1.75
-          ]
+          ],
+          "neighbours": [
+            [
+              118,
+              -1
+            ],
+            [
+              133,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "129": {
           "group": "dynamic",
@@ -1272,7 +2330,18 @@
           "to": [
             3.5,
             1
-          ]
+          ],
+          "neighbours": [
+            [
+              119,
+              -1
+            ],
+            [
+              132,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "130": {
           "group": "dynamic",
@@ -1285,7 +2354,18 @@
           "to": [
             2,
             -1.25
-          ]
+          ],
+          "neighbours": [
+            [
+              126,
+              -1
+            ],
+            [
+              131,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "131": {
           "group": "dynamic",
@@ -1298,7 +2378,18 @@
           "to": [
             2,
             -1.25
-          ]
+          ],
+          "neighbours": [
+            [
+              125,
+              -1
+            ],
+            [
+              130,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "132": {
           "group": "dynamic",
@@ -1311,7 +2402,18 @@
           "to": [
             40,
             1
-          ]
+          ],
+          "neighbours": [
+            [
+              129,
+              -1
+            ],
+            [
+              135,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "133": {
           "group": "dynamic",
@@ -1324,7 +2426,18 @@
           "to": [
             3.5,
             -1
-          ]
+          ],
+          "neighbours": [
+            [
+              128,
+              -1
+            ],
+            [
+              134,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "134": {
           "group": "dynamic",
@@ -1337,7 +2450,18 @@
           "to": [
             40,
             -1
-          ]
+          ],
+          "neighbours": [
+            [
+              133,
+              -1
+            ],
+            [
+              135,
+              -1
+            ]
+          ],
+          "flags": 1024
         },
         "135": {
           "group": "dynamic",
@@ -1350,13 +2474,25 @@
           "to": [
             40,
             -1
-          ]
+          ],
+          "neighbours": [
+            [
+              132,
+              -1
+            ],
+            [
+              134,
+              -1
+            ]
+          ],
+          "flags": 1024
         }
       }
     },
     "8": {
       "name": "Yoshi's Story",
       "file": "GrSt.dat",
+      "scale": 0.699999988079071,
       "floors": {
         "0": {
           "group": "floor",
@@ -1369,7 +2505,18 @@
           "to": [
             8.25,
             7.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "1": {
           "group": "floor",
@@ -1382,7 +2529,18 @@
           "to": [
             -40,
             33.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 274
         },
         "2": {
           "group": "floor",
@@ -1395,7 +2553,18 @@
           "to": [
             -56,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              18,
+              -1
+            ],
+            [
+              3,
+              -1
+            ]
+          ],
+          "flags": 530
         },
         "3": {
           "group": "floor",
@@ -1408,7 +2577,18 @@
           "to": [
             56,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              2,
+              -1
+            ],
+            [
+              6,
+              -1
+            ]
+          ],
+          "flags": 18
         },
         "4": {
           "group": "floor",
@@ -1421,7 +2601,18 @@
           "to": [
             22.5,
             60
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 274
         },
         "5": {
           "group": "floor",
@@ -1434,7 +2625,18 @@
           "to": [
             85,
             33.5
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 274
         },
         "6": {
           "group": "floor",
@@ -1447,13 +2649,25 @@
           "to": [
             80,
             -5
-          ]
+          ],
+          "neighbours": [
+            [
+              3,
+              -1
+            ],
+            [
+              17,
+              -1
+            ]
+          ],
+          "flags": 530
         }
       }
     },
     "28": {
       "name": "Dream Land N64",
       "file": "GrOp.dat",
+      "scale": 1,
       "floors": {
         "0": {
           "group": "floor",
@@ -1466,7 +2680,18 @@
           "to": [
             -31.7254,
             30.1421
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "1": {
           "group": "floor",
@@ -1479,7 +2704,18 @@
           "to": [
             63.0745,
             30.2425
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "2": {
           "group": "floor",
@@ -1492,7 +2728,18 @@
           "to": [
             19.0171,
             51.4253
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "3": {
           "group": "floor",
@@ -1505,7 +2752,18 @@
           "to": [
             -67.6124,
             0.0088
-          ]
+          ],
+          "neighbours": [
+            [
+              9,
+              -1
+            ],
+            [
+              4,
+              -1
+            ]
+          ],
+          "flags": 512
         },
         "4": {
           "group": "floor",
@@ -1518,7 +2776,18 @@
           "to": [
             67.6124,
             0.0088
-          ]
+          ],
+          "neighbours": [
+            [
+              3,
+              -1
+            ],
+            [
+              5,
+              -1
+            ]
+          ],
+          "flags": 0
         },
         "5": {
           "group": "floor",
@@ -1531,13 +2800,25 @@
           "to": [
             77.2713,
             0.0088
-          ]
+          ],
+          "neighbours": [
+            [
+              4,
+              -1
+            ],
+            [
+              8,
+              -1
+            ]
+          ],
+          "flags": 512
         }
       }
     },
     "31": {
       "name": "Battlefield",
       "file": "GrNBa.dat",
+      "scale": 0.800000011920929,
       "floors": {
         "0": {
           "group": "floor",
@@ -1550,7 +2831,18 @@
           "to": [
             -75,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              17,
+              -1
+            ],
+            [
+              1,
+              -1
+            ]
+          ],
+          "flags": 512
         },
         "1": {
           "group": "floor",
@@ -1563,7 +2855,18 @@
           "to": [
             75,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              0,
+              -1
+            ],
+            [
+              5,
+              -1
+            ]
+          ],
+          "flags": 0
         },
         "2": {
           "group": "floor",
@@ -1576,7 +2879,18 @@
           "to": [
             -25,
             34
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "3": {
           "group": "floor",
@@ -1589,7 +2903,18 @@
           "to": [
             23.5,
             68
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "4": {
           "group": "floor",
@@ -1602,7 +2927,18 @@
           "to": [
             72,
             34
-          ]
+          ],
+          "neighbours": [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "flags": 256
         },
         "5": {
           "group": "floor",
@@ -1615,13 +2951,25 @@
           "to": [
             85.5,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              1,
+              -1
+            ],
+            [
+              16,
+              -1
+            ]
+          ],
+          "flags": 512
         }
       }
     },
     "32": {
       "name": "Final Destination",
       "file": "GrNLa.dat",
+      "scale": 1,
       "floors": {
         "0": {
           "group": "floor",
@@ -1634,7 +2982,18 @@
           "to": [
             -75,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              11,
+              -1
+            ],
+            [
+              1,
+              -1
+            ]
+          ],
+          "flags": 512
         },
         "1": {
           "group": "floor",
@@ -1647,7 +3006,18 @@
           "to": [
             75,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              0,
+              -1
+            ],
+            [
+              2,
+              -1
+            ]
+          ],
+          "flags": 0
         },
         "2": {
           "group": "floor",
@@ -1660,7 +3030,18 @@
           "to": [
             85.5657,
             0
-          ]
+          ],
+          "neighbours": [
+            [
+              1,
+              -1
+            ],
+            [
+              9,
+              -1
+            ]
+          ],
+          "flags": 512
         }
       }
     }

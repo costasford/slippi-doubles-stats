@@ -62,7 +62,7 @@ export function attachFrameReads(frames, players, reads) {
   attachCharacters(frames, reads.characters);
   // The crouch after the characters: crouchedOutOfLanding names the fighter by post.internalCharacterId. Not asserted:
   // a post with no character (an extract given no file) is read as no landing lag, no landing crouch, as before.
-  attachCrouchAtHit(frames, reads.preFrames);
+  attachCrouchAtHit(frames, reads.preFrames, reads.stageId);
   attachItemMisc(frames, reads.itemMisc);
   attachFinalItems(frames, reads.itemCopies);
   // The glass's charges and self-damage before the breakout's mark, which reads both (hitDamage).
