@@ -31425,7 +31425,14 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       so never moves: on a line at 0 any post the translation's range holds fits a frame, so joint 6's 37 fits are
       no motion. Over its 305,234 grounded posts on those floors, 3 are a Landing below y 0, each grounded the frame
       before, not landing from the air, so no landing collision guess fits them either (`base-below.mjs`); 572 in states
-      44 and over, not standing. Not read.)*. Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
+      44 and over, not standing. Not read.) The same dip is on fixed stages, so it is no motion of Stadium's: on Final
+      Destination and Battlefield, over 300 games of the October-December sets, a fighter landing on the main floor from a last
+      airborne post below it, as the air collision box's bottom above the feet lets him, did so 24,250 times, and 2 of
+      those posted grounded below the floor the frame after and back on it the frame after that, one a Marth's up
+      special landing at the edge from 7.6 below; none of the ten on a rolled-back frame (slippi-js's
+      `getRollbackFrames`, one game with none at all); every one of the eleven read landed from below its line.
+      What the game does on that second frame not read (`fd-dip.mjs`, `fd-below-landings.mjs`, `landing-run.mjs`,
+      `landing-rollback.mjs`, 11 Dec 2026).)*. Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
       22,259 stand at the 0.05 hold; 265 stand still while the form moves, sink frames 115-120 close enough to fit
       together and a fighter in 233, and 2 do neither, not read.
     - *Joint 0, the water form's windmill* (`windmill-test.mjs`, `windmill-test.txt`): `grStadium_801D1B48` turns gobj 9's
