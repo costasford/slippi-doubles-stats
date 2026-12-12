@@ -58,7 +58,10 @@ function CopyButton({ text }: { text: () => string }) {
 }
 
 export function GameView({ report }: { report: GameReport }) {
-  const [highlight, setHighlight] = useState<string | null>(null);
+  // The punish a "show" link points at, and how many times one was followed: a link followed again to the punish
+  // already highlighted, after scrolling away, must scroll to it again, which the key alone would not.
+  const [highlight, setHighlight] = useState<{ key: string; seq: number } | null>(null);
+  const show = (key: string) => setHighlight((h) => ({ key, seq: (h?.seq ?? 0) + 1 }));
   const players = orderedPlayers(report);
   const teams = report.isTeams ? [...new Set(players.map((p) => p.teamId))] : [null];
   const date = formatDate(report.startAt);
@@ -115,8 +118,8 @@ export function GameView({ report }: { report: GameReport }) {
       <StatsTable report={report} />
       <HitMatrix report={report} />
       <TeamworkTable report={report} />
-      <KillsTable report={report} onShowPunish={setHighlight} />
-      <PunishesList report={report} highlight={highlight} onShow={setHighlight} />
+      <KillsTable report={report} onShowPunish={show} />
+      <PunishesList report={report} highlight={highlight?.key ?? null} showSeq={highlight?.seq ?? 0} onShow={show} />
     </article>
   );
 }

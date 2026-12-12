@@ -122,7 +122,7 @@ function PunishTable({ punishes, players, highlight, onShow }: { punishes: Punis
   );
 }
 
-export function PunishesList({ report, highlight, onShow }: { report: GameReport; highlight: string | null; onShow: (key: string) => void }) {
+export function PunishesList({ report, highlight, showSeq = 0, onShow }: { report: GameReport; highlight: string | null; showSeq?: number; onShow: (key: string) => void }) {
   const players = playerMap(report);
   const onOpponents = report.punishes.filter((p) => !p.friendly);
   const friendly = report.punishes.filter((p) => p.friendly);
@@ -135,7 +135,7 @@ export function PunishesList({ report, highlight, onShow }: { report: GameReport
     row?.scrollIntoView({ behavior: "smooth", block: "center" });
     // Focus follows the "show" link to the row, so a keyboard or screen-reader user lands on it too.
     row?.focus({ preventScroll: true });
-  }, [highlight]);
+  }, [highlight, showSeq]);
 
   const sideTitle = (side: number | null) => {
     if (side == null) return { title: "Opener not found", colour: "var(--muted)" };
