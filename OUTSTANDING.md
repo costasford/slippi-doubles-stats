@@ -31489,14 +31489,31 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       two, `dip-parts2.mjs`); and the first sub-step leaving a real edge, a line end no other floor line shares, read at
       the ground velocity the landing posted on L where the posted move is the clamped one. Two Dream Land wavedashes
       into the teeter at -31.725 show the last: a Marth's first half-move from -32.701 stays on the line and he does not
-      dip; a Sheik already on the end at L does. As a prediction over every landing in the dips' games but Yoshi's Story
+      dip; a Sheik already on the end at L does. ~~As a prediction over every landing in the dips' games but Yoshi's Story
       (`dip-predict2.mjs`, `dip-predict2.txt`): 10 of 29 dips found, 9 of them at the depth to 0.01, and 3 false alarms
       in the 10,327 that did not dip -- two on Stadium lines whose replay ids name a line nowhere near the fighter, one a Falco posted
-      grounded past Dream Land's top platform's end. *Not read*: 6 misses on an edge already at L, 5 whose posed change is
+      grounded past Dream Land's top platform's end. Not read: 6 misses on an edge already at L, 5 whose posed change is
       5.55 to 5.93, just under the 6, an offset in the posed top suspected, and a Sheik's tech roll (201) at 2.89; and 13 on Pokemon Stadium mid-line, nowhere
       near a real edge, under its forms' own lines -- the rock form's line 19 over base line 51 where three fall, the
       water form's windmill arms (lines 112, 114) over lines 41 and 44 -- whose walls `stage-floors.json` does not hold,
-      so what stops their first sub-step is a guess. Yoshi's Story's 6 are not scored: its replay ground ids do not
+      so what stops their first sub-step is a guess.~~ *Superseded the same day: the landing's own animation rate, below.*
+      *The landing's animation rate.* Landing runs its animation at 1, but `ftCo_LandingFallSpecial_Enter` runs it at
+      `(0.1 + x2EC) / landing_lag` (`ftCo_Landing.c`, cf1955f), and an aerial's landing likewise: the posts step a
+      wavedash's LandingFallSpecial 0, 3.010, 6.020 and the aerial landings 70-74 by 2.0 to 4.3 a frame (L-cancelled or
+      not), Landing by 1 (`dip-rate.mjs`). The box the collision on L+1 wants is posed at L's counter plus that rate --
+      L+1's own where the state holds, else another landing of the player's with the same states in the game -- and the
+      move it made at L+1's posted ground velocity, or where a teeter zeroed that, L's less the fighter's traction
+      (`ground-friction.json`). As a prediction over every landing in the dips' games but Yoshi's Story
+      (`dip-predict4.mjs`, `dip-predict4.txt`): 15 of 29 dips found, 14 at the depth to 0.01 -- every one off Pokemon
+      Stadium, 13 of 13, the five near-threshold misses above among them -- and 4 false alarms in the 10,327 landings
+      that did not dip: two on Stadium lines whose replay ids name a line nowhere near the fighter; a Fox's aerial
+      landing into the teeter at Dream Land's -61.393, its rate borrowed from another of its landings where the posts
+      show 3.010 to 3.763 for the same move; and a Sheik's wavedash into the teeter on a Stadium platform at -67.75, airborne
+      over 30 frames, landed from 2.08 below the platform, her first half-step 0.1 past its end -- not read. *Not
+      read*: the 14 misses, all on Pokemon Stadium -- a Sheik's tech roll (201) at an edge, and 13 mid-line under the
+      forms' own lines, the rock form's line 19 ending at -76.53 beside five on base line 51 at -77 to -79, the water form's windmill arms
+      (lines 112, 114) over lines 41 and 44 -- whose walls `stage-floors.json` does not hold, so what stops their first
+      sub-step is a guess. Yoshi's Story's 6 are not scored: its replay ground ids do not
       follow the file's line order (x 83.9 named as a line at -6 to 6), and its root's scale, 0.7, is inferred off its
       top platform's 15.75. The 10 Stadium posts above are the same shape and are
       taken to be this dip, not matched one by one. Nothing here reads a dip into any rule: the launch probe reads a
