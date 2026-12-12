@@ -15,11 +15,14 @@ export function HitMatrix({ report }: { report: GameReport }) {
   if (cells.length === 0) return null;
   const cellOf = (attacker: number | null, victim: number) => cells.find((c) => c.attacker === attacker && c.victim === victim);
   const teamOf = new Map(players.map((p) => [p.index, p.teamId]));
-  // A teammate, not oneself. A player's own cell holds only a flinchless hit by their own item -- a bomb of theirs,
+  // A teammate or oneself. A player's own cell holds only a flinchless hit by their own item -- a bomb of theirs,
   // credited to its owner (src/resolveAttacker.mjs, own-bomb), which src/doublesFlinchless.mjs keeps under its owner;
   // inside a punish the same hit is nobody's, since the conversion computer books no attacker equal to the victim
-  // (src/doublesConversionComputer.mjs, `attributed`). A fighter's own move is no hit at all (attachSelfDamage).
-  const friendly = (attacker: number, victim: number) => attacker !== victim && report.isTeams && teamOf.get(attacker) === teamOf.get(victim);
+  // (src/doublesConversionComputer.mjs, `attributed`). A fighter's own move is no hit at all (attachSelfDamage). The
+  // own cell is no damage on an opponent: "On opponents" leaves it out, as src/hitMatrix.mjs's test does, so that the
+  // row is the player's Damage done. (Until 12 Dec 2026 this read "a teammate, not oneself", and the own cell was
+  // counted in "On opponents".)
+  const friendly = (attacker: number, victim: number) => attacker === victim || (report.isTeams && teamOf.get(attacker) === teamOf.get(victim));
   const nobody = cells.some((c) => c.attacker == null);
   const rows: (number | null)[] = [...players.map((p) => p.index), ...(nobody ? [null] : [])];
   const onOpponents = (attacker: number) => cells.filter((c) => c.attacker === attacker && !friendly(attacker, c.victim)).reduce((s, c) => s + c.damage, 0);
@@ -41,7 +44,7 @@ export function HitMatrix({ report }: { report: GameReport }) {
         Who hit whom
         <Hint
           label="Who hit whom"
-          text="Damage each player dealt to each other player, and the KOs the game credited. Rows are who hit, columns who was hit. A shaded cell is friendly fire. Nobody's row is damage no player could be credited with, and KOs the game credited to nobody, self-destructs among them."
+          text="Damage each player dealt to each other player, and the KOs the game credited. Rows are who hit, columns who was hit. A shaded cell is friendly fire, a teammate's hit or a player's own item's, and is not counted in On opponents. Nobody's row is damage no player could be credited with, and KOs the game credited to nobody, self-destructs among them."
         />
       </h2>
       <div className="table-scroll">
