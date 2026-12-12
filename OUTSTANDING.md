@@ -31472,11 +31472,33 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       `ftSs_DatAttrs` +0x84), its bottom 2.0 off the disc (`samus-box.mjs`), so she posts 2 below the floor while the
       ball's box is on: 441 of 1,276 grounded 355 posts in 120 games of hers at y 0 lines (`samus-bomb-y.mjs`). The
       dip is no player's nudge: the nearest other fighter on L+1 is within 8 across and 15 up or down of 3 dips, and of 34 of
-      254 ordinary landings (`dip-nudge.mjs`). *Not read*: what gives a move its two sub-steps -- x as posed (the move
+      254 ordinary landings (`dip-nudge.mjs`). ~~Not read: what gives a move its two sub-steps -- x as posed (the move
       and the box's change) is over 6 for 16 of the dips and for 2,859 of 12,443 landings in their games that do not
       dip, and of the landings pinned on a line's end 22 dip and 193 do not, most with a box as lifted
       (`dip-at-end.mjs`, `dip-at-end.txt`); what ends the 7 mid-line moves early; and the 10 whose depth is no fraction
-      k/steps of the posed lift, a pose off or another cause. The 10 Stadium posts above are the same shape and are
+      k/steps of the posed lift, a pose off or another cause.~~ *Read further the same day, below.*
+      *Read further, 12 Dec 2026.* The box on L+1 starts as L's whole air box -- the 25 are 0.5000 of it to four
+      decimals, and no part-eased mix of L-1's and L's fits more (`dip-nofit.mjs`). Three things decide a dip, all off
+      the decomp (cf1955f): the bottom lock, which on leaving the ground keeps the air box's bottom at the grounded 0 for
+      10 frames (`ftCommon_8007D5D4`; 5, `ftCommon_8007D60C`; counted down in `Fighter_procMap`, kept by
+      `mpColl_LoadECB_inline`), so no landing inside it has lift to lose -- all 38 dips were airborne 13 frames or more,
+      against 12.1% of the 12,701 landings in their games inside 10 (`dip-lock.mjs`, `dip-lock-all.mjs`); the move's
+      sub-steps, two or more where the box's change in top, sides or side height (`mpColl_80043754` leaves the bottom
+      out) or the move is over 6 -- the box wanted on L+1 posed in the state that ran the collision, L's one frame on,
+      not L+1's posted one, which may be the teeter entered after it (26 of 35 dips and 7 of 32 flat edge landings with
+      two, `dip-parts2.mjs`); and the first sub-step leaving a real edge, a line end no other floor line shares, read at
+      the ground velocity the landing posted on L where the posted move is the clamped one. Two Dream Land wavedashes
+      into the teeter at -31.725 show the last: a Marth's first half-move from -32.701 stays on the line and he does not
+      dip; a Sheik already on the end at L does. As a prediction over every landing in the dips' games but Yoshi's Story
+      (`dip-predict2.mjs`, `dip-predict2.txt`): 10 of 29 dips found, 9 of them at the depth to 0.01, and 3 false alarms
+      in the 10,327 that did not dip -- two on Stadium lines whose replay ids name a line nowhere near the fighter, one a Falco posted
+      grounded past Dream Land's top platform's end. *Not read*: 6 misses on an edge already at L, 5 whose posed change is
+      5.55 to 5.93, just under the 6, an offset in the posed top suspected, and a Sheik's tech roll (201) at 2.89; and 13 on Pokemon Stadium mid-line, nowhere
+      near a real edge, under its forms' own lines -- the rock form's line 19 over base line 51 where three fall, the
+      water form's windmill arms (lines 112, 114) over lines 41 and 44 -- whose walls `stage-floors.json` does not hold,
+      so what stops their first sub-step is a guess. Yoshi's Story's 6 are not scored: its replay ground ids do not
+      follow the file's line order (x 83.9 named as a line at -6 to 6), and its root's scale, 0.7, is inferred off its
+      top platform's 15.75. The 10 Stadium posts above are the same shape and are
       taken to be this dip, not matched one by one. Nothing here reads a dip into any rule: the launch probe reads a
       victim's step from k-1 to k, and a dip on either frame would show there as a sloped floor.)* Of a fighter's consecutive fitted posts on one joint, 38,222 step the frame by one and
       22,259 stand at the 0.05 hold; 265 stand still while the form moves, sink frames 115-120 close enough to fit
