@@ -31510,10 +31510,28 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       landing into the teeter at Dream Land's -61.393, its rate borrowed from another of its landings where the posts
       show 3.010 to 3.763 for the same move; and a Sheik's wavedash into the teeter on a Stadium platform at -67.75, airborne
       over 30 frames, landed from 2.08 below the platform, her first half-step 0.1 past its end -- not read. *Not
-      read*: the 14 misses, all on Pokemon Stadium -- a Sheik's tech roll (201) at an edge, and 13 mid-line under the
-      forms' own lines, the rock form's line 19 ending at -76.53 beside five on base line 51 at -77 to -79, the water form's windmill arms
-      (lines 112, 114) over lines 41 and 44 -- whose walls `stage-floors.json` does not hold, so what stops their first
-      sub-step is a guess. Yoshi's Story's 6 are not scored: its replay ground ids do not
+      read*: ~~the 14 misses, all on Pokemon Stadium -- a Sheik's tech roll (201) at an edge, and 13 mid-line under the
+      forms' own lines, the rock form's line 19 ending at -76.53 beside five on base line 51 at -77 to -79, the water form's
+      windmill arms (lines 112, 114) over lines 41 and 44 -- whose walls `stage-floors.json` does not hold, so what stops
+      their first sub-step is a guess~~ *read since the same day, below.*
+      *A wall ends the loop too.* `mpColl_8004ACE4` sets the same stop (`x34_flags.b5`) wherever its wall detection
+      (`mpColl_80048AB0_RightWall`, `mpColl_80049778_LeftWall`) finds a wall, pushed out or not: the side, top and
+      bottom points' paths from the box before the sub-step to the box after, the box's bottom-side and top-side edges
+      after, the bottom's tests passing over a wall the floor line ends on (cf1955f). The walls are read off each
+      stage's `coll_data` beside the floors (`dip-predict5.mjs`). Asked as the side point's path alone, against the walls
+      of the standing line's own joint -- and for a fighter on joint 6, Stadium's permanent outer floors, the walls of
+      every form a fighter stood on at its resting height within 300 frames -- the prediction finds 20 of 29, 17 at the
+      depth to 0.01, with 8 false alarms (`dip-predict8.mjs`, `dip-predict8.txt`): the 5 the wall adds are all on
+      Stadium beside form 5's walls, 3 of them at the depth to 0.01 (2.2204, 2.7974, 4.8652), 2 a Marth's at 1.92 and
+      1.95 against 1.883 posed (a Marth's Fall into Landing off an edge, posed at the same 3.766, dips 1.890, off by 0.007 too). Asked the game's
+      whole way, every path and edge (`dip-predict9.mjs`), it finds 24 of 29 but raises 18 false alarms, and how far
+      the posed box reaches past the wall does not part the dips from the landings that did not dip
+      (`dip-predict9c.txt`): flat landings show L's posed air box already up to 9.6 past a wall that a fighter
+      standing there could not overlap. So the posed box's sides or the walls taken to be live are wrong there -- the
+      window of 300 frames is a guess, and the form's own lines go live and dead at moments this has not read -- and
+      which, not read. *Not read*: that, and the 5 the game-shaped test still misses -- two at Stadium's -70 to -71
+      (line 37), a Sheik's tech roll at 55, a Captain Falcon's 247 into 183 mid-line at -29.2, a Sheik's wavedash
+      at -33.3 -- and the false alarms above. Yoshi's Story's 6 are not scored: its replay ground ids do not
       follow the file's line order (x 83.9 named as a line at -6 to 6), and its root's scale, 0.7, is inferred off its
       top platform's 15.75. The 10 Stadium posts above are the same shape and are
       taken to be this dip, not matched one by one. Nothing here reads a dip into any rule: the launch probe reads a
