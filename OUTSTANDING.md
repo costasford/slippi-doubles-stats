@@ -31529,7 +31529,13 @@ each read off the decomp (doldecomp cf1955f) and each under a switch, take it to
       (`dip-predict9c.txt`): flat landings show L's posed air box already up to 9.6 past a wall that a fighter
       standing there could not overlap. So the posed box's sides or the walls taken to be live are wrong there -- the
       window of 300 frames is a guess, and the form's own lines go live and dead at moments this has not read -- and
-      which, not read. *Not read*: that, and the 5 the game-shaped test still misses -- two at Stadium's -70 to -71
+      which, ~~not read~~ *the walls, read since the same day: the box is right to some 0.03 where it can be checked --
+      three landings slid to a stop at -78.574 against form 5's wall 102 have the posed grounded box's right point
+      0.025 and 0.026 past it (`dip-pin3.mjs`), as the push-out leaves it -- so it is which walls are live. Taking a form
+      to be up only where a fighter stood at rest on one of its lines above y 1 within 60 frames and none stood off one
+      within 120 (`dip-predict10.mjs`) gives 21 of 29 and 9 false alarms, but loses two of the exact ones, f5097 and
+      f5610, near which nobody stood on form 5's raised lines: the posts cannot time a form's live window where no
+      fighter stands on it, and the stage's own timer is not recorded*. *Not read*: the forms' live windows, and the 5 the game-shaped test still misses -- two at Stadium's -70 to -71
       (line 37), a Sheik's tech roll at 55, a Captain Falcon's 247 into 183 mid-line at -29.2, a Sheik's wavedash
       at -33.3 -- and the false alarms above. Yoshi's Story's 6 are not scored: its replay ground ids do not
       follow the file's line order (x 83.9 named as a line at -6 to 6), and its root's scale, 0.7, is inferred off its
