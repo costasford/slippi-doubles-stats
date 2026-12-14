@@ -1083,6 +1083,20 @@ const staleSecondHit = stalePushes;
 const GUARD = [0xb2, 0xb6]; // GuardOn to GuardReflect; 0xb7 on are the downed states
 const REBOUND_STATES = [0xed, 0xee];
 const SECOND_HIT_RADIUS = 40;
+// second-hit-nana (14 Dec 2026; SDS_NO_SECOND_HIT_NANA=1 turns it off): the second-hit rule's last test, a fighter
+// beside the attacker frozen afresh and hurt by somebody else, read of a Nana too, never his own. It read the players
+// slots alone, so a landing whose victim was a Nana alone was never pushed. Found on the December set's new games, held
+// out (OUTSTANDING.md 7a, "A third held-out set: the December replays of 5-12 Dec 2026"): 20261212T223914 f1711, a
+// Peach's back throw (220, move 54) letting go of a Nana (ThrownB, 240; her Popo dead since f1697) as a Fox's up aerial
+// hit them both -- the release first, in the Peach's Anim (ftCo_800DDDE4 calling ftColl_8007891C, release-beside-hit's
+// note), her lastAttackLanded turning 13 to 54, the Fox's hit then taking Nana's record and hurting the Peach into a
+// damage state (79). hurtLanded read the push; no player beside her froze hurt by somebody else, so the rule stood
+// aside, and every later Peach hit of the game read one push too stale (seven of the probe's rows, 0.87 for 0.90 at
+// f2766 among them). release-beside-hit asks an unhurt thrower, so did not read it either. The same test read the
+// Fox's own up aerial at f1705, landing on that Nana alone as the Peach held her, 1.50, her lastHitBy 6 (a broken hit
+// the victim loop passes over: "no sign of a hit"), the Peach frozen with her and unhurt, so it went unpushed and his up
+// aerial at f1711 read 1.00 where the game's was 0.91 -- the probe's eighth row of that game.
+const secondHitNana = () => process.env.SDS_NO_SECOND_HIT_NANA !== "1";
 // melee-shot-figure (11 Nov 2026, the (c) five's 4775 f196, 2729 f5832 and 2843 f5157; OUTSTANDING.md 7a, "The melee
 // shot asked by the far victim's damage -- built"; SDS_NO_MELEE_SHOT_FIGURE=1 turns it off): stale-melee-shot, below,
 // asks the projectile pick for a victim past SECOND_HIT_RADIUS of the shooter frozen by his melee hit on another, a
@@ -2283,6 +2297,16 @@ const SAMUS_BOMB_HITBOX_FRAMES = 18;
 // since.
 const SAMUS_BOMB_REHIT_FRAMES = 16;
 const bombRehit = () => process.env.SDS_NO_BOMB_REHIT !== "1";
+// bomb-touch-now (14 Dec 2026; SDS_NO_BOMB_TOUCH_NOW=1 turns it off): a bomb listed the frame before in state 0-2 and
+// in state 3 now, its timer not at 0 or under the frame before (bombBoomsNow), went off on this frame by its touch --
+// dealing damage, clanking or meeting a shield (bombPick, above) -- so the pick scores it as one lost on the hit, as it
+// scores one first seen exploded. Found on the December set's new games, held out (OUTSTANDING.md 7a, "A third held-out
+// set: the December replays of 5-12 Dec 2026"): 20261207T181122 f1150, a Samus bomb-jumping on a Sheik's shield, three
+// bombs; the record's instance on f1150 and f1151 the third down special's, 472, its bomb sp8 in state 1 at f1149 and
+// 3 at f1150; the pick took the second bomb's explosion, 6.4 units off against 14.5, which had met her shield at f1136,
+// her freeze set to 4 again there, its rehit timer barring it until f1152 -- two keys pushed where the game pushed one,
+// and her forward smash at f1373 read 0.95 where the game's was 0.94.
+const bombTouchNow = () => process.env.SDS_NO_BOMB_TOUCH_NOW !== "1";
 const samusBombWindow = () => (process.env.SDS_NO_BOMB_CLEAR_17 === "1" ? SAMUS_BOMB_HITBOX_FRAMES : 17);
 const BREATH_START_STATES = [341, 344];
 const FLAMES_A_INSTANCE = 12;
@@ -2960,6 +2984,16 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
   const recordsByFrame = () => process.env.SDS_NO_STALE_RECORDS_BY_FRAME !== "1";
   // A phantom's half on a grounded fighter read off the frame before's lastHitBy (the broken-hit gate in landHits).
   const groundedHalf = () => process.env.SDS_NO_GROUNDED_HALF !== "1";
+  // half-tip-record (14 Dec 2026; SDS_NO_HALF_TIP_RECORD=1 turns it off): where grounded-half finds no player in the
+  // frame before's lastHitBy, the tipper read off the tip's own frame, halfStartOf's, where the tip wrote him -- a catch
+  // between the tip and the half having set her lastHitBy to 6 (ftColl_80078754; CLAUDE.md, release-six's row). Found
+  // on the December set's new games, held out (OUTSTANDING.md 7a, "A third held-out set: the December replays of 5-12
+  // Dec 2026"): 20261205T213647, a Jigglypuff's Rest (371) tipped a Sheik let go from a Falco's grab at f476, frozen 7,
+  // floor(14/3 + 3), her lastHitBy the Jigglypuff's 0; her teammate Fox caught her at f477, 6, and up-threw her; at f483
+  // the half, 14 of the Rest's 28, landed as the freeze ran out, the Jigglypuff's lastAttackLanded turning 13 to 21, and
+  // nothing was pushed -- two of the probe's rows, her neutral aerial at f1842 and her Rest at f1909, each one push too
+  // fresh or stale until this push.
+  const halfTipRecord = () => process.env.SDS_NO_HALF_TIP_RECORD !== "1";
   const lookaheadLanded = () => process.env.SDS_NO_LOOKAHEAD_LANDED !== "1";
   // A push call of `moveId` by a fighter on the frame, read off his own posts (repeat-landed; SDS_NO_REPEAT_LANDED=1
   // restores the turn alone): his lastAttackLanded at the move, and either turned to it on the frame or standing at it
@@ -3629,6 +3663,8 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                 if (item.state === SAMUS_BOMB_EXPLODING && j - (game.bombBoom.get(item.spawnId) ?? j) >= samusBombWindow()) return;
                 const touchedOn = credited?.get(`${group}${v}:pre`);
                 freshBomb = item.state === SAMUS_BOMB_EXPLODING && (!previous.has(item.spawnId) || (touchedOn != null && game.bombBoom.get(item.spawnId) === touchedOn));
+                // bomb-touch-now (above): a listed bomb gone off on this frame by its touch, its timer not out.
+                if (bombTouchNow() && !freshBomb && previous.has(item.spawnId) && item.state >= 0 && item.state < SAMUS_BOMB_EXPLODING && nowItems.get(item.spawnId)?.state === SAMUS_BOMB_EXPLODING && !bombBoomsNow(item)) freshBomb = true;
               }
               const vanishCalled =
                 pickVanishReach() &&
@@ -3806,9 +3842,22 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             return null;
           };
           if (attacker === null) {
+            // half-tip-record (above, halfTipRecord): the tipper off the tip's own frame where the frame before's
+            // lastHitBy names no player, his call showing on the frame at his state's move -- asked ahead of the
+            // firing and freeze readings, which a thrower's shot frame beside the half sent the frame to.
+            const tipOnRecord =
+              halfTipRecord() && groundedHalf() && !freshFreeze && (before.hitlagRemaining ?? 0) > 0 && !game.playerIndices.includes(raw) && !game.playerIndices.includes(before.lastHitBy)
+                ? (() => {
+                    const t = halfStartOf(group, v);
+                    const named = t == null ? null : frames[t]?.[group]?.[v]?.post?.lastHitBy;
+                    if (named == null || !game.playerIndices.includes(named) || (named === v && group === "players")) return null;
+                    const at = game.sims.get(`players${named}`)?.byFrame.get(j);
+                    return at && at.moveId > 1 && callShows(frame.players[named]?.post, prev.players[named]?.post, at.moveId, "half-tip-record") ? named : null;
+                  })()
+                : null;
             const someoneFroze = game.playerIndices.some((p) => p !== v && frozeFresh(p));
             const someoneFiring = game.playerIndices.some((p) => p !== v && firing(p));
-            if (group !== "players" || !(freshFreeze || someoneFroze || someoneFiring || projectileOf(null))) {
+            if (tipOnRecord !== null || group !== "players" || !(freshFreeze || someoneFroze || someoneFiring || projectileOf(null))) {
               // A phantom's half on a grounded fighter (grounded-half; on by default, SDS_NO_GROUNDED_HALF=1 turns it
               // off): the half lands as the tip's freeze runs out through ftColl_8007BE3C, which pushes and writes no
               // record, and Fighter_procCollResolve's no-knockback branch then runs ftCommon_800804FC, which sets a
@@ -3849,7 +3898,7 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
                 game.playerIndices.includes(before.lastHitBy) &&
                 !(before.lastHitBy === v && group === "players")
                   ? before.lastHitBy
-                  : null;
+                  : tipOnRecord;
               const pummeler =
                 tipper === null && nanaHeldPummel() && group === "followers" && CAPTURED.some((r) => inRange(before.actionStateId, r))
                   ? (() => {
@@ -5574,7 +5623,13 @@ export function createStaleMoves(resolveBroken, { trace = null, keepKeys = false
             at = past;
             pastShield = true;
           }
-          if (!near.some((p) => freshWith(p, true) && frame.players[p].post.lastHitBy !== a)) continue;
+          // Or a Nana beside him, frozen afresh and hurt by somebody else (second-hit-nana, below SECOND_HIT_RADIUS).
+          const nanaNear = secondHitNana() && game.playerIndices.some((p) => {
+            const q = frame.followers?.[p]?.post;
+            const qw = prev.followers?.[p]?.post;
+            return p !== a && !!q && !!qw && Math.hypot(q.positionX - ap.positionX, q.positionY - ap.positionY) <= SECOND_HIT_RADIUS && (q.hitlagRemaining ?? 0) > 0 && !((qw.hitlagRemaining ?? 0) > 0 && q.hitlagRemaining < qw.hitlagRemaining) && hitDamage(q, qw) > 0 && q.lastHitBy !== a;
+          });
+          if (!near.some((p) => freshWith(p, true) && frame.players[p].post.lastHitBy !== a) && !nanaNear) continue;
           // Frozen with no damage by a phantom of somebody else's, whose half lands on them as the freeze runs out: a
           // Sheik mid forward aerial froze 5 that way and took 12.00 at its end, and her aerial never pushed. *(The
           // Sheik is main walk 1832 f200; her 12.00 froze her 7 afresh into DamageFlyLw (89), a whole hit with

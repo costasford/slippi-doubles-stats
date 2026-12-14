@@ -1691,6 +1691,21 @@ function itemTravelsAtVictim(item, frame, victimPost, frames, frameNumber, playe
   return (victimPost.positionX - maker.positionX) * way > 0;
 }
 
+// Nor a Sheik's needle not flying on the frame before (needle-spent-proximity; SDS_NO_NEEDLE_SPENT_PROXIMITY=1 turns it
+// off): only the flying state, 0, carries a hitbox (OUTSTANDING.md 2d, "A needle carries a hitbox only while it flies"),
+// and a needle that bounced off somebody drifts on in state 4 at a speed isStuckNeedle does not take for rest. Read as
+// exact damage's suspects read it: a needle whose copy on the frame before is listed out of state 0 is passed over; one
+// flying then and bounced now, one that hit, stays, and so does one new on the frame. Found on the December set's new
+// games, held out (OUTSTANDING.md 7a, "A third held-out set: the December replays of 5-12 Dec 2026"): 20261207T174852
+// f423, a Fox frozen 3 as a Samus's Screw Attack (354) tipped him for 0.91 -- her combo count turning, she unfrozen,
+// the tip's branch of ftColl_80076ED8 writing nothing to her x1914 (ftcoll.c, doldecomp cf1955f) -- with a Sheik's
+// needle 17 units off in state 4 since before f416, moving 1.4 a frame; this rule gave the Sheik the hit.
+const needleSpentBefore = (prevFrame, item) => {
+  if (process.env.SDS_NO_NEEDLE_SPENT_PROXIMITY === "1" || item.typeId !== SHEIK_NEEDLE_ITEM) return false;
+  const was = (prevFrame?.items ?? []).find((it) => it.spawnId === item.spawnId);
+  return !!was && was.state !== NEEDLE_FLYING_STATE;
+};
+
 function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndices, frames = null, frameNumber = null, characterByIndex = null) {
   if (!prevFrame) return null;
   const victimPost = frame.players[victimIndex]?.post;
@@ -1709,7 +1724,7 @@ function resolveViaProjectileProximity(frame, prevFrame, victimIndex, playerIndi
   // left f4024 open and turned five flinchless hits wrong and three right answers open, two of them scoreable: a Fox's
   // gun beside his victim is where his point-blank shots, which hit on the frame they are fired and never reach the
   // item list, came from (20260709T192445 f3818-f3868). Deleted.
-  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item) && !isProp(item) && !boomerangCannotDeal(item, damage) && !bombExplosionSpent(item));
+  const items = (frame.items ?? []).filter((item) => !isStuckNeedle(item) && !isProp(item) && !boomerangCannotDeal(item, damage) && !bombExplosionSpent(item) && !needleSpentBefore(prevFrame, item));
   if (!items.length) return null;
 
   const owners = new Set();

@@ -16,9 +16,9 @@
 > the repository's Settings, Pages' source set to GitHub Actions~~ *(done 3 Dec 2026, at the owner's "PUSH": the same
 > section, "Published"; the page at https://costasford.github.io/slippi-doubles-stats/)*.
 
-> **What is open (4 Dec 2026, at d331f68; its rows brought up to date 5 Dec 2026, a row added 11 Dec 2026 and one 12 Dec 2026).** Every scored hit of every kind in every set is answered right ("Where
+> **What is open (4 Dec 2026, at d331f68; its rows brought up to date 5 Dec 2026, a row added 11 Dec 2026 and one 12 Dec 2026, two brought up to date 14 Dec 2026).** Every scored hit of every kind in every set is answered right ("Where
 > it stands"; ~~the last full run, 27 Nov 2026, arm `base-435d9c4`, its folder `.cache/arms/base-bd0bf4a` by the hash before the
-> rewrite~~ ~~*the last full run, 11 Dec 2026, arm `ucf5` on 32341b5's code, the totals the same as 27 Nov's*~~ *the last full run, 12 Dec 2026, arm `ledge` on 3af1378's code with the ledge test, every answer the same as `ucf5`'s*; CLAUDE.md's "Measuring"). What is left is residue
+> rewrite~~ ~~*the last full run, 11 Dec 2026, arm `ucf5` on 32341b5's code, the totals the same as 27 Nov's*~~ ~~*the last full run, 12 Dec 2026, arm `ledge` on 3af1378's code with the ledge test, every answer the same as `ucf5`'s*~~ *the last full run, 14 Dec 2026, arm `dec3` on cc61f8c's code with the third held-out set's four readings, every answer the same as `ledge`'s but 3 older hits right by another method (7a, "A third held-out set: the December replays of 5-12 Dec 2026")*; CLAUDE.md's "Measuring"). What is left is residue
 > read and not built, readings built and never met, and decisions that are the owner's. Each row names its section.
 >
 > | item | what it rests on | why it is not built | what would reopen it |
@@ -36,10 +36,10 @@
 > | ~~Whole-stock assists and a per-player Assists row~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
 > | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | ~~A held-out set, a modern public fixture, a sample replay on the page~~ *a sample replay and a modern public fixture built 5 Dec 2026: three of the owner's games, names and codes made up (7a, "Three sample replays on the page — built")* | every figure is in-sample | ~~each needs games recorded with players who agree to it~~ the samples carry no real name or code | -- |
-> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of ~~43,373~~ 43,364 (the first total counted the 9 labelled-silent hits twice; corrected 11 Dec 2026, its table's note) scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")*; *a second, the owner's December replays, 57 teams games, measured 8 Dec 2026: 2 wrong and 0 open of 9,835, the two one frame of two thrown bodies meeting, built (7a, "A second held-out set: the December replays — measured, its two errors built")* | -- | -- |
+> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of ~~43,373~~ 43,364 (the first total counted the 9 labelled-silent hits twice; corrected 11 Dec 2026, its table's note) scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")*; *a second, the owner's December replays, 57 teams games, measured 8 Dec 2026: 2 wrong and 0 open of 9,835, the two one frame of two thrown bodies meeting, built (7a, "A second held-out set: the December replays — measured, its two errors built")*; *a third, the owner's December replays of 5-12 Dec 2026, 134 teams games, measured 14 Dec 2026: 1 wrong and 0 open of 23,223, a Sheik's bounced needle given a Screw Attack's tip, built, and the stale probe's 11 rows there read and built (7a, "A third held-out set: the December replays of 5-12 Dec 2026")* | -- | -- |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
-> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
+> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")*; *the third held-out set's 11 rows read and built 14 Dec 2026, December 23,403 of 23,404 and its 1 by design (7a, "A third held-out set: the December replays of 5-12 Dec 2026")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
 > | The launch probe and the crouch probe (read 8-11 Dec 2026) | every row of both read on every set since 11 Dec 2026, the rim (UCF 0.84's 1.0 cardinals) and Pokemon Stadium's forms read off the code (7a, "The rim read: UCF's 1.0 cardinals"; "Read off the decomp, 11 Dec 2026: what moves the forms") | ~~one row, f6160's Squat slid off a ledge, read and not built: a ledge test needs each line's neighbours, for a row that moves no scored answer;~~ *none since 12 Dec 2026: f6160's Squat slid off a ledge read by a ledge test once the reader gave each line's neighbours (7a, "A Squat slid off a ledge — built")*; UCF's other gameplay codes read and never met | a scored hit or a residue row that rests on one (7a, "Off the ground at the hit"; "The rim read", its last bullet) |
 > | The landing dip, a fighter posted grounded below the floor the frame after landing (read 12 Dec 2026) | read off the decomp: the collision box eased over two sub-steps and cut after the first by a line end or a wall; 24 of 33 predicted with Yoshi's Story in, 21 to the depth to 0.01, 8 false alarms | which of Pokemon Stadium's form walls are live is not recorded, and the posts time it only where a fighter stands on the form; nothing reads a dip | a scored hit or a residue row that rests on one (7a, the dip notes under "Read off the decomp, 11 Dec 2026: what moves the forms") |
 > | ~~A peel stat~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | nothing computes it; the census says a per-event "peel" claiming the escape would over-credit about sevenfold | a new definition | the owner's definition (7a, "Peels, censused ...") |
@@ -31791,6 +31791,78 @@ was wrong, each checked in the browser on the sample games and by the build, the
 Nothing else read was wrong: the session's pooling (a ratio by summed count and total), its duplicate key and its pairs;
 the 2v1s against the owner's definition; the queue's restart, stop and clear; the teamwork table. Not read: the older
 components the December work only touched (the stats, kills and punish tables beyond their December lines).
+
+### A third held-out set: the December replays of 5-12 Dec 2026 — measured, its error and four stale readings built
+
+(14 Dec 2026, at cc61f8c.) The owner added 134 replays to `D:/Slippi/2026-12`, 5 to 12 Dec 2026, every one a teams
+game of four recorded by Slippi 3.20.0, the folder 191 games since (`.cache/replay-index-2026-12.json`). No rule was
+built on any of them. `node scripts/measure.mjs D:/Slippi/2026-12 --workers 6`, the record blinded as always, 219 s
+over the folder, its arm `.cache/arms/held-2026-12b` with every answer. The new games' figures, the folder's less the
+first 57's ("A second held-out set: the December replays — measured, its two errors built"):
+
+| kind | scored | right | wrong | open |
+|---|---|---|---|---|
+| labelled | 21,862 | 21,861 | 1 | 0 |
+| broken | 1,043 | 1,043 | 0 | 0 |
+| flinchless | 290 | 290 | 0 | 0 |
+| labelled-silent | 4 | 4 | 0 | 0 |
+| unmoved | 24 | 24 | 0 | 0 |
+| **all** | **23,223** | **23,222** | **1** | **0** |
+
+The record and a valid `lastHitBy` agreed on all 22,032 of the new games' hits where both name a player (31,418 over
+the folder). No hit was the victim's own. Four labelled hits the record names nobody on are the "instance nothing
+carries" kind, not scored. The glass's frames: 671, the record moving on none, a fresh freeze on one,
+`Game_20261212T212136` f5073, of the November shape ("A held-out set: the November replays — measured", its glass
+note). Nothing to build there.
+
+**The one error** (`Game_20261207T174852` f423): a Samus's Screw Attack (354) tipped a Fox for 0.91, frozen 3, her
+combo count turning and she unfrozen -- the tip branch of `ftColl_80076ED8` freezes no lander (doldecomp cf1955f,
+`ft/ftcoll.c`). A Sheik's needle lay 17 units off in state 4, bounced and drifting at 1.4 a frame since before f416,
+and the projectile proximity rule gave the Sheik the hit. Only a flying needle, state 0, carries a hitbox (2d, "A
+needle carries a hitbox only while it flies").
+- *Built* (`needleSpentBefore` in `src/resolveAttacker.mjs`, needle-spent-proximity,
+  `SDS_NO_NEEDLE_SPENT_PROXIMITY=1`): a needle listed out of state 0 on the frame before is passed over by that rule, as
+  exact damage's suspects pass it; one flying then and bounced now, one that hit, stays, and so does one new on the
+  frame. f423 then answers the Samus, by the contested signature.
+
+**The stale probe's rows** (`node scripts/probe-stale-misses.mjs --from 0 --limit 1000 D:/Slippi/2026-12`): 11 hits the
+rebuilt table read off the game's factor, 3 too fresh and 8 too stale, and 1 by design (20261201T212215 f3117, of the
+first 57). Three readings of the table, each found here, take all 11 (`src/staleMoves.mjs`):
+- **second-hit-nana** (`nanaNear`, `SDS_NO_SECOND_HIT_NANA=1`), eight rows of `Game_20261212T223914`. At f1711 a
+  Peach's back throw (220, move 54) let go of a Nana (ThrownB, her Popo dead since f1697) as a Fox's up aerial hit them
+  both: the release first, in the Peach's Anim, her `lastAttackLanded` turning 13 to 54, then the Fox's hit taking the
+  Nana's record and hurting the Peach. The second-hit rule's last test asked only the players slots for a fighter
+  beside her frozen afresh and hurt by somebody else, so it stood aside, and every later Peach hit of the game read one
+  push too stale -- seven rows, 0.87 for the game's 0.90 at f2766 among them. The same test now reads a followers slot,
+  a Nana, within `SECOND_HIT_RADIUS`. It also reads the Fox's own up aerial at f1705, landing on that Nana alone as the
+  Peach held her, 1.50, her `lastHitBy` 6, so that his up aerial at f1711 reads 0.91 and no longer 1.00 -- the eighth.
+- **half-tip-record** (`tipOnRecord`, `SDS_NO_HALF_TIP_RECORD=1`), two rows of `Game_20261205T213647`. At f476 a
+  Jigglypuff's Rest (371) tipped a Sheik just let go from a Falco's grab, frozen 7, `floor(14/3 + 3)`, her `lastHitBy`
+  the Jigglypuff's. Her teammate Fox caught her at f477, her `lastHitBy` 6 (`ftColl_80078754`), and up-threw her. At f483
+  the half, 14 of the Rest's 28, landed as the freeze ran out, the Jigglypuff's `lastAttackLanded` turning 13 to 21,
+  and nothing was pushed: grounded-half reads the tipper off the frame before's `lastHitBy`, here 6. The tipper is now
+  read off the tip's own frame (`halfStartOf`'s) where the frame before names no player, his call showing at his state's
+  move, ahead of the gate's firing and freeze readings. Her neutral aerial at f1842 reads 0.96 and her Rest at f1909
+  0.97, the game's.
+- **bomb-touch-now** (`SDS_NO_BOMB_TOUCH_NOW=1`), one row of `Game_20261207T181122`. A Samus bomb-jumping on a
+  Sheik's shield, three bombs out. The record names the third down special's instance, 472, on both f1150 and f1151:
+  its bomb, in state 1 at f1149 and 3 at f1150, its timer not out, went off on its touch at f1150. The pick took the
+  second bomb's explosion, 6.4 units off against 14.5, which had met her shield at f1136 and whose rehit timer barred
+  it until f1152 -- two keys pushed where the game pushed one. A bomb listed in state 0-2 the frame before and 3 now,
+  its timer not out, is now scored as one lost on the hit, as one first seen exploded is. Her forward smash at f1373
+  reads 0.94, the game's.
+
+The probe with all three: December 23,403 of 23,404 read at the game's factor and the 1 by design; November 30,378 of
+30,379 and its 1 by design, as before (`.cache/arms/dec3-dec/probe.txt`, `.cache/arms/dec3-nov/probe.txt`).
+
+**Measured, the four together** (a frozen copy, `.cache/debug/dec3-tree`, `run.sh`, `run.txt`): December, arm
+`.cache/arms/dec3-dec`, 33,058 of 33,058, f423 the one answer changed (wrong to right); November, arm
+`dec3-nov`, 0 of 43,364 changed. Every set as one arm (`scripts/every-set.mjs dec3 --baseline ledge`): the main
+collection, the second set and the stale probe on both native-record sets the same; `--records` and the older
+replays' gate each 3 of their hits moved between methods, right to right -- 20221207T185503 f5114, projectile to
+signature, by needle-spent-proximity, and 20210223T015629 f1466 and 20230111T151210 f2774, move timing to exact
+damage, by second-hit-nana, the table's factor there now one at which exact damage fits (each switch off alone over
+the three games, `.cache/debug/dec3-attr`; half-tip-record and bomb-touch-now moved none of them).
 
 ## 8. What the sources say that this project does not yet use
 
