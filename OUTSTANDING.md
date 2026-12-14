@@ -31864,6 +31864,14 @@ signature, by needle-spent-proximity, and 20210223T015629 f1466 and 20230111T151
 damage, by second-hit-nana, the table's factor there now one at which exact damage fits (each switch off alone over
 the three games, `.cache/debug/dec3-attr`; half-tip-record and bomb-touch-now moved none of them).
 
+**The launch and crouch probes on the folder** (fe576a0's code, over all 191 games, `.cache/debug/dec3-probes`):
+`scripts/probe-launch-residue.mjs --from 0 --limit 1000 D:/Slippi/2026-12` read 25,550 labelled hits whose victim
+froze and whose attacker's move predicts a launch, and reproduced every one -- 22,120 plain, the rest by the
+mechanisms 2c and 7a read (a combine 1,354, a slide 1,591, a bounce 285 and the smaller classes), none left "none" or
+"loose". `scripts/probe-crouch-at-hit.mjs` read 21,035 one-hit frames whose freeze the crouch would shorten:
+`post.crouchedAtHit` said crouched on 470, each froze two thirds, and not on 20,565, each froze in full -- no row off.
+The new games met nothing the two probes had not read.
+
 ## 8. What the sources say that this project does not yet use
 
 A survey of the decompilation, the disc data already extracted, and the public frame
