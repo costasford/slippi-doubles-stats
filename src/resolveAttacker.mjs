@@ -14113,6 +14113,83 @@ export function landingLaunchCandidates(frames, frameNumber, victimIndex, attack
   return out;
 }
 
+/**
+ * The same landings as landingLaunchCandidates, each with the knockback its hitboxes give, where the victim was held and
+ * stays held -- linked (HELD_LINKED) on k-1 and on k -- so that no launch is written and the launch cannot speak
+ * (held-knockback, since 15 Dec 2026; SDS_NO_LANDING_HELD_KNOCKBACK=1 turns it off, in src/doublesKnockouts.mjs's
+ * landingLaunchMove, its one reader). A hit under 6 on a held fighter keeps her held and freezes her holder with her
+ * (ftCo_8008EC90's shared freeze; the owner's word of 15 Dec 2026: "If you jab someone that is held in a grab they stay
+ * in the grab unless the grabber is jabbed as well"), but the frame's credit is still the largest knockback of its damage
+ * log (ftColl_8007A06C at doldecomp cf1955f, `if (kb > best_kb.v)`, strict): each fighter entry's knockback
+ * ftColl_80079AB0 computes off its hitbox's own damage as set (the log's `size_of_xC`, hit0->unk_count, which the held
+ * halving of ftColl_800765F0 does not touch) against one percent for the frame, (s32) x1830_percent plus x1838, the
+ * frame's whole damage -- a weight-set knockback reading its set figure at percent 10 (knockbackUnits). Read off
+ * November walk 83 f1416 (20261105T162804): Popo's pummel, weight-set 30, 41.96 at any percent on a Marth, and Nana's jab,
+ * a 2 at growth 100, 42.36 at the Marth's 78 + 3.34 -- the record's credit the jab; the earlier reading had missed the
+ * pummel's set knockback (OUTSTANDING.md 7a, "The held-out sets' stats side, graded", item 5). Each candidate's figures
+ * every damage launchModelFits asks of its boxes (the box's, its windows', a smash's charge, a computed special's), so
+ * `min` and `max` bound what it could log. Null where the victim is not held on both frames, on a holder-transfer frame
+ * (the holder hurt: his slot-1 decides there, as landingLaunchCandidates reads it), where her weight is not known, or
+ * where a candidate clanked (a clank lands nothing on her).
+ */
+export function landingHeldKnockbacks(frames, frameNumber, victimIndex, attackerIndex, characterByIndex) {
+  const frame = frames?.[frameNumber];
+  const prev = frames?.[frameNumber - 1];
+  if (frame && process.env.SDS_NO_FRAME_CHARACTER !== "1") characterByIndex = charactersOnFrame(frame, characterByIndex);
+  const vNow = frame?.players?.[victimIndex]?.post;
+  const vWas = prev?.players?.[victimIndex]?.post;
+  if (!vNow || !vWas || !inRange(vWas.actionStateId, HELD_LINKED) || !inRange(vNow.actionStateId, HELD_LINKED)) return null;
+  const weight = weightOf(infoFor(characterByIndex?.get(victimIndex))?.name);
+  if (weight == null) return null;
+  // Not on a holder-transfer frame: any slot in a linked hold on k-1 hurt into a damage state on k.
+  for (const g of ["players", "followers"])
+    for (const j of Object.keys(frame[g] ?? {}).map(Number)) {
+      if (g === "players" && j === victimIndex) continue;
+      const hw = prev[g]?.[j]?.post;
+      const hn = frame[g]?.[j]?.post;
+      if (hw && hn && hitDamage(hn, hw) > 0 && inRange(hn.actionStateId, DAMAGE_RANGE) && inRange(hw.actionStateId, HOLDING_LINKED)) return null;
+    }
+  const side = sideForBoxes(vNow, vWas);
+  const percent = Math.trunc(percentBeforeHits(vNow, vWas)) + hitDamage(vNow, vWas);
+  const out = [];
+  for (const group of ["players", "followers"]) {
+    const now = frame[group]?.[attackerIndex]?.post;
+    const was = prev[group]?.[attackerIndex]?.post;
+    if (!now || !was || (group === "players" && attackerIndex === victimIndex)) continue;
+    if (REBOUND_STATES.includes(now.actionStateId) && !REBOUND_STATES.includes(was.actionStateId)) return null;
+    if (!freshHitlag(now, was)) continue;
+    if (inRange(now.actionStateId, GUARD_RANGE) || inRange(was.actionStateId, GUARD_RANGE)) continue;
+    const name = group === "followers" ? "Nana" : infoFor(characterByIndex?.get(attackerIndex))?.name;
+    if (!name) continue;
+    const knocked = inRange(now.actionStateId, DAMAGE_RANGE) && !inRange(was.actionStateId, DAMAGE_RANGE);
+    const readBefore = hitDamage(now, was) > 0.001 || knocked;
+    const state = readBefore ? was.actionStateId : now.actionStateId;
+    // A holder's fresh freeze is no landing of his where nothing of his was out: a hit on the fighter he holds, kept
+    // held, freezes him with her (ftCo_8008EC90; the stale table's heldShares, which asks the same window). So a
+    // candidate counts only with a hitbox of its state out on k by its windows (hitboxOutOneFrameOn, off k-1 and k-2),
+    // and a state entered on k is not read. Met at the census of this build: November walk 209 f5470 (20261124T102356),
+    // Nana's jab alone on the Pikachu Popo held, 0.88, Popo frozen 3 beside it at CatchAttack counter 9, his pummel's
+    // window 12-13 -- the pummel named over the record's jab until this test.
+    if (state !== was.actionStateId) return null;
+    if (!hitboxOutOneFrameOn(name, was, frames[frameNumber - 2]?.[group]?.[attackerIndex]?.post)) continue;
+    const boxes = boxesReaching((group === "players" ? hitboxesMadeFor(frames, frameNumber, attackerIndex, name, state) : getMoveHitboxes(name, state)) ?? [], side);
+    const ctx = launchModelContext(frames, frameNumber, frame, prev, victimIndex, attackerIndex, characterByIndex, name, state, group);
+    ctx.charge = smashChargeMultiplier(frames, readBefore ? frameNumber - 1 : frameNumber, group, attackerIndex, name, state);
+    const kbs = [];
+    for (const box of boxes) {
+      const damages = [box.damage ?? 0, ...(box.windows ?? []).map((w) => w?.damage).filter((d) => typeof d === "number" && d > 0)];
+      if (ctx.charge > 1) damages.push(Math.trunc(Math.fround((box.damage ?? 0) * ctx.charge)));
+      damages.push(...computedSpecialDamages(box, ctx));
+      for (const d of new Set(damages)) {
+        const kb = knockbackUnits(box, d, percent, weight);
+        if (kb != null) kbs.push(kb);
+      }
+    }
+    out.push({ group, state, move: moveIdOf(group === "followers" ? "Ice Climbers" : name, state), min: kbs.length ? Math.min(...kbs) : null, max: kbs.length ? Math.max(...kbs) : null });
+  }
+  return out;
+}
+
 // Two sources on one frame, split the way the game builds the frame.
 //
 // Melee settles a frame's hits on a fighter together (ftColl_80076640, ftColl_8007A06C): the

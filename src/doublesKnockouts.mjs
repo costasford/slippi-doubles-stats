@@ -36,7 +36,7 @@
 // before they died, and the KO goes to whoever really landed it.
 
 import { isDamaged, isGrabbed, isCommandGrabbed, calcDamageTaken, animations, characters } from "@slippi/slippi-js";
-import { resolveAttacker, bookedMove, bookingsOn, landedItems, landingLaunchCandidates, spawnRecordOf, lingeringSlotOf, bombContactFigures, thrownCommonFigures } from "./resolveAttacker.mjs";
+import { resolveAttacker, bookedMove, bookingsOn, landedItems, landingLaunchCandidates, landingHeldKnockbacks, spawnRecordOf, lingeringSlotOf, bombContactFigures, thrownCommonFigures } from "./resolveAttacker.mjs";
 import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 import { moveIdOf, releaseOn } from "./staleMoves.mjs";
 import { selectIdOnFrame, flagByte } from "./replayFlags.mjs";
@@ -1728,9 +1728,30 @@ function landingLaunchMove(frames, k, victimIndex, attackerIndex, playerIndices,
         for (const b of bookingsOn(frames, k, v, playerIndices, characterByIndex, group) ?? []) if (b.attacker === attackerIndex) moves.add(b.moveId);
   if (moves.size < 2) return null;
   const candidates = landingLaunchCandidates(frames, k, victimIndex, attackerIndex, characterByIndex);
-  if (!candidates) return null;
+  if (!candidates) return heldKnockbackMove(frames, k, victimIndex, attackerIndex, characterByIndex, moves);
   const fitting = [...new Set(candidates.filter((c) => c.fits === true).map((c) => c.move))];
   return fitting.length === 1 && fitting[0] != null ? fitting[0] : null;
+}
+
+// The landing launch's held victim (held-knockback, 15 Dec 2026; SDS_NO_LANDING_HELD_KNOCKBACK=1 turns it off): where
+// the victim was held and stays held, so the frame writes no launch and landingLaunchCandidates stands aside, the
+// credited landing is the one of the largest knockback, computed as the game computes the log's (resolveAttacker's
+// landingHeldKnockbacks says how and why): named where every move the signals name is a candidate's, every candidate's
+// knockback is known, and one candidate's least exceeds every other's most by more than the exact tie's 0.001 -- an
+// exact tie goes to the first entry the log took, an order not read here. Read off November walk 83 f1416
+// (20261105T162804): Popo's pummel (52) at 41.96, Nana's jab (2) at 42.36 on the Marth he held, the record's credit the
+// jab, where the table booked the pummel and the entry named it (OUTSTANDING.md 7a, "A held fighter's credit by the
+// larger knockback — built").
+const HELD_KNOCKBACK_EXACT_TIE = 0.001;
+function heldKnockbackMove(frames, k, victimIndex, attackerIndex, characterByIndex, moves) {
+  if (process.env.SDS_NO_LANDING_HELD_KNOCKBACK === "1") return null;
+  const held = landingHeldKnockbacks(frames, k, victimIndex, attackerIndex, characterByIndex);
+  if (!held || held.length < 2 || held.some((c) => c.move == null || c.min == null)) return null;
+  const named = new Set(held.map((c) => c.move));
+  if (named.size < 2 || [...moves].some((m) => !named.has(m))) return null;
+  const winners = held.filter((c) => held.every((o) => o === c || o.move === c.move || c.min > o.max + HELD_KNOCKBACK_EXACT_TIE));
+  const won = [...new Set(winners.map((c) => c.move))];
+  return won.length === 1 ? won[0] : null;
 }
 
 // The states the rules below read off a fighter's posts (src/staleMoves.mjs keeps copies of its own): ReboundStop and

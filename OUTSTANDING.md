@@ -42,7 +42,7 @@
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")*; *the third held-out set's 11 rows read and built 14 Dec 2026, December 23,403 of 23,404 and its 1 by design (7a, "A third held-out set: the December replays of 5-12 Dec 2026")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
 > | The launch probe and the crouch probe (read 8-11 Dec 2026) | every row of both read on every set since 11 Dec 2026, the rim (UCF 0.84's 1.0 cardinals) and Pokemon Stadium's forms read off the code (7a, "The rim read: UCF's 1.0 cardinals"; "Read off the decomp, 11 Dec 2026: what moves the forms") | ~~one row, f6160's Squat slid off a ledge, read and not built: a ledge test needs each line's neighbours, for a row that moves no scored answer;~~ *none since 12 Dec 2026: f6160's Squat slid off a ledge read by a ledge test once the reader gave each line's neighbours (7a, "A Squat slid off a ledge — built")*; UCF's other gameplay codes read and never met | a scored hit or a residue row that rests on one (7a, "Off the ground at the hit"; "The rim read", its last bullet) |
 > | The landing dip, a fighter posted grounded below the floor the frame after landing (read 12 Dec 2026) | read off the decomp: the collision box eased over two sub-steps and cut after the first by a line end or a wall; 24 of 33 predicted with Yoshi's Story in, 21 to the depth to 0.01, 8 false alarms | which of Pokemon Stadium's form walls are live is not recorded, and the posts time it only where a fighter stands on the form; nothing reads a dip | a scored hit or a residue row that rests on one (7a, the dip notes under "Read off the decomp, 11 Dec 2026: what moves the forms") |
-> | A climbers' pummel and jab on one held fighter, the record crediting the jab (read 15 Dec 2026) | one entry, November walk 83 f1416: the pummel's 3 and the jab's 2, the same growth and base, so the formula gives the pummel the larger knockback at one percent, the game crediting the larger | not understood: whether a holder's hit on the fighter he holds stands out of the comparison is not read, and the launch cannot speak | the decomp's comparison read, or a second such frame (7a, "The held-out sets' stats side, graded — four readings built", item 5) |
+> | ~~A climbers' pummel and jab on one held fighter, the record crediting the jab (read 15 Dec 2026)~~ *understood and built the same day: the pummel's knockback is weight-set, 30, which the reading had missed (7a, "A held fighter's credit by the larger knockback — built")* | one entry, November walk 83 f1416: the pummel's 3 and the jab's 2, ~~the same growth and base, so the formula gives the pummel the larger knockback at one percent~~ *the pummel's a set 41.96 on a Marth, the jab's 42.36 at his percent*, the game crediting the larger | ~~not understood: whether a holder's hit on the fighter he holds stands out of the comparison is not read, and the launch cannot speak~~ *none* | ~~the decomp's comparison read, or a second such frame~~ *done* (7a, "The held-out sets' stats side, graded — four readings built", item 5) |
 > | ~~A Rest's half landing after a catch reset the victim's `lastHitBy` (read 15 Dec 2026)~~ *answered by the owner and built the same day: the Jigglypuff's (7a, "A Rest's half under a catch credited to its tipper — built")* | one entry, December walk 72 f483: the record names the catcher's catch, who is credited 14 of the Rest's damage on his own teammate; the entry names his standing field | the owner's call: by the record his, no move; by the precedent of f8818 the Rest's | the owner's word (7a, the same section, item 6) |
 > | ~~A peel stat~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | nothing computes it; the census says a per-event "peel" claiming the escape would over-credit about sevenfold | a new definition | the owner's definition (7a, "Peels, censused ...") |
 
@@ -31933,13 +31933,16 @@ internals, `tree-trace`):
    catch connects on the freed victim on the same frame ("The stats side graded by the owner's rulings ..."), 53. So
    where no field of his turned, nothing is booked and no phantom's half reads, a throw of his letting go of the victim
    on the frame names the throw (releaseThrowOf, the release-in-punish pair, the victim's state changed).
-5. *November walk 83 f1416 (20261105T162804), Popo's pummel and Nana's jab on the Marth he held -- read, not
-   understood, not built.* Both climbers froze afresh at 3 on f1416, Popo at CatchAttack counter 12 (the window 12-13),
+5. *November walk 83 f1416 (20261105T162804), Popo's pummel and Nana's jab on the Marth he held -- ~~read, not
+   understood, not built~~ understood and built the same day (below, "A held fighter's credit by the larger knockback —
+   built").* Both climbers froze afresh at 3 on f1416, Popo at CatchAttack counter 12 (the window 12-13),
    Nana at Attack11 counter 5 (her jab's window 4-7, which had landed on a Fox on f1413). The Marth took 3.34, his freeze
    3: two hits, the larger under 3. Neither field moved (Nana's last victim, the Fox, still in hitstun; Popo's a repeat
    of his pummel on the Marth). The table booked the pummel; the entry named it. The record names Nana's jab. The
    puzzle: by the disc the climbers' pummel is a 3 and Nana's jab a 2, both with knockback growth 100 and base 0
-   (`getMoveHitboxes`), so by the formula at one percent the pummel's knockback is the larger, and the game credits the
+   (`getMoveHitboxes`), ~~so by the formula at one percent the pummel's knockback is the larger~~ *(the pummel's
+   knockback is weight-set, `weightSetKnockback` 30, which this reading missed: a set 41.96 on a Marth at any percent,
+   against the jab's 42.36 at his 78 + 3.34 -- the jab the larger, as the record says)*, and the game credits the
    larger (ftColl_8007A06C, as 2e reads it) -- yet the record credits the jab. Whether a holder's hit on the fighter he
    holds is left out of the comparison, or something else, is not read; the launch cannot speak (the Marth stayed held).
    Nothing built on a guess.
@@ -32015,7 +32018,7 @@ named Fox; and the rules, the record masked, named him too, by the hold pairing 
   the frame. The stats census (`census5.mjs` on the live tree, December walk 72, `.cache/debug/heldstats/net3htc/`)
   grades it on a known-bad frame, the corrected attacker's state on the frame Rest's, 21 (371), the entry's reading;
   the punish entries wrong by the record go 6 to 5 (item 6 gone; item 5's puzzle, the two Nana catches, Nov 85 and
-  walk 1642 left, each read).
+  walk 1642 left, each read) *(and 5 to 4 since, item 5 built: the next section)*.
 - **Measured** (arm `htc`, a frozen copy of f06b396 with the reading and the entry, `.cache/debug/htc-tree/`, against
   `dec3`): November, 0 of 43,364 answers changed; December, f483 alone, paired P1 to half-tip-credit P0, the exception
   applied and every scored hit right (31,185, 1,406, 410, 6 and 51 by kind, 0 errors); every other set, by
@@ -32024,6 +32027,47 @@ named Fox; and the rules, the record masked, named him too, by the hold pairing 
   sidecars' record as corrected (668,310 hits, 1 changed) and among the older replays' hits off the gate (19,639, 1
   changed); the main collection's 208,513, the second set's 53,157 and the older replays' 652,708 none, and both stale
   probes line for line the same. So the reading reaches the two halves of its shape the sets hold, and nothing else.
+  `npm test` 20 of 20; `node scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing; the page built,
+  `check-build.mjs` "every check passed", the smoke test 2 of 2.
+
+### A held fighter's credit by the larger knockback — built
+
+Item 5 above, understood on 15 Dec 2026 after the owner's word: "If you jab someone that is held in a grab they stay in
+the grab unless the grabber is jabbed as well." That is the shared freeze this project already reads (ftCo_8008EC90,
+the stale table's `heldShares`): a hit under 6 on a held fighter keeps her held and freezes her holder with her, so the
+frame writes no launch and the landing launch (`landingLaunchCandidates`) stands aside. But the credit is decided
+before that, in the frame's damage log, by the largest knockback (`ftColl_8007A06C` at doldecomp cf1955f, `if (kb >
+best_kb.v)`, strict; read into `.cache/debug/held83/ftcoll.c`): each fighter entry's knockback `ftColl_80079AB0`
+computes off its hitbox's own damage as set (the log's `size_of_xC`, `hit0->unk_count`, which the held halving of
+`ftColl_800765F0` does not touch) against one percent, `(s32) x1830_percent` plus `x1838`, the frame's whole damage --
+a weight-set hitbox (`hit->x28`) reading its set figure in place of the percent. The puzzle's reading had missed that
+the climbers' pummel is weight-set, 30 (`getMoveHitboxes`' `weightSetKnockback`): 41.957 on a Marth (weight 87) at any
+percent, where Nana's jab, a 2 at growth 100, gives 42.359 at the Marth's 78 + 3.34. The jab the larger by 0.40, the
+record's credit.
+
+- **The reading** (`landingHeldKnockbacks` in `src/resolveAttacker.mjs`, read by `heldKnockbackMove` in
+  `src/doublesKnockouts.mjs` where `landingLaunchMove` finds no launch candidates; held-knockback,
+  `SDS_NO_LANDING_HELD_KNOCKBACK=1` turns it off): the victim linked-held (HELD_LINKED) on k-1 and on k, no holder hurt
+  into a damage state on k (a holder-transfer frame), the attacker's slots frozen afresh on k outside a guard, none
+  clanked, each with a hitbox of its state out on k by its windows (`hitboxOutOneFrameOn`) and its state not entered on
+  k; each candidate's knockback for every damage `launchModelFits` asks of its boxes, through `knockbackUnits`, at
+  `Math.trunc(percentBeforeHits) + hitDamage`. Named where every move the landing signals name is a candidate's, and one
+  candidate's least exceeds every other's most by more than 0.001 -- an exact tie goes to the log's first entry, whose
+  order is not read here. The resolver's `KNOCKBACK_TIE`, 0.5, is not used: it guards the two-source split, whose hits'
+  damage is uncertain, and its own note records the game comparing exactly (a 119.484 losing to a 119.488, f3991).
+- **The window test, found by the census**: the first build counted any fresh freeze, and over the Ice Climbers games
+  named the pummel on five frames where the record names a jab -- November walk 209 f5470 (20261124T102356) and the
+  sidecars' walks 1437 f2706, 1535 f6454 and 2942 f3393 -- each a jab alone on the held fighter, the holder frozen
+  beside it by the shared freeze, his pummel landing three to five frames later and joined into the jab's entry
+  (`.cache/debug/held83/net-v1/`). At f5470 Popo stood at CatchAttack counter 9, his pummel's window 12-13; at f1416 at
+  12. The test that `heldShares` asks, a hitbox of his out by its window, rules him out; then nothing but f1416 moved.
+- **Measured** (`.cache/debug/held83/census6.mjs`, census5 with this one switch, off and on, on a frozen copy of e9bc6f3
+  with the reading, `.cache/debug/held83/tree`, into `net/`; `diff-arms.txt`): every doubles game with a record and an
+  Ice Climbers player -- 134, the main set's native and sidecar games and the October, November and December sets --
+  since only a climbers' two slots can give one attacker two landings on one frame: one punish entry and its combo
+  entry changed, November walk 83 f1416, 52 to 2, wrong to right; no KO, no other entry. The punish entries wrong by the
+  record over every record game go 5 to 4, each read (the two Nana catches, November walk 85 and walk 1642, as the
+  section before lists them). An attribution answer cannot move: the reading is the stats side's alone.
   `npm test` 20 of 20; `node scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing; the page built,
   `check-build.mjs` "every check passed", the smoke test 2 of 2.
 

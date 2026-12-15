@@ -289,9 +289,11 @@ are a record of how the rules got here, each as it was measured on its date. The
 attribution were graded on the three held-out sets on 15 December 2026, against the same record:
 every KO names the right move, and 6 of the 65,655 punish entries named the wrong one. Four were read and
 built, among them a powershield's reflection and a thrown turnip told from a pummel by the launch, and
-the other two read: one not yet understood, and one -- a Rest's half landing after a catch had overwritten the game's
-record -- credited to the Rest's Jigglypuff at the owner's word (`OUTSTANDING.md`, 7a, "The held-out sets' stats
-side, graded — four readings built", and "A Rest's half under a catch credited to its tipper — built"). The stats around attribution were rechecked the
+the other two built since: an Ice Climbers' pummel and jab on one held fighter, credited as the game credits them, by
+the larger knockback (the pummel's is a set figure), and a Rest's half landing after a catch had overwritten the game's
+record, credited to the Rest's Jigglypuff at the owner's word (`OUTSTANDING.md`, 7a, "The held-out sets' stats
+side, graded — four readings built", "A Rest's half under a catch credited to its tipper — built" and "A held
+fighter's credit by the larger knockback — built"). The stats around attribution were rechecked the
 same day, the way the page computes them: "Every other number", in the history below.
 
 **Ground truth match** — `slp/doubles.slp` (upstream's own doubles test
