@@ -285,7 +285,12 @@ in-sample like the rest (`OUTSTANDING.md`, 7a, "A held-out set: the November
 replays — measured", "A second held-out set: the December replays —
 measured, its two errors built" and "A third held-out set: the December
 replays of 5-12 Dec 2026"). The other "held-out" figures further down
-are a record of how the rules got here, each as it was measured on its date. The stats around attribution were rechecked the
+are a record of how the rules got here, each as it was measured on its date. The stats on top of
+attribution were graded on the three held-out sets on 15 December 2026, against the same record:
+every KO names the right move, and 6 of the 65,655 punish entries named the wrong one. Four were read and
+built, among them a powershield's reflection and a thrown turnip told from a pummel by the launch, and
+the other two read and left: one not yet understood, one the owner's call (`OUTSTANDING.md`, 7a, "The
+held-out sets' stats side, graded — four readings built"). The stats around attribution were rechecked the
 same day, the way the page computes them: "Every other number", in the history below.
 
 **Ground truth match** — `slp/doubles.slp` (upstream's own doubles test

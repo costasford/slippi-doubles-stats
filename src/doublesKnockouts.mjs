@@ -41,6 +41,7 @@ import { hitDamage, isMagnifyingGlassTick } from "./magnifyingGlass.mjs";
 import { moveIdOf, releaseOn } from "./staleMoves.mjs";
 import { selectIdOnFrame, flagByte } from "./replayFlags.mjs";
 import { getHoldTransfer } from "./framedata.mjs";
+import { releaseThrowOf } from "./doublesFlinchless.mjs";
 
 const { getDeathDirection } = animations;
 
@@ -488,6 +489,23 @@ const ITEM_KIND_MADE_BY_ITEM = new Set([67]);
 function bornListing(frames, spawnId, typeId, t, killer, characterByIndex) {
   const maker = ITEM_KIND_MAKER[typeId];
   if (!maker || ITEM_KIND_MADE_BY_ITEM.has(typeId)) return null;
+  const first = firstListingAs(frames, spawnId, t, killer);
+  if (first === null) return null;
+  const post = frames[first]?.players?.[killer]?.post;
+  if (!post) return null;
+  if (characterNameOn(post, characterByIndex.get(killer)) !== maker) return first;
+  // Of his own kind, only where he stood in a powershield's GuardReflect on that listing (reflected-guard-birth, below),
+  // where he fires nothing -- and, with a Nana, she too: either climber makes the kind, so one guarding while the other
+  // fires is no reflection (sidecar walk 2964 f370 and f376, a Popo's shot first listed as a Nana stood in 182, right by
+  // the field and turned wrong by the first build, which asked powershieldHand, whose Nana test reads a kind nobody holds).
+  if (!reflectedGuardBirth()) return null;
+  const guarding = (p) => p?.actionStateId === GUARD_REFLECT_STATE || (p?.actionStateId === YOSHI_GUARD_REFLECT_STATE && characterNameOn(p, characterByIndex.get(killer)) === "Yoshi");
+  const nana = frames[first]?.followers?.[killer]?.post;
+  return guarding(post) && (!nana || guarding(nana)) ? first : null;
+}
+// The first listing of an item listed as `killer`'s on frame t, where it was his on every listing from that one on and
+// not listed on the frame before it; or null.
+function firstListingAs(frames, spawnId, t, killer) {
   let first = null;
   for (let u = t; u >= t - REFLECT_LOOKBACK - 1; u--) {
     const listed = (frames[u]?.items ?? []).find((it) => it?.spawnId === spawnId);
@@ -496,9 +514,19 @@ function bornListing(frames, spawnId, typeId, t, killer, characterByIndex) {
     first = u;
   }
   if (first === null || (frames[first - 1]?.items ?? []).some((it) => it?.spawnId === spawnId)) return null;
-  const post = frames[first]?.players?.[killer]?.post;
-  return post && characterNameOn(post, characterByIndex.get(killer)) !== maker ? first : null;
+  return first;
 }
+// A shot first listed already the lander's, of a kind his own character makes, where he stood in GuardReflect (182, a
+// Yoshi's 345; powershieldHand) on that first listing (15 Dec 2026, reflected-guard-birth;
+// SDS_NO_REFLECTED_GUARD_BIRTH=1 turns it off): reflected at birth by his powershield, since a fighter in GuardReflect
+// fires nothing -- where bornListing refused every lander of the kind's own maker. The stale table's BORN_MAKER gives
+// such a shot the other firer's move only where the other is in a move that fires it on the frame, so with the firer
+// hit on that frame the spawn record names the shielder himself. Met on the November held-out set, walk 176 f991
+// (20261121T214236): a Sheik's needle made on f990 as she was hit by another she had thrown, reflected inside that
+// frame by the other Sheik's powershield (182 from f989) -- its entry named the needle's move 18, the field's turn to the
+// maker's move, where the record's carrier is the shielder in 182, move 1, a powershield's reflection (OUTSTANDING.md
+// 7a, "The held-out sets' stats side, graded").
+const reflectedGuardBirth = () => process.env.SDS_NO_REFLECTED_GUARD_BIRTH !== "1";
 
 // The move of the reflector whose reflected projectile landed a hit on the victim on k, or null: the killing hit, and
 // since 9 Nov 2026 a punish's or a combo's entry's first hit (landingMoveOf, read by entryMoveOf), `killerIndex` that
@@ -1481,6 +1509,8 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
   // in the move his field stands at lies beside the victim (repeatShows, standingMoveItemBeside).
   if (thrownItemLabel() && turned.length <= 1) {
     const thrown = thrownItemLanding(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
+    const byLaunch = thrown && itemLaunch() ? itemOrSwingByLaunch(frames, k, victimIndex, attackerIndex, characterByIndex) : null;
+    if (byLaunch !== null) return byLaunch;
     if (thrown?.move) {
       const beside = hurtBesideBy(frames, k, victimIndex, attackerIndex, playerIndices);
       const real = () => repeatShows(frames, k, attackerIndex) || standingMoveItemBeside(frames, k, victimIndex, attackerIndex, thrown.spawnId, playerIndices, characterByIndex);
@@ -1574,9 +1604,52 @@ export function landingMoveOf(frames, k, victimIndex, attackerIndex, playerIndic
       const swing = reboundSwingMove(frames, k, victimIndex, attackerIndex, playerIndices, characterByIndex);
       if (swing !== null) return swing;
     }
+    // A throw of his letting the victim go on k, no field turned and nothing booked (release-standing, below).
+    if (releaseStanding() && !turnedToNoMove && !phantom) {
+      const before = frames[k - 1]?.players?.[victimIndex]?.post?.actionStateId;
+      const now = frames[k]?.players?.[victimIndex]?.post?.actionStateId;
+      const thrown = now !== before ? releaseThrowOf(frames, k, victimIndex, attackerIndex) : null;
+      if (thrown != null) return thrown;
+    }
   }
   return booked ?? field;
 }
+
+// A thrown item of the attacker's and a swing of his landing on the victim on one frame (15 Dec 2026, item-launch;
+// SDS_NO_ITEM_LAUNCH=1 turns it off): the game credits the larger knockback and launches the victim by that hit alone
+// (ftColl_8007A06C), so where the frame wrote a launch the attacker's slots that show a landing (landingLaunchCandidates)
+// say which it was -- one move whose hitboxes fit it, the swing; candidates that all fail it, the item, no move. null
+// where the launch cannot speak, no slot shows a landing, or the slots fit more than one move. Asked where
+// thrownItemLanding finds an item of his let go in no move landing on the victim, ahead of its own guards, which read
+// his record and not the launch. Items are no candidates of their own (the item figures the resolver holds are its
+// split sources', not every kind's), so an item is named only where every swing is refused. Met on the November
+// held-out set (OUTSTANDING.md 7a, "The held-out sets' stats side, graded"): walk 364 f6033 (20261130T094241), a
+// Young Link's neutral aerial on a Luigi trading with the Luigi's forward aerial, a bomb of his five frames into its
+// explosion 22.2 from her (inside the pick's 25), hitting a Jigglypuff 5.3 from it, her freeze 7 the one hit of 12, the aerial's hitbox fitting her launch -- named the bomb by
+// the thrown-item step's second part, the record naming the aerial (13); and walk 96 f3893 (20261113T222439), a Peach's
+// turnip, thrown, landing on the Sheik she held as her pummel landed too, the Sheik's freeze 4 against 6.35 two hits,
+// the pummel's hitbox not fitting the launch that knocked the Sheik free -- named the pummel the table booked, the
+// record naming the turnip (move 1).
+const itemLaunch = () => process.env.SDS_NO_ITEM_LAUNCH !== "1";
+function itemOrSwingByLaunch(frames, k, victimIndex, attackerIndex, characterByIndex) {
+  const candidates = landingLaunchCandidates(frames, k, victimIndex, attackerIndex, characterByIndex);
+  if (!candidates?.length) return null;
+  const fitting = [...new Set(candidates.filter((c) => c.fits === true).map((c) => c.move))];
+  if (fitting.length === 1) return fitting[0] != null && fitting[0] !== NO_MOVE ? fitting[0] : null;
+  return fitting.length === 0 && candidates.every((c) => c.fits === false) ? NO_MOVE : null;
+}
+
+// A throw of the attacker's letting go of the victim on k, where no field of his turned to a move, the stale table
+// booked nothing of his and no phantom's half reads (15 Dec 2026, release-standing; SDS_NO_RELEASE_STANDING=1 turns it
+// off): the throw, by the pair releaseThrowOf reads -- the victim in a Thrown state on k-1 and another on k, one of his
+// slots in the paired throw on k-1. The release lands first on the frame (Fighter_procAnim before the collisions), and
+// a throw's release on a victim its own hitbox has already landed on is a repeat of the same move, which writes his
+// field nothing and pushes nothing (one instance, one push), so the reading fell to the players slot's standing field.
+// The owner's word of 24 Nov 2026 names the throw that dealt the damage where a catch connects on the freed victim on
+// the same frame (OUTSTANDING.md 7a, "The stats side graded by the owner's rulings"). Met on the November held-out set,
+// walk 85 f9672 (20261105T163326): a Nana's forward throw letting a Marth go for 5 as Popo's dash grab connected on him,
+// Popo's field standing at his down throw (56) from before -- named 56; the throw is 53.
+const releaseStanding = () => process.env.SDS_NO_RELEASE_STANDING !== "1";
 
 // The landing launch (SDS_NO_LANDING_LAUNCH=1 turns it off; 10 Nov 2026, at the merge session's call, OUTSTANDING.md
 // 7a, "The landing launch"): where the attacker's landing signals on frame k name two or more distinct moves -- his
