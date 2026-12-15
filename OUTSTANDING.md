@@ -36,14 +36,14 @@
 > | ~~Whole-stock assists and a per-player Assists row~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
 > | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | ~~A held-out set, a modern public fixture, a sample replay on the page~~ *a sample replay and a modern public fixture built 5 Dec 2026: three of the owner's games, names and codes made up (7a, "Three sample replays on the page — built")* | every figure is in-sample | ~~each needs games recorded with players who agree to it~~ the samples carry no real name or code | -- |
-> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of ~~43,373~~ 43,364 (the first total counted the 9 labelled-silent hits twice; corrected 11 Dec 2026, its table's note) scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")*; *a second, the owner's December replays, 57 teams games, measured 8 Dec 2026: 2 wrong and 0 open of 9,835, the two one frame of two thrown bodies meeting, built (7a, "A second held-out set: the December replays — measured, its two errors built")*; *a third, the owner's December replays of 5-12 Dec 2026, 134 teams games, measured 14 Dec 2026: 1 wrong and 0 open of 23,223, a Sheik's bounced needle given a Screw Attack's tip, built, and the stale probe's 11 rows there read and built (7a, "A third held-out set: the December replays of 5-12 Dec 2026")*; *the stats side of all three graded 15 Dec 2026: every KO right, 6 of 65,655 punish entries wrong, four built and two read (7a, "The held-out sets' stats side, graded — four readings built")* | -- | -- |
+> | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of ~~43,373~~ 43,364 (the first total counted the 9 labelled-silent hits twice; corrected 11 Dec 2026, its table's note) scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")*; *a second, the owner's December replays, 57 teams games, measured 8 Dec 2026: 2 wrong and 0 open of 9,835, the two one frame of two thrown bodies meeting, built (7a, "A second held-out set: the December replays — measured, its two errors built")*; *a third, the owner's December replays of 5-12 Dec 2026, 134 teams games, measured 14 Dec 2026: 1 wrong and 0 open of 23,223, a Sheik's bounced needle given a Screw Attack's tip, built, and the stale probe's 11 rows there read and built (7a, "A third held-out set: the December replays of 5-12 Dec 2026")*; *the stats side of all three graded 15 Dec 2026: every KO right, 6 of 65,655 punish entries wrong, four built and two read (7a, "The held-out sets' stats side, graded — four readings built"), the one put to the owner answered and built the same day (7a, "A Rest's half under a catch credited to its tipper — built")* | -- | -- |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
 > | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")*; *the third held-out set's 11 rows read and built 14 Dec 2026, December 23,403 of 23,404 and its 1 by design (7a, "A third held-out set: the December replays of 5-12 Dec 2026")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
 > | The launch probe and the crouch probe (read 8-11 Dec 2026) | every row of both read on every set since 11 Dec 2026, the rim (UCF 0.84's 1.0 cardinals) and Pokemon Stadium's forms read off the code (7a, "The rim read: UCF's 1.0 cardinals"; "Read off the decomp, 11 Dec 2026: what moves the forms") | ~~one row, f6160's Squat slid off a ledge, read and not built: a ledge test needs each line's neighbours, for a row that moves no scored answer;~~ *none since 12 Dec 2026: f6160's Squat slid off a ledge read by a ledge test once the reader gave each line's neighbours (7a, "A Squat slid off a ledge — built")*; UCF's other gameplay codes read and never met | a scored hit or a residue row that rests on one (7a, "Off the ground at the hit"; "The rim read", its last bullet) |
 > | The landing dip, a fighter posted grounded below the floor the frame after landing (read 12 Dec 2026) | read off the decomp: the collision box eased over two sub-steps and cut after the first by a line end or a wall; 24 of 33 predicted with Yoshi's Story in, 21 to the depth to 0.01, 8 false alarms | which of Pokemon Stadium's form walls are live is not recorded, and the posts time it only where a fighter stands on the form; nothing reads a dip | a scored hit or a residue row that rests on one (7a, the dip notes under "Read off the decomp, 11 Dec 2026: what moves the forms") |
 > | A climbers' pummel and jab on one held fighter, the record crediting the jab (read 15 Dec 2026) | one entry, November walk 83 f1416: the pummel's 3 and the jab's 2, the same growth and base, so the formula gives the pummel the larger knockback at one percent, the game crediting the larger | not understood: whether a holder's hit on the fighter he holds stands out of the comparison is not read, and the launch cannot speak | the decomp's comparison read, or a second such frame (7a, "The held-out sets' stats side, graded — four readings built", item 5) |
-> | A Rest's half landing after a catch reset the victim's `lastHitBy` (read 15 Dec 2026) | one entry, December walk 72 f483: the record names the catcher's catch, who is credited 14 of the Rest's damage on his own teammate; the entry names his standing field | the owner's call: by the record his, no move; by the precedent of f8818 the Rest's | the owner's word (7a, the same section, item 6) |
+> | ~~A Rest's half landing after a catch reset the victim's `lastHitBy` (read 15 Dec 2026)~~ *answered by the owner and built the same day: the Jigglypuff's (7a, "A Rest's half under a catch credited to its tipper — built")* | one entry, December walk 72 f483: the record names the catcher's catch, who is credited 14 of the Rest's damage on his own teammate; the entry names his standing field | the owner's call: by the record his, no move; by the precedent of f8818 the Rest's | the owner's word (7a, the same section, item 6) |
 > | ~~A peel stat~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | nothing computes it; the census says a per-event "peel" claiming the escape would over-credit about sevenfold | a new definition | the owner's definition (7a, "Peels, censused ...") |
 
 > **Open, and whose (21 Nov 2026, at 1c840b3; the record pass, the merge session's order of 21 Nov 2026, item 5).**
@@ -31943,7 +31943,8 @@ internals, `tree-trace`):
    larger (ftColl_8007A06C, as 2e reads it) -- yet the record credits the jab. Whether a holder's hit on the fighter he
    holds is left out of the comparison, or something else, is not read; the launch cannot speak (the Marth stayed held).
    Nothing built on a guess.
-6. *December walk 72 f483 (20261205T213647), a Rest's half under a catch's record -- the owner's call, not built.* A
+6. *December walk 72 f483 (20261205T213647), a Rest's half under a catch's record -- ~~the owner's call, not built~~ the owner's
+   call, answered and built the same day (below, "A Rest's half under a catch credited to its tipper — built").* A
    Jigglypuff's Rest tipped a Sheik on f476 (her `lastHitBy` 0); her teammate Fox caught her on f477 (`lastHitBy` 6,
    her instance his catch's) and up-threw her; the Rest's half, 14, landed on f483 as her freeze ran out, writing
    neither field. The record names Fox's catch, and the who-hit-whom answer, scored right against it, credits Fox -- 14
@@ -31951,6 +31952,8 @@ internals, `tree-trace`):
    The entry named Fox's standing field, 18. By the record it is Fox's and names no move; by the precedent of
    20221212T160831 f8818 (a half credited as its tip's credit named it) it is the Jigglypuff's Rest. Which the page
    should say is the owner's call, put to the owner (15 Dec 2026).
+   *Answered the same day: "credit the Jigglypuff since we know the rest hit Sheik, Fox just grabbed the Sheik out of the
+   knockback."*
 
 **The net** (`.cache/debug/heldstats/census5.mjs`, census3 read under two arms in one process -- the three switches set,
 then unset, on one frames object, their readings caching nothing -- on a frozen copy of the build,
@@ -31980,6 +31983,49 @@ right, by the first-state truth 70,749 right and 4 a thrown body's, right by the
 20; `node scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing; the page built, `check-build.mjs`
 "every check passed", the smoke test 2 of 2. The who-hit-whom answers are not touched: the three readings live in
 `src/doublesKnockouts.mjs`, which no harness's attribution reads.
+
+### A Rest's half under a catch credited to its tipper — built
+
+At the owner's word of 15 Dec 2026 on item 6 above: "credit the Jigglypuff since we know the rest hit Sheik, Fox just
+grabbed the Sheik out of the knockback." The same shape as `scripts/known-bad-truth.json`'s 20220529T154810 f5639, a
+Rest's half under another Jigglypuff's catch, entered at the owner's word on 7 Nov 2026 -- there the replay predates the
+record, so the rules answer on the page (move timing, the Rest's box), and the record, regenerated, was corrected in
+the harness alone. Here the replay carries the record, which the resolver reads ahead of the rules, so the page itself
+named Fox; and the rules, the record masked, named him too, by the hold pairing ("paired").
+
+- **The reading** (`resolveViaHalfTipCredit` in `src/resolveAttacker.mjs`, method `half-tip-credit`, asked after the raw
+  `lastHitBy` and singles' elimination and ahead of the record; `SDS_NO_HALF_TIP_CREDIT=1` turns it off): the victim's
+  freeze runs out on the frame, 1 to 0, for damage, no launch written, her `lastHitBy` naming no player on the frame or
+  the one before; the freeze counted down a frame at a time from its start, 25 frames at most, no damage between; on
+  its start she froze afresh for no damage, her `lastHitBy` a player not herself, the freeze the one the half's whole
+  damage gives (`hitlagForWhole`, plain or electric, crouched or not); and between, she was caught -- her `lastHitBy`
+  turning off him on the frame she entered a capture state, not CaptureCut or CaptureJump (the December Sheik was
+  tipped in CaptureCut, let go from a Falco's grab). Credited to the tipper. Read off the decomp as the f5639 entry
+  reads it (doldecomp/melee 2f8eab8): the tip stores its object and half (x1894, x1898), the catch writes the catcher's
+  instance and `lastHitBy` 6 (`ftColl_80078754`) and touches neither, and the half lands as x189C runs out, booked to
+  x1894, writing neither field. Where no catch came between, the tip's own write stands and the record already names
+  him; the reading is not asked there.
+- **The truth** (`scripts/known-bad-truth.json`, its seventh entry): the hit entered as f5639's was, record P1, the
+  Jigglypuff P0, its evidence the replay's arithmetic -- the tip's freeze 7 = (int)(14/3 + 3) with no damage, her
+  `lastHitBy` 0 on the tip and 6 from the catch, exactly 14.000000 on f483, the Jigglypuff's `lastAttackLanded` turning
+  13 to 21, her Rest's, on that frame, nobody else's percent moving and no item listed, and the Fox's up throw dealing
+  only its release, 2, which lands on its own on f486. Not checked by refuters, which f5639's was; entered at the
+  owner's word.
+- **The page's entry** names the Rest, 21: credited to the Jigglypuff, `landingMoveOf` reads her field's turn to 21 on
+  the frame. The stats census (`census5.mjs` on the live tree, December walk 72, `.cache/debug/heldstats/net3htc/`)
+  grades it on a known-bad frame, the corrected attacker's state on the frame Rest's, 21 (371), the entry's reading;
+  the punish entries wrong by the record go 6 to 5 (item 6 gone; item 5's puzzle, the two Nana catches, Nov 85 and
+  walk 1642 left, each read).
+- **Measured** (arm `htc`, a frozen copy of f06b396 with the reading and the entry, `.cache/debug/htc-tree/`, against
+  `dec3`): November, 0 of 43,364 answers changed; December, f483 alone, paired P1 to half-tip-credit P0, the exception
+  applied and every scored hit right (31,185, 1,406, 410, 6 and 51 by kind, 0 errors); every other set, by
+  `every-set.mjs htc --baseline dec3` (`.cache/every-set-htc.log`, `.cache/debug/htc-tree/run.txt`), the precedent
+  alone: 20220529T154810 f5639 moved from move timing to this reading, the Jigglypuff either way, right by the
+  sidecars' record as corrected (668,310 hits, 1 changed) and among the older replays' hits off the gate (19,639, 1
+  changed); the main collection's 208,513, the second set's 53,157 and the older replays' 652,708 none, and both stale
+  probes line for line the same. So the reading reaches the two halves of its shape the sets hold, and nothing else.
+  `npm test` 20 of 20; `node scripts/regression-test.mjs` 174, 67 and 273 comparisons, 0 differing; the page built,
+  `check-build.mjs` "every check passed", the smoke test 2 of 2.
 
 ## 8. What the sources say that this project does not yet use
 

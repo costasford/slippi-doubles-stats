@@ -16414,6 +16414,65 @@ function knockedLooseHolder(frames, frameNumber, victimIndex, playerIndices, cha
   return holders[0];
 }
 
+// half-tip-credit (15 Dec 2026, at the owner's word; SDS_NO_HALF_TIP_CREDIT=1 turns it off): a phantom's half landing
+// after a catch overwrote its victim's record, credited to the tipper the tip's own lastHitBy named -- the precedent of
+// 20221212T160831 f8818 ("a half credited as its tip's credit named it", the owner's call of 1 Nov 2026,
+// OUTSTANDING.md 2e) and of scripts/known-bad-truth.json's 20220529T154810 f5639 (a Rest's half under another Jigglypuff's catch,
+// entered at the owner's word 7 Nov 2026). Read off the decomp there, at 2f8eab8: the tip stores its object and half
+// (x1894, x1898) and writes the victim's lastHitBy and instance; a catch writes the catcher's instance and lastHitBy 6
+// (ftColl_80078754) and touches neither the stored half nor its count (x189C); the half lands as the count runs out
+// (ftColl_8007BE3C -> ftColl_8007891C), booked to x1894, and writes neither field -- so on its frame the record names
+// the catch. Found on the December held-out set's stats side (OUTSTANDING.md 7a, "The held-out sets' stats side,
+// graded — four readings built", item 6): 20261205T213647 f483, a Jigglypuff's Rest tipped a Sheik on f476 (frozen 7 =
+// (int)(14/3 + 3), no damage, lastHitBy the Jigglypuff's 0), her teammate Fox caught her on f477 (lastHitBy 6) and
+// up-threw her, and on f483 her freeze ran out and she took exactly 14.00, the Jigglypuff's lastAttackLanded turning
+// 13 to 21 -- the record, and the rules' pairing, naming Fox. The owner: "credit the Jigglypuff since we know the rest
+// hit Sheik, Fox just grabbed the Sheik out of the knockback" (15 Dec 2026).
+// Read: the victim's freeze runs out on the frame (1 to 0) for damage, no launch written, her lastHitBy naming no
+// player on the frame or the one before; her freeze counted down a frame at a time from its start t, 25 frames at
+// most, with no damage between; on t she froze afresh for no damage, her lastHitBy a player p not herself, and the
+// freeze the one the half's whole damage gives, plain or electric, crouched or not; and between t and the half she was
+// caught, her lastHitBy turning off p on the frame she entered a capture. Ahead of the record, which names the catch;
+// where no catch came between, the record already names p (the tip wrote it) and this is not asked.
+function halfTipCredit() {
+  return process.env.SDS_NO_HALF_TIP_CREDIT !== "1";
+}
+function resolveViaHalfTipCredit(frames, frameNumber, victimIndex, playerIndices) {
+  if (!halfTipCredit()) return null;
+  const at = (t) => frames?.[t]?.players?.[victimIndex]?.post;
+  const now = at(frameNumber);
+  const before = at(frameNumber - 1);
+  if (!now || !before || now.hitlagRemaining !== 0 || before.hitlagRemaining !== 1) return null;
+  if (playerIndices.includes(now.lastHitBy) || playerIndices.includes(before.lastHitBy)) return null;
+  const damage = hitDamage(now, before);
+  if (!(damage > 0) || launchWritten(now, before)) return null;
+  let t = frameNumber - 1;
+  for (;;) {
+    const cur = at(t);
+    const prev = at(t - 1);
+    if (!cur || !prev || t <= frameNumber - 25) return null;
+    if (hitDamage(cur, prev) > 0.001) return null;
+    if (freshHitlag(cur, prev)) break;
+    if (cur.hitlagRemaining !== prev.hitlagRemaining - 1) return null;
+    t--;
+  }
+  const tip = at(t);
+  const p = tip.lastHitBy;
+  if (!playerIndices.includes(p) || p === victimIndex) return null;
+  const whole = Math.trunc(damage + 1e-4);
+  const freezes = [false, true].flatMap((electric) => [false, true].map((crouching) => Math.min(HITLAG_CAP, hitlagForWhole(whole, electric, crouching))));
+  if (!freezes.includes(tip.hitlagRemaining)) return null;
+  for (let u = t + 1; u < frameNumber; u++) {
+    const cur = at(u);
+    const prev = at(u - 1);
+    // Caught on the frame: a capture state entered, not a let-go (CaptureCut and CaptureJump read as captures too, and
+    // the December case's Sheik was tipped in CaptureCut, let go from a Falco's grab).
+    const caught = capturedState(cur.actionStateId) && cur.actionStateId !== prev.actionStateId && !LET_GO_STATES.includes(cur.actionStateId);
+    if (prev.lastHitBy === p && cur.lastHitBy !== p) return caught ? { index: p, method: "half-tip-credit" } : null;
+  }
+  return null;
+}
+
 function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characterByIndex, frames, frameNumber) {
   const victimPost = frame.players[victimIndex]?.post;
   if (!victimPost) return null;
@@ -16509,6 +16568,10 @@ function resolveAttackerUncachedBody(frame, victimIndex, playerIndices, characte
   if (others.length === 1) {
     return { index: others[0], method: "trivial-singles" };
   }
+
+  // A phantom's half landing after a catch overwrote the record, credited to its tipper (resolveViaHalfTipCredit).
+  const halfTip = frames ? allow(resolveViaHalfTipCredit(frames, frameNumber, victimIndex, playerIndices)) : null;
+  if (halfTip) return halfTip;
 
   // Where the replay records it, the game's own answer (attackerByInstance).
   const byInstance = frames ? attackerByInstance(frames, frameNumber, victimIndex, playerIndices) : null;
