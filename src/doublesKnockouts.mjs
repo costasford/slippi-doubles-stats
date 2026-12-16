@@ -42,6 +42,7 @@ import { moveIdOf, releaseOn } from "./staleMoves.mjs";
 import { selectIdOnFrame, flagByte } from "./replayFlags.mjs";
 import { getHoldTransfer } from "./framedata.mjs";
 import { releaseThrowOf } from "./doublesFlinchless.mjs";
+import { ITEM_KIND_MAKER } from "./rebuiltFields.mjs";
 
 const { getDeathDirection } = animations;
 
@@ -467,21 +468,7 @@ function handOff(frames, spawnId, t, killer, playerIndices) {
 // the second set's walk 154 f5660, a Young Link's own arrow, no reflection.
 const reflectedAtBirth = () => process.env.SDS_NO_REFLECTED_AT_BIRTH_MOVE !== "1";
 const reflectorNanaAside = () => process.env.SDS_NO_REFLECTOR_NANA_ASIDE !== "1";
-const ITEM_KIND_MAKER = (() => {
-  const m = {
-    48: "Mario", 49: "Dr. Mario", 50: "Kirby", 51: "Kirby", 53: "Kirby", 54: "Fox", 55: "Falco", 56: "Fox", 57: "Falco", 58: "Link",
-    59: "Young Link", 60: "Link", 61: "Young Link", 62: "Link", 63: "Young Link", 64: "Link", 65: "Young Link", 74: "Fox", 75: "Falco",
-    76: "Link", 77: "Young Link", 78: "Ness", 79: "Sheik", 80: "Sheik", 81: "Pikachu", 82: "Pichu", 83: "Mario", 84: "Dr. Mario", 85: "Sheik",
-    86: "Yoshi", 87: "Yoshi", 88: "Yoshi", 89: "Pikachu", 90: "Pikachu", 91: "Pichu", 92: "Pichu", 97: "Sheik", 98: "Peach", 99: "Peach",
-    100: "Bowser", 101: "Ness", 102: "Ness", 103: "Peach", 104: "Peach", 105: "Luigi", 106: "Ice Climbers", 107: "Ice Climbers", 108: "Zelda",
-    109: "Zelda", 110: "Mewtwo", 111: "Peach", 112: "Mewtwo", 113: "Ice Climbers", 123: "Young Link", 124: "Mr. Game & Watch",
-  };
-  for (let k = 66; k <= 73; k++) m[k] = "Ness";
-  for (let k = 93; k <= 96; k++) m[k] = "Samus";
-  for (let k = 114; k <= 122; k++) m[k] = "Mr. Game & Watch";
-  for (let k = 130; k <= 157; k++) m[k] = "Kirby";
-  return m;
-})();
+// ITEM_KIND_MAKER moved to src/rebuiltFields.mjs on 15 Dec 2026, unchanged, where the item owner's rebuild reads it too.
 // Items made by another item, first listed under whoever holds the parent (above): not read as reflected at birth.
 const ITEM_KIND_MADE_BY_ITEM = new Set([67]);
 // The frame a shot listed as `killer`'s on frame t came into his hands at its birth -- its first listing, his

@@ -42,6 +42,7 @@ import { isMagnifyingGlassTick, hitDamage, isSelfDamage, isCargoBreakout } from 
 import { lingeringSlotOn } from "./lingeringHitbox.mjs";
 import { segmentDistance } from "./segmentDistance.mjs";
 import { laserBeam, LASER_LAST_HITBOX, LASER_BODY_HEIGHT, LASER_REACH, THROW_SHOT_STATE, ZERO_KNOCKBACK_ITEMS } from "./laserBeam.mjs";
+import { ITEM_MAKING_MOVES } from "./rebuiltFields.mjs";
 
 // Victim action-state -> attacker-side action-state(s) that mechanically
 // require contact. Same pairing table as repro-lastHitBy.mjs / the writeup.
@@ -15854,28 +15855,7 @@ const TIPPING_LASER_TYPES = [55, 136, 137];
 // names the decomp's own comments mark as guesses -- neither kind is listed in these games, which an item made and
 // freed inside a frame would not be either (the review of 1 Nov 2026 named Kirby's and Pichu's; the other two by the
 // same read). Each only refuses more.
-const ITEM_MAKING_MOVES = {
-  Bowser: [18],
-  "Dr. Mario": [18],
-  Falco: [18, 19, 21, 54, 55, 56],
-  Fox: [18, 19, 21, 54, 55, 56],
-  "Ice Climbers": [2, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 51, 52, 53, 54, 56, 61, 62],
-  Kirby: [19, 20, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 40, 41, 42, 43, 44],
-  Link: [18, 19, 21],
-  Luigi: [18],
-  Mario: [18, 19],
-  Mewtwo: [18, 21, 53],
-  "Mr. Game & Watch": [2, 6, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 50],
-  Ness: [18, 19, 20],
-  Peach: [6, 7, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 53, 62],
-  Pichu: [18, 21],
-  Pikachu: [12, 13, 16, 17, 18, 20, 21],
-  Samus: [18, 19, 21],
-  Sheik: [18, 19, 20],
-  Yoshi: [18, 20, 21],
-  "Young Link": [18, 19, 21],
-  Zelda: [19],
-};
+// ITEM_MAKING_MOVES moved to src/rebuiltFields.mjs on 15 Dec 2026, unchanged, where the item owner's rebuild reads it too.
 /** Whether a fighter's post shows a move that makes an item (ITEM_MAKING_MOVES). */
 function makesItemIn(name, post) {
   const moveId = post ? moveIdOf(name, post.actionStateId) : null;

@@ -1,0 +1,294 @@
+// A fighter's freeze count, rebuilt for a replay too old to record it.
+//
+// The post-frame's "Hitlag frames remaining" (0x49) was added in Slippi 3.8.0; its State Bit Flags 2, 0x20, "Is in
+// hitlag", in 2.0.0 (project-slippi/slippi-wiki SPEC.md at 3a85ce8, read 15 Dec 2026). The bit is set on exactly the
+// posts whose count is above 0: measured over the first five games of D:/Slippi/2026-10, 9,480 of 9,480 posts with a
+// count above 0 carry it and 176,025 of 176,025 at 0 do not (.cache/debug/hitlag-rebuild/peek.mjs). A freeze counts
+// down by one a frame, so the count on a frame is the number of frames until the bit clears, which a parse of the whole
+// replay can read ahead to.
+//
+// What that misses: a freeze restarted inside a freeze -- a second hit, or a second landing -- whose posts before the
+// restart read ahead to the later end. Over that set's first 20 games 41,362 of 42,215 posts in a freeze were rebuilt
+// exactly; of the other 853, 837 read longer and 16 shorter, every one read off ahead of such a restart
+// (.cache/debug/hitlag-rebuild/rebuild.mjs). See OUTSTANDING.md 7a, "A freeze count and an item's owner rebuilt for an
+// older replay — built".
+import { characters } from "@slippi/slippi-js";
+import { flagByte, selectIdOnFrame } from "./replayFlags.mjs";
+import { moveIdOf } from "./staleMoves.mjs";
+
+const IN_HITLAG = 0x20;
+
+/**
+ * Sets post.hitlagRemaining on every fighter's post of a replay that carries none, from the "in hitlag" bit read ahead
+ * to its clearing. Leaves a replay that records the count, or carries no flags, untouched.
+ */
+export function rebuildHitlag(frames) {
+  if (!frames) return frames;
+  const keys = Object.keys(frames).map(Number).sort((a, b) => a - b);
+  for (const k of keys) {
+    const f = frames[k];
+    for (const grp of ["players", "followers"]) {
+      for (const e of Object.values(f?.[grp] ?? {})) {
+        if (e?.post && e.post.hitlagRemaining !== undefined) return frames;
+      }
+    }
+  }
+  if (!keys.some((k) => ["players", "followers"].some((grp) => Object.values(frames[k]?.[grp] ?? {}).some((e) => e?.post?.stateFlags != null)))) return frames;
+  const slots = new Set();
+  for (const k of keys) for (const grp of ["players", "followers"]) for (const i of Object.keys(frames[k]?.[grp] ?? {})) slots.add(`${grp}:${i}`);
+  for (const slot of slots) {
+    const [grp, i] = slot.split(":");
+    let next = 0;
+    for (let n = keys.length - 1; n >= 0; n--) {
+      const post = frames[keys[n]]?.[grp]?.[i]?.post;
+      if (!post || post.stateFlags == null) {
+        next = 0;
+        continue;
+      }
+      const count = (flagByte(post.stateFlags, 2) & IN_HITLAG) !== 0 ? next + 1 : 0;
+      post.hitlagRemaining = count;
+      next = count;
+    }
+  }
+  if (process.env.SDS_NO_REBUILD_RESTART !== "1") markRestarts(frames, keys, [...slots].map((s) => s.split(":")));
+  return frames;
+}
+
+// A freeze restarted inside a freeze, read where the replay shows it: the fighter hurt again inside the run (a hit sets
+// its victim's freeze afresh), or another fighter's freeze beginning inside it and ending on its last frame where the run
+// is longer than any one hit of the damage that began it could freeze (the largest a hit of d freezes, electric and
+// uncrouched, below 20: d his own damage on its first frame, else the largest of the fighters frozen afresh beside him).
+// The posts before the last such restart read one less than the look-ahead, so that the restart reads as a fresh freeze
+// (the count not falling) where the look-ahead read a countdown into it. Over the first 20 games of D:/Slippi/2026-10,
+// frames reading as a fresh freeze as the recorded count does, 42,094 of 42,215 against the plain look-ahead's 41,997
+// (.cache/debug/hitlag-rebuild/shared-end.mjs). As built, with the multi-restart below, 15 Dec 2026: 42,077 posts read
+// as fresh where the recorded count is, 3 read fresh where it is not, 135 missed, and 41,430 rebuilt exactly against
+// the plain look-ahead's 41,362 (.cache/debug/hitlag-rebuild/check-src.mjs).
+function markRestarts(frames, keys, slots) {
+  const at = (k, [grp, i]) => frames[k]?.[grp]?.[i]?.post;
+  const count = (k, slot) => at(k, slot)?.hitlagRemaining ?? 0;
+  const rise = (k, slot) => {
+    const x = at(k, slot)?.percent, y = at(k - 1, slot)?.percent;
+    return x != null && y != null ? x - y : 0;
+  };
+  const most = (d) => Math.min(20, Math.trunc(Math.trunc(Math.trunc(d) * Math.fround(1 / 3) + 3) * 1.5));
+  // Every run's first and last frame off the look-ahead, read before any post is changed.
+  const ends = new Map(slots.map((slot) => [slot, new Map()]));
+  for (const slot of slots) for (const k of keys) if (count(k, slot) > 0 && count(k - 1, slot) === 0) ends.get(slot).set(k, k + count(k, slot) - 1);
+  const freshRun = (k, slot) => ends.get(slot).has(k);
+  const runEnd = (k, slot) => ends.get(slot).get(k);
+  const marks = [];
+  const ranOut = [];
+  for (const slot of slots) {
+    for (const a of keys) {
+      if (!freshRun(a, slot)) continue;
+      const e = runEnd(a, slot);
+      let d = rise(a, slot);
+      if (!(d > 0)) for (const o of slots) if (o !== slot && freshRun(a, o) && rise(a, o) > d) d = rise(a, o);
+      const tooLong = d > 0 && e - a + 1 > most(d);
+      let j = a;
+      for (let k = e; k > a; k--) {
+        if (rise(k, slot) > 0.001 && tooLong) { j = k; break; }
+        if (tooLong && slots.some((o) => o !== slot && freshRun(k, o) && runEnd(k, o) === e)) { j = k; break; }
+      }
+      for (let k = a; k < j; k++) marks.push(at(k, slot));
+      // Every restart by a hurt inside a too-long run, not only the last: where the stretch before it is exactly the
+      // freeze its own hit gives (plain, electric or crouched), that freeze ran out on the restart and the count runs
+      // down to it -- a hit landing again as each freeze ends, a Young Link's bomb exploding three times, three frames
+      // apart (multi-restart; SDS_NO_REBUILD_MULTI=1 leaves the one restart above alone).
+      // Its three losses on the stripped arms, read (D:/Slippi/doubles, blind, stripped to 3.7 and 3.5 alike), each a
+      // second hurt two frames into a freeze, which fits the crouch's cut of a 3 (trunc(3 x 2/3)), read as the freeze
+      // run out where it was not: 20250428T185730 f3786, a thrown victim frozen 3 by a hit of 2 at f3784 and a throw's
+      // release of 3 landing inside it without restarting it, the throw's 20 at f3787; 20260714T210809 f5774 and
+      // 20250413T185724 f2741, a hit under 3 frozen 4 (electric) and overwritten by the next. Two narrowings were tried over the first 20 games of D:/Slippi/2026-10 and
+      // dropped: passing over a hurt where a later one lands exactly as the plain or electric freeze runs out (5 posts
+      // moved, none to the recorded count; one fresh freeze lost), and the cut only for a victim in Squat, SquatWait or
+      // SquatRv on the frame before (2 counts more exact, 2 fresh freezes lost) (.cache/debug/hitlag-rebuild/
+      // skip-diff.mjs, crouch-diff.mjs). Both reasons are hits landing inside a freeze, which overwrite it and which
+      // nothing here models.
+      if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1") {
+        let s = a;
+        for (let r = a + 1; r <= e; r++) {
+          if (!(rise(r, slot) > 0.001)) continue;
+          const h = Math.trunc(Math.trunc(rise(s, slot) > 0 ? rise(s, slot) : d) * Math.fround(1 / 3) + 3);
+          if ([h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].includes(r - s)) for (let k = s; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]);
+          s = r;
+        }
+      }
+    }
+  }
+  for (const post of marks) if (post) post.hitlagRemaining -= 1;
+  for (const [post, v] of ranOut) post.hitlagRemaining = v;
+}
+
+// An item's owner, rebuilt for a replay too old to record it (the Item Update's "Owner", 3.6.0, SPEC.md at 3a85ce8).
+//
+// An item a fighter makes is first listed as its maker's: its kind names the character (ITEM_KIND_MAKER, the decomp's
+// It_Kind enum), and where two fighters are that character, the one whose post on that frame or the one before shows a
+// move that makes an item (ITEM_MAKING_MOVES), the nearer where both or neither do. A kind no character makes -- a
+// stage's own -- is owned by nobody, -1. Measured over the first 40 games of D:/Slippi/2026-10: right on the first
+// listing of 2,580 of 2,582 items (1,219 with one such fighter, 1,204 of 1,206 with two, 157 of 157 stage items), and
+// carried, on 196,177 of 196,397 later listings; the 215 others a reflection or a catch, which hands the item over
+// (.cache/debug/hitlag-rebuild/owner.mjs, owner-change.mjs). See OUTSTANDING.md 7a, "A freeze count and an item's
+// owner rebuilt for an older replay — built".
+export const ITEM_KIND_MAKER = (() => {
+  const m = {
+    48: "Mario", 49: "Dr. Mario", 50: "Kirby", 51: "Kirby", 53: "Kirby", 54: "Fox", 55: "Falco", 56: "Fox", 57: "Falco", 58: "Link",
+    59: "Young Link", 60: "Link", 61: "Young Link", 62: "Link", 63: "Young Link", 64: "Link", 65: "Young Link", 74: "Fox", 75: "Falco",
+    76: "Link", 77: "Young Link", 78: "Ness", 79: "Sheik", 80: "Sheik", 81: "Pikachu", 82: "Pichu", 83: "Mario", 84: "Dr. Mario", 85: "Sheik",
+    86: "Yoshi", 87: "Yoshi", 88: "Yoshi", 89: "Pikachu", 90: "Pikachu", 91: "Pichu", 92: "Pichu", 97: "Sheik", 98: "Peach", 99: "Peach",
+    100: "Bowser", 101: "Ness", 102: "Ness", 103: "Peach", 104: "Peach", 105: "Luigi", 106: "Ice Climbers", 107: "Ice Climbers", 108: "Zelda",
+    109: "Zelda", 110: "Mewtwo", 111: "Peach", 112: "Mewtwo", 113: "Ice Climbers", 123: "Young Link", 124: "Mr. Game & Watch",
+  };
+  for (let k = 66; k <= 73; k++) m[k] = "Ness";
+  for (let k = 93; k <= 96; k++) m[k] = "Samus";
+  for (let k = 114; k <= 122; k++) m[k] = "Mr. Game & Watch";
+  for (let k = 130; k <= 157; k++) m[k] = "Kirby";
+  return m;
+})();
+
+// The moves, by moveIdOf's id, in which a fighter makes an item: moved here from src/resolveAttacker.mjs, which reads it
+// for makesItemIn, on 15 Dec 2026, unchanged.
+export const ITEM_MAKING_MOVES = {
+  Bowser: [18],
+  "Dr. Mario": [18],
+  Falco: [18, 19, 21, 54, 55, 56],
+  Fox: [18, 19, 21, 54, 55, 56],
+  "Ice Climbers": [2, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 51, 52, 53, 54, 56, 61, 62],
+  Kirby: [19, 20, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 40, 41, 42, 43, 44],
+  Link: [18, 19, 21],
+  Luigi: [18],
+  Mario: [18, 19],
+  Mewtwo: [18, 21, 53],
+  "Mr. Game & Watch": [2, 6, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 50],
+  Ness: [18, 19, 20],
+  Peach: [6, 7, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 53, 62],
+  Pichu: [18, 21],
+  Pikachu: [12, 13, 16, 17, 18, 20, 21],
+  Samus: [18, 19, 21],
+  Sheik: [18, 19, 20],
+  Yoshi: [18, 20, 21],
+  "Young Link": [18, 19, 21],
+  Zelda: [19],
+};
+
+const COMMON_ITEM_LIMIT = 48;
+// A Fox's or Falco's shine (moveIdOf's 21) is in ITEM_MAKING_MOVES, which the resolver's makesItemIn reads, but makes no
+// item: on a shot's first listing beside two Foxes, one firing and one shining, it tied them and the nearer took the
+// shot (D:/Slippi/doubles 20260716T181506 f6357, a Blaster shot of P1's rebuilt as P3's, who stood in his air shine, 365,
+// as near). Passed over by the first listing alone (SDS_NO_REBUILD_SHINE=1 counts it again).
+const SHINE_MAKES_NONE = new Set(["Fox", "Falco"]);
+const SHINE_MOVE = 21;
+const NOBODY = -1;
+
+/**
+ * Sets item.owner on every listed item of a replay that carries none, from its maker on its first listing (above).
+ * `players` the Game Start's. Leaves a replay that records owners untouched, and a common item -- a Bob-omb, a Beam
+ * Sword -- without one: who holds it is not read here.
+ */
+export function rebuildItemOwners(frames, players) {
+  if (!frames) return frames;
+  const keys = Object.keys(frames).map(Number).sort((a, b) => a - b);
+  for (const k of keys) for (const it of frames[k]?.items ?? []) if (it.owner !== undefined) return frames;
+  const picked = new Map((players ?? []).map((p) => [p.playerIndex, p.characterId]));
+  const nameOn = (post, i) => (post ? characters.getCharacterInfo(selectIdOnFrame(post, picked.get(i)))?.name ?? null : null);
+  const making = (name, post) => {
+    const move = post ? moveIdOf(name, post.actionStateId) : null;
+    if (move != null && SHINE_MAKES_NONE.has(name) && move === SHINE_MOVE && process.env.SDS_NO_REBUILD_SHINE !== "1") return false;
+    return move != null && !!ITEM_MAKING_MOVES[name]?.includes(move);
+  };
+  const owners = new Map();
+  for (const k of keys) {
+    for (const it of frames[k]?.items ?? []) {
+      if (!owners.has(it.spawnId)) owners.set(it.spawnId, firstOwner(frames, k, it, picked, nameOn, making));
+      let owner = owners.get(it.spawnId);
+      const thrown = THROWN_KINDS.has(it.typeId);
+      if (owner !== undefined && owner !== NOBODY && (!thrown || process.env.SDS_NO_REBUILD_THROWN_REFLECT !== "1") && process.env.SDS_NO_REBUILD_REFLECT !== "1") {
+        const reflector = reflectorOf(frames, k, it, owner, picked, nameOn, thrown);
+        if (reflector != null) owners.set(it.spawnId, (owner = reflector));
+      }
+      if (owner !== undefined && THROWN_KINDS.has(it.typeId) && process.env.SDS_NO_REBUILD_CATCH !== "1") {
+        const catcher = catcherOf(frames, k, it, picked);
+        if (catcher != null) owners.set(it.spawnId, (owner = catcher));
+      }
+      if (owner !== undefined) it.owner = owner;
+    }
+  }
+  return frames;
+}
+
+// A reflection hands a shot to its reflector (ftColl_CreateReflectHit; the owner the replay records changes on the frame
+// the item is turned, its velocity reversed the frame after): a fighter other than its owner within REFLECT_REACH of it,
+// in a state that reflects -- a powershield (GuardReflect, a Yoshi's 345), a Fox's or Falco's shine, a Mario's cape or a
+// Dr. Mario's sheet -- where its x velocity changes sign on the frame or the next. Read off the 3.6+ replays' own owner
+// changes: D:/Slippi/2026-10, .cache/debug/hitlag-rebuild/reflect-census.mjs. A Ness's bat, a Mewtwo's Confusion and a
+// Zelda's Nayru's Love, which reflect, are not read; a catch is (catcherOf, below). Not read for a stage's item, owned
+// by nobody.
+// The kinds a fighter holds and throws -- a Link's or Young Link's bomb, a Peach's turnip -- bounce off a shield and are
+// knocked back by a hitbox, turning their velocity beside a fighter as often as a reflection does: asked as the shots
+// are, 475 more wrong listings than right over D:/Slippi/2026-10. They are read where the reflection shows on the frame
+// itself -- the turn from the frame before to this one, the item's state unchanged (a turnip that hits and drops, 2 to 1,
+// or has just left the hand, 4 to 2, is no reflection) -- and the reflector stands in a state the reflection enters:
+// GuardReflect, a cape, or a Fox's or Falco's shine's Hit, 362 or 367, not its Start or Loop, whose hitbox knocks a
+// turnip back (THROWN_REFLECT_STATES). Listings gained and lost against not reading them, 16 Dec 2026
+// (.cache/debug/hitlag-rebuild/thrown-diff.mjs, cape-why.mjs): D:/Slippi/2026-10 176 and 0, 2026-11 116 and 0, 2026-12
+// 104 and 0, D:/Slippi/doubles 2,198 and 0 (32 items there, 2 in each newer set), every listing of an item read against
+// the owner the replay records. SDS_NO_REBUILD_THROWN_REFLECT=1 leaves them unread.
+const THROWN_KINDS = new Set([58, 59, 99]);
+// A catch or a pickup hands such an item to the fighter who takes it (it_802742F4 for a pickup; a catch read off the
+// replays' owner changes): it comes back into a hand -- a bomb's state 0, a turnip's 0 or 4, the hand states
+// src/staleMoves.mjs reads (BOMB_HELD_STATE, HELD_ITEM_STATES) -- from out of one, and is owned by the nearest fighter.
+const HAND_STATES = { 58: [0], 59: [0], 99: [0, 4] };
+function catcherOf(frames, k, it, picked) {
+  const before = frames[k - 1]?.items?.find((x) => x.spawnId === it.spawnId);
+  const hand = HAND_STATES[it.typeId];
+  if (!before || !hand.includes(it.state) || hand.includes(before.state)) return null;
+  let best = null, bestFar = Infinity;
+  for (const i of picked.keys()) {
+    for (const post of [frames[k]?.players?.[i]?.post, frames[k]?.followers?.[i]?.post]) {
+      if (!post) continue;
+      const far = Math.hypot(post.positionX - it.positionX, post.positionY - it.positionY);
+      if (far < bestFar) (best = i), (bestFar = far);
+    }
+  }
+  return best;
+}
+const REFLECT_REACH = 25;
+const GUARD_REFLECT = 182;
+const REFLECT_STATES = {
+  Fox: [360, 369], Falco: [360, 369], Mario: [345, 346], "Dr. Mario": [345, 346], Yoshi: [345, 345],
+};
+// A thrown kind reflected only in a state the reflection itself enters, a Fox's or Falco's shine's Hit, 362 or 367
+// (their Start and Loop's hitbox knocks a turnip back unreflected), a cape, or a powershield.
+const THROWN_REFLECT_STATES = { Fox: [362, 367], Falco: [362, 367], Mario: [345, 346], "Dr. Mario": [345, 346], Yoshi: [345] };
+function reflectorOf(frames, k, it, owner, picked, nameOn, thrown = false) {
+  const before = frames[k - 1]?.items?.find((x) => x.spawnId === it.spawnId);
+  const after = frames[k + 1]?.items?.find((x) => x.spawnId === it.spawnId);
+  const turns = (a, b) => a && b && a.velocityX !== 0 && b.velocityX !== 0 && Math.sign(a.velocityX) !== Math.sign(b.velocityX);
+  if (thrown ? !turns(before, it) || before.state !== it.state : !turns(before, it) && !turns(it, after)) return null;
+  let best = null, bestFar = Infinity;
+  for (const i of picked.keys()) {
+    if (i === owner) continue;
+    for (const post of [frames[k]?.players?.[i]?.post, frames[k]?.followers?.[i]?.post]) {
+      if (!post) continue;
+      const st = post.actionStateId, who = nameOn(post, i), range = REFLECT_STATES[who];
+      const reflecting = thrown ? THROWN_REFLECT_STATES[who]?.includes(st) : range && st >= range[0] && st <= range[1];
+      if (st !== GUARD_REFLECT && !reflecting) continue;
+      const far = Math.hypot(post.positionX - it.positionX, post.positionY - it.positionY);
+      if (far <= REFLECT_REACH && far < bestFar) (best = i), (bestFar = far);
+    }
+  }
+  return best;
+}
+
+function firstOwner(frames, k, it, picked, nameOn, making) {
+  if (it.typeId < COMMON_ITEM_LIMIT) return undefined;
+  const maker = ITEM_KIND_MAKER[it.typeId];
+  if (!maker) return NOBODY;
+  const fighters = [...picked.keys()].filter((i) => nameOn(frames[k]?.players?.[i]?.post, i) === maker);
+  if (fighters.length === 0) return NOBODY;
+  const firing = (i) => [k, k - 1].some((u) => making(maker, frames[u]?.players?.[i]?.post) || making(maker, frames[u]?.followers?.[i]?.post));
+  const far = (i) => Math.hypot(frames[k].players[i].post.positionX - it.positionX, frames[k].players[i].post.positionY - it.positionY);
+  fighters.sort((a, b) => (firing(a) ? 0 : 1) - (firing(b) ? 0 : 1) || far(a) - far(b));
+  return fighters[0];
+}

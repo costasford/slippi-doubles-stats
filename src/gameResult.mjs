@@ -80,12 +80,15 @@ export function gameResult(game) {
 // What an older replay costs, measured by taking the fields an older Slippi did not record off every newer doubles game
 // of both collections (scripts/lib/strip-fields.mjs, SDS_STRIP_TO and SDS_KEEP_LAST_HIT_BY in
 // scripts/validate-instance-truth.mjs; OUTSTANDING.md 7a, "Replays older than the freeze, measured by stripping newer
-// ones — built", 5 Dec 2026): answers that turned wrong, open or nobody's, as the page answers them, 126 of 261,670
-// hits without the freeze and 833 without the item owner too; nothing below 3.0, which records no items, measured.
+// ones — built", 5 Dec 2026): answers that turned wrong, open or nobody's, as the page answers them, ~~126 of 261,670
+// hits without the freeze and 833 without the item owner too~~ -- since 16 Dec 2026 both fields rebuilt from what the
+// replay does record (src/rebuiltFields.mjs; OUTSTANDING.md 7a, "A freeze count and an item's owner rebuilt for an older
+// replay — built"), 5 of 261,670 without the freeze and 5 without the item owner too; nothing below 3.0, which records
+// no items, measured.
 function oldSlippiCost(before) {
   if (before(3, 0)) return " Replays before 3.0 record no items, and the rules were not measured on them: hits by items and projectiles may go to the wrong player or none.";
-  if (before(3, 6)) return " Replays before 3.6 record neither a fighter's freeze nor an item's owner: measured by taking both off newer replays, about 1 hit in 300 went to the wrong player or none.";
-  if (before(3, 8)) return " Replays before 3.8 do not record a fighter's freeze: measured by taking it off newer replays, about 1 hit in 2,000 went to the wrong player or none.";
+  if (before(3, 6)) return " Replays before 3.6 record neither a fighter's freeze nor an item's owner, so both are rebuilt from what the replay does record: measured by taking both off newer replays, about 1 hit in 50,000 went to the wrong player or none.";
+  if (before(3, 8)) return " Replays before 3.8 do not record a fighter's freeze, so it is rebuilt from what the replay does record: measured by taking it off newer replays, about 1 hit in 50,000 went to the wrong player or none.";
   return "";
 }
 

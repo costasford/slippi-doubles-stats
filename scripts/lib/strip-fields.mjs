@@ -13,8 +13,14 @@
 // The readings the frame cache attaches that read a stripped field are attached again on the copy -- the glass's
 // charges and self-damage read hitlag, the breakout's mark reads both (src/frameReads.mjs's order). The rest read
 // nothing stripped: the flags, characters, crouch and script clock read fields every version from 2.0 carries, and
-// the item misc and final-copy cut are taken off with the items they sit on.
+// the item misc and final-copy cut are taken off with the items they sit on. (The crouch, post.crouchedAtHit, reads
+// the freeze through the frozen-no-interrupt test and is not attached again: the copy keeps the original's.)
+//
+// Since 15 Dec 2026 the freeze count and an item's owner are rebuilt on the copy as attachFrameReads rebuilds them for
+// a replay that lacks them (src/rebuiltFields.mjs), so the harness scores what the page computes; SDS_NO_REBUILD_FIELDS=1
+// leaves them stripped, as first measured.
 import { attachGlassCharges, attachSelfDamage, attachCargoBreakouts } from "../../src/magnifyingGlass.mjs";
+import { rebuildHitlag, rebuildItemOwners } from "../../src/rebuiltFields.mjs";
 
 const parse = (v) => String(v).split(".").map(Number);
 const below = (to, v) => {
@@ -81,6 +87,12 @@ export function strippedFrames(frames, players, stageId, to) {
     if (f.items) g.items = f.items.map((it) => stripItem(it, s));
     out[key] = g;
   }
+  // The freeze count and an item's owner rebuilt, as attachFrameReads rebuilds them for a replay that lacks them
+  // (src/rebuiltFields.mjs; SDS_NO_REBUILD_FIELDS=1 leaves them off, as before 15 Dec 2026). The crouch is not
+  // attached again: post.crouchedAtHit stays the original's, read with the recorded count (frozenThrough).
+  const rebuild = process.env.SDS_NO_REBUILD_FIELDS !== "1";
+  if (s.hitlag && rebuild) rebuildHitlag(out);
+  if (s.owner && rebuild) rebuildItemOwners(out, players);
   if (s.hitlag) {
     attachGlassCharges(out, stageId);
     attachSelfDamage(out, players);

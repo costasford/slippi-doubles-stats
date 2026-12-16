@@ -27,6 +27,7 @@ import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters,
 import { attachCrouchAtHit } from "./knockback.mjs";
 import { attachGlassCharges, attachSelfDamage, attachCargoBreakouts } from "./magnifyingGlass.mjs";
 import { attachScriptClock } from "./scriptClock.mjs";
+import { rebuildHitlag, rebuildItemOwners } from "./rebuiltFields.mjs";
 
 /**
  * What a replay's file says that slippi-js does not parse, or that the frame cache does not keep, read off the file
@@ -53,18 +54,25 @@ export function parsedFrameReads(frames, settings) {
   return { flags: null, characters: null, preFrames: packPreFrames(frames), itemMisc: packItemMisc(frames), itemCopies: null, stageId: settings?.stageId ?? null };
 }
 
+const rebuildFields = () => process.env.SDS_NO_REBUILD_FIELDS !== "1";
+
 /**
  * Puts every reading on the frames, in place: reads as readFrameReads or parsedFrameReads gives them, any of them
  * null to leave that one off (players, the settings' players, for the readings keyed by character).
  */
 export function attachFrameReads(frames, players, reads) {
   attachStateFlags(frames, reads.flags);
+  // A replay older than 3.8 records no freeze count: rebuilt off the flags' "in hitlag" bit, before the crouch, which
+  // reads it (frozenThrough). A replay that records it is left as it is (src/rebuiltFields.mjs; SDS_NO_REBUILD_FIELDS=1).
+  if (rebuildFields()) rebuildHitlag(frames);
   attachCharacters(frames, reads.characters);
   // The crouch after the characters: crouchedOutOfLanding names the fighter by post.internalCharacterId. Not asserted:
   // a post with no character (an extract given no file) is read as no landing lag, no landing crouch, as before.
   attachCrouchAtHit(frames, reads.preFrames, reads.stageId);
   attachItemMisc(frames, reads.itemMisc);
   attachFinalItems(frames, reads.itemCopies);
+  // And older than 3.6, no item owner: rebuilt off each item's maker, its reflections and its catches, on the final copy.
+  if (rebuildFields()) rebuildItemOwners(frames, players);
   // The glass's charges and self-damage before the breakout's mark, which reads both (hitDamage).
   attachGlassCharges(frames, reads.stageId);
   attachSelfDamage(frames, players);
