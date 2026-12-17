@@ -30315,9 +30315,20 @@ answered right with both fields recorded is lost with either rebuilt, nor does a
 57 and 75 at 6c3b901.
 
 `npm test` takes a fifth test of the rebuild (25), the tip on a shield above as recorded. **Not measured**, as before:
-a genuinely old replay. Every replay in the three collections was recorded by Slippi 3.9 or newer
+a genuinely old replay. Every replay in the five collections (D:/Slippi/doubles and the September to December sets) was recorded by Slippi 3.9 or newer
 (`.cache/replay-index.json`'s `slpVersion`: 67 at 3.9, 2,275 at 3.12 and the rest later), so the rebuild runs on none
 of them but the strips' copies.
+
+**The rebuilt owner's 554 wrong listings, sorted -- read, not built.** Over `D:/Slippi/2026-10` by shape
+(`.cache/debug/hitlag-rebuild/owner-shape.mjs`, `owner-shape-new.txt`): 395 listings are a Young Link's bombs held by
+another player mid-life, the rebuild keeping the Young Link -- one traced (20261014T152110 #4, `item-life.mjs`): lying
+still on a platform as his for 60 frames, then on f543 listed beside a Mario in his aerial cape (346), 42 units from
+where it lay, its state 0 to 3, the recorded owner turning to the Mario three frames later, on f546; neither the jump nor
+the late hand-over is read. 106 are a Ness's PK Thunder, head and trail (69-73), on their last listing, which the game
+records owned by nobody (-1) as the Ness leaves the move or is hit out of it (20261029T215414 f2366, f9307, f9833); a
+reading of it, the last listing of a PK Thunder owned by nobody, is not built. 28 are a Pikachu's 90 held by another
+player mid-life, and 25 of other kinds. No answer reads any of them: every stripped arm above loses nothing as the page
+answers, and no replay here is old enough to need the rebuilt owner.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
