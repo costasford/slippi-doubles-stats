@@ -39,7 +39,7 @@
 > | ~~A held-out set~~ *measured 5 Dec 2026: the owner's November replays, 251 doubles games no rule was built on, 2 wrong and 3 open of ~~43,373~~ 43,364 (the first total counted the 9 labelled-silent hits twice; corrected 11 Dec 2026, its table's note) scored hits (7a, "A held-out set: the November replays — measured")* | ~~the five not yet read~~ *the five read and built, 5 Dec 2026, every scored hit of the set now right (7a, "The November five, read — built")*; *a second, the owner's December replays, 57 teams games, measured 8 Dec 2026: 2 wrong and 0 open of 9,835, the two one frame of two thrown bodies meeting, built (7a, "A second held-out set: the December replays — measured, its two errors built")*; *a third, the owner's December replays of 5-12 Dec 2026, 134 teams games, measured 14 Dec 2026: 1 wrong and 0 open of 23,223, a Sheik's bounced needle given a Screw Attack's tip, built, and the stale probe's 11 rows there read and built (7a, "A third held-out set: the December replays of 5-12 Dec 2026")*; *the stats side of all three graded 15 Dec 2026: every KO right, 6 of 65,655 punish entries wrong, four built and two read (7a, "The held-out sets' stats side, graded — four readings built"), the one put to the owner answered and built the same day (7a, "A Rest's half under a catch credited to its tipper — built")* | -- | -- |
 > | ~~Publishing to npm~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | `package.json` has `"private": true` | the owner's decision | the owner's word (7a, "One entry point for the CLI, the page and a library user — built") |
 > | Checks only a phone can make | ~~the issue forms' rendering~~ *(checked 5 Dec 2026, the repository public: each of the three forms' file view on GitHub renders its preview, no error, and its labels, `bug` and `question`, exist; the chooser itself asks a sign-in)*; the phone layout in emulation again 5 Dec 2026 on the live page and the sample games (no sideways scroll, the tables' own scroll, the tabs' row; the touch targets under 24 px given a larger hit area, `web/src/styles.css`'s last rule); a real phone and a screen reader | no device here | a phone (7a, "Issue forms ..."; "The page on a phone — built") |
-> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")*; *the third held-out set's 11 rows read and built 14 Dec 2026, December 23,403 of 23,404 and its 1 by design (7a, "A third held-out set: the December replays of 5-12 Dec 2026")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, ~~about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner~~ *both rebuilt since 16 Dec 2026, about 1 hit in 50,000 lost either way as the page answers (7a, "A freeze count and an item's owner rebuilt for an older replay — built")*, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
+> | The improvements plan's research items | the stale table graded on 182,405 of 247,899 labelled hits since 5 Dec 2026, smashes and two-figure windows among them, ~~7 rows off and not read~~ ~~*6 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half;*~~ ~~*4 off and not read since 6 Dec 2026, the Marth up tilt read as a tip's half and the two Jigglypuff forward aerials built (7a, "A second hit whose landing had to show — built"); on the November set 30,377 of 30,380, its 16 rows read and 12 built, 3 the probe's and 1 not read (7a, "The November set's stale rows, read")*~~ *none off and none unread on any set since 7 Dec 2026: the second set's four rows and the November set's last built, the probe's own rows printed by design or passed over (7a, "The last open stale rows, read — built")*; *the third held-out set's 11 rows read and built 14 Dec 2026, December 23,403 of 23,404 and its 1 by design (7a, "A third held-out set: the December replays of 5-12 Dec 2026")* (7a, "The stale probe grades smashes and two-figure windows — built"); an older Slippi's replay measured by stripping newer ones, ~~about 1 hit in 2,000 lost without the freeze and 1 in 300 without an item's owner~~ *both rebuilt since 16 Dec 2026, ~~about 1 hit in 50,000 lost either way as the page answers~~ none of 261,670 lost either way as the page answers since 17 Dec 2026 (7a, "A freeze count and an item's owner rebuilt for an older replay — built", and "A shield's two-step and a tip's first frame, rebuilt — built")*, nothing below 3.0 measured (7a, "Replays older than the freeze, measured by stripping newer ones — built"); peels censused, a teammate's hit on a punisher followed by the escape about ten points more often than the same moment of any punish (7a, "Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built") | all three done | -- |
 > | The launch probe and the crouch probe (read 8-11 Dec 2026) | every row of both read on every set since 11 Dec 2026, the rim (UCF 0.84's 1.0 cardinals) and Pokemon Stadium's forms read off the code (7a, "The rim read: UCF's 1.0 cardinals"; "Read off the decomp, 11 Dec 2026: what moves the forms") | ~~one row, f6160's Squat slid off a ledge, read and not built: a ledge test needs each line's neighbours, for a row that moves no scored answer;~~ *none since 12 Dec 2026: f6160's Squat slid off a ledge read by a ledge test once the reader gave each line's neighbours (7a, "A Squat slid off a ledge — built")*; UCF's other gameplay codes read and never met | a scored hit or a residue row that rests on one (7a, "Off the ground at the hit"; "The rim read", its last bullet) |
 > | The landing dip, a fighter posted grounded below the floor the frame after landing (read 12 Dec 2026) | read off the decomp: the collision box eased over two sub-steps and cut after the first by a line end or a wall; 24 of 33 predicted with Yoshi's Story in, 21 to the depth to 0.01, 8 false alarms | which of Pokemon Stadium's form walls are live is not recorded, and the posts time it only where a fighter stands on the form; nothing reads a dip | a scored hit or a residue row that rests on one (7a, the dip notes under "Read off the decomp, 11 Dec 2026: what moves the forms") |
 > | ~~A climbers' pummel and jab on one held fighter, the record crediting the jab (read 15 Dec 2026)~~ *understood and built the same day: the pummel's knockback is weight-set, 30, which the reading had missed (7a, "A held fighter's credit by the larger knockback — built")* | one entry, November walk 83 f1416: the pummel's 3 and the jab's 2, ~~the same growth and base, so the formula gives the pummel the larger knockback at one percent~~ *the pummel's a set 41.96 on a Marth, the jab's 42.36 at his percent*, the game crediting the larger | ~~not understood: whether a holder's hit on the fighter he holds stands out of the comparison is not read, and the launch cannot speak~~ *none* | ~~the decomp's comparison read, or a second such frame~~ *done* (7a, "The held-out sets' stats side, graded — four readings built", item 5) |
@@ -30143,7 +30143,8 @@ to move timing). As the page answers, 126 of 261,670 hits turn wrong, open or no
 
 > **Superseded, 16 Dec 2026.** These are the losses with the fields simply gone. Both are rebuilt since, from what the
 > replay does record, and the same strips lose 5 of 261,670 as the page answers, at 3.7.0 and 3.5.0 alike, and 57 and
-> 75 blind (7a, "A freeze count and an item's owner rebuilt for an older replay — built").
+> 75 blind (7a, "A freeze count and an item's owner rebuilt for an older replay — built"); *since 17 Dec 2026 none as the
+> page answers, and 48 and 66 blind (7a, "A shield's two-step and a tip's first frame, rebuilt — built")*.
 
 What the losses are, read off the transitions:
 - *Without the freeze*: the rules that read it fall silent -- launch, two-hit-launch, phantom and own-bomb answer nothing
@@ -30159,7 +30160,7 @@ What the losses are, read off the transitions:
 
 **Built:** the notice says it. `gameScope`'s "old-slippi" note now gives the measured rate -- before 3.8 about 1 hit in
 2,000 to the wrong player or none, before 3.6 about 1 in 300 -- and before 3.0 says the rules were not measured
-(`oldSlippiCost`; *its rates since 16 Dec 2026 about 1 in 50,000 at both, the fields rebuilt*). ~~**Not built:** nothing in the rules was changed for older replays; the losses above are each a rule
+(`oldSlippiCost`; *its rates since 16 Dec 2026 about 1 in 50,000 at both, the fields rebuilt; since 17 Dec 2026 none of 261,670*). ~~**Not built:** nothing in the rules was changed for older replays; the losses above are each a rule
 that reads a field the replay lacks, and a reading of them without it is the next step if old replays matter.~~ *Built
 since, 16 Dec 2026: not the rules but the fields, rebuilt for an older replay (7a, "A freeze count and an item's owner
 rebuilt for an older replay — built").* **Not
@@ -30237,7 +30238,8 @@ the 3.7.0 arms `m-keep7` and `m-blind7`, the 3.5.0 arms `b-keep5` and `b-blind5`
 | 3.5.0, and the owner | main 32 / 26 / 0; second 5 / 12 / 0 (were 1,289 / 5,111 / 25 and 303 / 1,952 / 11) | main 1 / 2 / 0; second 1 / 1 / 0 (were 133 / 522 / 25 and 25 / 117 / 11) |
 
 As the page answers, 5 of 261,670 hits turn wrong, open or nobody's at both versions, against 126 and 833 with the
-fields gone -- about 1 in 50,000; blind, 57 and 75, against 3,257 and 8,691. Nothing turned right: these count only
+fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind 48 and 66: below, "A shield's two-step and a tip's
+first frame, rebuilt — built"*); blind, 57 and 75, against 3,257 and 8,691. Nothing turned right: these count only
 what the strip costs. The 25 and 11 nobody's, real hits the glass's tick test took for ticks without the freeze, are
 gone. The thrown kinds' reflection moved, against the build before it, 6 answers on the second set blind at 3.5.0, all
 wrong to right (20261014T160543 f9298, f9301 and f9304, own-bomb to exact damage; 20261014T163635 f121, f124 and f127,
@@ -30245,7 +30247,9 @@ to projectile), and one on the main collection, right by another rule (20260714T
 item-signature); as the page, none.
 
 The five as the page answers, at both versions: main 20250420T222204 f3516 and 20260713T120109 f2321 open, 20260805T214917
-f11031 wrong; second 20261020T161913 f469 wrong, 20261007T190426 f1737 open. **Not read.** Blind, three losses are read
+f11031 wrong; second 20261020T161913 f469 wrong, 20261007T190426 f1737 open. ~~**Not read.**~~ *Read and built since, every
+one a freeze begun with no damage and restarted inside it (below, "A shield's two-step and a tip's first frame, rebuilt —
+built").* Blind, three losses are read
 and not built, each a second hurt two frames into a freeze that the multi-restart takes for a crouched 3 run out
 (20250428T185730 f3786, 20260714T210809 f5774, 20250413T185724 f2741; the comment in `markRestarts`).
 
@@ -30254,6 +30258,66 @@ and gives about 1 hit in 50,000 for a replay before 3.8 and before 3.6 alike. `n
 (`test/rebuilt-fields.test.mjs`). **Not measured:** anything below 3.0, which records no items; and the rebuild on a
 genuinely old replay, which has no truth to score it against but `lastHitBy` -- the strips are newer replays made old.
 
+
+### A shield's two-step and a tip's first frame, rebuilt — built
+
+*(17 Dec 2026.)* The five hits the rebuilt freeze still lost as the page answers (above, "A freeze count and an item's
+owner rebuilt for an older replay — built", its "Not read"), read: every one a freeze restarted inside a freeze that
+began with no damage, which `markRestarts` did not ask, its too-long test needing the damage that began the run.
+
+- **Four, a tip on a shield** (main 20250420T222204 f3516, 20260713T120109 f2321, 20260805T214917 f11031; second
+  20261007T190426 f1737; the resolver's phantom-timer). Each shielder froze alone on frame a, still in Guard (179), his
+  `lastHitBy` turned to the attacker, the attacker not frozen; on a+1 he entered GuardSetOff (181) and the attacker froze
+  afresh, both runs ending together; and his percent rose inside the run by a half -- 2.49, 4.5, 9.0, 4.2 -- whose own
+  freeze, 3, 4, 6 and 4, was the recorded count on frame a, the half landing exactly as it ran out. Read as a tip, whose
+  half lands as the freeze it began runs out, and the attacker's hit on the shield a frame after it, restarting the
+  freeze (`.cache/debug/hitlag-rebuild/hl-at.mjs`, `shield-look.mjs`). All four shielders were Falcos; why the game posts
+  the tip's freeze a frame before the attacker's is not read.
+- **One, a thrown body** (second 20261020T161913 f469). A Falco thrown back (ThrownB, 240), frozen with no damage on
+  f467, his body landing on a fighter thrown up beside him on f469, which restarts the lander's freeze at the landing's
+  own 4 (`Fighter_procCollResolve`; CLAUDE.md, "two hits on one frame show in the freeze"); the victim's `lastHitBy`
+  names the back-thrower, the body's hit being credited to him.
+
+**Built** (`src/rebuiltFields.mjs`, `markRestarts`), each on by default with a switch:
+
+- *hurt-beside* (`SDS_NO_REBUILD_HURT_BESIDE=1`): a run begun with no damage restarts where another fighter is hurt
+  inside it, frozen afresh, his run ending with this one, and his own `lastHitBy` names this fighter -- or this fighter
+  is in a Thrown state (239-243), whose body's hit the game credits to the thrower.
+- *shield-entry* (`SDS_NO_REBUILD_SHIELD_ENTRY=1`): a run begun with no damage in a guard state but GuardSetOff
+  (178-182; a Yoshi's 341-345 but his GuardDamage, 344) restarts on its next frame where the fighter enters GuardSetOff
+  (a Yoshi, GuardDamage) and another fighter's run begins there and ends with his.
+- *tip-first* (`SDS_NO_REBUILD_TIP_FIRST=1`): a run begun with no damage and restarted on its next frame reads on its
+  first frame the frames until its first hurt, where that is exactly the plain freeze of that hurt's damage.
+
+**Measured against the recorded count**, every game of `D:/Slippi/2026-10` (`shield-diff.mjs`, `shield-both3-new.txt`;
+the final code checked post for post against the scratch switch it replaced, `shield-diff-final.mjs`,
+`shield-final-new.txt`, identical): posts reading as a fresh freeze where the record does, 284 more and 12 fewer; counts
+exact, 44 more and 10 fewer. Each of the 12 is a real landing inside the freeze whose own freeze matched the countdown,
+so the record shows no restart (two read: 20261007T190737 f4870, a Roy's jab frozen on a shield landing on a Falco as
+the shield's freeze reads 5; 20261014T153037 f219, a Mario frozen 8 landing on a thrown Young Link at 5). The
+shield-entry reading alone, 3 more and none fewer (`shield-enter-new.txt`). Tried and dropped over the first 20 games:
+the hurt-beside reading without the record's test, 21 more and 7 fewer, each a shield hit beside a third fighter's
+freeze ending on the same frame; and any guard state's run restarted where another's ends with it, 10 more and 6 fewer.
+
+**Measured on answers**, the stripped arms (`.cache/debug/hitlag-rebuild/<set>-<arm>`, `run.sh`, `net-sum.sh`), against
+6c3b901's arms and against arm `dec3`'s native answers:
+
+| stripped to | blind: wrong / open / nobody's | as the page: wrong / open / nobody's |
+|---|---|---|
+| 3.7.0, the freeze gone (`t-blind7`, `t-keep7`) | main 16 / 18 / 0; second 3 / 11 / 0 (6c3b901: 20 / 20 / 0 and 5 / 12 / 0) | main 0 / 0 / 0; second 0 / 0 / 0 (6c3b901: 1 / 2 / 0 and 1 / 1 / 0) |
+| 3.5.0, and the owner (`s3-blind5`, `s3-keep5`) | main 28 / 24 / 0; second 3 / 11 / 0 (6c3b901: 32 / 26 / 0 and 5 / 12 / 0) | main 0 / 0 / 0; second 0 / 0 / 0 (6c3b901: 1 / 2 / 0 and 1 / 1 / 0) |
+
+Against 6c3b901's arms nothing turned wrong, open or nobody's on any of them. Turned right, as the page at both
+versions, the five; blind, the five and four more -- main 20260624T181246 f6381 and 20260810T203555 f8580, freeze to
+two-hit-launch, and 20260713T144147 f5616, exact damage to another fit; second 20261020T172905 f1173, the same -- the
+3.5.0 arms listed (`diff-answers.mjs`), the 3.7.0 arms' totals the same. As the page answers, no hit of the 261,670
+answered right with both fields recorded is lost with either rebuilt, nor does any answered wrong come right; blind, 48 and 66 are lost, against
+57 and 75 at 6c3b901.
+
+`npm test` takes a fifth test of the rebuild (25), the tip on a shield above as recorded. **Not measured**, as before:
+a genuinely old replay. Every replay in the three collections was recorded by Slippi 3.9 or newer
+(`.cache/replay-index.json`'s `slpVersion`: 67 at 3.9, 2,275 at 3.12 and the rest later), so the rebuild runs on none
+of them but the strips' copies.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

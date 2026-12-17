@@ -83,12 +83,13 @@ export function gameResult(game) {
 // ones — built", 5 Dec 2026): answers that turned wrong, open or nobody's, as the page answers them, ~~126 of 261,670
 // hits without the freeze and 833 without the item owner too~~ -- since 16 Dec 2026 both fields rebuilt from what the
 // replay does record (src/rebuiltFields.mjs; OUTSTANDING.md 7a, "A freeze count and an item's owner rebuilt for an older
-// replay — built"), 5 of 261,670 without the freeze and 5 without the item owner too; nothing below 3.0, which records
-// no items, measured.
+// replay — built"), ~~5 of 261,670 without the freeze and 5 without the item owner too~~ none of 261,670 either way since
+// 17 Dec 2026 (OUTSTANDING.md 7a, "A shield's two-step and a tip's first frame, rebuilt — built"); nothing below 3.0,
+// which records no items, measured, and no replay genuinely that old, the collections holding none.
 function oldSlippiCost(before) {
   if (before(3, 0)) return " Replays before 3.0 record no items, and the rules were not measured on them: hits by items and projectiles may go to the wrong player or none.";
-  if (before(3, 6)) return " Replays before 3.6 record neither a fighter's freeze nor an item's owner, so both are rebuilt from what the replay does record: measured by taking both off newer replays, about 1 hit in 50,000 went to the wrong player or none.";
-  if (before(3, 8)) return " Replays before 3.8 do not record a fighter's freeze, so it is rebuilt from what the replay does record: measured by taking it off newer replays, about 1 hit in 50,000 went to the wrong player or none.";
+  if (before(3, 6)) return " Replays before 3.6 record neither a fighter's freeze nor an item's owner, so both are rebuilt from what the replay does record: measured by taking both off 261,670 hits of newer replays, no hit went to the wrong player or none because of it.";
+  if (before(3, 8)) return " Replays before 3.8 do not record a fighter's freeze, so it is rebuilt from what the replay does record: measured by taking it off 261,670 hits of newer replays, no hit went to the wrong player or none because of it.";
   return "";
 }
 

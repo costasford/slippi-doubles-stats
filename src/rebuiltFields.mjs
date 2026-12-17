@@ -17,6 +17,15 @@ import { flagByte, selectIdOnFrame } from "./replayFlags.mjs";
 import { moveIdOf } from "./staleMoves.mjs";
 
 const IN_HITLAG = 0x20;
+// The guard states, GuardOn to GuardReflect, GuardSetOff among them, and a Yoshi's own, GuardOn to his second GuardOn,
+// his GuardDamage the shield hit's (ftCommon/forward.h and ftYoshi/forward.h at 2f8eab8, as src/staleMoves.mjs reads
+// them); the Thrown states, ThrownF to ThrownLw; Yoshi's internal id (src/knockback.mjs's INTERNAL_NAMES).
+const GUARD = [178, 182];
+const GUARD_SET_OFF = 181;
+const YOSHI_GUARD = [341, 345];
+const YOSHI_GUARD_DAMAGE = 344;
+const THROWN = [239, 243];
+const YOSHI_INTERNAL = 14;
 
 /**
  * Sets post.hitlagRemaining on every fighter's post of a replay that carries none, from the "in hitlag" bit read ahead
@@ -86,12 +95,53 @@ function markRestarts(frames, keys, slots) {
       let d = rise(a, slot);
       if (!(d > 0)) for (const o of slots) if (o !== slot && freshRun(a, o) && rise(a, o) > d) d = rise(a, o);
       const tooLong = d > 0 && e - a + 1 > most(d);
+      // A run begun with no damage -- on a shield, or a tip -- says nothing of how long it should be, so the too-long
+      // test cannot ask it. Two readings restart it all the same, read off the four stripped arms' losses as the page
+      // answers them (17 Dec 2026; OUTSTANDING.md 7a, "A shield's two-step and a tip's first frame, rebuilt"):
+      // - hurt-beside: another fighter hurt inside it, frozen afresh, his freeze ending with this one, and his own
+      //   lastHitBy naming this fighter, or this fighter being thrown (239-243), whose body's hit the game credits to
+      //   the thrower -- a landing inside the freeze, which sets the lander's freeze to its own (SDS_NO_REBUILD_HURT_BESIDE=1);
+      // - shield-entry: a fighter frozen in a guard state but GuardSetOff (178-182; a Yoshi's 341-345 but his
+      //   GuardDamage, 344) who enters it on the next frame as another fighter's freeze begins and ends with his
+      //   (SDS_NO_REBUILD_SHIELD_ENTRY=1). Read on four Falcos, each frozen alone in Guard, his lastHitBy turned to
+      //   the attacker, the attacker frozen a frame later: why the game posts the two a frame apart is not read.
+      // Over every game of D:/Slippi/2026-10 against the recorded count (.cache/debug/hitlag-rebuild/shield-diff.mjs,
+      // shield-both3-new.txt): 284 posts more read as a fresh freeze where the record does, 12 fewer -- each a landing
+      // whose own freeze matched the countdown, so the record shows none (Fighter_procCollResolve; CLAUDE.md, "two hits
+      // on one frame show in the freeze") -- 44 counts more exact and 10 fewer. The shield-entry reading alone, 3 more
+      // and none fewer (shield-enter-new.txt). Without the record's test, the hurt-beside reading broke 7 in the first
+      // 20 games against 21 more, each a shield hit beside a third fighter's freeze ending on the same frame.
+      const st = at(a, slot)?.actionStateId;
+      const st1 = at(a + 1, slot)?.actionStateId;
+      const yoshi = at(a, slot)?.internalCharacterId === YOSHI_INTERNAL;
+      const undamaged = !(d > 0);
+      const shieldEntry =
+        undamaged && e > a && process.env.SDS_NO_REBUILD_SHIELD_ENTRY !== "1" &&
+        ((st >= GUARD[0] && st <= GUARD[1] && st !== GUARD_SET_OFF && st1 === GUARD_SET_OFF) ||
+          (yoshi && st >= YOSHI_GUARD[0] && st <= YOSHI_GUARD[1] && st !== YOSHI_GUARD_DAMAGE && st1 === YOSHI_GUARD_DAMAGE));
+      const hurtBeside = undamaged && process.env.SDS_NO_REBUILD_HURT_BESIDE !== "1";
+      const thrown = (k) => at(k, slot)?.actionStateId >= THROWN[0] && at(k, slot)?.actionStateId <= THROWN[1];
+      const endsWith = (k, o) => o !== slot && freshRun(k, o) && runEnd(k, o) === e;
       let j = a;
       for (let k = e; k > a; k--) {
         if (rise(k, slot) > 0.001 && tooLong) { j = k; break; }
-        if (tooLong && slots.some((o) => o !== slot && freshRun(k, o) && runEnd(k, o) === e)) { j = k; break; }
+        if (tooLong && slots.some((o) => endsWith(k, o))) { j = k; break; }
+        if (hurtBeside && slots.some((o) => endsWith(k, o) && rise(k, o) > 0.001 && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
+        if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
       }
       for (let k = a; k < j; k++) marks.push(at(k, slot));
+      // tip-first: a run begun with no damage and restarted on its next frame, whose first hurt lands exactly as a hit of
+      // that hurt's damage would have frozen it from the start -- a tip, whose half lands as the freeze it began runs out
+      // (the resolver's phantom-timer) -- reads on its first frame the frames until that half, which the restart hid. On
+      // all four shield residues the half's freeze was the first frame's recorded count (2.49 and 3, 4.5 and 4, 9.0 and
+      // 6, 4.2 and 4). Over D:/Slippi/2026-10, 3 counts more exact, none fewer (SDS_NO_REBUILD_TIP_FIRST=1).
+      if (undamaged && j === a + 1 && process.env.SDS_NO_REBUILD_TIP_FIRST !== "1") {
+        for (let r = a + 1; r <= e; r++) {
+          if (!(rise(r, slot) > 0.001)) continue;
+          if (Math.trunc(Math.trunc(rise(r, slot)) * Math.fround(1 / 3) + 3) === r - a && at(a, slot)) ranOut.push([at(a, slot), r - a]);
+          break;
+        }
+      }
       // Every restart by a hurt inside a too-long run, not only the last: where the stretch before it is exactly the
       // freeze its own hit gives (plain, electric or crouched), that freeze ran out on the restart and the count runs
       // down to it -- a hit landing again as each freeze ends, a Young Link's bomb exploding three times, three frames

@@ -57,3 +57,28 @@ test("an item's owner rebuilt off its maker, its reflections and its catches", (
   const right = owned.filter((it) => it.owner === truth.get(it)).length;
   assert.ok(right / owned.length > 0.99, `${right} of ${owned.length} listings`);
 });
+
+// A tip on a shield, its attacker's hit a frame later: 20261007T190426 f1733-1738 of D:/Slippi/2026-10, as recorded,
+// fighters 0 and 1 standing aside. The shielder freezes alone in Guard (179) as the tip lands, 4 frames, the freeze of
+// its half's 4.2; on the next frame she enters GuardSetOff (181) and the attacker's hit restarts her at his own 5; the
+// half lands as the tip's 4 runs out (src/rebuiltFields.mjs, markRestarts).
+test("a tip on a shield and the hit after it read as the game wrote them", () => {
+  const bit = 0x20 * 2 ** 24;
+  const truth = { 1733: 4, 1734: 5, 1735: 4, 1736: 3, 1737: 2, 1738: 1 };
+  const attacker = { 1734: 5, 1735: 4, 1736: 3, 1737: 2, 1738: 1 };
+  const frames = {};
+  for (let k = 1730; k <= 1741; k++) {
+    const post = (state, frozen, percent, character) => ({ actionStateId: state, stateFlags: frozen ? bit : 0, percent, internalCharacterId: character, lastHitBy: 6 });
+    frames[k] = { frame: k, players: {
+      0: { post: post(20, false, 30, 2) },
+      1: { post: post(29, false, 40, 21) },
+      2: { post: post(64, attacker[k] > 0, 80.62, 7) },
+      3: { post: post(k === 1733 ? 179 : 181, truth[k] > 0, k >= 1737 ? 60.17 : 55.97, 22) },
+    } };
+  }
+  rebuildHitlag(frames);
+  for (let k = 1730; k <= 1741; k++) {
+    assert.equal(frames[k].players[3].post.hitlagRemaining, truth[k] ?? 0, `the shielder on ${k}`);
+    assert.equal(frames[k].players[2].post.hitlagRemaining, attacker[k] ?? 0, `the attacker on ${k}`);
+  }
+});
