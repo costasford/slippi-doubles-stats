@@ -30144,7 +30144,8 @@ to move timing). As the page answers, 126 of 261,670 hits turn wrong, open or no
 > **Superseded, 16 Dec 2026.** These are the losses with the fields simply gone. Both are rebuilt since, from what the
 > replay does record, and the same strips lose 5 of 261,670 as the page answers, at 3.7.0 and 3.5.0 alike, and 57 and
 > 75 blind (7a, "A freeze count and an item's owner rebuilt for an older replay — built"); *since 17 Dec 2026 none as the
-> page answers, and 48 and 66 blind (7a, "A shield's two-step and a tip's first frame, rebuilt — built")*.
+> page answers, and ~~48 and 66~~ blind (7a, "A shield's two-step and a tip's first frame, rebuilt — built")*; *46 and 64
+> blind since the same day (7a, "An attacker's own landing restarts his rebuilt freeze — built")*.
 
 What the losses are, read off the transitions:
 - *Without the freeze*: the rules that read it fall silent -- launch, two-hit-launch, phantom and own-bomb answer nothing
@@ -30238,7 +30239,7 @@ the 3.7.0 arms `m-keep7` and `m-blind7`, the 3.5.0 arms `b-keep5` and `b-blind5`
 | 3.5.0, and the owner | main 32 / 26 / 0; second 5 / 12 / 0 (were 1,289 / 5,111 / 25 and 303 / 1,952 / 11) | main 1 / 2 / 0; second 1 / 1 / 0 (were 133 / 522 / 25 and 25 / 117 / 11) |
 
 As the page answers, 5 of 261,670 hits turn wrong, open or nobody's at both versions, against 126 and 833 with the
-fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind 48 and 66: below, "A shield's two-step and a tip's
+fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ 46 and 64 since the own-landing reading: below, "A shield's two-step and a tip's
 first frame, rebuilt — built"*); blind, 57 and 75, against 3,257 and 8,691. Nothing turned right: these count only
 what the strip costs. The 25 and 11 nobody's, real hits the glass's tick test took for ticks without the freeze, are
 gone. The thrown kinds' reflection moved, against the build before it, 6 answers on the second set blind at 3.5.0, all
@@ -30312,7 +30313,7 @@ versions, the five; blind, the five and four more -- main 20260624T181246 f6381 
 two-hit-launch, and 20260713T144147 f5616, exact damage to another fit; second 20261020T172905 f1173, the same -- the
 3.5.0 arms listed (`diff-answers.mjs`), the 3.7.0 arms' totals the same. As the page answers, no hit of the 261,670
 answered right with both fields recorded is lost with either rebuilt, nor does any answered wrong come right; blind, 48 and 66 are lost, against
-57 and 75 at 6c3b901.
+57 and 75 at 6c3b901 (*46 and 64 since the same day: below, "An attacker's own landing restarts his rebuilt freeze — built"*).
 
 `npm test` takes a fifth test of the rebuild (25), the tip on a shield above as recorded. **Not measured**, as before:
 a genuinely old replay. Every replay in the five collections (D:/Slippi/doubles and the September to December sets) was recorded by Slippi 3.9 or newer
@@ -30329,6 +30330,54 @@ records owned by nobody (-1) as the Ness leaves the move or is hit out of it (20
 reading of it, the last listing of a PK Thunder owned by nobody, is not built. 28 are a Pikachu's 90 held by another
 player mid-life, and 25 of other kinds. No answer reads any of them: every stripped arm above loses nothing as the page
 answers, and no replay here is old enough to need the rebuilt owner.
+
+### An attacker's own landing restarts his rebuilt freeze — built
+
+(17 Dec 2026, under the owner's "push and continue".) The stripped arms above still lose 48 and 66 hits blind -- the
+rules alone, the victim's `lastHitBy` hidden as the instance harness hides it. Read hit by hit
+(`.cache/debug/blind-loss/cause.mjs`, the rebuilt freeze and owner beside the recorded ones around each lost hit; 10 on
+the second set and 34 on the main collection at 3.7.0), every one has a freeze rebuilt wrong near it, most a count one or
+more above the record's: a restart the rebuild missed. Censused by shape over the first 20 games of `D:/Slippi/2026-10`
+(`census.mjs`; 114 restarts missed, 3 read where the record shows none), the commonest class, 27, is an attacker unhurt
+whose run is longer than his first hit's freeze, a fighter hurt inside it, her `lastHitBy` naming him and her freeze
+ending with his: a second landing of his own inside his freeze, which sets the lander's freeze to the landing's own
+(`Fighter_procCollResolve`; CLAUDE.md, "two hits on one frame show in the freeze"). The too-long test cannot see it
+where the run is still no longer than the largest freeze of the first hit's damage.
+
+**Built** (`src/rebuiltFields.mjs`, `markRestarts`; own-landing, `SDS_NO_REBUILD_LANDING=1`): a run begun with
+damage whose length is no freeze that damage gives -- plain, electric or crouched, capped at 20 -- restarts where another
+fighter is hurt, her posted freeze ending with this run and her `lastHitBy` naming this fighter. Her posted freeze, not
+her own run's start, is asked, so a victim already frozen whose freeze the landing overwrote counts too.
+
+**Measured against the recorded count**, every game of `D:/Slippi/2026-10` (`.cache/debug/blind-loss/whole-set.txt`):
+counts exact 589,418 to 589,525; restarts missed 1,940 to 1,676; read where the record shows none, 54 to 38.
+
+**Measured on answers**, the four stripped arms on both record sets (`.cache/debug/hitlag-rebuild/L-x-*` and
+`mL-x-*`, `run.sh` with the scratch switch the default replaced; netted by `net-sum.sh` and `diff-answers.mjs`):
+
+| stripped to | blind: wrong / open / nobody's, against arm `dec3` | as the page |
+|---|---|---|
+| 3.7.0 | main 15 / 18 / 0; second 2 / 11 / 0 (were 16 / 18 / 0 and 3 / 11 / 0) | 0 / 0 / 0 on both, as before |
+| 3.5.0 | main 27 / 24 / 0; second 2 / 11 / 0 (were 28 / 24 / 0 and 3 / 11 / 0) | 0 / 0 / 0 on both, as before |
+
+Against the build before it nothing turned wrong, open or nobody's on any arm. Turned right blind at both versions: main
+20260709T175538 f503 (move timing's wrong player to two-hit-launch) and second 20261009T155740 f7013 (exact damage's
+wrong player to move timing). As the page, 2 answers on the main collection moved between rules, both right
+(20260805T211832 f6852, 20250413T173315 f5170), none on the second set. Blind, 865 answers on the main collection and 241
+on the second moved between rules, all right, 820 and 230 of them from move timing to exact damage -- the rebuild now
+answering by the rule the native freeze answers by more often: the stripped blind answers differing from arm `dec3`'s
+native ones, 1,128 to 892 on the second set at 3.7.0 and 1,136 to 900 at 3.5.0.
+
+**Measured and rejected the same day**, over the first 20 games and then the whole set: a restart at any hurt of the
+fighter's own inside a run whose length fits no freeze, or that began undamaged -- 538 restarts fewer missed, but 93 more
+read where the record shows none, most a real hit whose new freeze matched the countdown so that the record shows no
+restart, the rest a Fox laser's, which freezes nobody (CLAUDE.md, the same) -- and as the page, 1 answer turned open on
+each stripped version of both record sets (passing over hurts beside a Fox laser, 125 such, changed none of it); and a
+shield hit's second freeze read as a restart, 7 counts fewer exact and 6 more read where none shows over the first 20
+games. Both are recorded in the code where the reading lives.
+
+`npm test` takes a sixth test of the rebuild (26), a made-up landing inside the lander's freeze, failing with the
+switch set. `node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, as before: a genuinely old replay.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

@@ -122,12 +122,31 @@ function markRestarts(frames, keys, slots) {
       const hurtBeside = undamaged && process.env.SDS_NO_REBUILD_HURT_BESIDE !== "1";
       const thrown = (k) => at(k, slot)?.actionStateId >= THROWN[0] && at(k, slot)?.actionStateId <= THROWN[1];
       const endsWith = (k, o) => o !== slot && freshRun(k, o) && runEnd(k, o) === e;
+      // own-landing: a run begun with damage whose length is no freeze that damage gives -- plain, electric or crouched,
+      // to the cap -- restarted where another fighter is hurt, his posted freeze ending with this one and his lastHitBy
+      // naming this fighter: a landing of his own inside his freeze, which sets the lander's freeze to the landing's own
+      // (Fighter_procCollResolve; CLAUDE.md, "two hits on one frame show in the freeze"). Read off the stripped arms' blind
+      // losses, 17 Dec 2026 (.cache/debug/blind-loss/cause.mjs, census.mjs): an attacker unhurt, his victim hurt as his
+      // freeze ran on, the most common class of restart missed. Over every game of D:/Slippi/2026-10 against the recorded
+      // count (.cache/debug/blind-loss/whole-set.txt): 107 counts more exact, 264 restarts fewer missed, 16 fewer read
+      // where the record shows none. Every answer as the page reads it the same on both stripped versions of every
+      // record set; blind, 48 lost at 3.7 to 46, 66 at 3.5 to 64, none newly lost (OUTSTANDING.md 7a, "An attacker's own
+      // landing restarts his rebuilt freeze -- built"; SDS_NO_REBUILD_LANDING=1).
+      // Measured and rejected the same day: a restart at any hurt of this fighter's own inside a run whose length fits no
+      // freeze, or begun undamaged -- 538 restarts fewer missed but 93 more read where the record shows none (most a hit
+      // whose new freeze matched the countdown, the rest a Fox laser's, which freezes nobody), and on the main collection
+      // and the second set 1 answer as the page reads it turned open at each version; and a shield hit's second freeze
+      // read as a restart, 7 counts fewer exact and 6 more read where none shows over the first 20 games.
+      const hh = Math.trunc(Math.trunc(d) * Math.fround(1 / 3) + 3);
+      const fitsLen = d > 0 && [hh, Math.trunc(hh * 1.5), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(e - a + 1);
+      const ownLanding = !undamaged && !fitsLen && process.env.SDS_NO_REBUILD_LANDING !== "1";
       let j = a;
       for (let k = e; k > a; k--) {
         if (rise(k, slot) > 0.001 && tooLong) { j = k; break; }
         if (tooLong && slots.some((o) => endsWith(k, o))) { j = k; break; }
         if (hurtBeside && slots.some((o) => endsWith(k, o) && rise(k, o) > 0.001 && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
+        if (ownLanding && slots.some((o) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === e && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === Number(slot[1]))) { j = k; break; }
       }
       for (let k = a; k < j; k++) marks.push(at(k, slot));
       // tip-first: a run begun with no damage and restarted on its next frame, whose first hurt lands exactly as a hit of

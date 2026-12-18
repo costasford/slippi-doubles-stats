@@ -82,3 +82,33 @@ test("a tip on a shield and the hit after it read as the game wrote them", () =>
     assert.equal(frames[k].players[2].post.hitlagRemaining, attacker[k] ?? 0, `the attacker on ${k}`);
   }
 });
+
+// An attacker's own landing inside his freeze: his 9 on fighter 3 freezes them both 6 on frame 100; on frame 102, his
+// freeze running down, his hitbox lands a 10 on fighter 1, freezing her 6 and setting his own to the landing's 6
+// (Fighter_procCollResolve). His run, 8 frames, is no freeze a 9 gives, so it is read as restarted where fighter 1,
+// hurt and naming him, freezes to its end (src/rebuiltFields.mjs, markRestarts, own-landing). A made-up case, its
+// figures the game's formula. A restart is read as the count not falling into it, the frames before one above the
+// game's (7, 6 for 6, 5), and exact from the restart on.
+test("an attacker's own landing inside his freeze restarts it", () => {
+  const bit = 0x20 * 2 ** 24;
+  const attacker = { 100: 6, 101: 5, 102: 6, 103: 5, 104: 4, 105: 3, 106: 2, 107: 1 };
+  const first = { 100: 6, 101: 5, 102: 4, 103: 3, 104: 2, 105: 1 };
+  const second = { 102: 6, 103: 5, 104: 4, 105: 3, 106: 2, 107: 1 };
+  const frames = {};
+  for (let k = 97; k <= 110; k++) {
+    const post = (state, frozen, percent, character, lastHitBy) => ({ actionStateId: state, stateFlags: frozen ? bit : 0, percent, internalCharacterId: character, lastHitBy });
+    frames[k] = { frame: k, players: {
+      0: { post: post(14, false, 30, 9, 6) },
+      1: { post: post(k >= 102 ? 75 : 14, second[k] > 0, k >= 102 ? 50 : 40, 21, k >= 102 ? 2 : 6) },
+      2: { post: post(64, attacker[k] > 0, 70, 2, 6) },
+      3: { post: post(k >= 100 ? 75 : 14, first[k] > 0, k >= 100 ? 29 : 20, 22, k >= 100 ? 2 : 6) },
+    } };
+  }
+  rebuildHitlag(frames);
+  const read = { ...attacker, 100: 7, 101: 6 };
+  for (let k = 97; k <= 110; k++) {
+    assert.equal(frames[k].players[2].post.hitlagRemaining, read[k] ?? 0, `the attacker on ${k}`);
+    assert.equal(frames[k].players[1].post.hitlagRemaining, second[k] ?? 0, `fighter 1 on ${k}`);
+    assert.equal(frames[k].players[3].post.hitlagRemaining, first[k] ?? 0, `fighter 3 on ${k}`);
+  }
+});
