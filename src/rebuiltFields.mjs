@@ -280,11 +280,22 @@ export function rebuildItemOwners(frames, players) {
         const catcher = catcherOf(frames, k, it, picked);
         if (catcher != null) owners.set(it.spawnId, (owner = catcher));
       }
+      if (owner !== undefined && owner !== NOBODY && PK_THUNDER_TRAIL.has(it.typeId) && process.env.SDS_NO_REBUILD_PKT_TRAIL !== "1") {
+        const head = (frames[k].items ?? []).some((h) => h.typeId === PK_THUNDER_HEAD && (owners.get(h.spawnId) ?? owner) === owner);
+        if (!head) { it.owner = NOBODY; continue; }
+      }
       if (owner !== undefined) it.owner = owner;
     }
   }
   return frames;
 }
+
+// A Ness's PK Thunder trail (70-73) listed on a frame its head (69) is not is recorded owned by nobody: the head gone a
+// frame before the trail, the trail's last listing -1 on 100 of 100 such listings over D:/Slippi/2026-10, 2026-11 and
+// 2026-12 (the head listed beside it on 9,726 others, 12 of them -1, a Ness hit out of the move with the head still
+// out; not read) (.cache/debug/hitlag-rebuild/pkt-head.mjs). SDS_NO_REBUILD_PKT_TRAIL=1 keeps the Ness.
+const PK_THUNDER_HEAD = 69;
+const PK_THUNDER_TRAIL = new Set([70, 71, 72, 73]);
 
 // A reflection hands a shot to its reflector (ftColl_CreateReflectHit; the owner the replay records changes on the frame
 // the item is turned, its velocity reversed the frame after): a fighter other than its owner within REFLECT_REACH of it,
@@ -312,16 +323,23 @@ function catcherOf(frames, k, it, picked) {
   const before = frames[k - 1]?.items?.find((x) => x.spawnId === it.spawnId);
   const hand = HAND_STATES[it.typeId];
   if (!before || !hand.includes(it.state) || hand.includes(before.state)) return null;
-  let best = null, bestFar = Infinity;
+  // A fighter in LightGet (92), the ground pickup, takes it ahead of a nearer one: a Young Link who had just dropped his
+  // bomb stood nearer it than the Captain Falcon who picked it up (D:/Slippi/2026-10 20261014T162939 f2700, 6.5 against
+  // 12.9), the rebuild keeping the bomb his for the rest of its life. SDS_NO_REBUILD_PICKUP_STATE=1 takes the nearest.
+  const pickup = process.env.SDS_NO_REBUILD_PICKUP_STATE !== "1";
+  let best = null, bestRank = Infinity;
   for (const i of picked.keys()) {
     for (const post of [frames[k]?.players?.[i]?.post, frames[k]?.followers?.[i]?.post]) {
       if (!post) continue;
       const far = Math.hypot(post.positionX - it.positionX, post.positionY - it.positionY);
-      if (far < bestFar) (best = i), (bestFar = far);
+      const rank = (pickup && post.actionStateId === LIGHT_GET && far <= PICKUP_REACH ? 0 : 1e6) + far;
+      if (rank < bestRank) (best = i), (bestRank = rank);
     }
   }
   return best;
 }
+const LIGHT_GET = 92;
+const PICKUP_REACH = 25;
 const REFLECT_REACH = 25;
 const GUARD_REFLECT = 182;
 const REFLECT_STATES = {
@@ -334,7 +352,12 @@ function reflectorOf(frames, k, it, owner, picked, nameOn, thrown = false) {
   const before = frames[k - 1]?.items?.find((x) => x.spawnId === it.spawnId);
   const after = frames[k + 1]?.items?.find((x) => x.spawnId === it.spawnId);
   const turns = (a, b) => a && b && a.velocityX !== 0 && b.velocityX !== 0 && Math.sign(a.velocityX) !== Math.sign(b.velocityX);
-  if (thrown ? !turns(before, it) || before.state !== it.state : !turns(before, it) && !turns(it, after)) return null;
+  // A thrown kind falling straight down, its x velocity 0 on both frames, turns in y as a cape reflects it: two Young
+  // Link bombs beside a Mario in his aerial cape (346), the recorded owner turning to him as y went from -0.15 to 0.20
+  // and from -0.69 to 0.74 (D:/Slippi/2026-10 20261014T152110 f546, 20261014T153721 f2378). Read for a thrown kind
+  // alone, in its THROWN_REFLECT_STATES; SDS_NO_REBUILD_VERTICAL_REFLECT=1 leaves it unread.
+  const turnsUp = (a, b) => thrown && process.env.SDS_NO_REBUILD_VERTICAL_REFLECT !== "1" && a && b && a.velocityX === 0 && b.velocityX === 0 && a.velocityY < 0 && b.velocityY > 0;
+  if (thrown ? !(turns(before, it) || turnsUp(before, it)) || before.state !== it.state : !turns(before, it) && !turns(it, after)) return null;
   let best = null, bestFar = Infinity;
   for (const i of picked.keys()) {
     if (i === owner) continue;

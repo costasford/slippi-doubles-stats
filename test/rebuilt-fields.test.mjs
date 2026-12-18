@@ -112,3 +112,45 @@ test("an attacker's own landing inside his freeze restarts it", () => {
     assert.equal(frames[k].players[3].post.hitlagRemaining, first[k] ?? 0, `fighter 3 on ${k}`);
   }
 });
+
+// Three hand-overs a pre-3.6 replay must be read for (src/rebuiltFields.mjs; OUTSTANDING.md 7a, "The rebuilt owner's
+// pickups, cape turns and PK Thunder trails — built"), on made-up frames shaped as the replays recorded them: a Young
+// Link's bomb (59) dropped (state 3) and picked up from the ground by a Captain Falcon in LightGet (92) though the Young
+// Link stands nearer (as at D:/Slippi/2026-10 20261014T162939 f2700); a second bomb falling straight down turned upward
+// by a Mario's aerial cape (346), its x velocity 0 (as at 20261014T152110 f546); and a Ness's PK Thunder trail (70)
+// listed a frame after its head (69) is gone, owned by nobody. Each switch gives the old reading back.
+test("a pickup, a cape's vertical turn and a headless PK Thunder trail hand an item over as the game does", () => {
+  const build = () => {
+    const frames = {};
+    for (let k = 10; k <= 14; k++) {
+      const post = (x, state) => ({ positionX: x, positionY: 0, actionStateId: state });
+      frames[k] = {
+        frame: k,
+        players: { 0: { post: post(0, 14) }, 1: { post: post(12, k >= 12 ? 92 : 14) }, 2: { post: post(60, 346) }, 3: { post: post(-60, 14) } },
+        items: [
+          { spawnId: 1, typeId: 59, state: k >= 12 ? 0 : 3, positionX: 6, positionY: 0, velocityX: 0, velocityY: 0 },
+          { spawnId: 2, typeId: 59, state: 3, positionX: 60, positionY: 10, velocityX: 0, velocityY: k >= 12 ? 0.2 : -0.15 },
+          ...(k <= 12 ? [{ spawnId: 3, typeId: 69, state: 0, positionX: -50, positionY: 0, velocityX: 1, velocityY: 0 }] : []),
+          { spawnId: 4, typeId: 70, state: 0, positionX: -55, positionY: 0, velocityX: 1, velocityY: 0 },
+        ],
+      };
+    }
+    return frames;
+  };
+  const players = [{ playerIndex: 0, characterId: 21 }, { playerIndex: 1, characterId: 0 }, { playerIndex: 2, characterId: 8 }, { playerIndex: 3, characterId: 11 }];
+  const owner = (frames, k, id) => frames[k].items.find((it) => it.spawnId === id).owner;
+  const read = rebuildItemOwners(build(), players);
+  assert.equal(owner(read, 11, 1), 0, "the dropped bomb still the Young Link's");
+  assert.equal(owner(read, 14, 1), 1, "the bomb picked up by the Captain Falcon");
+  assert.equal(owner(read, 11, 2), 0, "the falling bomb the Young Link's");
+  assert.equal(owner(read, 14, 2), 2, "the bomb turned up by the Mario's cape");
+  assert.equal(owner(read, 12, 4), 3, "the trail beside its head the Ness's");
+  assert.equal(owner(read, 13, 4), -1, "the trail with no head nobody's");
+  const off = (name, check) => {
+    process.env[name] = "1";
+    try { check(rebuildItemOwners(build(), players)); } finally { delete process.env[name]; }
+  };
+  off("SDS_NO_REBUILD_PICKUP_STATE", (f) => assert.equal(owner(f, 14, 1), 0));
+  off("SDS_NO_REBUILD_VERTICAL_REFLECT", (f) => assert.equal(owner(f, 14, 2), 0));
+  off("SDS_NO_REBUILD_PKT_TRAIL", (f) => assert.equal(owner(f, 13, 4), 3));
+});

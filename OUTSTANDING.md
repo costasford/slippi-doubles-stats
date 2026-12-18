@@ -30225,7 +30225,8 @@ set: right on the first listing of 2,580 of 2,582 items (`owner.mjs`). Then, reb
 
 As built, over every listing of every item in `D:/Slippi/2026-10`, the rebuilt owner is the recorded one on 1,891,037 of
 1,891,591 (`owner-check.mjs`, `owner-check-built-new.txt`); of the 554 others, 401 are a Young Link's bombs (59), 112 a
-Ness's (70-73), 29 a Pikachu's (90) and 12 other kinds. **Not read.**
+Ness's (70-73), 29 a Pikachu's (90) and 12 other kinds. ~~**Not read.**~~ *Three hand-overs among them read and built
+since, 18 Dec 2026, the 554 down to 53: "The rebuilt owner's pickups, cape turns and PK Thunder trails — built", below.*
 
 **Measured**, every scored hit of both native-record sets -- 208,513 on the main collection and 53,157 on the second --
 stripped and rebuilt, against arm `dec3`'s native answers (which 67c1d2d's three builds left unchanged on both sets),
@@ -30325,9 +30326,13 @@ of them but the strips' copies.
 another player mid-life, the rebuild keeping the Young Link -- one traced (20261014T152110 #4, `item-life.mjs`): lying
 still on a platform as his for 60 frames, then on f543 listed beside a Mario in his aerial cape (346), 42 units from
 where it lay, its state 0 to 3, the recorded owner turning to the Mario three frames later, on f546; neither the jump nor
-the late hand-over is read. 106 are a Ness's PK Thunder, head and trail (69-73), on their last listing, which the game
+the late hand-over is read. *(Read since, 18 Dec 2026: the 395 are not a Young Link's bombs held mid-life but the
+listings after three hand-overs the rebuild missed -- this one a cape's vertical turn, f546 the turn itself, the bomb
+falling straight down beside the Mario as its y velocity went -0.15 to 0.20, the "jump" of f543 the stale position
+Slippi posts for a bomb in a hand; "The rebuilt owner's pickups, cape turns and PK Thunder trails — built", below.)* 106 are a Ness's PK Thunder, head and trail (69-73), on their last listing, which the game
 records owned by nobody (-1) as the Ness leaves the move or is hit out of it (20261029T215414 f2366, f9307, f9833); a
-reading of it, the last listing of a PK Thunder owned by nobody, is not built. 28 are a Pikachu's 90 held by another
+reading of it, the last listing of a PK Thunder owned by nobody, ~~is not built~~ *built since, 18 Dec 2026, for the
+trail listed after its head is gone (below); the head and trail of a Ness hit out of the move, 14 listings, not read*. 28 are a Pikachu's 90 held by another
 player mid-life, and 25 of other kinds. No answer reads any of them: every stripped arm above loses nothing as the page
 answers, and no replay here is old enough to need the rebuilt owner.
 
@@ -30378,6 +30383,57 @@ games. Both are recorded in the code where the reading lives.
 
 `npm test` takes a sixth test of the rebuild (26), a made-up landing inside the lander's freeze, failing with the
 switch set. `node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, as before: a genuinely old replay.
+
+### The rebuilt owner's pickups, cape turns and PK Thunder trails — built
+
+(18 Dec 2026, under the owner's "push and continue".) The 554 wrong listings sorted above, read hit by hit.
+
+**The bombs and turnips.** Every change of a bomb's or turnip's recorded owner over `D:/Slippi/2026-10`, set against
+what the rebuild reads there (`.cache/debug/hitlag-rebuild/thrown-change.mjs`, `thrown-change.txt`): all but three are
+read. The 395 Young Link bomb listings are what follows those three, the bomb kept the Young Link's for the rest of its
+life:
+- 20261014T152110 f546 and 20261014T153721 f2378: a bomb falling straight down, its x velocity 0 on both frames, its y
+  velocity turning from -0.15 to 0.20 and from -0.69 to 0.74 beside a Mario in his aerial cape (346), 5.2 and 17.9 away,
+  the recorded owner turning to him on that frame. A reflection turns the item's velocity; with no x velocity to turn,
+  the rebuild's sign test saw none. Read off the replays, not the decomp.
+- 20261014T162939 f2700: a bomb lying dropped (state 3) taken back into a hand (state 0) by a Captain Falcon in LightGet
+  (92), the ground pickup, 12.9 away, while the Young Link who had dropped it stood 6.5 away; the nearest fighter took it.
+
+**Built** (`src/rebuiltFields.mjs`): in `catcherOf`, a fighter in LightGet within 25 of the item ranked ahead of every
+fighter in no LightGet (pickup, `SDS_NO_REBUILD_PICKUP_STATE=1`); in `reflectorOf`, for a thrown kind, a turn from
+falling to rising with no x velocity on either frame read as a turn, its reflector still asked in `THROWN_REFLECT_STATES`
+within 25 and the item's state unchanged (vertical-reflect, `SDS_NO_REBUILD_VERTICAL_REFLECT=1`).
+
+**The PK Thunder.** A trail (70-73) listed on a frame its head (69) is not is recorded owned by nobody: -1 on 100 of 100
+such listings over `D:/Slippi/2026-10`, `2026-11` and `2026-12`, the head listed beside the trail on 9,726 others,
+12 of them -1 (20261029T215414 f2366: the Ness hit out of the move with the head still out) (`pkt-head.mjs`). **Built**:
+a trail with no head of the same owner listed beside it owned by nobody (pkt-trail, `SDS_NO_REBUILD_PKT_TRAIL=1`). The
+head's own last listing and a Ness hit out of the move are not read.
+
+**Measured against the recorded owner**, every listing of every item, each switch against the build with it on
+(`switch-diff.mjs`; `pickup-diff.txt`, `vertical-diff.txt`, `pkt-diff.txt`), listings gained and lost:
+
+| reading | `2026-10` | `2026-11` | `2026-12` | `doubles` |
+|---|---|---|---|---|
+| pickup | 149 / 0 | 42 / 0 | 0 / 0 | 3,821 / 0 |
+| vertical-reflect | 252 / 0 | 0 / 0 | 0 / 0 | 163 / 0 |
+| pkt-trail | 100 / 0 | 0 / 0 | 0 / 0 | 1,232 / 0 |
+
+Over `D:/Slippi/2026-10`, the rebuilt owner is now the recorded one on 1,891,538 of 1,891,591 listings, 554 wrong to 53
+(`owner-check.mjs`, `owner-check-three-new.txt`): 29 a Pikachu's 90, one item; 14 a Ness's PK Thunder as he is hit out
+of it, two; 6 a Kirby's 79; 3 a Falco's laser; 1 a Young Link's boomerang (65). **Not read.**
+
+**Measured on answers**, the two arms stripped to 3.5.0, where the owner is rebuilt, against the build before
+(`.cache/debug/hitlag-rebuild/O-x-*` and `mO-x-*` against `L-x-*` and `mL-x-*`, `run.sh`, `diff-answers.mjs`):
+as the page, no answer changed on either set, 208,513 on the main collection and 53,157 on the second; blind,
+none on the second set, and on the main collection 5 turned right and none wrong, open or nobody's -- three turnips
+from another player's to the right one and two from open (20250425T153941 f4991, 20250425T190209 f2872, 20260624T191746
+f3334 on two victims, 20260624T192409 f1196), the turnip handed to the fighter who picked it up -- and 1 moved between
+rules, right both ways. Blind at 3.5.0, against arm `dec3`'s native answers: main 27 / 24 / 0 to 24 / 22 / 0, second 2 /
+11 / 0 as before (wrong / open / nobody's).
+
+`npm test` takes a seventh test of the rebuild (27): a made-up pickup, cape turn and headless trail, each failing with
+its switch set. `node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, as before: a genuinely old replay.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
