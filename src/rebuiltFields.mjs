@@ -280,6 +280,10 @@ export function rebuildItemOwners(frames, players) {
         const catcher = catcherOf(frames, k, it, picked);
         if (catcher != null) owners.set(it.spawnId, (owner = catcher));
       }
+      if (owner !== undefined && owner !== NOBODY && (it.typeId === PK_THUNDER_HEAD || PK_THUNDER_TRAIL.has(it.typeId)) && process.env.SDS_NO_REBUILD_PKT_HIT_OUT !== "1") {
+        const st = frames[k].players?.[owner]?.post?.actionStateId;
+        if (st >= DAMAGE_FIRST && st <= DAMAGE_LAST) { it.owner = NOBODY; continue; }
+      }
       if (owner !== undefined && owner !== NOBODY && PK_THUNDER_TRAIL.has(it.typeId) && process.env.SDS_NO_REBUILD_PKT_TRAIL !== "1") {
         const head = (frames[k].items ?? []).some((h) => h.typeId === PK_THUNDER_HEAD && (owners.get(h.spawnId) ?? owner) === owner);
         if (!head) { it.owner = NOBODY; continue; }
@@ -295,6 +299,12 @@ export function rebuildItemOwners(frames, players) {
 // 2026-12 (the head listed beside it on 9,726 others, 12 of them -1, a Ness hit out of the move with the head still
 // out; not read) (.cache/debug/hitlag-rebuild/pkt-head.mjs). SDS_NO_REBUILD_PKT_TRAIL=1 keeps the Ness.
 const PK_THUNDER_HEAD = 69;
+// And every piece, head and trail, listed on a frame its Ness stands in a damage state (75-91), hit out of the move:
+// owned by nobody on that one listing, the pieces gone on the next (D:/Slippi/2026-10 20261029T215414 f2366, 363 to
+// 86, and 20261029T220106 f5621, 363 to 88; 14 listings; .cache/debug/hitlag-rebuild/owner-check-still-new.txt).
+// SDS_NO_REBUILD_PKT_HIT_OUT=1 keeps the Ness.
+const DAMAGE_FIRST = 75;
+const DAMAGE_LAST = 91;
 const PK_THUNDER_TRAIL = new Set([70, 71, 72, 73]);
 
 // A reflection hands a shot to its reflector (ftColl_CreateReflectHit; the owner the replay records changes on the frame
@@ -342,6 +352,8 @@ const LIGHT_GET = 92;
 const PICKUP_REACH = 25;
 const REFLECT_REACH = 25;
 const GUARD_REFLECT = 182;
+const SHINE_HIT = new Set([362, 367]);
+const GROUND_JOLTS = new Set([90, 92]);
 const REFLECT_STATES = {
   Fox: [360, 369], Falco: [360, 369], Mario: [345, 346], "Dr. Mario": [345, 346], Yoshi: [345, 345],
 };
@@ -357,15 +369,34 @@ function reflectorOf(frames, k, it, owner, picked, nameOn, thrown = false) {
   // and from -0.69 to 0.74 (D:/Slippi/2026-10 20261014T152110 f546, 20261014T153721 f2378). Read for a thrown kind
   // alone, in its THROWN_REFLECT_STATES; SDS_NO_REBUILD_VERTICAL_REFLECT=1 leaves it unread.
   const turnsUp = (a, b) => thrown && process.env.SDS_NO_REBUILD_VERTICAL_REFLECT !== "1" && a && b && a.velocityX === 0 && b.velocityX === 0 && a.velocityY < 0 && b.velocityY > 0;
-  if (thrown ? !(turns(before, it) || turnsUp(before, it)) || before.state !== it.state : !turns(before, it) && !turns(it, after)) return null;
+  // still-reflect, 18 Dec 2026: a Pikachu's ground jolt (90) is listed with no velocity, so no turn shows; its owner
+  // changed as a Falco's shine entered its Hit, 361 to 362, beside it (D:/Slippi/2026-10 20261029T230055 f2894). A
+  // ground jolt, a Pikachu's or a Pichu's (90, 92), with no x velocity on either frame, is read where a Fox or Falco
+  // enters 362 or 367 on the frame. Asked of every shot with no x velocity, it lost 126 listings for its 29 over
+  // D:/Slippi/2026-10 (an air jolt, 89, beside the same shine among them; .cache/debug/hitlag-rebuild/refl-diff-new.txt).
+  // SDS_NO_REBUILD_STILL_REFLECT=1 leaves it unread.
+  // Measured and rejected the same day, over D:/Slippi/2026-10, listings gained and lost against not reading them
+  // (switch-diff.mjs, refl-diff-new.txt): a shot's last listing, with no frame after to show the turn, handed to a
+  // reflector in its state beside it -- two Falco lasers beside a powershield and two needles beside a shine Hit or a
+  // cape had been named so (20261008T115152 f2004, 20261007T181921 f10692, 20261012T172602 f8715, 20261020T172208 f103)
+  // -- 5 and 117; and the turn a frame on read only beside a powershield, a shine's or a cape's reflection taken on the
+  // turn's own frame as five needles and a boomerang showed it (20261009T161932 f3647 and four more), 5 and 34.
+  const stillOn = !thrown && GROUND_JOLTS.has(it.typeId) && process.env.SDS_NO_REBUILD_STILL_REFLECT !== "1";
+  const onFrame = turns(before, it), nextFrame = !thrown && turns(it, after);
+  const still = stillOn && before && before.velocityX === 0 && it.velocityX === 0;
+  if (thrown ? !(onFrame || turnsUp(before, it)) || before.state !== it.state : !onFrame && !nextFrame && !still) return null;
   let best = null, bestFar = Infinity;
   for (const i of picked.keys()) {
     if (i === owner) continue;
-    for (const post of [frames[k]?.players?.[i]?.post, frames[k]?.followers?.[i]?.post]) {
+    for (const [group, post] of [["players", frames[k]?.players?.[i]?.post], ["followers", frames[k]?.followers?.[i]?.post]]) {
       if (!post) continue;
       const st = post.actionStateId, who = nameOn(post, i), range = REFLECT_STATES[who];
       const reflecting = thrown ? THROWN_REFLECT_STATES[who]?.includes(st) : range && st >= range[0] && st <= range[1];
       if (st !== GUARD_REFLECT && !reflecting) continue;
+      if (!thrown && !onFrame && !nextFrame) {
+        const enteredHit = SHINE_HIT.has(st) && (who === "Fox" || who === "Falco") && !SHINE_HIT.has(frames[k - 1]?.[group]?.[i]?.post?.actionStateId);
+        if (!enteredHit) continue;
+      }
       const far = Math.hypot(post.positionX - it.positionX, post.positionY - it.positionY);
       if (far <= REFLECT_REACH && far < bestFar) (best = i), (bestFar = far);
     }

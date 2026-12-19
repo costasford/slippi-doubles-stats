@@ -30421,7 +30421,7 @@ head's own last listing and a Ness hit out of the move are not read.
 
 Over `D:/Slippi/2026-10`, the rebuilt owner is now the recorded one on 1,891,538 of 1,891,591 listings, 554 wrong to 53
 (`owner-check.mjs`, `owner-check-three-new.txt`): 29 a Pikachu's 90, one item; 14 a Ness's PK Thunder as he is hit out
-of it, two; 6 a Kirby's 79; 3 a Falco's laser; 1 a Young Link's boomerang (65). **Not read.**
+of it, two; 6 a Kirby's 79; 3 a Falco's laser; 1 a Young Link's boomerang (65). ~~**Not read.**~~ *Read since, 18-19 Dec 2026: the 29 and the 14 built, and the "79" a Sheik's needle, not a Kirby's ("A ground jolt reflected and a PK Thunder hit out — built", below); 10 left.*
 
 **Measured on answers**, the two arms stripped to 3.5.0, where the owner is rebuilt, against the build before
 (`.cache/debug/hitlag-rebuild/O-x-*` and `mO-x-*` against `L-x-*` and `mL-x-*`, `run.sh`, `diff-answers.mjs`):
@@ -30434,6 +30434,52 @@ rules, right both ways. Blind at 3.5.0, against arm `dec3`'s native answers: mai
 
 `npm test` takes a seventh test of the rebuild (27): a made-up pickup, cape turn and headless trail, each failing with
 its switch set. `node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, as before: a genuinely old replay.
+
+### A ground jolt reflected and a PK Thunder hit out — built
+
+(18-19 Dec 2026, under the owner's "push and continue" and "remember how I said to stop ending without listing the next
+step".) Two of the 53 wrong listings left above, read and built; the other ten read and left.
+
+**The ground jolt.** D:/Slippi/2026-10 20261029T230055 f2894: a Pikachu's ground jolt (90) handed to a Falco by the record
+as he enters his shine's Hit (361 to 362) beside it. A ground jolt is listed with x velocity 0 on both frames, so no
+turn of it shows, and the rebuild kept it the Pikachu's for the 29 listings of its life. **Built** (`reflectorOf`): a
+Pikachu's or Pichu's ground jolt (90, 92) with no x velocity on either frame handed to a Fox or Falco who enters 362 or
+367 on the frame within 25 of it (still-reflect, `SDS_NO_REBUILD_STILL_REFLECT=1`). The 92 is Pichu's by the kind table (`ITEM_KIND_MAKER`, off the decomp's It_Kind enum), her ground jolt by analogy
+with Pikachu's 89 and 90, a guess; never met. Asked of any item with no x velocity, the same reading gained 29 and lost 126 over
+2026-10 -- an air jolt (89) beside that same shine among them, the record keeping it the Pikachu's
+(`.cache/debug/hitlag-rebuild/refl-diff-new.txt`).
+
+**The PK Thunder hit out.** 20261029T215414 f2366 and 20261029T220106 f5621: a Ness hit out of PK Thunder (363) into a
+damage state (86, 88) on the frame, every piece listed once more owned by nobody, -1, and gone the next. **Built**
+(`rebuildItemOwners`): a PK Thunder head or trail (69-73) listed while its Ness stands in a damage state (75-91) owned by
+nobody (pkt-hit-out, `SDS_NO_REBUILD_PKT_HIT_OUT=1`). Over the main collection it lost 14 listings, two moments of the
+same shape the record answers the other way: 20220522T214911 f4447 and 20220607T182911 f8480, a Ness hit out of 363
+into 87 and 88, freezing 6 beside his hitter, each piece listed once more still his and gone the next frame. The
+listings it got right include 20220701T220608 f8642, recorded by the same Slippi 3.12.0. **Not understood**: what makes
+the game clear the owner on the hit frame in the one case and not the other. A guess, unchecked: the order the item and
+the hit run in on that frame.
+
+**Measured against the recorded owner** (`switch-diff.mjs`; `still-diff.txt`, `pkt-hitout-diff.txt`,
+`pkt-hitout-doubles.txt`), listings gained and lost:
+
+| reading | `2026-10` | `2026-11` | `2026-12` | `doubles` |
+|---|---|---|---|---|
+| still-reflect | 29 / 0 | 0 / 0 | 0 / 0 | 57 / 0 |
+| pkt-hit-out | 14 / 0 | 0 / 0 | 0 / 0 | 634 / 14 |
+
+Over 2026-10 the rebuilt owner is now the recorded one on 1,891,581 of 1,891,591 listings, 53 wrong to 10
+(`owner-check-pkt-new.txt`): 6 a Sheik's needle (79; "a Kirby's 79" above was a misreading), 3 a Falco's laser (55), 1 a
+Young Link's boomerang (65). Each is a single listing, at a reflection the rebuild reads a frame early or late, or a
+shot's last listing beside a reflector. **Measured and rejected**, both over 2026-10, both read in `reflectorOf`'s
+comment: a shot's last listing handed to a reflector beside it, 5 gained and 117 lost; a turn read a frame on only beside
+a powershield, 5 and 34.
+
+**Measured on answers**, both arms stripped to 3.5.0, against b58a0e9's (`S-x-*` against `L-x-*`, `mS-x-*` against
+`mO-x-*`, `diff-answers.mjs`): no answer and no rule changed, as the page or blind, 53,157 on the second set and 208,513
+on the main collection.
+
+`npm test` takes the rebuild's eighth and ninth tests (29), a made-up hit-out and a made-up still jolt, each failing with
+its switch set. **Not measured**, as before: a genuinely old replay.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

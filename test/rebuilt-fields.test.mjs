@@ -154,3 +154,58 @@ test("a pickup, a cape's vertical turn and a headless PK Thunder trail hand an i
   off("SDS_NO_REBUILD_VERTICAL_REFLECT", (f) => assert.equal(owner(f, 14, 2), 0));
   off("SDS_NO_REBUILD_PKT_TRAIL", (f) => assert.equal(owner(f, 13, 4), 3));
 });
+
+// Every PK Thunder piece listed as its Ness is hit out of the move into a damage state is nobody's, as at
+// D:/Slippi/2026-10 20261029T215414 f2366 (src/rebuiltFields.mjs, pkt-hit-out).
+test("a PK Thunder whose Ness is hit out of the move is nobody's", () => {
+  const build = () => {
+    const frames = {};
+    for (let k = 30; k <= 32; k++) {
+      frames[k] = {
+        frame: k,
+        players: { 0: { post: { positionX: 0, positionY: 0, actionStateId: k === 32 ? 86 : 363 } } },
+        items: [
+          { spawnId: 1, typeId: 69, state: 0, positionX: 20, positionY: 10, velocityX: 1, velocityY: 0 },
+          { spawnId: 2, typeId: 70, state: 0, positionX: 15, positionY: 10, velocityX: 1, velocityY: 0 },
+        ],
+      };
+    }
+    return frames;
+  };
+  const players = [{ playerIndex: 0, characterId: 11 }];
+  const owner = (frames, k, id) => frames[k].items.find((it) => it.spawnId === id).owner;
+  const read = rebuildItemOwners(build(), players);
+  assert.equal(owner(read, 31, 1), 0);
+  assert.equal(owner(read, 32, 1), -1, "the head as the Ness is hit");
+  assert.equal(owner(read, 32, 2), -1, "the trail as the Ness is hit");
+  process.env.SDS_NO_REBUILD_PKT_HIT_OUT = "1";
+  try { assert.equal(owner(rebuildItemOwners(build(), players), 32, 1), 0); } finally { delete process.env.SDS_NO_REBUILD_PKT_HIT_OUT; }
+});
+
+// A Pikachu's ground jolt (90), listed with no velocity, handed to a Falco whose shine enters its Hit (361 to 362) beside
+// it, as at D:/Slippi/2026-10 20261029T230055 f2894 (src/rebuiltFields.mjs, still-reflect; OUTSTANDING.md 7a, "A
+// ground jolt reflected and a PK Thunder hit out — built"); the air jolt (89) beside it, also still, stays the Pikachu's.
+test("a ground jolt with no velocity goes to the shine that enters its Hit beside it", () => {
+  const build = () => {
+    const frames = {};
+    for (let k = 20; k <= 24; k++) {
+      frames[k] = {
+        frame: k,
+        players: { 0: { post: { positionX: -85, positionY: 0, actionStateId: k >= 22 ? 362 : 361 } }, 1: { post: { positionX: 30, positionY: 0, actionStateId: 341 } } },
+        items: [
+          { spawnId: 1, typeId: 90, state: 0, positionX: -70, positionY: 0, velocityX: 0, velocityY: 0 },
+          { spawnId: 2, typeId: 89, state: 1, positionX: -72, positionY: 0, velocityX: 0, velocityY: 0 },
+        ],
+      };
+    }
+    return frames;
+  };
+  const players = [{ playerIndex: 0, characterId: 20 }, { playerIndex: 1, characterId: 13 }];
+  const owner = (frames, k, id) => frames[k].items.find((it) => it.spawnId === id).owner;
+  const read = rebuildItemOwners(build(), players);
+  assert.equal(owner(read, 21, 1), 1, "the jolt the Pikachu's before the shine's Hit");
+  assert.equal(owner(read, 22, 1), 0, "the jolt the Falco's as the shine enters its Hit");
+  assert.equal(owner(read, 24, 2), 1, "the air jolt still the Pikachu's");
+  process.env.SDS_NO_REBUILD_STILL_REFLECT = "1";
+  try { assert.equal(owner(rebuildItemOwners(build(), players), 22, 1), 1); } finally { delete process.env.SDS_NO_REBUILD_STILL_REFLECT; }
+});
