@@ -254,3 +254,32 @@ test("a pillar takes its bolt's owner, a Blaster shot its shot frame's Falco, a 
   off("SDS_NO_REBUILD_SHOT_FRAME", (f) => assert.equal(owner(f, 12, 3), 3));
   off("SDS_NO_REBUILD_PICKUP_30", (f) => assert.equal(owner(f, 13, 4), 5));
 });
+
+// A hit restarting a freeze begun the frame before (src/rebuiltFields.mjs, markRestarts, hurt-fit; OUTSTANDING.md 7a, "A
+// hit that restarts a freeze begun the frame before — built"): a fighter hurt for 16 (frozen 8) and on the next frame for
+// 6.5 (frozen 5), his run of 6 frames no freeze a 16 gives and its last 5 exactly the 6.5's, as at D:/Slippi/doubles
+// 20260629T191232 f5302-5303. A made-up case, its figures the game's formula. The restart reads as the count not falling
+// into it (5, 5 for the game's 8, 5); its switch gives the plain countdown back (6, 5).
+test("a hit restarting a freeze begun the frame before reads as a fresh freeze", () => {
+  const bit = 0x20 * 2 ** 24;
+  const frozen = { 10: 8, 11: 5, 12: 4, 13: 3, 14: 2, 15: 1 };
+  const build = () => {
+    const frames = {};
+    for (let k = 7; k <= 18; k++) {
+      const post = (state, on, percent, lastHitBy) => ({ actionStateId: state, stateFlags: on ? bit : 0, percent, internalCharacterId: 2, lastHitBy });
+      frames[k] = { frame: k, players: {
+        0: { post: post(k >= 10 ? 88 : 14, frozen[k] > 0, k >= 11 ? 31.5 : k >= 10 ? 25 : 9, k >= 10 ? 1 : 6) },
+        1: { post: post(14, false, 40, 6) },
+      } };
+    }
+    return frames;
+  };
+  const read = rebuildHitlag(build());
+  for (let k = 7; k <= 18; k++) assert.equal(read[k].players[0].post.hitlagRemaining, k === 10 ? 5 : frozen[k] ?? 0, `on ${k}`);
+  process.env.SDS_NO_REBUILD_HURT_FIT = "1";
+  try {
+    const plain = rebuildHitlag(build());
+    assert.equal(plain[10].players[0].post.hitlagRemaining, 6);
+    assert.equal(plain[11].players[0].post.hitlagRemaining, 5);
+  } finally { delete process.env.SDS_NO_REBUILD_HURT_FIT; }
+});

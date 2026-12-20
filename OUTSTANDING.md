@@ -30146,7 +30146,8 @@ to move timing). As the page answers, 126 of 261,670 hits turn wrong, open or no
 > 75 blind (7a, "A freeze count and an item's owner rebuilt for an older replay — built"); *since 17 Dec 2026 none as the
 > page answers, and ~~48 and 66~~ blind (7a, "A shield's two-step and a tip's first frame, rebuilt — built")*; *46 and 64
 > blind since the same day (7a, "An attacker's own landing restarts his rebuilt freeze — built")*; *at 3.5.0 59 since
-> b58a0e9 and 48 since 20 Dec 2026 (7a, "A PK Fire pillar owned by its bolt's owner — built")*.
+> b58a0e9 and 48 since 20 Dec 2026 (7a, "A PK Fire pillar owned by its bolt's owner — built")*; *39 at 3.7.0 and 41 at 3.5.0 since the same
+> day (7a, "A hit that restarts a freeze begun the frame before — built")*.
 
 What the losses are, read off the transitions:
 - *Without the freeze*: the rules that read it fall silent -- launch, two-hit-launch, phantom and own-bomb answer nothing
@@ -30241,7 +30242,7 @@ the 3.7.0 arms `m-keep7` and `m-blind7`, the 3.5.0 arms `b-keep5` and `b-blind5`
 | 3.5.0, and the owner | main 32 / 26 / 0; second 5 / 12 / 0 (were 1,289 / 5,111 / 25 and 303 / 1,952 / 11) | main 1 / 2 / 0; second 1 / 1 / 0 (were 133 / 522 / 25 and 25 / 117 / 11) |
 
 As the page answers, 5 of 261,670 hits turn wrong, open or nobody's at both versions, against 126 and 833 with the
-fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ 46 and ~~64~~ 48 since the own-landing reading and the owner's readings to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built": below, "A shield's two-step and a tip's
+fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ ~~46 and~~ ~~64~~ ~~48~~ 39 and 41 since the own-landing reading, the owner's readings and the hurt-fit restart to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built" and "A hit that restarts a freeze begun the frame before — built": below, "A shield's two-step and a tip's
 first frame, rebuilt — built"*); blind, 57 and 75, against 3,257 and 8,691. Nothing turned right: these count only
 what the strip costs. The 25 and 11 nobody's, real hits the glass's tick test took for ticks without the freeze, are
 gone. The thrown kinds' reflection moved, against the build before it, 6 answers on the second set blind at 3.5.0, all
@@ -30531,7 +30532,7 @@ the main collection 11 turned right and none wrong, open or nobody's -- the 6, t
 moved between rules, right both ways. Blind at 3.5.0 against `dec3`: main 24 / 22 to 15 / 20, second 2 / 11 as before;
 the two sets' blind loss at 3.5.0, 59 to 48. At 3.7.0, where the owner is recorded, nothing moves.
 
-**The 33 lost to the freeze, read, not built** (`.cache/debug/hitlag-rebuild/mP-cause.txt`, `cause.mjs`): most show one
+**The 33 lost to the freeze, read, ~~not built~~ *the first kind built since, below, "A hit that restarts a freeze begun the frame before — built"*** (`.cache/debug/hitlag-rebuild/mP-cause.txt`, `cause.mjs`): most show one
 fighter's rebuilt count off by one on the frame before the hit alone -- a freeze begun on that frame, on a landing, a
 shield or a hit, and restarted by the hit, the tail of the run exactly the hit's own freeze, which the rebuild reads as
 one run. The rest: a Falco's back throw's electric lasers re-freezing three fighters every two frames, each freeze 4
@@ -30540,6 +30541,38 @@ three recorded above.
 
 `npm test` takes a tenth test of the rebuild (30): a made-up pillar, Blaster shot and pickup, each failing with its
 switch set. **Not measured**, as before: a genuinely old replay.
+
+### A hit that restarts a freeze begun the frame before — built
+
+*20 Dec 2026.* The first kind of the 33 above. A fighter's freeze begins on a frame -- a landing, a shield, a hit -- and
+on the next he is hurt, which overwrites his freeze with the hit's own (`ftColl_80076640` and `Fighter_procCollResolve`,
+the note in Measuring, "a hit overwrites its victim's hitlag"). The hitlag bit never clears in between, so the rebuild
+saw one run, too long for its first frame's damage, and none of its restart tests fired: nobody beside him ended with
+it, and the hit came a frame after the run's start, not as its tip.
+
+**The reading** (`markRestarts`, hurt-fit, `SDS_NO_REBUILD_HURT_FIT=1`): in a run begun with damage whose length is no
+freeze of that damage, the latest frame inside it where the fighter is hurt and the rest of the run is exactly that
+hit's own freeze -- plain, electric or crouched, capped at 20, the same three `fitsLen` asks -- is a restart.
+
+**Measured against the recorded count**, over every game of `D:/Slippi/2026-10`, the rebuilt count with the reading on
+and off (`.cache/debug/hitlag-rebuild/hurtfit-diff.mjs`, `hurtfit1.txt`): 197 counts made exact and 10 broken; 180
+fresh freezes read where the record shows one and 53 read where it shows none -- each of those a hit whose own freeze
+equalled what was left of the run, which the record cannot tell from a countdown.
+
+**Measured on answers** (`run.sh`, `net-sum.sh`, `diff-answers.mjs`; arms `HF1-x-*` and `mHF1-x-*` at 3.7.0 against
+`L-x-*` and `mL-x-*`, `Q-x-*` and `mQ-x-*` at 3.5.0 against `P-x-*` and `mP-x-*`): as the page answers, no answer
+moved at either version on either set. Blind, the second set did not move; the main collection turned 7 right at each
+version and lost none, and 669 more answers came by exact damage, which the native replay answers them by
+(`.cache/arms/dec3`). Against `dec3`, blind: at 3.7.0 the main collection 15 wrong and 18 open to 11 and 15; at 3.5.0 15
+and 20 to 11 and 17, the second set 2 and 11 at both. The two sets' blind loss, 46 to 39 at 3.7.0 and 48 to 41 at 3.5.0.
+
+**Measured and rejected:** the same asked of a run begun with no damage too, a shield's or a tip's -- 258 counts made exact
+against 71 broken, 534 fresh freezes against 94 -- turned 1 answer open on the second set as the page answers (3 blind),
+and is not built; its numbers sit in the comment where it would have lived.
+
+**Left of the 33**: the Falco back throw's electric lasers (20250417T211410 f6968), and the rest `cause.mjs` sorts.
+`npm test` takes an eleventh test of the rebuild (31): a made-up fighter frozen 8 at a hit of 16 and hurt for 6.5 the
+next frame, read as two freezes, one with the switch set. **Not measured**, as before: a genuinely old replay.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

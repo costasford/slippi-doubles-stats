@@ -140,8 +140,22 @@ function markRestarts(frames, keys, slots) {
       const hh = Math.trunc(Math.trunc(d) * Math.fround(1 / 3) + 3);
       const fitsLen = d > 0 && [hh, Math.trunc(hh * 1.5), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(e - a + 1);
       const ownLanding = !undamaged && !fitsLen && process.env.SDS_NO_REBUILD_LANDING !== "1";
+      // hurt-fit: in the same run, the fighter hurt again where the rest of the run is exactly that hit's own freeze (plain,
+      // electric or crouched): a hit overwrites its victim's freeze, so the run restarted there. Read off the blind strips'
+      // losses, 19-20 Dec 2026: most of the 33 the main collection lost at 3.5.0 to the freeze showed one fighter's count
+      // off by one on the frame before the hit alone, a freeze begun there and restarted by the hit. Over every game of
+      // D:/Slippi/2026-10 against the recorded count (.cache/debug/hitlag-rebuild/hurtfit-diff.mjs, hurtfit1.txt): 197
+      // counts fixed and 10 broken, 180 fresh freezes read right and 53 read where the record shows none -- a hit whose own
+      // freeze matched the countdown, which the record cannot show. On answers, stripped to 3.7.0: as the page, none moved on
+      // either set; blind, none on the second set and on the main collection 7 right and none lost, 669 more answered by
+      // exact damage as the native replay answers them; stripped to 3.5.0, the same, the main collection's blind loss 35 to 28 (OUTSTANDING.md 7a, "A hit that restarts a freeze begun the frame
+      // before — built"; SDS_NO_REBUILD_HURT_FIT=1). Measured and rejected the same day: the same asked of a run begun
+      // undamaged too, 258 counts fixed against 71 broken, and on the second set 1 answer as the page turned open (3 blind).
+      const fitsOwn = (dd, len) => { const h = Math.trunc(Math.trunc(dd) * Math.fround(1 / 3) + 3); return [h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(len); };
+      const hurtFit = !undamaged && !fitsLen && process.env.SDS_NO_REBUILD_HURT_FIT !== "1";
       let j = a;
       for (let k = e; k > a; k--) {
+        if (hurtFit && rise(k, slot) > 0.001 && fitsOwn(rise(k, slot), e - k + 1)) { j = k; break; }
         if (rise(k, slot) > 0.001 && tooLong) { j = k; break; }
         if (tooLong && slots.some((o) => endsWith(k, o))) { j = k; break; }
         if (hurtBeside && slots.some((o) => endsWith(k, o) && rise(k, o) > 0.001 && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
