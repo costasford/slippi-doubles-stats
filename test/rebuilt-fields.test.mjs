@@ -87,8 +87,8 @@ test("a tip on a shield and the hit after it read as the game wrote them", () =>
 // freeze running down, his hitbox lands a 10 on fighter 1, freezing her 6 and setting his own to the landing's 6
 // (Fighter_procCollResolve). His run, 8 frames, is no freeze a 9 gives, so it is read as restarted where fighter 1,
 // hurt and naming him, freezes to its end (src/rebuiltFields.mjs, markRestarts, own-landing). A made-up case, its
-// figures the game's formula. A restart is read as the count not falling into it, the frames before one above the
-// game's (7, 6 for 6, 5), and exact from the restart on.
+// figures the game's formula. Every count read as the game's since the overwrite reading (20 Dec 2026); without it the
+// frames before the restart read one above (7, 6 for 6, 5), and exact from the restart on.
 test("an attacker's own landing inside his freeze restarts it", () => {
   const bit = 0x20 * 2 ** 24;
   const attacker = { 100: 6, 101: 5, 102: 6, 103: 5, 104: 4, 105: 3, 106: 2, 107: 1 };
@@ -104,13 +104,19 @@ test("an attacker's own landing inside his freeze restarts it", () => {
       3: { post: post(k >= 100 ? 75 : 14, first[k] > 0, k >= 100 ? 29 : 20, 22, k >= 100 ? 2 : 6) },
     } };
   }
+  const copy = structuredClone(frames);
   rebuildHitlag(frames);
-  const read = { ...attacker, 100: 7, 101: 6 };
   for (let k = 97; k <= 110; k++) {
-    assert.equal(frames[k].players[2].post.hitlagRemaining, read[k] ?? 0, `the attacker on ${k}`);
+    assert.equal(frames[k].players[2].post.hitlagRemaining, attacker[k] ?? 0, `the attacker on ${k}`);
     assert.equal(frames[k].players[1].post.hitlagRemaining, second[k] ?? 0, `fighter 1 on ${k}`);
     assert.equal(frames[k].players[3].post.hitlagRemaining, first[k] ?? 0, `fighter 3 on ${k}`);
   }
+  process.env.SDS_NO_REBUILD_OVERWRITE = "1";
+  try {
+    rebuildHitlag(copy);
+    assert.equal(copy[100].players[2].post.hitlagRemaining, 7);
+    assert.equal(copy[102].players[2].post.hitlagRemaining, 6);
+  } finally { delete process.env.SDS_NO_REBUILD_OVERWRITE; }
 });
 
 // Three hand-overs a pre-3.6 replay must be read for (src/rebuiltFields.mjs; OUTSTANDING.md 7a, "The rebuilt owner's
@@ -258,8 +264,9 @@ test("a pillar takes its bolt's owner, a Blaster shot its shot frame's Falco, a 
 // A hit restarting a freeze begun the frame before (src/rebuiltFields.mjs, markRestarts, hurt-fit; OUTSTANDING.md 7a, "A
 // hit that restarts a freeze begun the frame before — built"): a fighter hurt for 16 (frozen 8) and on the next frame for
 // 6.5 (frozen 5), his run of 6 frames no freeze a 16 gives and its last 5 exactly the 6.5's, as at D:/Slippi/doubles
-// 20260629T191232 f5302-5303. A made-up case, its figures the game's formula. The restart reads as the count not falling
-// into it (5, 5 for the game's 8, 5); its switch gives the plain countdown back (6, 5).
+// 20260629T191232 f5302-5303. A made-up case, its figures the game's formula. Read as the game's 8, 5 since the overwrite
+// reading (20 Dec 2026); without it the restart reads as the count not falling into it (5, 5), and with hurt-fit's switch
+// too the plain countdown (6, 5).
 test("a hit restarting a freeze begun the frame before reads as a fresh freeze", () => {
   const bit = 0x20 * 2 ** 24;
   const frozen = { 10: 8, 11: 5, 12: 4, 13: 3, 14: 2, 15: 1 };
@@ -275,13 +282,15 @@ test("a hit restarting a freeze begun the frame before reads as a fresh freeze",
     return frames;
   };
   const read = rebuildHitlag(build());
-  for (let k = 7; k <= 18; k++) assert.equal(read[k].players[0].post.hitlagRemaining, k === 10 ? 5 : frozen[k] ?? 0, `on ${k}`);
-  process.env.SDS_NO_REBUILD_HURT_FIT = "1";
+  for (let k = 7; k <= 18; k++) assert.equal(read[k].players[0].post.hitlagRemaining, frozen[k] ?? 0, `on ${k}`);
+  process.env.SDS_NO_REBUILD_OVERWRITE = "1";
   try {
+    assert.equal(rebuildHitlag(build())[10].players[0].post.hitlagRemaining, 5);
+    process.env.SDS_NO_REBUILD_HURT_FIT = "1";
     const plain = rebuildHitlag(build());
     assert.equal(plain[10].players[0].post.hitlagRemaining, 6);
     assert.equal(plain[11].players[0].post.hitlagRemaining, 5);
-  } finally { delete process.env.SDS_NO_REBUILD_HURT_FIT; }
+  } finally { delete process.env.SDS_NO_REBUILD_HURT_FIT; delete process.env.SDS_NO_REBUILD_OVERWRITE; }
 });
 
 // A thrown body's landing restarting its flyer's freeze (src/rebuiltFields.mjs, markRestarts, flyer-body; OUTSTANDING.md
@@ -325,7 +334,9 @@ test("a thrown body's landing restarts its flyer's freeze", () => {
 // in a throw (frozen 6), is released the next frame for 9 (frozen 6 afresh, the release overwriting) into DamageFly, and
 // six frames on lands her body on fighter 2 (frozen 5), whose own freeze from a hit of 4 four frames before runs into it,
 // so his run is not fresh there (as at D:/Slippi/doubles 20260713T141413 f1301-1313). A made-up case, its figures the
-// game's formula. Both restarts read as fresh freezes; each switch loses its own.
+// game's formula. Both restarts read as fresh freezes; each switch loses its own, the overwrite reading off beside it,
+// which lowers the frame before the release's restart on its own (20 Dec 2026). The release's segment, begun a frame
+// after Thrown, is left to the reading before by throw-shot, so frames 11-16 read 10 down to 5, not the game's 6 to 1.
 test("a run restarted twice reads both restarts", () => {
   const bit = 0x20 * 2 ** 24;
   const flyer = { 10: 6, 11: 6, 12: 5, 13: 4, 14: 3, 15: 2, 16: 1, 17: 5, 18: 4, 19: 3, 20: 2, 21: 1 };
@@ -349,6 +360,44 @@ test("a run restarted twice reads both restarts", () => {
   assert.ok(fresh(read, 17), "the body's restart");
   for (const [name, k] of [["SDS_NO_REBUILD_NESTED", 11], ["SDS_NO_REBUILD_FLYER_IN_RUN", 17]]) {
     process.env[name] = "1";
-    try { assert.ok(!fresh(rebuildHitlag(build()), k), `${name} on ${k}`); } finally { delete process.env[name]; }
+    process.env.SDS_NO_REBUILD_OVERWRITE = "1";
+    try { assert.ok(!fresh(rebuildHitlag(build()), k), `${name} on ${k}`); } finally { delete process.env[name]; delete process.env.SDS_NO_REBUILD_OVERWRITE; }
   }
+});
+
+// The counts before a restart read as the first hit's own freeze counting down, which the later hit overwrites
+// (src/rebuiltFields.mjs, markRestarts, overwrite and throw-shot; OUTSTANDING.md 7a, "The counts before a restart, read
+// as the first hit's freeze — built"): fighter 1, hit for 14 (frozen 7) and four frames on for 16 (frozen 8 afresh);
+// fighter 2, hit by fighter 0's up throw's shots -- a Falco's, electric, 1.82 freezing 4 -- on 10 and again on 12, as at
+// D:/Slippi/doubles 20260718T141444 f372. A made-up case, its figures the game's formula. Each switch loses its own.
+test("the counts before a restart are the first hit's freeze, a throw's shot electric", () => {
+  const bit = 0x20 * 2 ** 24;
+  const plain = { 10: 7, 11: 6, 12: 5, 13: 4, 14: 8, 15: 7, 16: 6, 17: 5, 18: 4, 19: 3, 20: 2, 21: 1 };
+  const shot = { 10: 4, 11: 3, 12: 4, 13: 3, 14: 2, 15: 1 };
+  const build = () => {
+    const frames = {};
+    for (let k = 7; k <= 24; k++) {
+      const post = (state, on, percent, lastHitBy, character = 2) => ({ actionStateId: state, stateFlags: on ? bit : 0, percent, internalCharacterId: character, lastHitBy });
+      frames[k] = { frame: k, players: {
+        0: { post: post(k >= 9 && k <= 20 ? 221 : 14, false, 40, 6, 22) },
+        1: { post: post(k >= 10 ? 75 : 14, plain[k] > 0, k >= 14 ? 60 : k >= 10 ? 44 : 30, k >= 10 ? 3 : 6) },
+        2: { post: post(k >= 10 ? 83 : 14, shot[k] > 0, k >= 12 ? 23.64 : k >= 10 ? 21.82 : 20, k >= 10 ? 0 : 6, 1) },
+        3: { post: post(14, false, 0, 6) },
+      } };
+    }
+    return frames;
+  };
+  const read = rebuildHitlag(build());
+  for (let k = 7; k <= 24; k++) {
+    assert.equal(read[k].players[1].post.hitlagRemaining, plain[k] ?? 0, `the plain hit on ${k}`);
+    assert.equal(read[k].players[2].post.hitlagRemaining, shot[k] ?? 0, `the throw's shot on ${k}`);
+  }
+  process.env.SDS_NO_REBUILD_THROW_SHOT = "1";
+  try { assert.equal(rebuildHitlag(build())[10].players[2].post.hitlagRemaining, 3); } finally { delete process.env.SDS_NO_REBUILD_THROW_SHOT; }
+  process.env.SDS_NO_REBUILD_OVERWRITE = "1";
+  try {
+    const old = rebuildHitlag(build());
+    assert.notEqual(old[10].players[1].post.hitlagRemaining, 7);
+    assert.notEqual(old[10].players[2].post.hitlagRemaining, 4);
+  } finally { delete process.env.SDS_NO_REBUILD_OVERWRITE; }
 });

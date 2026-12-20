@@ -27,6 +27,8 @@ const YOSHI_GUARD_DAMAGE = 344;
 const THROWN = [239, 243];
 const DAMAGE_FLY = [0x57, 0x5b];
 const YOSHI_INTERNAL = 14;
+const SHOOTERS = [1, 22];
+const THROWS = [219, 222];
 
 /**
  * Sets post.hitlagRemaining on every fighter's post of a replay that carries none, from the "in hitlag" bit read ahead
@@ -187,6 +189,7 @@ function markRestarts(frames, keys, slots) {
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, e) : endsWith(k, o)) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       for (let k = a; k < j; k++) marks.push(at(k, slot));
+      const bounds = j > a ? [j] : [];
       // nested: a run restarted more than once -- a pummel's freeze, the throw's release, the body's landing, the bit never
       // clearing -- shows only its last restart to the search above; the part before it is a run of its own ending the
       // frame before the restart, so the same search, its tests asked of that end, is run again on it while it does not
@@ -215,6 +218,7 @@ function markRestarts(frames, keys, slots) {
           }
           if (j2 === a) break;
           for (let m = a; m < j2; m++) marks.push(at(m, slot));
+          bounds.push(j2);
           J = j2;
         }
       }
@@ -243,8 +247,67 @@ function markRestarts(frames, keys, slots) {
       // moved, none to the recorded count; one fresh freeze lost), and the cut only for a victim in Squat, SquatWait or
       // SquatRv on the frame before (2 counts more exact, 2 fresh freezes lost) (.cache/debug/hitlag-rebuild/
       // skip-diff.mjs, crouch-diff.mjs). Both reasons are hits landing inside a freeze, which overwrite it and which
-      // nothing here models.
-      if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1") {
+      // nothing here models (since 20 Dec 2026 the overwrite below reads the counts before a restart; this passing over
+      // stands as it was).
+      // overwrite: the counts before a restart read as the first hit's own freeze counting down, which the later hit
+      // overwrites (Fighter_procCollResolve; CLAUDE.md, "two hits on one frame show in the freeze") -- each segment between
+      // the run's restarts (`bounds`) or, for a run that fits no freeze of its damage, between its hurts, given the plain
+      // freeze of its own first damage, an unhurt attacker's the damage of the fighter hurt beside him who names him,
+      // where that freeze reaches the next restart (SDS_NO_REBUILD_OVERWRITE=1). Before it, those frames read as the
+      // plain countdown less one or, where the gap was a freeze's length, as run out on the restart (20260730T153231
+      // f7300-7307, a victim's 7 read as 4, another's 7 as 10). Over every game of D:/Slippi/2026-10 against the
+      // recorded count (.cache/debug/hitlag-rebuild/switch-count.mjs, overwrite-src.txt): 5,272 counts made exact and
+      // 21 broken, 157 fresh freezes fixed and 6 broken. Its answer arms lost 3 right answers blind on the main collection
+      // at 3.5.0 and 3.7.0, two a Falco's up throw's shots, electric, and one a throw's release, so:
+      // throw-shot: a segment begun by a hurt under 4 whose credited fighter, a Fox or a Falco, is in a throw (219-222)
+      // on the frame or the one before read as electric, x1.5 -- a throw's shots are electric (scripts/read-reflection-
+      // data.mjs) and deal some 2, where a thrown body's 6 or a back throw's swing is plain -- and one begun on a fighter
+      // just let go from Thrown (239-243) left to the reading before, a release's freeze not its damage's
+      // (SDS_NO_REBUILD_THROW_SHOT=1). Against overwrite alone, over the same set (switch-count-src-on.mjs, owg3.txt):
+      // 284 counts made exact and 5 broken, 2 fresh freezes fixed and 3 broken; reading every such segment electric,
+      // the thrown body's and a lander's too, 282 and 39 (owg2.txt); leaving them all to the reading before, 5 and 27
+      // (owg1.txt). With both on, every answer as the page reads it the same on both sets at 3.5.0 and 3.7.0; blind,
+      // against the build before (arms U-y-* and U7-t-* against S-y-* and R7-t-*), the main collection 3 right more at
+      // 3.5.0 and 5 at 3.7.0, the second set 1 at each, none lost (OUTSTANDING.md 7a, "The counts before a restart, read
+      // as the first hit's freeze — built").
+      const overwrite = process.env.SDS_NO_REBUILD_OVERWRITE !== "1";
+      const throwShot = process.env.SDS_NO_REBUILD_THROW_SHOT !== "1";
+      const plainUnknown = (s0) => {
+        if (!throwShot) return false;
+        const pre = at(s0 - 1, slot)?.actionStateId;
+        if (pre >= THROWN[0] && pre <= THROWN[1]) return true;
+        const by = at(s0, slot)?.lastHitBy;
+        if (!(by >= 0 && by < 4)) return false;
+        if (!(rise(s0, slot) > 0.001 && rise(s0, slot) < 4)) return false;
+        return ([s0, s0 - 1].some((k) => { const p = frames[k]?.players?.[by]?.post; return p && SHOOTERS.includes(p.internalCharacterId) && p.actionStateId >= THROWS[0] && p.actionStateId <= THROWS[1]; })) ? "shock" : false;
+      };
+      if (overwrite && d > 0 && !fitsLen && bounds.length) {
+        const bs = [a, ...bounds.sort((x, y) => x - y)];
+        for (let n = 0; n + 1 < bs.length; n++) {
+          const s0 = bs[n], r = bs[n + 1];
+          let dd = rise(s0, slot);
+          if (!(dd > 0.001)) { const named = slots.filter((o) => o !== slot && rise(s0, o) > 0.001 && at(s0, o)?.lastHitBy === Number(slot[1])); for (const o of (named.length ? named : slots.filter((o) => o !== slot && count(s0, o) > 0))) if (rise(s0, o) > (dd || 0)) dd = rise(s0, o); }
+          const pu = plainUnknown(s0);
+          if (!(dd > 0.001) || pu === true) continue;
+          const h0 = Math.min(20, Math.trunc(Math.trunc(dd) * Math.fround(1 / 3) + 3));
+          const h = pu === "shock" ? Math.min(20, Math.trunc(h0 * 1.5)) : h0;
+          if (h >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), h - (k - s0)]);
+        }
+      }
+      if (overwrite && d > 0 && !fitsLen) {
+        let s0 = a;
+        for (let r = a + 1; r <= e; r++) {
+          if (!(rise(r, slot) > 0.001)) continue;
+          const h = Math.min(20, Math.trunc(Math.trunc(rise(s0, slot) > 0 ? rise(s0, slot) : d) * Math.fround(1 / 3) + 3));
+          const pu2 = plainUnknown(s0);
+          const hs = pu2 === "shock" ? Math.min(20, Math.trunc(h * 1.5)) : h;
+          if (pu2 === "shock") { if (hs >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), hs - (k - s0)]); }
+          else if (pu2) { if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1" && [h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].includes(r - s0)) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]); }
+          else if (h >= r - s0) for (let k = s0; k < r; k++) { if (at(k, slot)) ranOut.push([at(k, slot), h - (k - s0)]); }
+          else if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1" && [Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(r - s0)) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]);
+          s0 = r;
+        }
+      } else if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1") {
         let s = a;
         for (let r = a + 1; r <= e; r++) {
           if (!(rise(r, slot) > 0.001)) continue;

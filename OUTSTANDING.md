@@ -30149,7 +30149,8 @@ to move timing). As the page answers, 126 of 261,670 hits turn wrong, open or no
 > b58a0e9 and 48 since 20 Dec 2026 (7a, "A PK Fire pillar owned by its bolt's owner — built")*; *39 at 3.7.0 and 41 at 3.5.0 since the same
 > day (7a, "A hit that restarts a freeze begun the frame before — built")*; *36 and 38 since the same day (7a, "A thrown
 > body's landing restarts its flyer's rebuilt freeze — built")*; *36 at 3.5.0 since the same day (7a, "A run restarted
-> twice, read again before its restart — built")*.
+> twice, read again before its restart — built")*; *30 at 3.7.0 and 32 at 3.5.0 since the same day (7a, "The counts
+> before a restart, read as the first hit's freeze — built")*.
 
 What the losses are, read off the transitions:
 - *Without the freeze*: the rules that read it fall silent -- launch, two-hit-launch, phantom and own-bomb answer nothing
@@ -30244,7 +30245,7 @@ the 3.7.0 arms `m-keep7` and `m-blind7`, the 3.5.0 arms `b-keep5` and `b-blind5`
 | 3.5.0, and the owner | main 32 / 26 / 0; second 5 / 12 / 0 (were 1,289 / 5,111 / 25 and 303 / 1,952 / 11) | main 1 / 2 / 0; second 1 / 1 / 0 (were 133 / 522 / 25 and 25 / 117 / 11) |
 
 As the page answers, 5 of 261,670 hits turn wrong, open or nobody's at both versions, against 126 and 833 with the
-fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ ~~46 and~~ ~~64~~ ~~48~~ ~~39 and 41~~ 36 and ~~38~~ 36 since the own-landing reading, the owner's readings, the hurt-fit restart and the flyer-body restart to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built", "A hit that restarts a freeze begun the frame before — built" and "A thrown body's landing restarts its flyer's rebuilt freeze — built", at 3.5.0 since "A run restarted twice, read again before its restart — built": below, "A shield's two-step and a tip's
+fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ ~~46 and~~ ~~64~~ ~~48~~ ~~39 and 41~~ ~~36~~ 30 and ~~38~~ ~~36~~ 32 since the own-landing reading, the owner's readings, the hurt-fit restart and the flyer-body restart to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built", "A hit that restarts a freeze begun the frame before — built" and "A thrown body's landing restarts its flyer's rebuilt freeze — built", at 3.5.0 since "A run restarted twice, read again before its restart — built", at both since "The counts before a restart, read as the first hit's freeze — built": below, "A shield's two-step and a tip's
 first frame, rebuilt — built"*); blind, 57 and 75, against 3,257 and 8,691. Nothing turned right: these count only
 what the strip costs. The 25 and 11 nobody's, real hits the glass's tick test took for ticks without the freeze, are
 gone. The thrown kinds' reflection moved, against the build before it, 6 answers on the second set blind at 3.5.0, all
@@ -30635,6 +30636,8 @@ counts made exact.
 page answers, no answer moved on either set; blind the main collection turned 2 right and lost none, the second set did
 not move. Against `dec3`, blind at 3.5.0, the main collection 8 wrong and 17 open to 7 and 16; the two sets' blind loss
 38 to 36. **Not run** at 3.7.0, which strips no owner and rebuilds the freeze the same way; the next build's arms take it.
+*(Taken since, below, with the next build's readings: at 3.7.0 the main collection blind 8 wrong and 15 open to 6
+and 12.)*
 
 `npm test` takes a thirteenth test of the rebuild (33): a made-up flyer released a frame into a throw's freeze and flown
 into a fighter whose own freeze runs into the body's, both restarts read fresh, each switch losing its own.
@@ -30644,7 +30647,55 @@ count runs down from the first hit's own freeze until the overwrite; the rebuild
 countdown less one or, where the gap is a freeze's length, as run out on the restart (20260730T153231 f7300-7307, a
 victim's 7 read as 4, another's 7 as 10). Read as the first hit's plain freeze counting down -- each segment between
 restarts its own damage, an unhurt attacker's the victim's naming him -- over the second set, hurts alone 1,878 counts
-made exact against 18 broken, with every restart 3,394 more against 3.
+made exact against 18 broken, with every restart 3,394 more against 3. *(Built since, below, "The counts before a
+restart, read as the first hit's freeze — built".)*
+
+### The counts before a restart, read as the first hit's freeze — built
+
+*20 Dec 2026.* The reading the section above named. A hit landing inside a freeze overwrites it
+(`Fighter_procCollResolve`; CLAUDE.md, "two hits on one frame show in the freeze"), so the game's count before the
+overwrite is the first hit's own freeze counting down. The rebuild read those frames as the plain countdown less one or,
+where the gap was a freeze's length, as run out on the restart (20260730T153231 f7300-7307, a victim's 7 read as 4,
+another's 7 as 10).
+
+**The readings** (`markRestarts`): *overwrite* (`SDS_NO_REBUILD_OVERWRITE=1`), each segment between a run's restarts,
+or between its hurts where the run fits no freeze of its damage, counted down from the plain freeze of its own first
+damage -- an unhurt attacker's the damage of the fighter hurt beside him who names him -- where that freeze reaches the
+next restart; *throw-shot* (`SDS_NO_REBUILD_THROW_SHOT=1`), a segment begun by a hurt under 4 whose credited fighter, a
+Fox or a Falco, is in a throw (219-222) on the frame or the one before read as electric, ×1.5, and one begun on a
+fighter just let go from Thrown (239-243) left to the reading before.
+
+**Why the second.** Overwrite alone, as the page answers, moved nothing on either set at either version; blind it turned
+5 right on the main collection at 3.7.0 and 2 at 3.5.0, but lost 3 at both, read: 20260718T141444 f372 and 20250413T185724
+f2739, a Falco's up throw's shots, 1.82 freezing 4 -- a throw's shots are electric (`scripts/read-reflection-data.mjs`) --
+read as a plain 3; and 20260629T192809 f8225, a throw's release of 11 frozen 4, read as a plain 6. A release's freeze is
+not its damage's: why it is 4 there is not read. Inferred from the shape, not the decomp: a shot deals some 2, a thrown
+body 6 and a back throw's swing 8, so the hurt under 4 is what tells a throw's shot from the throw's other hits.
+
+**Measured against the recorded count**, over every game of `D:/Slippi/2026-10`
+(`.cache/debug/hitlag-rebuild/switch-count.mjs`, `switch-count-src-on.mjs`): overwrite against the build before,
+5,272 counts made exact and 21 broken, 157 fresh freezes fixed and 6 broken (`overwrite-src.txt`); throw-shot against
+overwrite alone, 284 counts made exact and 5 broken, 2 fresh freezes fixed and 3 broken (`owg3.txt`). Two forms of the
+second were measured and dropped: every Fox's or Falco's throw segment read electric, the thrown body's and a lander's
+too, 282 and 39 (`owg2.txt`; 20261029T230055 f1563, a thrown body's 6 frozen 5, read as 7); and every such segment left
+to the reading before, 5 and 27 (`owg1.txt`).
+
+**Measured on answers** (arms `U-y-*` and `mU-y-*` at 3.5.0 against `S-y-*` and `mS-y-*`, `U7-t-*` and
+`mU7-t-*` at 3.7.0 against `R7-t-*` and `mR7-t-*`, the 3.7.0 pair taking the section above's readings too): as the
+page answers, no answer moved on either set at either version; blind, none lost, the main collection 3 turned right at
+3.5.0 and 5 at 3.7.0, the second set 1 at each (its own bomb at 20261014T160543 f2498). Against `dec3`, blind: the main
+collection 6 wrong and 14 open at 3.5.0, 6 and 12 at 3.7.0; the second set 2 and 10 at both. The two sets' blind loss 36
+to 32 at 3.5.0 and 36 to 30 at 3.7.0.
+
+`npm test` takes a fourteenth test of the rebuild (34): a made-up plain hit of 14 overwritten four frames on by a 16, and
+a Falco's up throw's two shots two frames apart, every count read as posted, each switch losing its own.
+Three earlier tests pinned the old reading's known errors and now read the game's counts: own-landing's attacker 6, 5
+before his restart (was 7, 6) and hurt-fit's 8 on the frame before its restart (was 5), each old figure kept under
+`SDS_NO_REBUILD_OVERWRITE=1`; the nested test asks its two switches with the overwrite off, which lowers the frame
+before the release's restart on its own. Its flyer's frames 11-16 still read 10 down to 5, not the game's 6 to 1: a
+segment begun a frame after Thrown is left to the reading before.
+
+**Next:** the blind losses left (`.cache/debug/blind-loss/cause.mjs` over arms `mU-y-blind5` and `U-y-blind5`).
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
