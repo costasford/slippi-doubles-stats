@@ -25,6 +25,7 @@ const GUARD_SET_OFF = 181;
 const YOSHI_GUARD = [341, 345];
 const YOSHI_GUARD_DAMAGE = 344;
 const THROWN = [239, 243];
+const DAMAGE_FLY = [0x57, 0x5b];
 const YOSHI_INTERNAL = 14;
 
 /**
@@ -153,6 +154,21 @@ function markRestarts(frames, keys, slots) {
       // undamaged too, 258 counts fixed against 71 broken, and on the second set 1 answer as the page turned open (3 blind).
       const fitsOwn = (dd, len) => { const h = Math.trunc(Math.trunc(dd) * Math.fround(1 / 3) + 3); return [h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(len); };
       const hurtFit = !undamaged && !fitsLen && process.env.SDS_NO_REBUILD_HURT_FIT !== "1";
+      // flyer-body: a thrown fighter flying (DamageFly, 0x57-0x5B) whose body lands on another fighter -- that fighter hurt
+      // where her posted freeze ends with this run, her lastHitBy the flyer's own, the thrower -- restarts the flyer's freeze
+      // there: a landing sets its lander's freeze to its own (Fighter_procCollResolve), and a thrown body's landing is the
+      // flyer's own hitbox, logged to the thrower (ftColl_80076ED8; CLAUDE.md, "lastAttackLanded"). Read off the blind
+      // strips' losses, 20 Dec 2026: seven of the main collection's 28 at 3.5.0 were a flyer refrozen this way. Measured at
+      // 3.5.0 against 2d34c5a (OUTSTANDING.md 7a, "A thrown body's landing restarts its flyer's rebuilt freeze — built";
+      // SDS_NO_REBUILD_FLYER_BODY=1), and at 3.7.0: as the page answers nothing moved on either set; blind 3 turned right on
+      // the main collection at each version and nothing turned wrong; against the recorded freeze over the second set, 3 fresh freezes fixed, none
+      // broken. Measured and rejected the same day: own-landing and hurt-fit asked past a run whose length fits a freeze
+      // of its first damage (two of the losses fit an electric freeze by chance) -- the three together 227 fresh freezes
+      // fixed against 134 broken; own-landing alone 107 against 20, but blind 1 right on the second set and 2 wrong on the
+      // main collection; the flyer alone past the fit 2 against 9. And several restarts in one run, each on evidence found
+      // below the first: 1 fresh freeze fixed and 1 broken over the second set, not run on answers.
+      const flyerBody = (undamaged || !fitsLen) && process.env.SDS_NO_REBUILD_FLYER_BODY !== "1";
+      const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
       let j = a;
       for (let k = e; k > a; k--) {
         if (hurtFit && rise(k, slot) > 0.001 && fitsOwn(rise(k, slot), e - k + 1)) { j = k; break; }
@@ -161,6 +177,7 @@ function markRestarts(frames, keys, slots) {
         if (hurtBeside && slots.some((o) => endsWith(k, o) && rise(k, o) > 0.001 && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
         if (ownLanding && slots.some((o) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === e && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === Number(slot[1]))) { j = k; break; }
+        if (flyerBody && flying(k) && slots.some((o) => endsWith(k, o) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       for (let k = a; k < j; k++) marks.push(at(k, slot));
       // tip-first: a run begun with no damage and restarted on its next frame, whose first hurt lands exactly as a hit of

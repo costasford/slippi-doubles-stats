@@ -30147,7 +30147,8 @@ to move timing). As the page answers, 126 of 261,670 hits turn wrong, open or no
 > page answers, and ~~48 and 66~~ blind (7a, "A shield's two-step and a tip's first frame, rebuilt — built")*; *46 and 64
 > blind since the same day (7a, "An attacker's own landing restarts his rebuilt freeze — built")*; *at 3.5.0 59 since
 > b58a0e9 and 48 since 20 Dec 2026 (7a, "A PK Fire pillar owned by its bolt's owner — built")*; *39 at 3.7.0 and 41 at 3.5.0 since the same
-> day (7a, "A hit that restarts a freeze begun the frame before — built")*.
+> day (7a, "A hit that restarts a freeze begun the frame before — built")*; *36 and 38 since the same day (7a, "A thrown
+> body's landing restarts its flyer's rebuilt freeze — built")*.
 
 What the losses are, read off the transitions:
 - *Without the freeze*: the rules that read it fall silent -- launch, two-hit-launch, phantom and own-bomb answer nothing
@@ -30242,7 +30243,7 @@ the 3.7.0 arms `m-keep7` and `m-blind7`, the 3.5.0 arms `b-keep5` and `b-blind5`
 | 3.5.0, and the owner | main 32 / 26 / 0; second 5 / 12 / 0 (were 1,289 / 5,111 / 25 and 303 / 1,952 / 11) | main 1 / 2 / 0; second 1 / 1 / 0 (were 133 / 522 / 25 and 25 / 117 / 11) |
 
 As the page answers, 5 of 261,670 hits turn wrong, open or nobody's at both versions, against 126 and 833 with the
-fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ ~~46 and~~ ~~64~~ ~~48~~ 39 and 41 since the own-landing reading, the owner's readings and the hurt-fit restart to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built" and "A hit that restarts a freeze begun the frame before — built": below, "A shield's two-step and a tip's
+fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ ~~46 and~~ ~~64~~ ~~48~~ ~~39 and 41~~ 36 and 38 since the own-landing reading, the owner's readings, the hurt-fit restart and the flyer-body restart to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built", "A hit that restarts a freeze begun the frame before — built" and "A thrown body's landing restarts its flyer's rebuilt freeze — built": below, "A shield's two-step and a tip's
 first frame, rebuilt — built"*); blind, 57 and 75, against 3,257 and 8,691. Nothing turned right: these count only
 what the strip costs. The 25 and 11 nobody's, real hits the glass's tick test took for ticks without the freeze, are
 gone. The thrown kinds' reflection moved, against the build before it, 6 answers on the second set blind at 3.5.0, all
@@ -30573,6 +30574,44 @@ and is not built; its numbers sit in the comment where it would have lived.
 **Left of the 33**: the Falco back throw's electric lasers (20250417T211410 f6968), and the rest `cause.mjs` sorts.
 `npm test` takes an eleventh test of the rebuild (31): a made-up fighter frozen 8 at a hit of 16 and hurt for 6.5 the
 next frame, read as two freezes, one with the switch set. **Not measured**, as before: a genuinely old replay.
+
+### A thrown body's landing restarts its flyer's rebuilt freeze — built
+
+*20 Dec 2026.* Read off what the hurt-fit restart left of the blind strips' losses (`.cache/debug/blind-loss/cause.mjs`
+on arms `mQ-x-blind5` and `Q-x-blind5`, `mQ-cause.txt` and `Q-cause.txt`): of the main collection's 28 at 3.5.0,
+seven were a thrown fighter whose rebuilt freeze ran on too long beside a hit of 6 -- a flyer in DamageFly (0x57-0x5B)
+whose body landed on another fighter. That body's hitbox is the flyer's own, its hit logged to the thrower
+(`ftColl_80076ED8`; CLAUDE.md, "`lastAttackLanded` moves on a landing"), and a landing sets its lander's freeze to its
+own (`Fighter_procCollResolve`), so the flyer's freeze restarts there. The struck fighter's `lastHitBy` names the
+thrower, not the flyer, which is why own-landing, asking for the lander's own port, never fired.
+
+**The reading** (`markRestarts`, flyer-body, `SDS_NO_REBUILD_FLYER_BODY=1`): in a run begun with no damage, or with
+damage whose length is no freeze of it, a frame where the fighter is flying and another fighter is hurt, frozen afresh,
+her freeze ending with this one and her `lastHitBy` the flyer's own (a players port) is a restart.
+
+**Measured against the recorded count**, over every game of `D:/Slippi/2026-10` (`switch-count.mjs`,
+`flyer-count.txt`): 3 fresh freezes read where the record shows one, none broken.
+
+**Measured on answers** (arms `R-y-*` and `mR-y-*` at 3.5.0 against `Q-x-*` and `mQ-x-*`, `R7-t-*` and `mR7-t-*` at
+3.7.0 against `HF1-*` and `mHF1-*`): as the page answers, no answer moved at either version on either set. Blind, the
+main collection turned 3 right at each version and lost none; the second set did not move. Against `dec3`, blind: the
+main collection 11 wrong and 17 open to 8 and 17 at 3.5.0, 11 and 15 to 8 and 15 at 3.7.0. The two sets' blind loss, 39
+to 36 at 3.7.0 and 41 to 38 at 3.5.0.
+
+**Measured and rejected** (the numbers in the comment where they would have lived): own-landing, hurt-fit and this
+reading asked past a run whose length fits a freeze of its first damage -- two of the losses (20261014T160911 f286,
+20261019T192129 f5599) fit an electric freeze by chance -- the three together 227 fresh freezes made right against 134
+broken; own-landing alone 107 against 20, but on answers blind 1 turned right on the second set and 2 wrong on the main
+collection (`R2-y-*`, `mR2-y-*`); the flyer alone past the fit 2 against 9. And several restarts in one run, each on
+evidence ending at the run's own end, 1 fresh freeze fixed and 1 broken (`rf-exp.mjs`, `multi-ev.txt`).
+
+**Next, read and being measured:** a run restarted twice -- a pummel's freeze, the throw's release, the body's landing,
+the hitlag bit never clearing (20260713T141413 f1301-1313) -- where the restart search, run again over the run's part
+before its restart with that part's own end, finds the earlier one; and the flyer reading asking the struck fighter's
+freeze to end with the flyer's even where hers is itself a merged run (there the holder of another fighter, her own
+pummel's freeze running into the body's). `npm test` takes a twelfth test of the rebuild (32): a made-up flyer frozen
+6 by a throw of 10 whose body lands a 6 two frames on, read as two freezes, one with the switch set. **Not measured**,
+as before: a genuinely old replay.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

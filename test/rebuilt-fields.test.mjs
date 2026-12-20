@@ -283,3 +283,39 @@ test("a hit restarting a freeze begun the frame before reads as a fresh freeze",
     assert.equal(plain[11].players[0].post.hitlagRemaining, 5);
   } finally { delete process.env.SDS_NO_REBUILD_HURT_FIT; }
 });
+
+// A thrown body's landing restarting its flyer's freeze (src/rebuiltFields.mjs, markRestarts, flyer-body; OUTSTANDING.md
+// 7a, "A thrown body's landing restarts its flyer's rebuilt freeze — built"): fighter 1, thrown by fighter 0 for 10 (frozen
+// 6) and flying in DamageFly (88), lands her body on fighter 2 two frames on, hurting him 6 (frozen 5) and naming fighter
+// 0, as a thrown body's hit is logged to its thrower; the landing sets her freeze to its own 5. Her run of 7 frames is no
+// freeze a 10 gives, so it is read as restarted where fighter 2's freeze, ending with hers, begins (as at D:/Slippi/doubles
+// 20250414T232531 f1861). A made-up case, its figures the game's formula; its switch gives the plain countdown back.
+test("a thrown body's landing restarts its flyer's freeze", () => {
+  const bit = 0x20 * 2 ** 24;
+  const flyer = { 10: 6, 11: 5, 12: 5, 13: 4, 14: 3, 15: 2, 16: 1 };
+  const struck = { 12: 5, 13: 4, 14: 3, 15: 2, 16: 1 };
+  const build = () => {
+    const frames = {};
+    for (let k = 7; k <= 19; k++) {
+      const post = (state, on, percent, lastHitBy) => ({ actionStateId: state, stateFlags: on ? bit : 0, percent, internalCharacterId: 2, lastHitBy });
+      frames[k] = { frame: k, players: {
+        0: { post: post(14, false, 40, 6) },
+        1: { post: post(k >= 10 ? 88 : 14, flyer[k] > 0, k >= 10 ? 30 : 20, k >= 10 ? 0 : 6) },
+        2: { post: post(k >= 12 ? 75 : 14, struck[k] > 0, k >= 12 ? 56 : 50, k >= 12 ? 0 : 6) },
+        3: { post: post(14, false, 0, 6) },
+      } };
+    }
+    return frames;
+  };
+  const read = rebuildHitlag(build());
+  for (let k = 7; k <= 19; k++) {
+    assert.equal(read[k].players[1].post.hitlagRemaining, flyer[k] ?? 0, `the flyer on ${k}`);
+    assert.equal(read[k].players[2].post.hitlagRemaining, struck[k] ?? 0, `the struck fighter on ${k}`);
+  }
+  process.env.SDS_NO_REBUILD_FLYER_BODY = "1";
+  try {
+    const plain = rebuildHitlag(build());
+    assert.equal(plain[10].players[1].post.hitlagRemaining, 7);
+    assert.equal(plain[11].players[1].post.hitlagRemaining, 6);
+  } finally { delete process.env.SDS_NO_REBUILD_FLYER_BODY; }
+});
