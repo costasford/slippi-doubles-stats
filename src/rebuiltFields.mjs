@@ -14,7 +14,7 @@
 // older replay — built".
 import { characters } from "@slippi/slippi-js";
 import { flagByte, selectIdOnFrame } from "./replayFlags.mjs";
-import { moveIdOf } from "./staleMoves.mjs";
+import { moveIdOf, blasterFiresOn, BLASTER_SHOT_FRAMES } from "./staleMoves.mjs";
 
 const IN_HITLAG = 0x20;
 // The guard states, GuardOn to GuardReflect, GuardSetOff among them, and a Yoshi's own, GuardOn to his second GuardOn,
@@ -269,7 +269,7 @@ export function rebuildItemOwners(frames, players) {
   const owners = new Map();
   for (const k of keys) {
     for (const it of frames[k]?.items ?? []) {
-      if (!owners.has(it.spawnId)) owners.set(it.spawnId, firstOwner(frames, k, it, picked, nameOn, making));
+      if (!owners.has(it.spawnId)) owners.set(it.spawnId, pillarBoltOwner(frames, k, it, owners) ?? firstOwner(frames, k, it, picked, nameOn, making));
       let owner = owners.get(it.spawnId);
       const thrown = THROWN_KINDS.has(it.typeId);
       if (owner !== undefined && owner !== NOBODY && (!thrown || process.env.SDS_NO_REBUILD_THROWN_REFLECT !== "1") && process.env.SDS_NO_REBUILD_REFLECT !== "1") {
@@ -342,14 +342,18 @@ function catcherOf(frames, k, it, picked) {
     for (const post of [frames[k]?.players?.[i]?.post, frames[k]?.followers?.[i]?.post]) {
       if (!post) continue;
       const far = Math.hypot(post.positionX - it.positionX, post.positionY - it.positionY);
-      const rank = (pickup && post.actionStateId === LIGHT_GET && far <= PICKUP_REACH ? 0 : 1e6) + far;
+      const rank = (pickup && post.actionStateId === LIGHT_GET && far <= pickupReach() ? 0 : 1e6) + far;
       if (rank < bestRank) (best = i), (bestRank = rank);
     }
   }
   return best;
 }
 const LIGHT_GET = 92;
-const PICKUP_REACH = 25;
+// A fighter in LightGet within 30 of a bomb or turnip takes it ahead of a nearer one. It was 25 until
+// 20260629T220158 f46: a Peach in LightGet 27 from a turnip moving into her hand (its state 1 to 4), a Marth
+// in 244 at 10 given it, the record naming the Peach, one blind 3.5 answer wrong at f105 for it
+// (OUTSTANDING.md 7a, "A PK Fire pillar owned by its bolt's owner — built"; SDS_NO_REBUILD_PICKUP_30=1 gives the 25 back).
+const pickupReach = () => (process.env.SDS_NO_REBUILD_PICKUP_30 === "1" ? 25 : 30);
 const REFLECT_REACH = 25;
 const GUARD_REFLECT = 182;
 const SHINE_HIT = new Set([362, 367]);
@@ -404,6 +408,32 @@ function reflectorOf(frames, k, it, owner, picked, nameOn, thrown = false) {
   return best;
 }
 
+// A PK Fire pillar (67) is made by its bolt (66) as the bolt lands, and the game gives it the bolt's owner, a reflector's
+// where the bolt was reflected: D:/Slippi/doubles 20250412T210003 f5153, a Ness's bolt powershielded by a Fox, the pillar
+// recorded the Fox's, its six landings on the Fox's teammate his, read by the kind as the Ness's (blind at 3.5.0, six
+// hits wrong; OUTSTANDING.md 7a, "A PK Fire pillar owned by its bolt's owner — built"). The pillar takes the owner of
+// the nearest bolt listed on the frame before its first listing, or on it. SDS_NO_REBUILD_PILLAR_BOLT=1 reads the kind.
+function pillarBoltOwner(frames, k, it, owners) {
+  if (it.typeId !== PK_FIRE_PILLAR || process.env.SDS_NO_REBUILD_PILLAR_BOLT === "1") return undefined;
+  for (const u of [k - 1, k]) {
+    let best, bestFar = Infinity;
+    for (const b of frames[u]?.items ?? []) {
+      if (b.typeId !== PK_FIRE_BOLT || !owners.has(b.spawnId)) continue;
+      const far = Math.hypot(b.positionX - it.positionX, b.positionY - it.positionY);
+      if (far < bestFar) (best = owners.get(b.spawnId)), (bestFar = far);
+    }
+    if (best !== undefined) return best;
+  }
+  return undefined;
+}
+const PK_FIRE_BOLT = 66;
+// A Fox's and a Falco's laser, made on the Blaster's shot frame; not the gun (75), listed from the Blaster's start.
+const BLASTER_LASERS = new Set([54, 55]);
+// A Blaster's shot is first listed in state 0; a throw's shot in state 1 (three listings over the main collection, a Fox's
+// up or back throw beside a Fox in his Blaster at its shot frame, given to the Blaster before this test).
+const BLASTER_SHOT_STATE = 0;
+const PK_FIRE_PILLAR = 67;
+
 function firstOwner(frames, k, it, picked, nameOn, making) {
   if (it.typeId < COMMON_ITEM_LIMIT) return undefined;
   const maker = ITEM_KIND_MAKER[it.typeId];
@@ -411,7 +441,15 @@ function firstOwner(frames, k, it, picked, nameOn, making) {
   const fighters = [...picked.keys()].filter((i) => nameOn(frames[k]?.players?.[i]?.post, i) === maker);
   if (fighters.length === 0) return NOBODY;
   const firing = (i) => [k, k - 1].some((u) => making(maker, frames[u]?.players?.[i]?.post) || making(maker, frames[u]?.followers?.[i]?.post));
+  // shot-frame: of two Foxes or Falcos firing their Blaster, the one whose Loop stands at its shot frame on the frame
+  // the laser is first listed, or one short of it on the frame before (blasterFiresOn, src/staleMoves.mjs), made it:
+  // two Falcos in 345 side by side, the laser 0.5 from one's feet in y and 12.8 from the other's, the other at its shot
+  // frame, 8, the record naming him (D:/Slippi/doubles 20260712T171527 f-16, and 20260803T165148 f1257 by x, 18.0
+  // against 19.8; blind at 3.5.0, two hits wrong; OUTSTANDING.md 7a, "A PK Fire pillar owned by its bolt's owner — built").
+  // SDS_NO_REBUILD_SHOT_FRAME=1 leaves it to the nearer.
+  const shotOn = (i) => process.env.SDS_NO_REBUILD_SHOT_FRAME !== "1" && BLASTER_LASERS.has(it.typeId) && it.state === BLASTER_SHOT_STATE && !!BLASTER_SHOT_FRAMES[maker] &&
+    (blasterFiresOn(maker, frames[k]?.players?.[i]?.post, true) || blasterFiresOn(maker, frames[k - 1]?.players?.[i]?.post, false));
   const far = (i) => Math.hypot(frames[k].players[i].post.positionX - it.positionX, frames[k].players[i].post.positionY - it.positionY);
-  fighters.sort((a, b) => (firing(a) ? 0 : 1) - (firing(b) ? 0 : 1) || far(a) - far(b));
+  fighters.sort((a, b) => (firing(a) ? 0 : 1) - (firing(b) ? 0 : 1) || (shotOn(a) ? 0 : 1) - (shotOn(b) ? 0 : 1) || far(a) - far(b));
   return fighters[0];
 }

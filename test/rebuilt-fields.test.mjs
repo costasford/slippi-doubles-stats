@@ -209,3 +209,48 @@ test("a ground jolt with no velocity goes to the shine that enters its Hit besid
   process.env.SDS_NO_REBUILD_STILL_REFLECT = "1";
   try { assert.equal(owner(rebuildItemOwners(build(), players), 22, 1), 1); } finally { delete process.env.SDS_NO_REBUILD_STILL_REFLECT; }
 });
+
+// Three readings of a maker on an item's first listing (src/rebuiltFields.mjs; OUTSTANDING.md 7a, "A PK Fire pillar
+// owned by its bolt's owner — built"), on made-up frames: a PK Fire pillar (67) first listed nearer another Ness than the
+// one whose bolt (66) it grew from, the bolt's owner taking it (as at D:/Slippi/doubles 20250412T210003 f5153); a Falco's
+// Blaster shot (55, state 0) first listed nearer the Falco whose Loop (345) is not at its shot frame, the one at 8 taking
+// it (as at 20260712T171527 f-16); and a turnip (99) going into the hand of a Peach in LightGet (92) 27 away though a
+// Marth stands nearer (as at 20260629T220158 f46). Each switch gives the old reading back.
+test("a pillar takes its bolt's owner, a Blaster shot its shot frame's Falco, a pickup reaches 30", () => {
+  const build = () => {
+    const frames = {};
+    for (let k = 10; k <= 13; k++) {
+      const post = (x, state, counter = 0) => ({ positionX: x, positionY: 0, actionStateId: state, actionStateCounter: counter });
+      frames[k] = {
+        frame: k,
+        players: {
+          0: { post: post(0, 14) }, 1: { post: post(100, 14) },
+          2: { post: post(-100, 345, k - 4) }, 3: { post: post(-80, 345, k - 7) },
+          4: { post: post(-200, k >= 12 ? 92 : 14) }, 5: { post: post(-180, 244) },
+        },
+        items: [
+          ...(k <= 11 ? [{ spawnId: 1, typeId: 66, state: 0, positionX: k === 10 ? 5 : 78, positionY: 0, velocityX: 1, velocityY: 0 }] : []),
+          ...(k >= 12 ? [{ spawnId: 2, typeId: 67, state: 0, positionX: 80, positionY: 0, velocityX: 0, velocityY: 0 }] : []),
+          ...(k >= 12 ? [{ spawnId: 3, typeId: 55, state: 0, positionX: -82, positionY: 0, velocityX: -5, velocityY: 0 }] : []),
+          { spawnId: 4, typeId: 99, state: k >= 12 ? 4 : 1, positionX: -173, positionY: 0, velocityX: 0, velocityY: 0 },
+        ],
+      };
+    }
+    return frames;
+  };
+  const players = [0, 1].map((i) => ({ playerIndex: i, characterId: 11 }))
+    .concat([2, 3].map((i) => ({ playerIndex: i, characterId: 20 })), [{ playerIndex: 4, characterId: 12 }, { playerIndex: 5, characterId: 9 }]);
+  const owner = (frames, k, id) => frames[k].items.find((it) => it.spawnId === id).owner;
+  const read = rebuildItemOwners(build(), players);
+  assert.equal(owner(read, 11, 1), 0, "the bolt the first Ness's");
+  assert.equal(owner(read, 12, 2), 0, "the pillar its bolt's Ness's");
+  assert.equal(owner(read, 12, 3), 2, "the shot the Falco's at his shot frame");
+  assert.equal(owner(read, 13, 4), 4, "the turnip the Peach's");
+  const off = (name, check) => {
+    process.env[name] = "1";
+    try { check(rebuildItemOwners(build(), players)); } finally { delete process.env[name]; }
+  };
+  off("SDS_NO_REBUILD_PILLAR_BOLT", (f) => assert.equal(owner(f, 12, 2), 1));
+  off("SDS_NO_REBUILD_SHOT_FRAME", (f) => assert.equal(owner(f, 12, 3), 3));
+  off("SDS_NO_REBUILD_PICKUP_30", (f) => assert.equal(owner(f, 13, 4), 5));
+});

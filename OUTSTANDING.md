@@ -30145,7 +30145,8 @@ to move timing). As the page answers, 126 of 261,670 hits turn wrong, open or no
 > replay does record, and the same strips lose 5 of 261,670 as the page answers, at 3.7.0 and 3.5.0 alike, and 57 and
 > 75 blind (7a, "A freeze count and an item's owner rebuilt for an older replay — built"); *since 17 Dec 2026 none as the
 > page answers, and ~~48 and 66~~ blind (7a, "A shield's two-step and a tip's first frame, rebuilt — built")*; *46 and 64
-> blind since the same day (7a, "An attacker's own landing restarts his rebuilt freeze — built")*.
+> blind since the same day (7a, "An attacker's own landing restarts his rebuilt freeze — built")*; *at 3.5.0 59 since
+> b58a0e9 and 48 since 20 Dec 2026 (7a, "A PK Fire pillar owned by its bolt's owner — built")*.
 
 What the losses are, read off the transitions:
 - *Without the freeze*: the rules that read it fall silent -- launch, two-hit-launch, phantom and own-bomb answer nothing
@@ -30240,7 +30241,7 @@ the 3.7.0 arms `m-keep7` and `m-blind7`, the 3.5.0 arms `b-keep5` and `b-blind5`
 | 3.5.0, and the owner | main 32 / 26 / 0; second 5 / 12 / 0 (were 1,289 / 5,111 / 25 and 303 / 1,952 / 11) | main 1 / 2 / 0; second 1 / 1 / 0 (were 133 / 522 / 25 and 25 / 117 / 11) |
 
 As the page answers, 5 of 261,670 hits turn wrong, open or nobody's at both versions, against 126 and 833 with the
-fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ 46 and 64 since the own-landing reading: below, "A shield's two-step and a tip's
+fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ 46 and ~~64~~ 48 since the own-landing reading and the owner's readings to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built": below, "A shield's two-step and a tip's
 first frame, rebuilt — built"*); blind, 57 and 75, against 3,257 and 8,691. Nothing turned right: these count only
 what the strip costs. The 25 and 11 nobody's, real hits the glass's tick test took for ticks without the freeze, are
 gone. The thrown kinds' reflection moved, against the build before it, 6 answers on the second set blind at 3.5.0, all
@@ -30480,6 +30481,65 @@ on the main collection.
 
 `npm test` takes the rebuild's eighth and ninth tests (29), a made-up hit-out and a made-up still jolt, each failing with
 its switch set. **Not measured**, as before: a genuinely old replay.
+
+### A PK Fire pillar owned by its bolt's owner — built
+
+(19-20 Dec 2026, under the owner's "start on what's next".) The hits the rules alone lose on a replay stripped to 3.5.0
+(no attack record, no freeze count, no item owner, `lastHitBy` taken off too), read one by one against arm `dec3`'s native
+answers (`.cache/debug/hitlag-rebuild/ans-of.mjs`, beside the 3.7.0 strip `mL-x-blind7`, which keeps the owner): on
+the main collection 46 (24 wrong, 22 open) at 86cb31f, on the second set 13 (2 and 11). Of the main collection's 46, 13
+were right at 3.7.0 -- lost to the rebuilt owner -- and 33 lost at 3.7.0 too, to the rebuilt freeze. Of the 13:
+
+- **A pillar and its bolt** (6 hits, 20250412T210003 f5166-5247). A Fox powershielded a Ness's PK Fire bolt (66) at
+  f5153, the bolt now his, and its pillar (67) first listed beside it; the rebuild gave the pillar its kind's maker, the
+  nearer Ness, and every one of its six landings went to the wrong player. **Built** (`pillarBoltOwner`): a pillar first
+  listed takes the owner of the nearest bolt listed on that frame or the one before (pillar-bolt,
+  `SDS_NO_REBUILD_PILLAR_BOLT=1`). The game makes the pillar from its bolt (`ITEM_KIND_MADE_BY_ITEM`, src/doublesKnockouts.mjs,
+  off the decomp); nearest is a reading, not the game's link, and two bolts at once were not met.
+- **Two Falcos firing** (2 hits, 20260712T171527 f0, 20260803T165148 f1260). Two Falcos in their air Blaster (345) side
+  by side, the laser first listed nearer the one whose Loop was not at its shot frame. **Built** (`firstOwner`): of two
+  fighters firing, the one whose Loop stands at its shot frame on the laser's first listing, or one short of it on the
+  frame before, takes it (`blasterFiresOn`, `BLASTER_SHOT_FRAMES`, src/staleMoves.mjs), ahead of nearness (shot-frame,
+  `SDS_NO_REBUILD_SHOT_FRAME=1`); only for a Blaster's laser (54, 55) first listed in state 0. As first built it read any
+  first listing and gave three thrown-up lasers, state 1, a Fox's up or back throw's, to a Fox in his Blaster beside
+  the thrower: 370 listings gained and 37 lost over the main collection, the 37 gone with the state test.
+- **A pickup at 27** (1 hit, 20260629T220158 f105). A Peach in LightGet (92) 27 from a turnip as it went into her hand,
+  its state 1 to 4, a Marth at 10 given it. **Built**: the pickup reading's reach 30, was 25 (`pickupReach`,
+  `SDS_NO_REBUILD_PICKUP_30=1` giving the 25 back). 30 is the smallest whole reach that takes this one; nothing here
+  read the game's own pickup range.
+- **Two lost to the stale queue** (20260803T170351 f3468, 20260729T162410 f1546), each with its owners right nearby:
+  the wrong owners above it in the same game had pushed the wrong player's stale queue. Both came right with the
+  readings above.
+- **Two left.** 20260720T174441 f1: a Falco's laser powershielded by a Samus in GuardReflect (182) on its last listing,
+  the record handing it over a frame before any turn shows; the general reading of a shot's last listing beside a
+  reflector was rejected on 19 Dec (5 gained, 117 lost over 2026-10, "A ground jolt reflected and a PK Thunder hit out
+  -- built"), and a GuardReflect-only narrowing not measured. 20260626T183249 f4328: a common item (12), whose owner the
+  rebuild does not read (`COMMON_ITEM_LIMIT`).
+
+**Measured against the recorded owner** (`switch-diff.mjs`; `pillar-*.txt`, `sw-shot2-doubles.txt`,
+`sw-pickup30-*.txt`), listings gained and lost:
+
+| reading | `2026-10` | `2026-11` | `2026-12` | `doubles` |
+|---|---|---|---|---|
+| pillar-bolt | 0 / 0 | 0 / 0 | 0 / 0 | 101 / 0 |
+| shot-frame | 0 / 0 | 0 / 0 | 0 / 0 | 370 / 0 |
+| pickup 30 | 0 / 0 | 70 / 0 | 0 / 0 | 584 / 0 |
+
+**Measured on answers**, the arms stripped to 3.5.0 (`P-x-*` and `mP-x-*` against `S-x-*` and `mS-x-*`, `run.sh`,
+`net-sum.sh`, `diff-answers.mjs`): as the page, no answer changed on either set; blind, none on the second set, and on
+the main collection 11 turned right and none wrong, open or nobody's -- the 6, the 2, the 1 and the 2 above -- and 14
+moved between rules, right both ways. Blind at 3.5.0 against `dec3`: main 24 / 22 to 15 / 20, second 2 / 11 as before;
+the two sets' blind loss at 3.5.0, 59 to 48. At 3.7.0, where the owner is recorded, nothing moves.
+
+**The 33 lost to the freeze, read, not built** (`.cache/debug/hitlag-rebuild/mP-cause.txt`, `cause.mjs`): most show one
+fighter's rebuilt count off by one on the frame before the hit alone -- a freeze begun on that frame, on a landing, a
+shield or a hit, and restarted by the hit, the tail of the run exactly the hit's own freeze, which the rebuild reads as
+one run. The rest: a Falco's back throw's electric lasers re-freezing three fighters every two frames, each freeze 4
+overwritten at 2, which the multi-restart reads as a crouched 3 run out (20250417T211410 f6968), and the multi-restart's
+three recorded above.
+
+`npm test` takes a tenth test of the rebuild (30): a made-up pillar, Blaster shot and pickup, each failing with its
+switch set. **Not measured**, as before: a genuinely old replay.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
