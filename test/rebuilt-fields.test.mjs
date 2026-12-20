@@ -319,3 +319,36 @@ test("a thrown body's landing restarts its flyer's freeze", () => {
     assert.equal(plain[11].players[1].post.hitlagRemaining, 6);
   } finally { delete process.env.SDS_NO_REBUILD_FLYER_BODY; }
 });
+
+// A run restarted twice, its struck fighter's freeze itself merged (src/rebuiltFields.mjs, markRestarts, nested and
+// flyer-in-run; OUTSTANDING.md 7a, "A run restarted twice, read again before its restart — built"): fighter 1, hit for 10
+// in a throw (frozen 6), is released the next frame for 9 (frozen 6 afresh, the release overwriting) into DamageFly, and
+// six frames on lands her body on fighter 2 (frozen 5), whose own freeze from a hit of 4 four frames before runs into it,
+// so his run is not fresh there (as at D:/Slippi/doubles 20260713T141413 f1301-1313). A made-up case, its figures the
+// game's formula. Both restarts read as fresh freezes; each switch loses its own.
+test("a run restarted twice reads both restarts", () => {
+  const bit = 0x20 * 2 ** 24;
+  const flyer = { 10: 6, 11: 6, 12: 5, 13: 4, 14: 3, 15: 2, 16: 1, 17: 5, 18: 4, 19: 3, 20: 2, 21: 1 };
+  const struck = { 13: 4, 14: 3, 15: 2, 16: 1, 17: 5, 18: 4, 19: 3, 20: 2, 21: 1 };
+  const build = () => {
+    const frames = {};
+    for (let k = 7; k <= 24; k++) {
+      const post = (state, on, percent, lastHitBy) => ({ actionStateId: state, stateFlags: on ? bit : 0, percent, internalCharacterId: 2, lastHitBy });
+      frames[k] = { frame: k, players: {
+        0: { post: post(k >= 10 ? 219 : 14, false, 40, 6) },
+        1: { post: post(k >= 11 ? 88 : k >= 10 ? 239 : 14, flyer[k] > 0, k >= 11 ? 39 : k >= 10 ? 30 : 20, k >= 10 ? 0 : 6) },
+        2: { post: post(k >= 13 ? 75 : 14, struck[k] > 0, k >= 17 ? 60 : k >= 13 ? 54 : 50, k >= 17 ? 0 : k >= 13 ? 3 : 6) },
+        3: { post: post(14, false, 0, 6) },
+      } };
+    }
+    return frames;
+  };
+  const fresh = (read, k) => read[k].players[1].post.hitlagRemaining >= read[k - 1].players[1].post.hitlagRemaining;
+  const read = rebuildHitlag(build());
+  assert.ok(fresh(read, 11), "the release's restart");
+  assert.ok(fresh(read, 17), "the body's restart");
+  for (const [name, k] of [["SDS_NO_REBUILD_NESTED", 11], ["SDS_NO_REBUILD_FLYER_IN_RUN", 17]]) {
+    process.env[name] = "1";
+    try { assert.ok(!fresh(rebuildHitlag(build()), k), `${name} on ${k}`); } finally { delete process.env[name]; }
+  }
+});

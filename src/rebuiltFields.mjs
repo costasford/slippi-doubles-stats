@@ -168,6 +168,13 @@ function markRestarts(frames, keys, slots) {
       // main collection; the flyer alone past the fit 2 against 9. And several restarts in one run, each on evidence found
       // below the first: 1 fresh freeze fixed and 1 broken over the second set, not run on answers.
       const flyerBody = (undamaged || !fitsLen) && process.env.SDS_NO_REBUILD_FLYER_BODY !== "1";
+      // flyer-in-run: the fighter the body lands on may be frozen already -- a holder's own pummel running into it -- so her
+      // run is not fresh there; asked as own-landing asks it, her posted freeze running from the frame to this run's end
+      // (as at D:/Slippi/doubles 20260713T141413 f1309). Over D:/Slippi/2026-10 against the recorded count, 3 fresh freezes
+      // fixed and 2 broken, 3 counts made exact; with nested (below) on answers at 3.5.0, OUTSTANDING.md 7a, "A run
+      // restarted twice, read again before its restart — built" (SDS_NO_REBUILD_FLYER_IN_RUN=1).
+      const flyerInRun = process.env.SDS_NO_REBUILD_FLYER_IN_RUN !== "1";
+      const endsIn = (k, o, end) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === end;
       const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
       let j = a;
       for (let k = e; k > a; k--) {
@@ -177,9 +184,40 @@ function markRestarts(frames, keys, slots) {
         if (hurtBeside && slots.some((o) => endsWith(k, o) && rise(k, o) > 0.001 && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
         if (ownLanding && slots.some((o) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === e && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === Number(slot[1]))) { j = k; break; }
-        if (flyerBody && flying(k) && slots.some((o) => endsWith(k, o) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
+        if (flyerBody && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, e) : endsWith(k, o)) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       for (let k = a; k < j; k++) marks.push(at(k, slot));
+      // nested: a run restarted more than once -- a pummel's freeze, the throw's release, the body's landing, the bit never
+      // clearing -- shows only its last restart to the search above; the part before it is a run of its own ending the
+      // frame before the restart, so the same search, its tests asked of that end, is run again on it while it does not
+      // fit a freeze of its first damage, each restart found read as one more fresh freeze. Over D:/Slippi/2026-10 against
+      // the recorded count, 49 fresh freezes fixed and 3 broken, 7 counts made exact and 3 broken. With flyer-in-run on
+      // answers at 3.5.0 against 4defc14: as the page answers nothing moved on either set; blind the main collection
+      // turned 2 right, nothing turned wrong (OUTSTANDING.md 7a, "A run restarted twice, read again before its restart —
+      // built"; SDS_NO_REBUILD_NESTED=1). An earlier form asking each test of the run's own end (rf-exp.mjs) found 1 and
+      // broke 1.
+      if (process.env.SDS_NO_REBUILD_NESTED !== "1") {
+        let J = j;
+        while (J > a + 1) {
+          const E = J - 1;
+          if (d > 0 && [hh, Math.trunc(hh * 1.5), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(E - a + 1)) break;
+          const segLong = d > 0 && E - a + 1 > most(d);
+          const ends2 = (k, o) => o !== slot && freshRun(k, o) && runEnd(k, o) === E;
+          let j2 = a;
+          for (let k = E; k > a; k--) {
+            if (!undamaged && process.env.SDS_NO_REBUILD_HURT_FIT !== "1" && rise(k, slot) > 0.001 && fitsOwn(rise(k, slot), E - k + 1)) { j2 = k; break; }
+            if (rise(k, slot) > 0.001 && segLong) { j2 = k; break; }
+            if (segLong && slots.some((o) => ends2(k, o))) { j2 = k; break; }
+            if (hurtBeside && slots.some((o) => ends2(k, o) && rise(k, o) > 0.001 && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j2 = k; break; }
+            if (shieldEntry && k === a + 1 && slots.some((o) => ends2(k, o))) { j2 = k; break; }
+            if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => endsIn(k, o, E) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === Number(slot[1]))) { j2 = k; break; }
+            if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
+          }
+          if (j2 === a) break;
+          for (let m = a; m < j2; m++) marks.push(at(m, slot));
+          J = j2;
+        }
+      }
       // tip-first: a run begun with no damage and restarted on its next frame, whose first hurt lands exactly as a hit of
       // that hurt's damage would have frozen it from the start -- a tip, whose half lands as the freeze it began runs out
       // (the resolver's phantom-timer) -- reads on its first frame the frames until that half, which the restart hid. On

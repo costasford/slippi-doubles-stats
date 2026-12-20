@@ -30148,7 +30148,8 @@ to move timing). As the page answers, 126 of 261,670 hits turn wrong, open or no
 > blind since the same day (7a, "An attacker's own landing restarts his rebuilt freeze — built")*; *at 3.5.0 59 since
 > b58a0e9 and 48 since 20 Dec 2026 (7a, "A PK Fire pillar owned by its bolt's owner — built")*; *39 at 3.7.0 and 41 at 3.5.0 since the same
 > day (7a, "A hit that restarts a freeze begun the frame before — built")*; *36 and 38 since the same day (7a, "A thrown
-> body's landing restarts its flyer's rebuilt freeze — built")*.
+> body's landing restarts its flyer's rebuilt freeze — built")*; *36 at 3.5.0 since the same day (7a, "A run restarted
+> twice, read again before its restart — built")*.
 
 What the losses are, read off the transitions:
 - *Without the freeze*: the rules that read it fall silent -- launch, two-hit-launch, phantom and own-bomb answer nothing
@@ -30243,7 +30244,7 @@ the 3.7.0 arms `m-keep7` and `m-blind7`, the 3.5.0 arms `b-keep5` and `b-blind5`
 | 3.5.0, and the owner | main 32 / 26 / 0; second 5 / 12 / 0 (were 1,289 / 5,111 / 25 and 303 / 1,952 / 11) | main 1 / 2 / 0; second 1 / 1 / 0 (were 133 / 522 / 25 and 25 / 117 / 11) |
 
 As the page answers, 5 of 261,670 hits turn wrong, open or nobody's at both versions, against 126 and 833 with the
-fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ ~~46 and~~ ~~64~~ ~~48~~ ~~39 and 41~~ 36 and 38 since the own-landing reading, the owner's readings, the hurt-fit restart and the flyer-body restart to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built", "A hit that restarts a freeze begun the frame before — built" and "A thrown body's landing restarts its flyer's rebuilt freeze — built": below, "A shield's two-step and a tip's
+fields gone -- about 1 in 50,000 (*none since 17 Dec 2026, and blind ~~48 and 66~~ ~~46 and~~ ~~64~~ ~~48~~ ~~39 and 41~~ 36 and ~~38~~ 36 since the own-landing reading, the owner's readings, the hurt-fit restart and the flyer-body restart to 20 Dec 2026, "A PK Fire pillar owned by its bolt's owner — built", "A hit that restarts a freeze begun the frame before — built" and "A thrown body's landing restarts its flyer's rebuilt freeze — built", at 3.5.0 since "A run restarted twice, read again before its restart — built": below, "A shield's two-step and a tip's
 first frame, rebuilt — built"*); blind, 57 and 75, against 3,257 and 8,691. Nothing turned right: these count only
 what the strip costs. The 25 and 11 nobody's, real hits the glass's tick test took for ticks without the freeze, are
 gone. The thrown kinds' reflection moved, against the build before it, 6 answers on the second set blind at 3.5.0, all
@@ -30605,13 +30606,45 @@ broken; own-landing alone 107 against 20, but on answers blind 1 turned right on
 collection (`R2-y-*`, `mR2-y-*`); the flyer alone past the fit 2 against 9. And several restarts in one run, each on
 evidence ending at the run's own end, 1 fresh freeze fixed and 1 broken (`rf-exp.mjs`, `multi-ev.txt`).
 
-**Next, read and being measured:** a run restarted twice -- a pummel's freeze, the throw's release, the body's landing,
+**Next, read and being measured** *(built since, below, "A run restarted twice, read again before its restart — built")*: a run restarted twice -- a pummel's freeze, the throw's release, the body's landing,
 the hitlag bit never clearing (20260713T141413 f1301-1313) -- where the restart search, run again over the run's part
 before its restart with that part's own end, finds the earlier one; and the flyer reading asking the struck fighter's
 freeze to end with the flyer's even where hers is itself a merged run (there the holder of another fighter, her own
 pummel's freeze running into the body's). `npm test` takes a twelfth test of the rebuild (32): a made-up flyer frozen
 6 by a throw of 10 whose body lands a 6 two frames on, read as two freezes, one with the switch set. **Not measured**,
 as before: a genuinely old replay.
+
+### A run restarted twice, read again before its restart — built
+
+*20 Dec 2026.* The two readings the flyer section above named. A fighter pummelled in a throw, released and flown into
+another fighter freezes three times with the hitlag bit never clearing (20260713T141413 f1301-1313); the restart search
+reads a run from its end back and stops at the first restart it meets, so the earlier ones were never read. And there the
+fighter the body hit was a holder whose own pummel's freeze ran into the body's, so his run was not fresh where the
+body landed and the flyer reading, which asked for a fresh run, did not fire.
+
+**The readings** (`markRestarts`): *nested* (`SDS_NO_REBUILD_NESTED=1`), the part of a run before its restart read as a
+run of its own ending the frame before, the same search asked of that end, again while the part does not fit a freeze of
+the run's first damage; *flyer-in-run* (`SDS_NO_REBUILD_FLYER_IN_RUN=1`), the struck fighter's freeze asked as own-landing
+asks it, her posted count running from the frame to the flyer's run's end.
+
+**Measured against the recorded count**, over every game of `D:/Slippi/2026-10` (`switch-count.mjs`, `nested-src.txt`,
+`inrun-src.txt`): nested 49 fresh freezes fixed and 3 broken, 7 counts made exact and 3 broken; flyer-in-run 3 and 2, 3
+counts made exact.
+
+**Measured on answers** (arms `S-y-*` and `mS-y-*` at 3.5.0 against `R-y-*` and `mR-y-*`, both readings on): as the
+page answers, no answer moved on either set; blind the main collection turned 2 right and lost none, the second set did
+not move. Against `dec3`, blind at 3.5.0, the main collection 8 wrong and 17 open to 7 and 16; the two sets' blind loss
+38 to 36. **Not run** at 3.7.0, which strips no owner and rebuilds the freeze the same way; the next build's arms take it.
+
+`npm test` takes a thirteenth test of the rebuild (33): a made-up flyer released a frame into a throw's freeze and flown
+into a fighter whose own freeze runs into the body's, both restarts read fresh, each switch losing its own.
+
+**Next, read and being measured:** the counts before a restart. A hit landing inside a freeze overwrites it, so the game's
+count runs down from the first hit's own freeze until the overwrite; the rebuild reads those frames either as the plain
+countdown less one or, where the gap is a freeze's length, as run out on the restart (20260730T153231 f7300-7307, a
+victim's 7 read as 4, another's 7 as 10). Read as the first hit's plain freeze counting down -- each segment between
+restarts its own damage, an unhurt attacker's the victim's naming him -- over the second set, hurts alone 1,878 counts
+made exact against 18 broken, with every restart 3,394 more against 3.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
