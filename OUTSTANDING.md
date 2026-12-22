@@ -30697,6 +30697,102 @@ segment begun a frame after Thrown is left to the reading before.
 
 **Next:** the blind losses left (`.cache/debug/blind-loss/cause.mjs` over arms `mU-y-blind5` and `U-y-blind5`).
 
+### A tip's turn, a flyer's damage and a release's body, rebuilt — built
+
+*20-22 Dec 2026.* The blind losses the section above left (`.cache/debug/blind-loss/cause.mjs` over arms `mU-y-blind5`
+and `U-y-blind5`), read one at a time against the recorded count; eleven readings of `markRestarts`
+(`src/rebuiltFields.mjs`), each the default with a switch, each case named in its comment. Every count figure is over
+every game of `D:/Slippi/2026-10` against the recorded count unless said (`.cache/debug/hitlag-rebuild/switch-count-src-on.mjs`;
+"made exact" the reading's, "broken" the reading's cost).
+
+**The first stage, 20 Dec** (arms `X-*`, `mX-*`, `X7-*`, `mX7-*`):
+- *tip-turn* (`SDS_NO_REBUILD_TIP_TURN=1`): a tip inside a run -- `lastHitBy` turning to a player with no damage taken --
+  whose half lands as the run ends restarts it where the half's own plain freeze, counted back from the end, begins; a tip
+  freezes its victim afresh (`ftColl_80076ED8`'s tip branch). 1 fresh freeze fixed (`tipturn.txt`); over
+  `D:/Slippi/doubles` 94 counts and 18 fresh fixed, none broken (`tipturn-main.txt`). 20260624T190620 f1229, a Rest's run
+  restarted by a Toad spore's tip.
+- *flyer-D* (`SDS_NO_REBUILD_FLYER_D=1`): a flyer in DamageFly whose run begins undamaged as its body lands on a fighter
+  already frozen takes the damage of the fighter hurt there who names the same thrower. 5 counts and 1 fresh fixed
+  (`flyerd.txt`, 20261029T220106 f8679); over `D:/Slippi/doubles` 26 and 10 fixed, 3 and 2 broken (`flyerd-main.txt`).
+- *release-body* (`SDS_NO_REBUILD_RELEASE_BODY=1`): a fighter let go on the frame its body lands on another, who names the
+  same thrower, takes the landing's freeze, the plain freeze of the damage it dealt (`Fighter_procCollResolve` sets a
+  lander's freeze to its own); not where the thrower froze afresh there, which is his own hitbox's landing (20220413T232542
+  f1960, 4 counts broken as first built). 3 counts fixed; over `D:/Slippi/doubles`, as narrowed, 190 counts and 28 fresh
+  fixed, none broken (`relbody-main-now.txt`). A Fox's throw shot read plain, not electric, measured and dropped: 9 counts
+  fixed and 25 broken.
+- *release-flyer* (`SDS_NO_REBUILD_RELEASE_FLYER=1`): a run begun on the frame its fighter is let go from Thrown asked as
+  flyer-body asks it whatever its length -- a release's freeze is not its damage's (20261020T170021 f2479, a release of 4
+  frozen 5) -- and, where the release alone admits the run, only with the fighter the body lands on frozen afresh
+  (20230312T030858 f1753, two fighters let go on one frame and later hurt by one shot, 4 counts and a fresh freeze broken as
+  first built). 1 count and 2 fresh fixed; over `D:/Slippi/doubles`, as narrowed, 3 and 3 fixed, none broken.
+- *electric-who* (`SDS_NO_REBUILD_ELECTRIC_WHO=1`): a run fits an electric freeze only where its hit could be electric --
+  the credited fighter's state at the run's first frame or the one before carrying an electric hitbox off the disc
+  (`moveCouldBeElectric`), or a shooter of electric shots (Fox, Falco, Ness, Pikachu, Pichu) -- a `lastHitBy` naming no
+  player leaving it as it was. 392 counts and 158 fresh fixed, none broken (20261014T160911 f285, a Jigglypuff's 2.0 read
+  as an electric 3).
+- *fox-shot-none* (`SDS_NO_REBUILD_FOX_SHOT_NONE=1`): a hurt under 4 credited to a Fox in a throw, on a fighter not Thrown,
+  is his throw's laser, which freezes nobody (2d, "A Fox laser freezes nobody"): no restart. 7 counts and 2 fresh fixed,
+  none broken (`foxshot-oct.txt`); 20260625T211500 f6106. Its count over `D:/Slippi/doubles` was cut short by the
+  machine's restart of 22 Dec and is not yet re-run.
+
+Read and not built: *shot-fit*, a Falco throw laser restarting a run begun with no damage where the rest is its electric
+freeze (20260805T200907 f7575-7577, 20260722T121418 f1821-1825): it found each run's last laser, the earlier ones
+overwritten before they run out, so the counts before them stayed wrong. Measured and rejected again: *undamaged-fit*
+(the section "An attacker's own landing restarts his rebuilt freeze", its rejected reading) on top of these four, 349
+fresh freezes fixed and 40 broken, 61 counts fixed and 61 broken, and as the page answers at 3.5.0 1 right turned open on
+the second set and 2 on the main collection (arms `W-y-*`, `mW-y-*`).
+
+**The second stage, 21 Dec** (arms `Z-*`, `mZ-*`, read off `mX7-vs-dec3.txt`):
+- *whole-hair* (`SDS_NO_REBUILD_WHOLE_HAIR=1`): a damage rise within 0.0001 under a whole number read as that number --
+  a whole hit on a percent float addition cannot hold reads back a hair short (8.19 + 15 shows 14.999999), and the
+  freeze is the whole number's. Where the two readings differ the recorded fresh freeze is the whole number's 485 times,
+  the truncation's 5 (a staled hit landing a hair under; CLAUDE.md, "two hits on one frame show in the freeze") and
+  neither 8 (`hair-census.mjs`); on counts, 155 made exact and 3 broken, 3 fresh fixed and 1 broken (`whole-oct.txt`).
+  20250413T185724 f2171, a Fox's 15 read as 14, the hit at f2178 open blind. Its count over `D:/Slippi/doubles` was cut
+  short by the restart too.
+- *ran-out* (`SDS_NO_REBUILD_UNDAMAGED_RANOUT=1`): a run begun with no damage and restarted later read as its first
+  freeze running out on the restart (20250421T204010 f4568, a Captain Falcon's up aerial frozen 4 with nobody hurt, his
+  trade four frames on refreezing him: rebuilt 9 to 6 for 4 to 1). 643 counts made exact and 11 broken, 517 changed and
+  still off (`ranout-oct.txt`); the 11 broken in five runs, not read.
+- *tip-shock* (`SDS_NO_REBUILD_TIP_SHOCK=1`): tip-turn's half asked at its electric freeze where the tipper's move could
+  be electric, else crouched, where the plain one finds no tip (20260722T105223 f5909, a Fox's shine tipping a Luigi, its
+  half of 2.5 frozen 4). No count moved over the set (`tipshock-oct.txt` empty). Its case's frame before, 5908, reads 4
+  right by coincidence: the plain freeze of the whole 3 there equals the record's electric freeze of a Falco laser's 2.99.
+- *named-d* (`SDS_NO_REBUILD_NAMED_D=1`): an unhurt fighter's run whose first frame lands his hit on a fighter already
+  frozen -- her run not fresh, so the fresh-run reading finds nothing -- takes the damage of the fighter hurt there who
+  names him (20250428T185730 f3786, a Marth's 14 on a frozen Jigglypuff, his freeze 7 rebuilt 10). 477 counts and 63
+  fresh fixed, 3 and 5 broken (`namedd-oct.txt`).
+- *still-thrown* (`SDS_NO_REBUILD_STILL_THROWN=1`): let go means out of Thrown on the frame; a fighter still in it is hit
+  by the throw's own hitbox, its freeze its damage's (20250428T185730 f3784, a Jigglypuff's down throw's 2 on a
+  Ganondorf in ThrownLw read as a release). 3 counts fixed, none broken (`stillthrown-oct.txt`).
+
+Measured and rejected, an owner reading: *guard-entry*, a laser's last listing handed to a fighter entering GuardReflect
+on the frame (20260720T174441 f0, a Falco's laser powershielded by a Samus, a 3.5.0-only blind loss). It fixes its own
+case, but against not reading it 3 listings right and 6 wrong over `D:/Slippi/2026-10`, 20 and 17 over
+`D:/Slippi/doubles` before that run was stopped (`guard-entry-oct.txt`, `guard-entry-main.txt`). The laser's distance
+across from the fighter nearly parts them (`guard-dist.mjs`: right within 7 but two, wrong 7 or more but one), a bound
+fitted to 46 listings and not read off the disc, so not built.
+
+**Measured on answers**, stripped as the page reads an older replay, each stage against the one before and both
+against `dec3`: as the page answers (`*-keep5`, `*-keep7`), no answer moved on either set at either version, either
+stage. Blind, none lost anywhere; the first stage turned 4 right on each of the four blind arms, the second 5 on the main
+collection at each version and 3 on the second set at each. Against `dec3`, blind: the main collection 4 wrong and 7
+open at 3.5.0, 4 and 5 at 3.7.0; the second set 1 and 4 at both. The two sets' blind loss 32 to 24 to 16 at 3.5.0 and
+30 to 22 to 14 at 3.7.0.
+
+**Left, read and not built:** 20250416T210555 f6811 and 20250425T152332 f3741, runs begun with no damage restarted one
+frame on by a freeze of 3 or 4 -- the undamaged hurt-fit family, twice rejected (above, and "An attacker's own landing
+restarts his rebuilt freeze"); 20260626T183249 f4328, a Beam Sword a Peach pulled (her 352), a common item left with no
+rebuilt owner by design (`rebuildItemOwners` reads no holder of a common item; `D:/Slippi/2026-10` lists none; the census
+over the main collection, `common-census.mjs`, was cut short by the restart); and the two thrown-body hits shot-fit
+named.
+
+`npm test` takes a fifteenth and a sixteenth test of the rebuild (36): a tip inside a freeze restarting it, and a hair-short whole
+damage, a landing on a frozen fighter and a still-thrown hit, each switch losing its own.
+
+**Next:** the common-item owner (a Peach-pulled Beam Sword), then the rest of the blind loss by `cause.mjs` over
+`mZ-y-blind5` and `Z-y-blind5`.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan

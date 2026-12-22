@@ -401,3 +401,89 @@ test("the counts before a restart are the first hit's freeze, a throw's shot ele
     assert.notEqual(old[10].players[2].post.hitlagRemaining, 4);
   } finally { delete process.env.SDS_NO_REBUILD_OVERWRITE; }
 });
+
+// A tip inside a freeze restarts it, its half landing as the run ends (src/rebuiltFields.mjs, markRestarts, tip-turn;
+// OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a release's body, rebuilt — built"): fighter 2, hit for 18 by
+// fighter 3 (frozen 9), is tipped by fighter 1 as that freeze runs out -- his lastHitBy turning, no damage -- and frozen
+// 4 afresh, the half's own, which lands for 4.5 on the frame after (as at D:/Slippi/doubles 20260624T190620 f1216-1229,
+// a Rest and a Toad spore's tip). A made-up case, its figures the game's formula; the run's 13 frames fit an electric 9,
+// so nothing before tip-turn restarts it, and the counts before the tip read as the run counting down whole, 13 at its
+// first frame, not the hit's 9. The switch gives that back.
+test("a tip inside a freeze restarts it, its half landing as the run ends", () => {
+  const bit = 0x20 * 2 ** 24;
+  const tipped = { 10: 9, 11: 8, 12: 7, 13: 6, 14: 5, 15: 4, 16: 3, 17: 2, 18: 1, 19: 4, 20: 3, 21: 2, 22: 1 };
+  const build = () => {
+    const frames = {};
+    for (let k = 7; k <= 26; k++) {
+      const post = (state, on, percent, lastHitBy) => ({ actionStateId: state, stateFlags: on ? bit : 0, percent, internalCharacterId: 2, lastHitBy });
+      frames[k] = { frame: k, players: {
+        0: { post: post(14, false, 40, 6) },
+        1: { post: post(14, false, 0, 6) },
+        2: { post: post(k >= 10 ? 90 : 14, tipped[k] > 0, k >= 23 ? 76.5 : k >= 10 ? 72 : 54, k >= 19 ? 1 : k >= 10 ? 3 : 6) },
+        3: { post: post(14, false, 0, 6) },
+      } };
+    }
+    return frames;
+  };
+  const read = rebuildHitlag(build());
+  for (let k = 7; k <= 26; k++) assert.equal(read[k].players[2].post.hitlagRemaining, tipped[k] ?? 0, `the tipped fighter on ${k}`);
+  process.env.SDS_NO_REBUILD_TIP_TURN = "1";
+  try { const old = rebuildHitlag(build()); assert.equal(old[10].players[2].post.hitlagRemaining, 13); assert.equal(old[19].players[2].post.hitlagRemaining, 4); } finally { delete process.env.SDS_NO_REBUILD_TIP_TURN; }
+});
+
+// A whole damage read a hair short, an attacker landing on a fighter already frozen, a still-thrown fighter's throw hit
+// (src/rebuiltFields.mjs, markRestarts: whole-hair, named-d, still-thrown; OUTSTANDING.md 7a, "A tip's turn, a flyer's
+// damage and a release's body, rebuilt — built"). Made-up cases, their figures the game's formula.
+// Fighter 2, at 8.19 in float, is hit for 15 by fighter 3 -- the float sum reads back 14.999999 -- and frozen 8, then
+// tipped by fighter 1 three frames on, frozen 4 afresh, the half's 3.73 landing as that runs out (as at D:/Slippi/doubles
+// 20250413T185724 f2171-2178): the counts before the tip are 15's freeze, 8, 7, 6, not 14's 7, 6, 5.
+test("a hair-short whole damage, a landing on a frozen fighter and a still-thrown hit read as the game wrote them", () => {
+  const bit = 0x20 * 2 ** 24;
+  const f = Math.fround, p0 = f(8.19), p1 = f(p0 + 15), p2 = f(p1 + 3.73);
+  const want = { 10: 8, 11: 7, 12: 6, 13: 4, 14: 3, 15: 2, 16: 1 }, lander = { 10: 8, 11: 7, 12: 6, 13: 5, 14: 4, 15: 3, 16: 2, 17: 1 };
+  const build = () => {
+    const frames = {};
+    for (let k = 7; k <= 20; k++) {
+      const post = (state, on, percent, lastHitBy) => ({ actionStateId: state, stateFlags: on ? bit : 0, percent, internalCharacterId: 2, lastHitBy });
+      frames[k] = { frame: k, players: {
+        0: { post: post(14, false, 40, 6) },
+        1: { post: post(14, false, 0, 6) },
+        2: { post: post(k >= 10 ? 85 : 14, want[k] > 0, k >= 17 ? p2 : k >= 10 ? p1 : p0, k >= 13 ? 1 : k >= 10 ? 3 : 6) },
+        3: { post: post(14, lander[k] > 0, 0, 6) },
+      } };
+    }
+    return frames;
+  };
+  const read = rebuildHitlag(build());
+  for (let k = 7; k <= 20; k++) assert.equal(read[k].players[2].post.hitlagRemaining, want[k] ?? 0, `the hit fighter on ${k}`);
+  process.env.SDS_NO_REBUILD_WHOLE_HAIR = "1";
+  try { assert.equal(rebuildHitlag(build())[10].players[2].post.hitlagRemaining, 7); } finally { delete process.env.SDS_NO_REBUILD_WHOLE_HAIR; }
+
+  // Fighter 2, frozen 3 by a throw's 2 while still in ThrownLw (240) and let go two frames on, freezes on through the
+  // release, 3, 2, 1, and is hit for 20 by fighter 1 the frame after, frozen 9; fighter 1, who landed 14 on fighter 0
+  // there, already frozen, is frozen 7 and then 9 as his 20 lands (as at D:/Slippi/doubles 20250428T185730 f3784-3795).
+  const thrownRun = { 10: 3, 11: 2, 12: 1 }, marthRun = { 12: 7 };
+  for (let k = 13; k <= 21; k++) thrownRun[k] = marthRun[k] = 22 - k;
+  const build2 = () => {
+    const frames = {};
+    for (let k = 7; k <= 24; k++) {
+      const post = (state, on, percent, lastHitBy, id = 2) => ({ actionStateId: state, stateFlags: on ? bit : 0, percent, internalCharacterId: id, lastHitBy });
+      frames[k] = { frame: k, players: {
+        0: { post: post(k >= 12 ? 87 : 220, (k >= 10 && k <= 11) || (k >= 12 && k <= 18), k >= 12 ? 51.5 : 37.5, k >= 12 ? 1 : 6, 15) },
+        1: { post: post(60, marthRun[k] > 0, 30, 6, 18) },
+        2: { post: post(k >= 12 ? 88 : 240, thrownRun[k] > 0, k >= 13 ? 92 : k >= 12 ? 72 : k >= 10 ? 69 : 67, k >= 13 ? 1 : k >= 12 ? 0 : 6, 25) },
+        3: { post: post(14, false, 0, 6) },
+      } };
+    }
+    return frames;
+  };
+  const read2 = rebuildHitlag(build2());
+  for (let k = 7; k <= 24; k++) {
+    assert.equal(read2[k].players[2].post.hitlagRemaining, thrownRun[k] ?? 0, `the thrown fighter on ${k}`);
+    assert.equal(read2[k].players[1].post.hitlagRemaining, marthRun[k] ?? 0, `the lander on ${k}`);
+  }
+  process.env.SDS_NO_REBUILD_STILL_THROWN = "1";
+  try { assert.notEqual(rebuildHitlag(build2())[12].players[2].post.hitlagRemaining, 1); } finally { delete process.env.SDS_NO_REBUILD_STILL_THROWN; }
+  process.env.SDS_NO_REBUILD_NAMED_D = "1";
+  try { assert.notEqual(rebuildHitlag(build2())[12].players[1].post.hitlagRemaining, 7); } finally { delete process.env.SDS_NO_REBUILD_NAMED_D; }
+});

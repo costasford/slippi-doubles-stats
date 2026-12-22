@@ -15,6 +15,7 @@
 import { characters } from "@slippi/slippi-js";
 import { flagByte, selectIdOnFrame } from "./replayFlags.mjs";
 import { moveIdOf, blasterFiresOn, BLASTER_SHOT_FRAMES } from "./staleMoves.mjs";
+import { moveCouldBeElectric } from "./framedata.mjs";
 
 const IN_HITLAG = 0x20;
 // The guard states, GuardOn to GuardReflect, GuardSetOff among them, and a Yoshi's own, GuardOn to his second GuardOn,
@@ -76,14 +77,70 @@ export function rebuildHitlag(frames) {
 // (.cache/debug/hitlag-rebuild/shared-end.mjs). As built, with the multi-restart below, 15 Dec 2026: 42,077 posts read
 // as fresh where the recorded count is, 3 read fresh where it is not, 135 missed, and 41,430 rebuilt exactly against
 // the plain look-ahead's 41,362 (.cache/debug/hitlag-rebuild/check-src.mjs).
+// The internal character ids by name, as src/knockback.mjs reads them; and the shooters whose shots can be electric:
+// Fox's and Falco's throws, Ness's PK Thunder, Pikachu's and Pichu's jolts and Thunder.
+const CHARACTER_NAMES = [
+  "Mario", "Fox", "Captain Falcon", "Donkey Kong", "Kirby", "Bowser", "Link", "Sheik", "Ness", "Peach", "Popo", "Nana", "Pikachu", "Samus",
+  "Yoshi", "Jigglypuff", "Mewtwo", "Luigi", "Marth", "Zelda", "Young Link", "Dr. Mario", "Falco", "Pichu", "Mr. Game & Watch", "Ganondorf", "Roy",
+];
+const ELECTRIC_SHOOTERS = [1, 8, 12, 22, 23];
 function markRestarts(frames, keys, slots) {
   const at = (k, [grp, i]) => frames[k]?.[grp]?.[i]?.post;
   const count = (k, slot) => at(k, slot)?.hitlagRemaining ?? 0;
+  // whole-hair: a rise a hair under a whole number read as that number -- a hit of whole damage on a percent that float
+  // addition cannot hold exactly reads back a hair short (8.19 + 15 shows 14.999999), and the freeze is the whole
+  // number's. Over every game of D:/Slippi/2026-10, the recorded fresh freeze where the two readings differ: 485 the
+  // whole number's, 5 the truncation's -- a staled hit landing a hair under, CLAUDE.md, "two hits on one frame show in
+  // the freeze" -- and 8 neither (.cache/debug/hitlag-rebuild/hair-census.mjs). D:/Slippi/doubles 20250413T185724
+  // f2171, a Fox's 15 read as 14, his freeze 8 rebuilt 7 and the hit at f2178 left open blind at 3.5.0 and 3.7.0.
+  // 21 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a release's body, rebuilt — built";
+  // SDS_NO_REBUILD_WHOLE_HAIR=1 truncates).
+  const whole = (x) => (process.env.SDS_NO_REBUILD_WHOLE_HAIR !== "1" && x - Math.floor(x) > 0.9999 ? Math.ceil(x) : Math.trunc(x));
   const rise = (k, slot) => {
     const x = at(k, slot)?.percent, y = at(k - 1, slot)?.percent;
     return x != null && y != null ? x - y : 0;
   };
-  const most = (d) => Math.min(20, Math.trunc(Math.trunc(Math.trunc(d) * Math.fround(1 / 3) + 3) * 1.5));
+  const hurt = (k, o) => rise(k, o) > 0.001;
+  // fox-shot-none: a hurt under 4 credited to a Fox in a throw, on a fighter not Thrown, is his throw's laser, which has
+  // no knockback and so freezes nobody (Fighter_procCollResolve takes the victim's hitlag only where knockback applied;
+  // OUTSTANDING.md 2d, "A Fox laser freezes nobody"): no restart of a run. D:/Slippi/doubles 20260625T211500 f6106, a
+  // Fox's back throw's shot of 1.82 on the fighter he had let go, her freeze running on. 20 Dec 2026 (OUTSTANDING.md 7a,
+  // "A tip's turn, a flyer's damage and a release's body, rebuilt — built"; SDS_NO_REBUILD_FOX_SHOT_NONE=1).
+  const foxShot = (k, o) => {
+    if (process.env.SDS_NO_REBUILD_FOX_SHOT_NONE === "1") return false;
+    const r = rise(k, o); if (!(r > 0.001 && r < 4)) return false;
+    const st = (n) => at(n, o)?.actionStateId;
+    if ([k, k - 1].some((n) => st(n) >= THROWN[0] && st(n) <= THROWN[1])) return false;
+    const by = at(k, o)?.lastHitBy; if (!(by >= 0 && by < 4)) return false;
+    return [k, k - 1].some((n) => { const q = frames[n]?.players?.[by]?.post; return q && q.internalCharacterId === 1 && q.actionStateId >= THROWS[0] && q.actionStateId <= THROWS[1]; });
+  };
+  // electric-who: a run fits an electric freeze (x1.5) only where its hit could be electric -- the game multiplies the
+  // victim's freeze where the credited hit is electric (ftColl_8007A06C; CLAUDE.md, "two hits on one frame show in the
+  // freeze") -- so a run whose length is an electric freeze of its damage by chance, its hitter's move having no
+  // electric hitbox, is no fit (D:/Slippi/2026-10 20261014T160911 f285, a Jigglypuff's 2.0 overwritten a frame on,
+  // 4 frames read as an electric 3). Could be electric: the credited fighter's state (a victim's lastHitBy, an unhurt
+  // fighter's own) at the run's first frame or the one before with an electric hitbox off the disc
+  // (moveCouldBeElectric), or a shooter of electric shots, whose state says nothing of its shot. A lastHitBy naming no
+  // player leaves the electric fit as it was. 20 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a
+  // release's body, rebuilt — built"; SDS_NO_REBUILD_ELECTRIC_WHO=1).
+  const mayShock = (a, slot) => {
+    if (process.env.SDS_NO_REBUILD_ELECTRIC_WHO === "1") return true;
+    let hitters;
+    if (rise(a, slot) > 0.001) {
+      const by = at(a, slot)?.lastHitBy;
+      if (!(by >= 0 && by < 4)) return true;
+      hitters = [["players", String(by)], ["followers", String(by)]];
+    } else hitters = [slot];
+    for (const h of hitters) for (const k of [a, a - 1]) {
+      const p = at(k, h);
+      if (!p) continue;
+      if (ELECTRIC_SHOOTERS.includes(p.internalCharacterId)) return true;
+      const name = h[0] === "followers" ? "Nana" : CHARACTER_NAMES[p.internalCharacterId];
+      if (name && moveCouldBeElectric(name, p.actionStateId)) return true;
+    }
+    return false;
+  };
+  const most = (d) => Math.min(20, Math.trunc(Math.trunc(whole(d) * Math.fround(1 / 3) + 3) * 1.5));
   // Every run's first and last frame off the look-ahead, read before any post is changed.
   const ends = new Map(slots.map((slot) => [slot, new Map()]));
   for (const slot of slots) for (const k of keys) if (count(k, slot) > 0 && count(k - 1, slot) === 0) ends.get(slot).set(k, k + count(k, slot) - 1);
@@ -97,6 +154,21 @@ function markRestarts(frames, keys, slots) {
       const e = runEnd(a, slot);
       let d = rise(a, slot);
       if (!(d > 0)) for (const o of slots) if (o !== slot && freshRun(a, o) && rise(a, o) > d) d = rise(a, o);
+      // named-d: an unhurt fighter's run whose first frame lands his hit on a fighter already frozen -- her run not fresh,
+      // so the line above finds nothing -- takes the damage of the fighter hurt there who names him, as the overwrite
+      // reading below already reads such a segment (D:/Slippi/doubles 20250428T185730 f3786, a Marth's 14 on a
+      // Jigglypuff frozen by her throw's shots, his freeze 7 rebuilt 10). 21 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn,
+      // a flyer's damage and a release's body, rebuilt — built"; SDS_NO_REBUILD_NAMED_D=1).
+      if (!(d > 0) && process.env.SDS_NO_REBUILD_NAMED_D !== "1") for (const o of slots) if (o !== slot && rise(a, o) > 0.001 && at(a, o)?.lastHitBy === Number(slot[1]) && rise(a, o) > d) d = rise(a, o);
+      // flyer-damage: a thrown fighter flying (DamageFly) whose run begins undamaged, as its body lands on a fighter
+      // already frozen -- her run not fresh, so the line above finds nothing -- takes the damage of the fighter hurt there
+      // who names the same thrower, the body's own landing (as at D:/Slippi/2026-10 20261029T220106 f8679). Read off the
+      // blind strips' losses, 20 Dec 2026; measured with tip-turn, release-body and release-flyer below (OUTSTANDING.md 7a,
+      // "A tip's turn, a flyer's damage and a release's body, rebuilt — built"; SDS_NO_REBUILD_FLYER_D=1).
+      if (!(d > 0) && process.env.SDS_NO_REBUILD_FLYER_D !== "1" && at(a, slot)?.actionStateId >= DAMAGE_FLY[0] && at(a, slot)?.actionStateId <= DAMAGE_FLY[1]) {
+        const by = at(a, slot)?.lastHitBy;
+        if (by >= 0 && by < 4) for (const o of slots) if (o !== slot && count(a, o) > 0 && at(a, o)?.lastHitBy === by && rise(a, o) > d) d = rise(a, o);
+      }
       const tooLong = d > 0 && e - a + 1 > most(d);
       // A run begun with no damage -- on a shield, or a tip -- says nothing of how long it should be, so the too-long
       // test cannot ask it. Two readings restart it all the same, read off the four stripped arms' losses as the page
@@ -140,8 +212,8 @@ function markRestarts(frames, keys, slots) {
       // whose new freeze matched the countdown, the rest a Fox laser's, which freezes nobody), and on the main collection
       // and the second set 1 answer as the page reads it turned open at each version; and a shield hit's second freeze
       // read as a restart, 7 counts fewer exact and 6 more read where none shows over the first 20 games.
-      const hh = Math.trunc(Math.trunc(d) * Math.fround(1 / 3) + 3);
-      const fitsLen = d > 0 && [hh, Math.trunc(hh * 1.5), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(e - a + 1);
+      const hh = Math.trunc(whole(d) * Math.fround(1 / 3) + 3);
+      const fitsLen = d > 0 && [hh, ...(mayShock(a, slot) ? [Math.trunc(hh * 1.5)] : []), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(e - a + 1);
       const ownLanding = !undamaged && !fitsLen && process.env.SDS_NO_REBUILD_LANDING !== "1";
       // hurt-fit: in the same run, the fighter hurt again where the rest of the run is exactly that hit's own freeze (plain,
       // electric or crouched): a hit overwrites its victim's freeze, so the run restarted there. Read off the blind strips'
@@ -154,8 +226,19 @@ function markRestarts(frames, keys, slots) {
       // exact damage as the native replay answers them; stripped to 3.5.0, the same, the main collection's blind loss 35 to 28 (OUTSTANDING.md 7a, "A hit that restarts a freeze begun the frame
       // before — built"; SDS_NO_REBUILD_HURT_FIT=1). Measured and rejected the same day: the same asked of a run begun
       // undamaged too, 258 counts fixed against 71 broken, and on the second set 1 answer as the page turned open (3 blind).
-      const fitsOwn = (dd, len) => { const h = Math.trunc(Math.trunc(dd) * Math.fround(1 / 3) + 3); return [h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(len); };
+      // Measured and rejected again, 20 Dec 2026, on top of 3afe750 and the four readings of "A tip's turn, a flyer's
+      // damage and a release's body": the same, over D:/Slippi/2026-10 349 fresh freezes fixed and 40 broken, 61 counts
+      // fixed and 61 broken (cnt-SDS_REBUILD_UNDAMAGED_FIT.txt); stripped to 3.5.0, as the page answers 1 right turned open
+      // on the second set and 2 on the main collection, blind 3 open on the second, 1 wrong and 3 open on the main against
+      // 2 right (arms W-y-* and mW-y-* against V-y-* and mV-y-*).
+      const fitsOwn = (dd, len) => { const h = Math.trunc(whole(dd) * Math.fround(1 / 3) + 3); return [h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(len); };
       const hurtFit = !undamaged && !fitsLen && process.env.SDS_NO_REBUILD_HURT_FIT !== "1";
+      // Read and not built, 20 Dec 2026: shot-fit -- in a run begun with no damage (a shield's freeze, a body on a
+      // shield), a Falco throw laser on this fighter restarting it where the rest is its electric freeze
+      // (D:/Slippi/doubles 20260805T200907 f7575-7577, 20260722T121418 f1821-1825, both thrown-body hits left open blind
+      // at 3.5.0). It found each run's last laser; the earlier ones are overwritten before they run out, and the overwrite
+      // reading below asks a run begun with damage, so the counts before them stayed wrong (OUTSTANDING.md 7a, "A tip's
+      // turn, a flyer's damage and a release's body, rebuilt — built").
       // flyer-body: a thrown fighter flying (DamageFly, 0x57-0x5B) whose body lands on another fighter -- that fighter hurt
       // where her posted freeze ends with this run, her lastHitBy the flyer's own, the thrower -- restarts the flyer's freeze
       // there: a landing sets its lander's freeze to its own (Fighter_procCollResolve), and a thrown body's landing is the
@@ -169,7 +252,18 @@ function markRestarts(frames, keys, slots) {
       // fixed against 134 broken; own-landing alone 107 against 20, but blind 1 right on the second set and 2 wrong on the
       // main collection; the flyer alone past the fit 2 against 9. And several restarts in one run, each on evidence found
       // below the first: 1 fresh freeze fixed and 1 broken over the second set, not run on answers.
-      const flyerBody = (undamaged || !fitsLen) && process.env.SDS_NO_REBUILD_FLYER_BODY !== "1";
+      // release-flyer: a run begun on the frame its fighter is let go from Thrown asked as flyer-body asks it whatever its
+      // length -- a release's freeze is not its damage's, so a run that fits one by chance proves nothing (D:/Slippi/2026-10
+      // 20261020T170021 f2479, a release of 4 frozen 5, an electric 3's length). 20 Dec 2026 (OUTSTANDING.md 7a, "A tip's
+      // turn, a flyer's damage and a release's body, rebuilt — built"; SDS_NO_REBUILD_RELEASE_FLYER=1).
+      const releasedAt = process.env.SDS_NO_REBUILD_RELEASE_FLYER !== "1" && at(a - 1, slot)?.actionStateId >= THROWN[0] && at(a - 1, slot)?.actionStateId <= THROWN[1];
+      const flyerBody = (undamaged || !fitsLen || releasedAt) && process.env.SDS_NO_REBUILD_FLYER_BODY !== "1";
+      // Where the release alone admits the run -- it begins with damage and fits that damage's freeze -- the fighter the
+      // body lands on must be frozen afresh there: two fighters let go on one frame are frozen alike, and a shot that
+      // freezes nobody later hurts both, their runs ending together with no body landing (D:/Slippi/doubles
+      // 20230312T030858 f1753, a Fox's down throw's shot of 1.82 on two fighters let go at f1749; 4 counts and a fresh
+      // freeze broken by release-flyer as first built, 20 Dec 2026).
+      const releaseOnly = releasedAt && !undamaged && fitsLen;
       // flyer-in-run: the fighter the body lands on may be frozen already -- a holder's own pummel running into it -- so her
       // run is not fresh there; asked as own-landing asks it, her posted freeze running from the frame to this run's end
       // (as at D:/Slippi/doubles 20260713T141413 f1309). Over D:/Slippi/2026-10 against the recorded count, 3 fresh freezes
@@ -180,13 +274,13 @@ function markRestarts(frames, keys, slots) {
       const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
       let j = a;
       for (let k = e; k > a; k--) {
-        if (hurtFit && rise(k, slot) > 0.001 && fitsOwn(rise(k, slot), e - k + 1)) { j = k; break; }
-        if (rise(k, slot) > 0.001 && tooLong) { j = k; break; }
+        if (hurtFit && rise(k, slot) > 0.001 && !foxShot(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; break; }
+        if (rise(k, slot) > 0.001 && !foxShot(k, slot) && tooLong) { j = k; break; }
         if (tooLong && slots.some((o) => endsWith(k, o))) { j = k; break; }
-        if (hurtBeside && slots.some((o) => endsWith(k, o) && rise(k, o) > 0.001 && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
+        if (hurtBeside && slots.some((o) => endsWith(k, o) && hurt(k, o) && !foxShot(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
-        if (ownLanding && slots.some((o) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === e && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === Number(slot[1]))) { j = k; break; }
-        if (flyerBody && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, e) : endsWith(k, o)) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
+        if (ownLanding && slots.some((o) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === e && hurt(k, o) && !foxShot(k, o) && at(k, o)?.lastHitBy === Number(slot[1]))) { j = k; break; }
+        if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !foxShot(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       for (let k = a; k < j; k++) marks.push(at(k, slot));
       const bounds = j > a ? [j] : [];
@@ -208,13 +302,13 @@ function markRestarts(frames, keys, slots) {
           const ends2 = (k, o) => o !== slot && freshRun(k, o) && runEnd(k, o) === E;
           let j2 = a;
           for (let k = E; k > a; k--) {
-            if (!undamaged && process.env.SDS_NO_REBUILD_HURT_FIT !== "1" && rise(k, slot) > 0.001 && fitsOwn(rise(k, slot), E - k + 1)) { j2 = k; break; }
-            if (rise(k, slot) > 0.001 && segLong) { j2 = k; break; }
+            if (!undamaged && process.env.SDS_NO_REBUILD_HURT_FIT !== "1" && rise(k, slot) > 0.001 && !foxShot(k, slot) && fitsOwn(rise(k, slot), E - k + 1)) { j2 = k; break; }
+            if (rise(k, slot) > 0.001 && !foxShot(k, slot) && segLong) { j2 = k; break; }
             if (segLong && slots.some((o) => ends2(k, o))) { j2 = k; break; }
-            if (hurtBeside && slots.some((o) => ends2(k, o) && rise(k, o) > 0.001 && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j2 = k; break; }
+            if (hurtBeside && slots.some((o) => ends2(k, o) && hurt(k, o) && !foxShot(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j2 = k; break; }
             if (shieldEntry && k === a + 1 && slots.some((o) => ends2(k, o))) { j2 = k; break; }
-            if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => endsIn(k, o, E) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === Number(slot[1]))) { j2 = k; break; }
-            if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && rise(k, o) > 0.001 && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
+            if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => endsIn(k, o, E) && hurt(k, o) && !foxShot(k, o) && at(k, o)?.lastHitBy === Number(slot[1]))) { j2 = k; break; }
+            if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !foxShot(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
           }
           if (j2 === a) break;
           for (let m = a; m < j2; m++) marks.push(at(m, slot));
@@ -227,10 +321,18 @@ function markRestarts(frames, keys, slots) {
       // (the resolver's phantom-timer) -- reads on its first frame the frames until that half, which the restart hid. On
       // all four shield residues the half's freeze was the first frame's recorded count (2.49 and 3, 4.5 and 4, 9.0 and
       // 6, 4.2 and 4). Over D:/Slippi/2026-10, 3 counts more exact, none fewer (SDS_NO_REBUILD_TIP_FIRST=1).
+      // ran-out: a run begun with no damage and restarted later -- a landing, a shield's freeze, a tip -- read as its
+      // first freeze running out on the restart, no damage giving its length (D:/Slippi/doubles 20250421T204010 f4568,
+      // a Captain Falcon's up aerial frozen 4 with nobody hurt, his trade four frames on refreezing him 6: rebuilt 9 to 6,
+      // the run's countdown less one, for 4 to 1). Over every game of D:/Slippi/2026-10 against the recorded count
+      // (switch-count-src-on.mjs, ranout-oct.txt): 643 counts made exact and 11 broken, 517 changed and still off.
+      // 21 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a release's body, rebuilt — built";
+      // SDS_NO_REBUILD_UNDAMAGED_RANOUT=1).
+      if (undamaged && j > a + 1 && process.env.SDS_NO_REBUILD_UNDAMAGED_RANOUT !== "1") for (let k = a; k < j; k++) if (at(k, slot)) ranOut.push([at(k, slot), j - k]);
       if (undamaged && j === a + 1 && process.env.SDS_NO_REBUILD_TIP_FIRST !== "1") {
         for (let r = a + 1; r <= e; r++) {
           if (!(rise(r, slot) > 0.001)) continue;
-          if (Math.trunc(Math.trunc(rise(r, slot)) * Math.fround(1 / 3) + 3) === r - a && at(a, slot)) ranOut.push([at(a, slot), r - a]);
+          if (Math.trunc(whole(rise(r, slot)) * Math.fround(1 / 3) + 3) === r - a && at(a, slot)) ranOut.push([at(a, slot), r - a]);
           break;
         }
       }
@@ -275,7 +377,33 @@ function markRestarts(frames, keys, slots) {
       const plainUnknown = (s0) => {
         if (!throwShot) return false;
         const pre = at(s0 - 1, slot)?.actionStateId;
-        if (pre >= THROWN[0] && pre <= THROWN[1]) return true;
+        // still-thrown: let go means out of Thrown on the frame; a fighter still in it is hit by the throw's own hitbox,
+        // its freeze its damage's (D:/Slippi/doubles 20250428T185730 f3784, a Jigglypuff's down throw's 2 on a
+        // Ganondorf in ThrownLw, frozen 3, read as a release and his run cut at the release two frames on, rebuilt 2, 1,
+        // 9 for 3, 2, 1). 21 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a release's body, rebuilt
+        // — built"; SDS_NO_REBUILD_STILL_THROWN=1).
+        const cur = at(s0, slot)?.actionStateId;
+        const stillThrown = process.env.SDS_NO_REBUILD_STILL_THROWN !== "1" && cur >= THROWN[0] && cur <= THROWN[1];
+        if (pre >= THROWN[0] && pre <= THROWN[1] && !stillThrown) {
+          // release-body: let go on the frame its body lands on another fighter, who names the same thrower -- the
+          // landing sets the flyer's freeze to its own (Fighter_procCollResolve), the plain freeze of the damage it dealt
+          // (D:/Slippi/doubles 20260625T211500 f6100-6103). 20 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's
+          // damage and a release's body, rebuilt — built"; SDS_NO_REBUILD_RELEASE_BODY=1). Measured and rejected the same
+          // day: a Fox's throw shot read plain, not electric -- over D:/Slippi/2026-10 9 counts fixed and 25 broken; a
+          // Fox's throw laser on its Thrown victim froze 4, an electric 1.82's.
+          if (process.env.SDS_NO_REBUILD_RELEASE_BODY !== "1") {
+            const by0 = at(s0, slot)?.lastHitBy;
+            let bd = 0;
+            // Not where the thrower froze afresh on the frame: the hurt fighter beside is then his own hitbox's landing,
+            // not the body's, and the flyer keeps its release's freeze (D:/Slippi/doubles 20220413T232542 f1960, a
+            // Jigglypuff's throw landing 7 on a shielding fighter as its victim is let go for 5, frozen 4; 4 counts broken
+            // by release-body as first built).
+            const thrower = slots.find((o) => o[0] === "players" && Number(o[1]) === by0);
+            if (by0 >= 0 && by0 < 4 && !(thrower && freshRun(s0, thrower))) for (const o of slots) if (o !== slot && hurt(s0, o) && at(s0, o)?.lastHitBy === by0 && rise(s0, o) > bd) bd = rise(s0, o);
+            if (bd > 0) return Math.min(20, Math.trunc(whole(bd) * Math.fround(1 / 3) + 3));
+          }
+          return true;
+        }
         const by = at(s0, slot)?.lastHitBy;
         if (!(by >= 0 && by < 4)) return false;
         if (!(rise(s0, slot) > 0.001 && rise(s0, slot) < 4)) return false;
@@ -289,8 +417,8 @@ function markRestarts(frames, keys, slots) {
           if (!(dd > 0.001)) { const named = slots.filter((o) => o !== slot && rise(s0, o) > 0.001 && at(s0, o)?.lastHitBy === Number(slot[1])); for (const o of (named.length ? named : slots.filter((o) => o !== slot && count(s0, o) > 0))) if (rise(s0, o) > (dd || 0)) dd = rise(s0, o); }
           const pu = plainUnknown(s0);
           if (!(dd > 0.001) || pu === true) continue;
-          const h0 = Math.min(20, Math.trunc(Math.trunc(dd) * Math.fround(1 / 3) + 3));
-          const h = pu === "shock" ? Math.min(20, Math.trunc(h0 * 1.5)) : h0;
+          const h0 = Math.min(20, Math.trunc(whole(dd) * Math.fround(1 / 3) + 3));
+          const h = typeof pu === "number" ? pu : pu === "shock" ? Math.min(20, Math.trunc(h0 * 1.5)) : h0;
           if (h >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), h - (k - s0)]);
         }
       }
@@ -298,10 +426,10 @@ function markRestarts(frames, keys, slots) {
         let s0 = a;
         for (let r = a + 1; r <= e; r++) {
           if (!(rise(r, slot) > 0.001)) continue;
-          const h = Math.min(20, Math.trunc(Math.trunc(rise(s0, slot) > 0 ? rise(s0, slot) : d) * Math.fround(1 / 3) + 3));
+          const h = Math.min(20, Math.trunc(whole(rise(s0, slot) > 0 ? rise(s0, slot) : d) * Math.fround(1 / 3) + 3));
           const pu2 = plainUnknown(s0);
-          const hs = pu2 === "shock" ? Math.min(20, Math.trunc(h * 1.5)) : h;
-          if (pu2 === "shock") { if (hs >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), hs - (k - s0)]); }
+          const hs = typeof pu2 === "number" ? pu2 : pu2 === "shock" ? Math.min(20, Math.trunc(h * 1.5)) : h;
+          if (pu2 === "shock" || typeof pu2 === "number") { if (hs >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), hs - (k - s0)]); }
           else if (pu2) { if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1" && [h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].includes(r - s0)) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]); }
           else if (h >= r - s0) for (let k = s0; k < r; k++) { if (at(k, slot)) ranOut.push([at(k, slot), h - (k - s0)]); }
           else if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1" && [Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(r - s0)) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]);
@@ -311,9 +439,38 @@ function markRestarts(frames, keys, slots) {
         let s = a;
         for (let r = a + 1; r <= e; r++) {
           if (!(rise(r, slot) > 0.001)) continue;
-          const h = Math.trunc(Math.trunc(rise(s, slot) > 0 ? rise(s, slot) : d) * Math.fround(1 / 3) + 3);
+          const h = Math.trunc(whole(rise(s, slot) > 0 ? rise(s, slot) : d) * Math.fround(1 / 3) + 3);
           if ([h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].includes(r - s)) for (let k = s; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]);
           s = r;
+        }
+      }
+      // tip-turn: a tip landing inside the run -- the fighter's lastHitBy turning to a player with no damage taken -- whose
+      // half lands as the run ends: a tip sets its victim's freeze afresh (ftColl_80076ED8's tip branch freezes the
+      // victim, not the lander), so the run restarts where the half's own plain freeze, counted back from the end, begins,
+      // and the frames before it are the first hit's freeze counting down (as at D:/Slippi/doubles 20260624T190620 f1229,
+      // a Rest's run restarted by a Toad spore's tip). 20 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage
+      // and a release's body, rebuilt — built"; SDS_NO_REBUILD_TIP_TURN=1).
+      if (process.env.SDS_NO_REBUILD_TIP_TURN !== "1") {
+        const half = rise(e + 1, slot);
+        if (half > 0.001) {
+          const hT = Math.min(20, Math.trunc(whole(half) * Math.fround(1 / 3) + 3));
+          // tip-shock: the half's freeze electric (x1.5) where the tipper's move could be electric, or crouched (x2/3),
+          // read where the plain one finds no tip: a Fox's shine tipping a Luigi at D:/Slippi/doubles 20260722T105223
+          // f5909, its half of 2.5 at f5913 frozen 4, not 3 (blind at 3.5.0 and 3.7.0, open). 21 Dec 2026
+          // (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a release's body, rebuilt — built";
+          // SDS_NO_REBUILD_TIP_SHOCK=1 reads the plain one alone).
+          const tipAt = (len) => { const k = e - len + 1; const by = at(k, slot)?.lastHitBy, was = at(k - 1, slot)?.lastHitBy; return k > a && by >= 0 && by < 4 && by !== was && !(rise(k, slot) > 0.001) ? k : -1; };
+          const shockBy = (k) => { const by = at(k, slot)?.lastHitBy; return [k, k - 1].some((n) => [["players", String(by)], ["followers", String(by)]].some((h) => { const q = at(n, h); if (!q) return false; const name = h[0] === "followers" ? "Nana" : CHARACTER_NAMES[q.internalCharacterId]; return ELECTRIC_SHOOTERS.includes(q.internalCharacterId) || (name && moveCouldBeElectric(name, q.actionStateId)); })); };
+          let k = tipAt(hT);
+          if (k < 0 && process.env.SDS_NO_REBUILD_TIP_SHOCK !== "1") {
+            const kE = tipAt(Math.min(20, Math.trunc(hT * 1.5))), kC = tipAt(Math.trunc(hT * Math.fround(2 / 3)));
+            k = kE >= 0 && shockBy(kE) ? kE : kC;
+          }
+          if (k >= 0) {
+            const h0 = d > 0 ? Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3)) : 0;
+            if (h0 >= k - a) for (let m = a; m < k; m++) if (at(m, slot)) ranOut.push([at(m, slot), h0 - (m - a)]);
+            for (let m = k; m <= e; m++) if (at(m, slot)) ranOut.push([at(m, slot), e - m + 1]);
+          }
         }
       }
     }
@@ -520,6 +677,14 @@ function reflectorOf(frames, k, it, owner, picked, nameOn, thrown = false) {
   const stillOn = !thrown && GROUND_JOLTS.has(it.typeId) && process.env.SDS_NO_REBUILD_STILL_REFLECT !== "1";
   const onFrame = turns(before, it), nextFrame = !thrown && turns(it, after);
   const still = stillOn && before && before.velocityX === 0 && it.velocityX === 0;
+  // Measured and rejected, 20 Dec 2026: guard-entry -- a laser's last listing, no frame after to show its turn, handed to
+  // a fighter who entered GuardReflect on the frame (D:/Slippi/doubles 20260720T174441 f0, a Falco's laser powershielded
+  // by a Samus entering 182 there, recorded hers, its landing on the Falco a frame on; open blind at 3.5.0, its owner
+  // rebuilt the Falco's). Against not reading it (switch-diff.mjs, whose "default" column is the switch set): over
+  // D:/Slippi/2026-10 3 listings right and 6 wrong, over D:/Slippi/doubles 20 right and 17 wrong before the run was
+  // stopped (guard-entry-oct.txt, guard-entry-main.txt). The laser's distance across from the fighter nearly parts them
+  // (guard-dist.mjs): every listing it got right but two within 7 of him, every one it got wrong but one 7 or more away --
+  // a powershield's reflection reaching only so far, a guess; the bound is fitted to these 46, not read off the disc.
   if (thrown ? !(onFrame || turnsUp(before, it)) || before.state !== it.state : !onFrame && !nextFrame && !still) return null;
   let best = null, bestFar = Infinity;
   for (const i of picked.keys()) {
