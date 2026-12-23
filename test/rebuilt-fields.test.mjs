@@ -487,3 +487,121 @@ test("a hair-short whole damage, a landing on a frozen fighter and a still-throw
   process.env.SDS_NO_REBUILD_NAMED_D = "1";
   try { assert.notEqual(rebuildHitlag(build2())[12].players[1].post.hitlagRemaining, 7); } finally { delete process.env.SDS_NO_REBUILD_NAMED_D; }
 });
+
+// A common item a Peach pulls is hers (src/rebuiltFields.mjs, pull-common; OUTSTANDING.md 7a, "A Peach's pulled item
+// owned by her, rebuilt — built"), on made-up frames shaped as D:/Slippi/doubles recorded them: a Mr. Saturn (7) and a
+// Beam Sword (12) first listed as she stands in her pull (352), the Mr. Saturn thrown (5), landed (1), nobody's, and
+// picked up into a Mario's hand (4) in LightGet (92); and a Bob-omb (6) first listed with no Peach pulling, left with no
+// owner. The switch gives the old reading back, every common item without one.
+test("a Peach's pulled item is hers, a landed Mr. Saturn nobody's until it is picked up", () => {
+  const build = () => {
+    const frames = {};
+    for (let k = 10; k <= 16; k++) {
+      const post = (x, state) => ({ positionX: x, positionY: 0, actionStateId: state });
+      const saturn = k <= 12 ? 4 : k === 13 ? 5 : k === 14 ? 1 : 4;
+      frames[k] = {
+        frame: k,
+        players: { 0: { post: post(0, k <= 11 ? 352 : 14) }, 1: { post: post(40, k >= 15 ? 92 : 14) }, 2: { post: post(-60, 14) } },
+        items: [
+          ...(k >= 11 ? [{ spawnId: 1, typeId: 7, state: saturn, positionX: k >= 14 ? 40 : 2, positionY: 0, velocityX: 0, velocityY: 0 }] : []),
+          ...(k >= 11 ? [{ spawnId: 2, typeId: 12, state: 2, positionX: -2, positionY: 0, velocityX: 0, velocityY: 0 }] : []),
+          ...(k >= 13 ? [{ spawnId: 3, typeId: 6, state: 0, positionX: -60, positionY: 0, velocityX: 0, velocityY: 0 }] : []),
+        ],
+      };
+    }
+    return frames;
+  };
+  const players = [{ playerIndex: 0, characterId: 12 }, { playerIndex: 1, characterId: 8 }, { playerIndex: 2, characterId: 2 }];
+  const owner = (frames, k, id) => frames[k].items.find((it) => it.spawnId === id).owner;
+  const read = rebuildItemOwners(build(), players);
+  assert.equal(owner(read, 11, 1), 0, "the pulled Mr. Saturn the Peach's");
+  assert.equal(owner(read, 13, 1), 0, "thrown, still hers");
+  assert.equal(owner(read, 14, 1), -1, "landed, nobody's");
+  assert.equal(owner(read, 15, 1), 1, "picked up by the Mario");
+  assert.equal(owner(read, 16, 2), 0, "the pulled Beam Sword the Peach's");
+  assert.equal(owner(read, 16, 3), undefined, "a Bob-omb nobody pulled, no owner");
+  process.env.SDS_NO_REBUILD_PULL_COMMON = "1";
+  try {
+    const off = rebuildItemOwners(build(), players);
+    assert.equal(owner(off, 11, 1), undefined);
+    assert.equal(owner(off, 16, 2), undefined);
+  } finally { delete process.env.SDS_NO_REBUILD_PULL_COMMON; }
+});
+
+// Six readings of a freeze rebuilt, read off the stripped arms' blind losses (src/rebuiltFields.mjs, markRestarts:
+// own-fit, two-landers, throw-shooter, cut-release, always-electric, held-shock, shot-alone; OUTSTANDING.md 7a, "A
+// Peach's pulled item owned by her, rebuilt — built"). Made-up cases shaped as the replays named in each reading's
+// comment recorded them, their figures the game's formula; every frame checked, each switch giving its old reading back.
+// A scene: for each slot its internal character id and, by frame, its state, percent, lastHitBy and recorded freeze, and
+// where given whether it holds somebody (the holding bit, flag byte 3's 0x04).
+function scene(from, to, slots) {
+  const bit = 0x20 * 2 ** 24;
+  return () => {
+    const frames = {};
+    for (let k = from; k <= to; k++) {
+      frames[k] = { frame: k, players: {} };
+      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0) } };
+    }
+    return frames;
+  };
+}
+const run = (from, ...counts) => Object.fromEntries(counts.map((n, j) => [from + j, n]));
+const countdown = (from, n) => run(from, ...Array.from({ length: n }, (_, j) => n - j));
+function checkScene(build, slot, want, switches) {
+  const read = rebuildHitlag(build());
+  for (const k of Object.keys(read)) assert.equal(read[k].players[slot].post.hitlagRemaining, want[k] ?? 0, `slot ${slot} on ${k}`);
+  for (const [name, k, old] of switches) {
+    process.env[name] = "1";
+    try { assert.equal(rebuildHitlag(build())[k].players[slot].post.hitlagRemaining, old, name); } finally { delete process.env[name]; }
+  }
+}
+const at = (pairs, dflt) => (k) => { let v = dflt; for (const [from, x] of pairs) if (k >= from) v = x; return v; };
+
+test("a second landing, two landers, a released captive, a held fighter's pummel and a throw's shots refreeze as the game does", () => {
+  // own-fit (as at D:/Slippi/doubles 20260730T153231 f7300-7310): fighter 1 lands 14 on fighter 2 and, four frames on,
+  // 14 on fighter 3, who is frozen again by fighter 0 as that 7 runs out; fighter 1's 11-frame run is 7, 6, 5, 4 and 7 down.
+  checkScene(scene(7, 28, {
+    0: { id: 2, st: () => 14, pct: () => 30, by: () => 6, hl: countdown(21, 4) },
+    1: { id: 2, st: () => 14, pct: () => 10, by: () => 6, hl: { ...countdown(10, 4 + 7), ...run(10, 7, 6, 5, 4), ...countdown(14, 7) } },
+    2: { id: 2, st: () => 14, pct: at([[0, 11], [10, 25]]), by: at([[0, 6], [10, 1]]), hl: countdown(10, 7) },
+    3: { id: 2, st: () => 14, pct: at([[0, 70], [14, 84], [21, 89]]), by: at([[0, 6], [14, 1], [21, 0]]), hl: { ...countdown(14, 7), ...countdown(21, 4) } },
+  }), 1, { ...run(10, 7, 6, 5, 4), ...countdown(14, 7) }, [["SDS_NO_REBUILD_OWN_FIT", 10, 11]]);
+
+  // two-landers and throw-shooter (as at 20260709T193835 f1802-1813): two Foxes in an up aerial (68) land 17.85 between
+  // them on fighter 0, frozen 7 -- the landers 7 and 4 -- and fighter 2 lands 11.57 as that runs out, frozen 6.
+  const p = Math.fround(53.15), q = Math.fround(p + 17.85), r = Math.fround(q + 11.57);
+  checkScene(scene(7, 24, {
+    0: { id: 15, st: () => 90, pct: at([[0, p], [10, q], [16, r]]), by: at([[0, 6], [10, 1], [16, 2]]), hl: { ...countdown(10, 6), ...countdown(16, 6), 10: 7, 11: 6, 12: 5, 13: 4, 14: 3, 15: 2 } },
+    1: { id: 1, st: () => 68, pct: () => 54, by: () => 3, hl: countdown(10, 7) },
+    2: { id: 1, st: () => 68, pct: () => 67, by: () => 6, hl: { ...countdown(10, 4), ...countdown(16, 6) } },
+    3: { id: 1, st: () => 14, pct: () => 96, by: () => 6, hl: {} },
+  }), 0, { ...run(10, 7, 6, 5, 4, 3, 2), ...countdown(16, 6) }, [["SDS_NO_REBUILD_THROW_SHOOTER", 10, 12], ["SDS_NO_REBUILD_TWO_LANDERS", 10, 8]]);
+
+  // cut-release and always-electric (as at 20260714T210809 f5766-5782): a Ganondorf's Flame Choke (355) lands its
+  // electric 1 on the Jigglypuff he holds (275), frozen 4, twice; a Fox's aerial knocks him into 88 two frames into the
+  // second, letting her go with 6 and no freeze of its own, and lands 15 on her the frame after, frozen 8.
+  checkScene(scene(7, 30, {
+    0: { id: 25, hold: (k) => k < 18, st: at([[0, 355], [18, 88]]), pct: at([[0, 43], [18, 58]]), by: at([[0, 6], [18, 2]]), hl: { ...countdown(10, 3), 16: 3, 17: 2, ...countdown(18, 8) } },
+    1: { id: 18, st: () => 14, pct: () => 112, by: () => 3, hl: {} },
+    2: { id: 1, st: () => 60, pct: () => 57, by: () => 6, hl: { 18: 8, ...countdown(19, 8) } },
+    3: { id: 15, st: at([[0, 275], [18, 88], [19, 87]]), pct: at([[0, 26.83], [10, 27.83], [16, 28.74], [18, 34.74], [19, 49.74]]), by: at([[0, 6], [10, 0], [19, 2]]), hl: { ...countdown(10, 4), 16: 4, 17: 3, 18: 2, ...countdown(19, 8) } },
+  }), 3, { ...countdown(10, 4), 16: 4, 17: 3, 18: 2, ...countdown(19, 8) }, [["SDS_NO_REBUILD_CUT_RELEASE", 18, 7], ["SDS_NO_REBUILD_ALWAYS_SHOCK", 16, 3]]);
+
+  // held-shock (as at 20260715T162717 f1870-1873): a Jigglypuff's pummel (217) lands 2.28 on the Captain Falcon she
+  // holds (227), frozen 3, his lastHitBy left at 6; a Fox hits her a frame on and the transfer lands on him, frozen 3.
+  checkScene(scene(7, 16, {
+    0: { id: 7, st: () => 347, pct: () => 0, by: () => 3, hl: {} },
+    1: { id: 2, st: at([[0, 227], [10, 228], [11, 88]]), pct: at([[0, 48], [10, 50.28], [11, 57.74]]), by: at([[0, 6], [11, 3]]), hl: { 10: 3, ...countdown(11, 3) } },
+    2: { id: 15, st: at([[0, 217], [11, 76]]), pct: at([[0, 11], [11, 12.94]]), by: at([[0, 6], [11, 3]]), hl: { 10: 3, ...countdown(11, 3) } },
+    3: { id: 1, st: () => 69, pct: () => 0, by: () => 6, hl: countdown(11, 3) },
+  }), 1, { 10: 3, ...countdown(11, 3) }, [["SDS_NO_REBUILD_HELD_SHOCK", 10, 4]]);
+
+  // shot-alone (as at 20260722T104617 f10191-10196): a Falco's down throw (222) lands its electric shots on a bystander,
+  // 1.82 frozen 4, two frames on 4.82 frozen 6, three frames on 1.82 frozen 4; nobody else frozen by them.
+  checkScene(scene(7, 22, {
+    0: { id: 22, st: () => 222, pct: () => 0, by: () => 6, hl: {} },
+    1: { id: 18, st: () => 242, pct: () => 47, by: () => 6, hl: {} },
+    2: { id: 18, st: () => 80, pct: at([[0, 97.15], [10, 98.97], [12, 103.79], [15, 105.61]]), by: at([[0, 6], [10, 0]]), hl: { 10: 4, 11: 3, ...run(12, 6, 5, 4), ...countdown(15, 4) } },
+    3: { id: 9, st: () => 14, pct: () => 51, by: () => 6, hl: {} },
+  }), 2, { 10: 4, 11: 3, ...run(12, 6, 5, 4), ...countdown(15, 4) }, [["SDS_NO_REBUILD_SHOT_ALONE", 12, 4]]);
+});

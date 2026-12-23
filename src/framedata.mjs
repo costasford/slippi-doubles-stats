@@ -1001,6 +1001,20 @@ export function moveCouldBeElectric(characterName, actionStateId) {
   return false;
 }
 
+/**
+ * Whether every hitbox off the disc of this action state's move is electric -- where it is, the credited hit, whichever
+ * it was, is electric, and its victim's freeze x1.5 (ftColl_8007A06C). False where the move has no disc hitboxes.
+ * Read by the freeze rebuild's always-electric (src/rebuiltFields.mjs).
+ */
+export function moveOnlyElectric(characterName, actionStateId) {
+  const moves = movesFor(characterName);
+  if (!moves) return false;
+  const keys = universalKeys(characterName, actionStateId);
+  const entries = keys ? keys.map((key) => moves[key]) : [getSpecialEntry(characterName, actionStateId)];
+  const boxes = entries.flatMap((move) => discHitboxes(characterName, move) ?? []).filter(Boolean);
+  return boxes.length > 0 && boxes.every((hitbox) => hitbox.element === "electric");
+}
+
 /** Every distinct damage this action state's move's hitboxes deal, before staling or charge, or null where the vendored data has none. */
 export function getMoveHitboxDamages(characterName, actionStateId) {
   const moves = movesFor(characterName);

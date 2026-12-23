@@ -15,7 +15,7 @@
 import { characters } from "@slippi/slippi-js";
 import { flagByte, selectIdOnFrame } from "./replayFlags.mjs";
 import { moveIdOf, blasterFiresOn, BLASTER_SHOT_FRAMES } from "./staleMoves.mjs";
-import { moveCouldBeElectric } from "./framedata.mjs";
+import { moveCouldBeElectric, moveOnlyElectric } from "./framedata.mjs";
 
 const IN_HITLAG = 0x20;
 // The guard states, GuardOn to GuardReflect, GuardSetOff among them, and a Yoshi's own, GuardOn to his second GuardOn,
@@ -27,6 +27,13 @@ const YOSHI_GUARD = [341, 345];
 const YOSHI_GUARD_DAMAGE = 344;
 const THROWN = [239, 243];
 const DAMAGE_FLY = [0x57, 0x5b];
+// The damage states (75-91) and the capture states but Thrown -- a hold's, a command grab's, a Kirby's or Yoshi's
+// swallow -- as src/doublesKnockouts.mjs's CAPTURE_STATE_RANGES list them; read by cut-release.
+const DAMAGE_STATES = [75, 91];
+// A held fighter's states (CapturePulledHi to CaptureFoot) and her holder's (CatchWait to CatchAttack), read by held-shock.
+const HELD = [223, 232];
+const HOLDING = [212, 217];
+const CAPTURED = [[223, 232], [266, 304], [327, 338]];
 const YOSHI_INTERNAL = 14;
 const SHOOTERS = [1, 22];
 const THROWS = [219, 222];
@@ -114,6 +121,34 @@ function markRestarts(frames, keys, slots) {
     const by = at(k, o)?.lastHitBy; if (!(by >= 0 && by < 4)) return false;
     return [k, k - 1].some((n) => { const q = frames[n]?.players?.[by]?.post; return q && q.internalCharacterId === 1 && q.actionStateId >= THROWS[0] && q.actionStateId <= THROWS[1]; });
   };
+  // cut-release: a captured fighter let go as the holder her lastHitBy names is hurt into a damage state on the frame
+  // -- knocked loose, his release (ftCo_800DCFD4) dealing his slot-1 damage -- is not frozen afresh: the stale table's
+  // capturedCutRelease reads the same release so (CLAUDE.md, src/staleMoves.mjs's row). No restart of her run
+  // (D:/Slippi/doubles 20260714T210809 f5774, a Jigglypuff in a Ganondorf's Flame Choke, 275, let go with 6 as a Fox's
+  // aerial knocked him into 88, her freeze running on 4, 3, 2 to the Fox's 15 on her a frame on; the hit wrong blind at
+  // 3.5.0 and 3.7.0). The capture states are src/doublesKnockouts.mjs's but Thrown, whose release is read apart (below).
+  // 22 Dec 2026 (OUTSTANDING.md 7a, "A Peach's pulled item owned by her, rebuilt — built"; SDS_NO_REBUILD_CUT_RELEASE=1).
+  const cutRelease = (k, o) => {
+    if (process.env.SDS_NO_REBUILD_CUT_RELEASE === "1") return false;
+    const was = at(k - 1, o)?.actionStateId;
+    if (!CAPTURED.some(([x, y]) => was >= x && was <= y)) return false;
+    // Only while the freeze she is in still runs: her latest hurt inside her run, its plain freeze leaving 2 or more on
+    // the frame before. Where it has run out (1 on the frame before) the bit on the frame is a fresh freeze -- the
+    // striker's hit on her too, halved as a held fighter's (20260804T200811 f6365, a holder's 11.1 and her 9 frozen 4,
+    // 5.55's; 20220504T212225 f5302) -- and where it runs on she counts down through the release (20260712T171214 f4582,
+    // 20220607T194441 f1326, 20221218T135349 f54, 20221215T165135 f4810, and f5774 above). Read off those frames, 22 Dec
+    // 2026; why the release freezes nobody is the stale table's reading, not measured here.
+    let s0 = k - 1; while (s0 > k - 22 && count(s0, o) > 0 && !hurt(s0, o)) s0--;
+    if (count(s0, o) > 0 && hurt(s0, o) && Math.min(20, Math.trunc(whole(rise(s0, o)) * Math.fround(1 / 3) + 3)) - (k - 1 - s0) < 2) return false;
+    const by = at(k, o)?.lastHitBy; if (!(by >= 0 && by < 4)) return false;
+    const holder = frames[k]?.players?.[by]?.post, before = frames[k - 1]?.players?.[by]?.post;
+    // The fighter named held somebody on the frame before, by the game's holding bit (x221B_b5, the post-frame flags' fourth
+    // byte's 0x04, as src/resolveAttacker.mjs's holdingSomebody reads it): without it a striker who hit her and traded with
+    // her holder on the frame passed for him, her run read on through its real restart (20221212T172456 f964, 20260804T200811
+    // f6361-6364 and 26 more counts on D:/Slippi/doubles, 2 fixed against 28 broken before the bit was asked).
+    return !!holder && !!before && (before.stateFlags == null || (flagByte(before.stateFlags, 3) & 0x04) !== 0) && holder.percent - before.percent > 0.001 && holder.actionStateId >= DAMAGE_STATES[0] && holder.actionStateId <= DAMAGE_STATES[1];
+  };
+  const noFreeze = (k, o) => foxShot(k, o) || cutRelease(k, o);
   // electric-who: a run fits an electric freeze (x1.5) only where its hit could be electric -- the game multiplies the
   // victim's freeze where the credited hit is electric (ftColl_8007A06C; CLAUDE.md, "two hits on one frame show in the
   // freeze") -- so a run whose length is an electric freeze of its damage by chance, its hitter's move having no
@@ -128,13 +163,31 @@ function markRestarts(frames, keys, slots) {
     let hitters;
     if (rise(a, slot) > 0.001) {
       const by = at(a, slot)?.lastHitBy;
-      if (!(by >= 0 && by < 4)) return true;
-      hitters = [["players", String(by)], ["followers", String(by)]];
+      // held-shock: a held fighter's pummel writes no lastHitBy (her catch left it 6), so the hitter is her holder --
+      // a fighter in a hold (212-217) on the frame or the one before (D:/Slippi/doubles 20260715T162717 f1870, a
+      // Jigglypuff's pummel of 2.28 on the Captain Falcon she holds, frozen 3, its four-frame run read as an electric 4
+      // and the transfer that restarted it at f1871 missed; the hit wrong blind at 3.5.0 and 3.7.0). With no holder seen
+      // the fit stands as before. 22 Dec 2026 (OUTSTANDING.md 7a, "A Peach's pulled item owned by her, rebuilt — built";
+      // SDS_NO_REBUILD_HELD_SHOCK=1).
+      const held = (k) => { const st0 = at(k, slot)?.actionStateId; return st0 >= HELD[0] && st0 <= HELD[1]; };
+      if (!(by >= 0 && by < 4) && process.env.SDS_NO_REBUILD_HELD_SHOCK !== "1" && held(a - 1)) {
+        const holders = slots.filter((o) => o !== slot && [a, a - 1].some((k) => { const st0 = at(k, o)?.actionStateId; return st0 >= HOLDING[0] && st0 <= HOLDING[1]; }));
+        if (!holders.length) return true;
+        hitters = holders;
+      } else {
+        if (!(by >= 0 && by < 4)) return true;
+        hitters = [["players", String(by)], ["followers", String(by)]];
+      }
     } else hitters = [slot];
     for (const h of hitters) for (const k of [a, a - 1]) {
       const p = at(k, h);
       if (!p) continue;
-      if (ELECTRIC_SHOOTERS.includes(p.internalCharacterId)) return true;
+      // throw-shooter: a Fox's or Falco's only electric shots are his throw's lasers, so he counts as a shooter of them in
+      // a throw (219-222) alone (D:/Slippi/doubles 20260709T193835 f1802, two Foxes' up aerials landing 17.85 on a
+      // Jigglypuff frozen 7, her 12-frame run read as one electric 12 and the hit beside its end missed; open blind at
+      // 3.5.0). A Ness's, a Pikachu's and a Pichu's shots fly long after their move, as before. 22 Dec 2026
+      // (OUTSTANDING.md 7a, "A Peach's pulled item owned by her, rebuilt — built"; SDS_NO_REBUILD_THROW_SHOOTER=1).
+      if (ELECTRIC_SHOOTERS.includes(p.internalCharacterId) && (!SHOOTERS.includes(p.internalCharacterId) || process.env.SDS_NO_REBUILD_THROW_SHOOTER === "1" || (p.actionStateId >= THROWS[0] && p.actionStateId <= THROWS[1]))) return true;
       const name = h[0] === "followers" ? "Nana" : CHARACTER_NAMES[p.internalCharacterId];
       if (name && moveCouldBeElectric(name, p.actionStateId)) return true;
     }
@@ -215,6 +268,14 @@ function markRestarts(frames, keys, slots) {
       const hh = Math.trunc(whole(d) * Math.fround(1 / 3) + 3);
       const fitsLen = d > 0 && [hh, ...(mayShock(a, slot) ? [Math.trunc(hh * 1.5)] : []), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(e - a + 1);
       const ownLanding = !undamaged && !fitsLen && process.env.SDS_NO_REBUILD_LANDING !== "1";
+      // own-fit: the fighter he lands on frozen afresh there, her own hit's freeze (plain, electric or crouched) ending with
+      // his run, though her run goes on -- she is frozen again as it ends, so her look-ahead runs past his (D:/Slippi/doubles
+      // 20260730T153231 f7304, a Captain Falcon's second landing in one aerial, its 14 on a fighter frozen 7 to f7310 and
+      // again at f7311, his freeze 7 read as the countdown of his 11-frame run; the hit wrong blind at 3.5.0 and 3.7.0).
+      // 22 Dec 2026 (OUTSTANDING.md 7a, "A Peach's pulled item owned by her, rebuilt — built"; SDS_NO_REBUILD_OWN_FIT=1).
+      const ownFit = process.env.SDS_NO_REBUILD_OWN_FIT !== "1";
+      const landedOn = (k, o, end) => o !== slot && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === Number(slot[1]) && count(k, o) > 0 &&
+        (k + count(k, o) - 1 === end || (ownFit && freshRun(k, o) && fitsOwn(rise(k, o), end - k + 1)));
       // hurt-fit: in the same run, the fighter hurt again where the rest of the run is exactly that hit's own freeze (plain,
       // electric or crouched): a hit overwrites its victim's freeze, so the run restarted there. Read off the blind strips'
       // losses, 19-20 Dec 2026: most of the 33 the main collection lost at 3.5.0 to the freeze showed one fighter's count
@@ -274,13 +335,13 @@ function markRestarts(frames, keys, slots) {
       const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
       let j = a;
       for (let k = e; k > a; k--) {
-        if (hurtFit && rise(k, slot) > 0.001 && !foxShot(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; break; }
-        if (rise(k, slot) > 0.001 && !foxShot(k, slot) && tooLong) { j = k; break; }
+        if (hurtFit && rise(k, slot) > 0.001 && !noFreeze(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; break; }
+        if (rise(k, slot) > 0.001 && !noFreeze(k, slot) && tooLong) { j = k; break; }
         if (tooLong && slots.some((o) => endsWith(k, o))) { j = k; break; }
-        if (hurtBeside && slots.some((o) => endsWith(k, o) && hurt(k, o) && !foxShot(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
+        if (hurtBeside && slots.some((o) => endsWith(k, o) && hurt(k, o) && !noFreeze(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
-        if (ownLanding && slots.some((o) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === e && hurt(k, o) && !foxShot(k, o) && at(k, o)?.lastHitBy === Number(slot[1]))) { j = k; break; }
-        if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !foxShot(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
+        if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
+        if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       for (let k = a; k < j; k++) marks.push(at(k, slot));
       const bounds = j > a ? [j] : [];
@@ -302,13 +363,13 @@ function markRestarts(frames, keys, slots) {
           const ends2 = (k, o) => o !== slot && freshRun(k, o) && runEnd(k, o) === E;
           let j2 = a;
           for (let k = E; k > a; k--) {
-            if (!undamaged && process.env.SDS_NO_REBUILD_HURT_FIT !== "1" && rise(k, slot) > 0.001 && !foxShot(k, slot) && fitsOwn(rise(k, slot), E - k + 1)) { j2 = k; break; }
-            if (rise(k, slot) > 0.001 && !foxShot(k, slot) && segLong) { j2 = k; break; }
+            if (!undamaged && process.env.SDS_NO_REBUILD_HURT_FIT !== "1" && rise(k, slot) > 0.001 && !noFreeze(k, slot) && fitsOwn(rise(k, slot), E - k + 1)) { j2 = k; break; }
+            if (rise(k, slot) > 0.001 && !noFreeze(k, slot) && segLong) { j2 = k; break; }
             if (segLong && slots.some((o) => ends2(k, o))) { j2 = k; break; }
-            if (hurtBeside && slots.some((o) => ends2(k, o) && hurt(k, o) && !foxShot(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j2 = k; break; }
+            if (hurtBeside && slots.some((o) => ends2(k, o) && hurt(k, o) && !noFreeze(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j2 = k; break; }
             if (shieldEntry && k === a + 1 && slots.some((o) => ends2(k, o))) { j2 = k; break; }
-            if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => endsIn(k, o, E) && hurt(k, o) && !foxShot(k, o) && at(k, o)?.lastHitBy === Number(slot[1]))) { j2 = k; break; }
-            if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !foxShot(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
+            if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => landedOn(k, o, E))) { j2 = k; break; }
+            if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
           }
           if (j2 === a) break;
           for (let m = a; m < j2; m++) marks.push(at(m, slot));
@@ -406,8 +467,31 @@ function markRestarts(frames, keys, slots) {
         }
         const by = at(s0, slot)?.lastHitBy;
         if (!(by >= 0 && by < 4)) return false;
-        if (!(rise(s0, slot) > 0.001 && rise(s0, slot) < 4)) return false;
+        // always-electric: a segment whose credited hitter stands, on its first frame or the one before, in a move whose
+        // every hitbox off the disc is electric is that hit's electric freeze, x1.5 (ftColl_8007A06C): D:/Slippi/doubles
+        // 20260714T210809 f5772, a Ganondorf's Flame Choke's 0.91 on the Jigglypuff he holds frozen 4, read as a plain 3.
+        // A move only some of whose hitboxes are electric says nothing (moveCouldBeElectric). 22 Dec 2026 (OUTSTANDING.md
+        // 7a, "A Peach's pulled item owned by her, rebuilt — built"; SDS_NO_REBUILD_ALWAYS_SHOCK=1).
+        if (process.env.SDS_NO_REBUILD_ALWAYS_SHOCK !== "1" && rise(s0, slot) > 0.001 && [s0, s0 - 1].some((k) => {
+          for (const g of ["players", "followers"]) { const p = frames[k]?.[g]?.[by]?.post; const name = g === "followers" ? "Nana" : CHARACTER_NAMES[p?.internalCharacterId]; if (p && name && moveOnlyElectric(name, p.actionStateId)) return true; }
+          return false;
+        })) return "shock";
+        // shot-alone: a hurt of 4 or more is the throw's shots too where nobody else begins a fresh freeze on the frame --
+        // a thrown body's landing freezes its flyer and a swing's its thrower, a shot neither (D:/Slippi/doubles
+        // 20260722T104617 f10193, a bystander's 4.82 off a down throw's lasers frozen 6, read as a plain 4; open blind at
+        // 3.5.0). Nobody else frozen on the frame at all, not only no fresh run: as first built, a fresh run, it read a
+        // Fox's or Falco's forward throw's own 4.0 on a bystander, its thrower and his victim refrozen inside runs already
+        // going (D:/Slippi/doubles 20221212T173723 f9128, frozen 4, read as an electric 6), as a shot -- 46 counts broken
+        // against 3 fixed over D:/Slippi/doubles, 4 broken over D:/Slippi/2026-10. 22 Dec 2026 (OUTSTANDING.md 7a, "A
+        // Peach's pulled item owned by her, rebuilt — built"; SDS_NO_REBUILD_SHOT_ALONE=1).
+        const alone = process.env.SDS_NO_REBUILD_SHOT_ALONE !== "1" && !slots.some((o) => o !== slot && count(s0, o) > 0);
+        if (!(rise(s0, slot) > 0.001 && (rise(s0, slot) < 4 || alone))) return false;
         return ([s0, s0 - 1].some((k) => { const p = frames[k]?.players?.[by]?.post; return p && SHOOTERS.includes(p.internalCharacterId) && p.actionStateId >= THROWS[0] && p.actionStateId <= THROWS[1]; })) ? "shock" : false;
+      };
+      const twoLanders = (s0, h0) => {
+        if (process.env.SDS_NO_REBUILD_TWO_LANDERS === "1" || !(rise(s0, slot) > 0.001)) return h0;
+        const landers = slots.filter((o) => o !== slot && freshRun(s0, o) && !hurt(s0, o));
+        return landers.length >= 2 ? Math.min(h0, Math.max(...landers.map((o) => runEnd(s0, o) - s0 + 1))) : h0;
       };
       if (overwrite && d > 0 && !fitsLen && bounds.length) {
         const bs = [a, ...bounds.sort((x, y) => x - y)];
@@ -417,7 +501,14 @@ function markRestarts(frames, keys, slots) {
           if (!(dd > 0.001)) { const named = slots.filter((o) => o !== slot && rise(s0, o) > 0.001 && at(s0, o)?.lastHitBy === Number(slot[1])); for (const o of (named.length ? named : slots.filter((o) => o !== slot && count(s0, o) > 0))) if (rise(s0, o) > (dd || 0)) dd = rise(s0, o); }
           const pu = plainUnknown(s0);
           if (!(dd > 0.001) || pu === true) continue;
-          const h0 = Math.min(20, Math.trunc(whole(dd) * Math.fround(1 / 3) + 3));
+          let h0 = Math.min(20, Math.trunc(whole(dd) * Math.fround(1 / 3) + 3));
+          // two-landers: where two or more fighters begin a fresh freeze unhurt beside her on the segment's first frame,
+          // two hits landed, and her freeze is the largest single hit's (ftColl_80076640 keeps the largest truncated
+          // damage; CLAUDE.md, "two hits on one frame show in the freeze"), each lander's own freeze his hit's -- so no
+          // longer than the longest of theirs, not the sum's (D:/Slippi/doubles 20260709T193835 f1802, two Foxes' 17.85
+          // frozen 7, the landers 7 and 4, read 8). 22 Dec 2026 (OUTSTANDING.md 7a, "A Peach's pulled item owned by her,
+          // rebuilt — built"; SDS_NO_REBUILD_TWO_LANDERS=1).
+          h0 = twoLanders(s0, h0);
           const h = typeof pu === "number" ? pu : pu === "shock" ? Math.min(20, Math.trunc(h0 * 1.5)) : h0;
           if (h >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), h - (k - s0)]);
         }
@@ -425,8 +516,9 @@ function markRestarts(frames, keys, slots) {
       if (overwrite && d > 0 && !fitsLen) {
         let s0 = a;
         for (let r = a + 1; r <= e; r++) {
-          if (!(rise(r, slot) > 0.001)) continue;
-          const h = Math.min(20, Math.trunc(whole(rise(s0, slot) > 0 ? rise(s0, slot) : d) * Math.fround(1 / 3) + 3));
+          // A hurt that freezes nobody -- a Fox's throw laser, a knocked-loose holder's release -- starts no segment.
+          if (!(rise(r, slot) > 0.001) || noFreeze(r, slot)) continue;
+          const h = twoLanders(s0, Math.min(20, Math.trunc(whole(rise(s0, slot) > 0 ? rise(s0, slot) : d) * Math.fround(1 / 3) + 3)));
           const pu2 = plainUnknown(s0);
           const hs = typeof pu2 === "number" ? pu2 : pu2 === "shock" ? Math.min(20, Math.trunc(h * 1.5)) : h;
           if (pu2 === "shock" || typeof pu2 === "number") { if (hs >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), hs - (k - s0)]); }
@@ -438,7 +530,7 @@ function markRestarts(frames, keys, slots) {
       } else if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1") {
         let s = a;
         for (let r = a + 1; r <= e; r++) {
-          if (!(rise(r, slot) > 0.001)) continue;
+          if (!(rise(r, slot) > 0.001) || noFreeze(r, slot)) continue;
           const h = Math.trunc(whole(rise(s, slot) > 0 ? rise(s, slot) : d) * Math.fround(1 / 3) + 3);
           if ([h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].includes(r - s)) for (let k = s; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]);
           s = r;
@@ -542,7 +634,7 @@ const NOBODY = -1;
 /**
  * Sets item.owner on every listed item of a replay that carries none, from its maker on its first listing (above).
  * `players` the Game Start's. Leaves a replay that records owners untouched, and a common item -- a Bob-omb, a Beam
- * Sword -- without one: who holds it is not read here.
+ * Sword -- without one unless a Peach pulled it (pull-common, below): who else holds it is not read here.
  */
 export function rebuildItemOwners(frames, players) {
   if (!frames) return frames;
@@ -561,7 +653,14 @@ export function rebuildItemOwners(frames, players) {
       if (!owners.has(it.spawnId)) owners.set(it.spawnId, pillarBoltOwner(frames, k, it, owners) ?? firstOwner(frames, k, it, picked, nameOn, making));
       let owner = owners.get(it.spawnId);
       const thrown = THROWN_KINDS.has(it.typeId);
-      if (owner !== undefined && owner !== NOBODY && (!thrown || process.env.SDS_NO_REBUILD_THROWN_REFLECT !== "1") && process.env.SDS_NO_REBUILD_REFLECT !== "1") {
+      const common = it.typeId < COMMON_ITEM_LIMIT;
+      if (common && it.typeId === MR_SATURN && owner !== undefined && process.env.SDS_NO_REBUILD_PULL_COMMON !== "1") {
+        const before = frames[k - 1]?.items?.find((x) => x.spawnId === it.spawnId);
+        if (before?.state === MR_SATURN_THROWN && it.state !== MR_SATURN_THROWN && !HAND_STATES[MR_SATURN].includes(it.state)) owners.set(it.spawnId, (owner = NOBODY));
+        const catcher = catcherOf(frames, k, it, picked);
+        if (catcher != null) owners.set(it.spawnId, (owner = catcher));
+      }
+      if (!common && owner !== undefined && owner !== NOBODY && (!thrown || process.env.SDS_NO_REBUILD_THROWN_REFLECT !== "1") && process.env.SDS_NO_REBUILD_REFLECT !== "1") {
         const reflector = reflectorOf(frames, k, it, owner, picked, nameOn, thrown);
         if (reflector != null) owners.set(it.spawnId, (owner = reflector));
       }
@@ -617,7 +716,7 @@ const THROWN_KINDS = new Set([58, 59, 99]);
 // A catch or a pickup hands such an item to the fighter who takes it (it_802742F4 for a pickup; a catch read off the
 // replays' owner changes): it comes back into a hand -- a bomb's state 0, a turnip's 0 or 4, the hand states
 // src/staleMoves.mjs reads (BOMB_HELD_STATE, HELD_ITEM_STATES) -- from out of one, and is owned by the nearest fighter.
-const HAND_STATES = { 58: [0], 59: [0], 99: [0, 4] };
+const HAND_STATES = { 58: [0], 59: [0], 99: [0, 4], 7: [4] };
 function catcherOf(frames, k, it, picked) {
   const before = frames[k - 1]?.items?.find((x) => x.spawnId === it.spawnId);
   const hand = HAND_STATES[it.typeId];
@@ -731,8 +830,35 @@ const BLASTER_LASERS = new Set([54, 55]);
 const BLASTER_SHOT_STATE = 0;
 const PK_FIRE_PILLAR = 67;
 
+// pull-common: a common item a Peach pulls from the ground (her 352, SpecialLw's pull; ftPe_SpecialLw makes a turnip or,
+// by chance, a Mr. Saturn, a Bob-omb or a Beam Sword in her hand) is first listed hers. Every common item first listed
+// over D:/Slippi/doubles, 23 (12 Mr. Saturns, 7 Beam Swords, 4 Bob-ombs), was recorded the Peach's, she in 352 on its
+// first listing (.cache/debug/hitlag-rebuild/common-census.mjs, common-main.txt); D:/Slippi/2026-10 lists none. Read
+// off the record, not the decomp's item code; D:/Slippi/doubles 20260626T183249 f4328, a pulled Beam Sword left with no
+// owner, open blind at 3.5.0. A common item with no Peach pulling beside it is left without one, as before.
+// SDS_NO_REBUILD_PULL_COMMON=1 leaves every common item without one. 22 Dec 2026 (OUTSTANDING.md 7a, "A Peach's pulled
+// item owned by her, rebuilt — built").
+const PEACH_PULL = 352;
+function pullerOf(frames, k, it, picked, nameOn) {
+  if (process.env.SDS_NO_REBUILD_PULL_COMMON === "1") return undefined;
+  let best, bestFar = Infinity;
+  for (const i of picked.keys()) for (const u of [k, k - 1]) {
+    const post = frames[u]?.players?.[i]?.post;
+    if (!post || post.actionStateId !== PEACH_PULL || nameOn(post, i) !== "Peach") continue;
+    const far = Math.hypot(post.positionX - it.positionX, post.positionY - it.positionY);
+    if (far < bestFar) (best = i), (bestFar = far);
+  }
+  return best;
+}
+// A Mr. Saturn (7) thrown (its state 5) and landed is owned by nobody from its landing -- 5 into 1 or 11 on 5 of 5 such
+// turns over D:/Slippi/doubles -- and by the fighter who takes it back into the hand (its 4), as a bomb or turnip is
+// (catcherOf): a Mario's and a Falco's LightGet and a Jigglypuff's 342 there (common-main.txt). A Bob-omb's and a Beam
+// Sword's recorded owner never changed there; neither is read. SDS_NO_REBUILD_PULL_COMMON=1 turns these off with it.
+const MR_SATURN = 7;
+const MR_SATURN_THROWN = 5;
+
 function firstOwner(frames, k, it, picked, nameOn, making) {
-  if (it.typeId < COMMON_ITEM_LIMIT) return undefined;
+  if (it.typeId < COMMON_ITEM_LIMIT) return pullerOf(frames, k, it, picked, nameOn);
   const maker = ITEM_KIND_MAKER[it.typeId];
   if (!maker) return NOBODY;
   const fighters = [...picked.keys()].filter((i) => nameOn(frames[k]?.players?.[i]?.post, i) === maker);

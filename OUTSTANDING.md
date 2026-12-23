@@ -30732,8 +30732,8 @@ every game of `D:/Slippi/2026-10` against the recorded count unless said (`.cach
   as an electric 3).
 - *fox-shot-none* (`SDS_NO_REBUILD_FOX_SHOT_NONE=1`): a hurt under 4 credited to a Fox in a throw, on a fighter not Thrown,
   is his throw's laser, which freezes nobody (2d, "A Fox laser freezes nobody"): no restart. 7 counts and 2 fresh fixed,
-  none broken (`foxshot-oct.txt`); 20260625T211500 f6106. Its count over `D:/Slippi/doubles` was cut short by the
-  machine's restart of 22 Dec and is not yet re-run.
+  none broken (`foxshot-oct.txt`); 20260625T211500 f6106. Over `D:/Slippi/doubles`, re-run after the machine's restart of
+  22 Dec cut the first run short, 27 counts and 8 fresh fixed, 3 and 1 broken (`foxshot-main2.txt`).
 
 Read and not built: *shot-fit*, a Falco throw laser restarting a run begun with no damage where the rest is its electric
 freeze (20260805T200907 f7575-7577, 20260722T121418 f1821-1825): it found each run's last laser, the earlier ones
@@ -30748,8 +30748,8 @@ the second set and 2 on the main collection (arms `W-y-*`, `mW-y-*`).
   freeze is the whole number's. Where the two readings differ the recorded fresh freeze is the whole number's 485 times,
   the truncation's 5 (a staled hit landing a hair under; CLAUDE.md, "two hits on one frame show in the freeze") and
   neither 8 (`hair-census.mjs`); on counts, 155 made exact and 3 broken, 3 fresh fixed and 1 broken (`whole-oct.txt`).
-  20250413T185724 f2171, a Fox's 15 read as 14, the hit at f2178 open blind. Its count over `D:/Slippi/doubles` was cut
-  short by the restart too.
+  20250413T185724 f2171, a Fox's 15 read as 14, the hit at f2178 open blind. Over `D:/Slippi/doubles`, re-run after the
+  restart: 2,050 counts made exact and 23 broken, 73 fresh fixed and 35 broken (`whole-main.txt`).
 - *ran-out* (`SDS_NO_REBUILD_UNDAMAGED_RANOUT=1`): a run begun with no damage and restarted later read as its first
   freeze running out on the restart (20250421T204010 f4568, a Captain Falcon's up aerial frozen 4 with nobody hurt, his
   trade four frames on refreezing him: rebuilt 9 to 6 for 4 to 1). 643 counts made exact and 11 broken, 517 changed and
@@ -30784,7 +30784,8 @@ open at 3.5.0, 4 and 5 at 3.7.0; the second set 1 and 4 at both. The two sets' b
 frame on by a freeze of 3 or 4 -- the undamaged hurt-fit family, twice rejected (above, and "An attacker's own landing
 restarts his rebuilt freeze"); 20260626T183249 f4328, a Beam Sword a Peach pulled (her 352), a common item left with no
 rebuilt owner by design (`rebuildItemOwners` reads no holder of a common item; `D:/Slippi/2026-10` lists none; the census
-over the main collection, `common-census.mjs`, was cut short by the restart); and the two thrown-body hits shot-fit
+over the main collection, `common-census.mjs`, ~~was cut short by the restart~~ *run since, and the Beam Sword's owner
+built: the section below*); and the two thrown-body hits shot-fit
 named.
 
 `npm test` takes a fifteenth and a sixteenth test of the rebuild (36): a tip inside a freeze restarting it, and a hair-short whole
@@ -30792,6 +30793,98 @@ damage, a landing on a frozen fighter and a still-thrown hit, each switch losing
 
 **Next:** the common-item owner (a Peach-pulled Beam Sword), then the rest of the blind loss by `cause.mjs` over
 `mZ-y-blind5` and `Z-y-blind5`.
+
+### A Peach's pulled item owned by her, rebuilt — built
+
+*22-23 Dec 2026. `src/rebuiltFields.mjs`; every reading a default with a switch. Read off the stripped arms' blind
+losses that the section above left (`mZ-*`, `Z-*` against `dec3`), each case's frames printed by `game-hitlag.mjs`
+and `hl-at-src.mjs` in `.cache/debug/hitlag-rebuild/`.*
+
+**The owner.** *pull-common* (`pullerOf`, `SDS_NO_REBUILD_PULL_COMMON=1`): a common item (an item kind under 48) first
+listed beside a Peach standing in her pull (352) on that frame or the one before is hers, the nearest such Peach. The
+census over the main collection (`common-census.mjs`, `common-main.txt`), 10,561 common listings: 23 first listings,
+every one a Peach's in 352 -- 12 Mr. Saturns (7), 7 Beam Swords (12), 4 Bob-ombs (6) -- and nothing else making one. A
+thrown Mr. Saturn (state 5) turning into a state neither 5 nor its hand state (4) is nobody's -- 5 into 1 four times and
+into 11 once on the record -- until a hand takes it (a Mario's and a Falco's LightGet, 92, and a Jigglypuff's 342 on the
+record), and no common item is handed over by a reflection. Against the recorded owner (`switch-diff.mjs`): 10,561
+listings right more and none wrong over `D:/Slippi/doubles`, 2,766 over `D:/Slippi/2026-11`, 426 over
+`D:/Slippi/2026-12`, none either way over `D:/Slippi/2026-10`, which lists no pulled common item.
+
+**The freeze**, seven readings. Each counted against the recorded freeze with only its own switch turned off
+(`switch-count-src-on.mjs`, `sw-<switch>-<set>.txt`), the others on as they stood when it ran -- a moving baseline,
+each figure a single switch's difference:
+
+- *own-fit* (`SDS_NO_REBUILD_OWN_FIT=1`): an attacker's run restarts where another fighter he landed on (her
+  `lastHitBy` naming him, hurt, not a no-freeze hurt) begins a fresh run whose length fits his hit's own freeze, not only
+  where her run ends with his (`landedOn`; 20260730T153231 f7300, a second landing four frames into his first freeze,
+  rebuilt 11 down for 7, 6, 5, 4 and 7 down; the hit wrong blind at 3.5.0). Over `D:/Slippi/2026-10` 188 counts and 57
+  fresh freezes fixed, none broken; over `D:/Slippi/doubles` 3,644 and 1,015 fixed, 12 and 4 broken.
+- *cut-release* (`cutRelease`, `SDS_NO_REBUILD_CUT_RELEASE=1`): a captive (223-232, 266-304, 327-338 on the frame
+  before) let go as the fighter her `lastHitBy` names, his holding bit set on the frame before (`x221B_b5`, as
+  `src/resolveAttacker.mjs`'s `holdingSomebody` reads it), is hurt into a damage state (75-91) is frozen by nothing --
+  no restart, no segment -- while the freeze she is in, her latest hurt's plain freeze, leaves 2 or more on the frame
+  before (20260714T210809 f5774, a Jigglypuff in a Ganondorf's Flame Choke let go with 6 as a Fox knocked him loose, her
+  freeze running on 4, 3, 2; 20260712T171214 f4582, 20220607T194441 f1326 and three more alike). Where her freeze has run
+  out, the bit on the frame is a fresh freeze, which fits the striker's hit landing on her too, halved as a held
+  fighter's (20260804T200811 f6365, the holder's 11.1 and her 9 frozen 4, 5.55's) -- inferred from the freezes, not
+  read off the code; why the release itself freezes nobody is the stale table's reading (`capturedCutRelease`), not
+  measured here. As first built, with neither condition, it read a striker who traded with the holder as the holder:
+  over `D:/Slippi/doubles` 2 counts fixed and 28 broken; with the holding bit, 2 and 7; with the running freeze too,
+  2 counts and 6 fresh freezes fixed, 1 fresh freeze broken (a frame wrong either way, 20220423T232308 f335); none over
+  `D:/Slippi/2026-10`.
+- *always-electric* (`SDS_NO_REBUILD_ALWAYS_SHOCK=1`; `moveOnlyElectric`, new in `src/framedata.mjs`): a segment
+  whose credited hitter stands, on its first frame or the one before, in a move every disc hitbox of which is electric
+  is that hit's electric freeze, x1.5 (20260714T210809 f5772, the Flame Choke's 0.91 frozen 4, read 3). Over
+  `D:/Slippi/2026-10` 84 counts and 2 fresh freezes fixed, none broken; over `D:/Slippi/doubles` 1,660 and 41 fixed,
+  38 and 7 broken.
+- *held-shock* (`SDS_NO_REBUILD_HELD_SHOCK=1`): where her `lastHitBy` names no player and she was held the frame before
+  (223-232), the hit that might be electric is her holder's -- the fighters in a hold (212-217) on the frame or the one
+  before -- not anybody's near (20260715T162717 f1870, a Jigglypuff's pummel of 2.28, frozen 3, read as an electric 4).
+  Over `D:/Slippi/2026-10` 7 counts and 3 fresh freezes fixed; over `D:/Slippi/doubles` 49 and 36; none broken.
+- *throw-shooter* (`SDS_NO_REBUILD_THROW_SHOOTER=1`): a Fox or a Falco makes an electric hit only in a throw (219-222),
+  his shots outside one being a Blaster's, which are not; the other electric shooters as before (20260709T193835 f1802,
+  two Foxes' up aerials). Over `D:/Slippi/2026-10` 215 counts and 66 fresh freezes fixed, none broken; over
+  `D:/Slippi/doubles` 3,311 and 1,087 fixed, 6 and 2 broken.
+- *two-landers* (`twoLanders`, `SDS_NO_REBUILD_TWO_LANDERS=1`): where two or more fighters begin a fresh freeze unhurt
+  beside her on a segment's first frame, two hits landed, and her freeze is the largest single hit's, so no longer than
+  the longest lander's (20260709T193835 f1802, two Foxes' 17.85 frozen 7, the landers 7 and 4, read 8); asked in both
+  overwrite loops, the second writing the same frames after the first. Over `D:/Slippi/doubles` 108 counts and 2 fresh
+  freezes fixed, 12 counts broken; nothing over `D:/Slippi/2026-10`.
+- *shot-alone* (`SDS_NO_REBUILD_SHOT_ALONE=1`): a hurt of 4 or more credited to a Fox or Falco in a throw is the throw's
+  shots too where nobody else is frozen on the frame (20260722T104617 f10193, a bystander's 4.82 frozen 6, read 4). As
+  first built, asking only that nobody else begin a fresh run, it read a forward throw's own 4.0 on a bystander -- its
+  thrower and his victim refrozen inside runs already going (20221212T173723 f9128) -- as a shot: 3 counts fixed and 46
+  broken over `D:/Slippi/doubles`, 4 broken over `D:/Slippi/2026-10`; as built, 3 fixed and none broken, nothing over
+  `D:/Slippi/2026-10`.
+
+And the fox-shot-none and whole-hair counts the section above left cut short, run since over the main collection:
+fox-shot-none, its hurt now starting no segment in either overwrite loop, 163 counts and 74 fresh freezes fixed against
+11 and 4 broken (7 and 2 fixed over `D:/Slippi/2026-10`); whole-hair 2,050 counts made exact against 23 broken, 73 fresh
+freezes fixed against 35 (`foxshot-main2.txt`, `whole-main.txt`, `sw-FOX_SHOT_NONE-*.txt`).
+
+**Measured on answers**, stripped as the page reads an older replay (arms `Q-*` and `mQ-*`), against the build before
+(`Z-*`, `mZ-*`): as the page answers (`*-keep5`, `*-keep7`), no answer moved on either set at either version. Blind,
+the second set 1 right more at each version (20261019T192129 f5599), the main collection 6 at 3.5.0 and 5 at 3.7.0
+(20260730T153231 f7304, 20260709T193835 f1802, 20260722T104617 f10193, 20260714T210809 f5774, 20260715T162717 f1871,
+and at 3.5.0 the Beam Sword, 20260626T183249 f4328), and one right turned open at both: 20260716T181506 f5906, its
+rebuilt freeze wrong before and after -- 15, then 12, for the 10 recorded -- a frame of two hits on the victim, a
+fighter's aerial of 12 to 14 (his landing's own fresh freeze of 7) and the credited electric hit of another, her freeze
+the larger's 7 x1.5; two-landers would read it but for the aerial's landing restarting a run he was already in, which
+the rebuild does not see. Against `dec3`, blind: the second set 0 wrong and 4 open at both versions; the main
+collection 1 and 5 at 3.5.0, 1 and 4 at 3.7.0. The two sets' blind loss 16 to 10 at 3.5.0 and 14 to 9 at 3.7.0.
+
+**Left, read and not built:** 20250416T210555 f6812 and 20250425T152332 f3742 (the undamaged one-frame restarts, as
+above); 20260720T174441 f1 (guard-entry, rejected above); the two thrown-body hits shot-fit named; 20260716T181506 f5906
+(above); and on the second set 20261014T164003 f5967, a Jigglypuff frozen three times by bomb hits and a landing, its
+runs not untangled; 20261019T185301 f1413, an undamaged one-frame freeze the frame before three fighters' fresh runs;
+20261019T185517 f5955, an attacker's freeze of 4 restarted at 7 a frame on by his landing on a second fighter, his run
+undamaged and read whole; and 20261014T160543 f9754, a fighter's own bomb, not yet read.
+
+`npm test` takes a seventeenth and an eighteenth test of the rebuild (38): a Peach's pulled item and a landed Mr. Saturn,
+and the seven freeze readings on made-up scenes shaped as the replays above, each switch giving its old reading back.
+
+**Next:** the second set's four, then the main collection's f5906 shape -- a lander's restart inside his own run -- if
+it can be read without the undamaged-restart family's losses.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
