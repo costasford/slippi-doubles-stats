@@ -30961,7 +30961,19 @@ two-source split; f2239 above; and the main collection's as that section leaves 
 `npm test` takes a nineteenth test of the rebuild (39): the four readings on made-up scenes shaped as the replays above,
 each switch giving its old reading back.
 
-**Next:** the second set's last two open hits, f5967 and f1413, then the main collection's f5906 shape.
+**The two open, read (24 Dec 2026), neither built.** f5967: the Jigglypuff lander's run, f5964-5969, recorded 3, 2, 3, 3,
+2, 1 and rebuilt 6 down, restarts at f5966 by his landing on a fighter his landing names and again at f5967 by a second
+landing on a fighter credited to another, which no field names: the same two-source question the hit poses. f1413: the
+fighter in DamageFlyTop (90) froze 5 at f1412 with no damage, his `lastHitBy` standing and nobody else freezing afresh,
+and was hurt a frame on -- the shape of f2238 above. **Measured, not understood:** over D:/Slippi/2026-10, 64 fighters
+froze afresh with no damage, `lastHitBy` standing, nobody else freezing afresh on the frame, and were hurt the frame after
+(`.cache/debug/hitlag-rebuild/lone-five.mjs`, `lone-five-2026-10.txt`); the most common shape is 9 flyers in DamageFlyTop
+frozen 5, the freeze a thrown body's 6 gives, and many of the rest are fighters in an aerial or a special. The four looked
+at (f2238, f1412, 20261001T190831 f2159, 20261008T121304 f4746) have no Nana and no item beside them that could have been
+hit. What froze them is not read: a guess, not checked, is a hitbox of theirs meeting something that freezes no fighter.
+
+**Next:** read what freezes a fighter with no damage and no fighter beside him frozen -- the decomp's writes to the freeze
+outside a hit on a fighter -- against the 64, then the main collection's f5906 shape.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
