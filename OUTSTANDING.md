@@ -30877,14 +30877,91 @@ collection 1 and 5 at 3.5.0, 1 and 4 at 3.7.0. The two sets' blind loss 16 to 10
 above); 20260720T174441 f1 (guard-entry, rejected above); the two thrown-body hits shot-fit named; 20260716T181506 f5906
 (above); and on the second set 20261014T164003 f5967, a Jigglypuff frozen three times by bomb hits and a landing, its
 runs not untangled; 20261019T185301 f1413, an undamaged one-frame freeze the frame before three fighters' fresh runs;
-20261019T185517 f5955, an attacker's freeze of 4 restarted at 7 a frame on by his landing on a second fighter, his run
-undamaged and read whole; and 20261014T160543 f9754, a fighter's own bomb, not yet read.
+20261019T185517 f5955, an attacker's freeze of 4 restarted at 7 a frame on by his landing on a second fighter, ~~his run
+undamaged and read whole~~ *(his run begun with damage, the 12 his own landing dealt, and read restarted at the tip's half
+four frames on, not at his second landing: the next section, 23 Dec 2026)*; and 20261014T160543 f9754, a fighter's own bomb, not yet read.
 
 `npm test` takes a seventeenth and an eighteenth test of the rebuild (38): a Peach's pulled item and a landed Mr. Saturn,
 and the seven freeze readings on made-up scenes shaped as the replays above, each switch giving its old reading back.
 
 **Next:** the second set's four, then the main collection's f5906 shape -- a lander's restart inside his own run -- if
 it can be read without the undamaged-restart family's losses.
+
+### An undamaged run cut by hurts that chain, rebuilt — built
+
+*23-24 Dec 2026, on top of 34f522a.* The second set's four left by "A Peach's pulled item owned by her, rebuilt — built", read; two of them built, by four
+readings of the rebuilt freeze in `markRestarts` (`src/rebuiltFields.mjs`), each with its switch.
+
+- **chain-fit** (`SDS_NO_REBUILD_CHAIN_FIT=1`). A run begun with no damage, for which the search found no restart, cut by
+  two or more hurts of its own, each stretch from a hurt to the next, and the last to the run's end, exactly that hurt's
+  own freeze (plain, electric, or crouched where he stood in Squat, SquatWait or SquatRv the frame before): read as a
+  chain, each hit landing as the freeze before it runs out, the bit never clearing. D:/Slippi/2026-10 20261014T160543
+  f9751-9759, a fighter tipped by his own bomb, frozen 3, and its 2.0 landing on him twice, three frames apart, each
+  frozen 3: the record reads 3, 2, 1 three times, the rebuild read 9 down, and the own-bomb hit at f9754 was left open
+  blind at 3.5.0. Asked only with two hurts or more: the one-hurt form is undamaged-fit, twice rejected ("A tip's turn, a flyer's damage and a release's body, rebuilt — built", and the comment in `markRestarts`).
+  Offered the crouched freeze on any hurt, it broke 2 counts at D:/Slippi/doubles 20230109T143444 f544 and f547 (a fighter
+  in DamageN read as crouched), so it is offered only out of a crouch.
+- **landing-first** (`SDS_NO_REBUILD_LANDING_FIRST=1`). A hurt-fit restart -- a hurt whose own freeze is exactly the rest
+  of the run -- yields to a landing of his own earlier in the run whose freeze runs through its end (own-landing's test):
+  the hurt then landed on his countdown with a freeze equal to it, which the record shows as no restart. 20261019T185517
+  f5951-5958, a Jigglypuff frozen 4 by a tip as his 12 lands, restarted at 7 a frame on by his landing on another fighter,
+  the tip's half of 4.5 landing as 4 remained: read restarted at the half, and the half at f5955 left open blind. A
+  landing whose victim's freeze equals the run's first freeze counted down to it is passed over: taken, it read
+  D:/Slippi/doubles 20220423T223329 f3782 (fitted to the run's end only as electric) restarted at 6, 2 counts broken.
+- **bounds-cut** (`SDS_NO_REBUILD_BOUNDS_CUT=1`). landing-first's restart starts a segment of its own in the overwrite
+  between hurts, though he is not hurt there, or the segment before runs on through it (f5952, his landing's 7 read as
+  the 6 of a segment begun the frame before). Asked of every restart the search found, it fixed 14 counts and broke 23
+  over D:/Slippi/2026-10, 392 and 187 over D:/Slippi/doubles: asked of landing-first's restart alone.
+- **tip-landing** (`SDS_NO_REBUILD_TIP_LANDING=1`). On a run begun with his own landing where landing-first restarts it a
+  frame on, a tip on him on the run's first frame -- his `lastHitBy` turning there with no damage to him -- has its
+  freeze stand over his landing's on that frame (f5951, recorded 4, rebuilt 7), written after every other write.
+  *Inferred from the record, not read off the code:* which of the two writes stands is the order
+  `Fighter_procCollResolve` takes them in, not checked.
+
+**Measured against the recorded freeze** (`.cache/debug/hitlag-rebuild/switch-count-src-on.mjs`, each switch against the
+build with it on; counts fixed / broken, then fresh freezes fixed / broken):
+
+| reading | D:/Slippi/2026-10 counts | fresh | D:/Slippi/doubles counts | fresh |
+|---|---|---|---|---|
+| chain-fit | 23 / 0 | 10 / 1 | 163 / 0 | 82 / 3 |
+| landing-first | 2 / 0 | 2 / 0 | 102 / 0 | 32 / 5 |
+| bounds-cut | 7 / 0 | 2 / 2 | 98 / 2 | 34 / 13 |
+| tip-landing | 1 / 0 | 0 / 0 | 1 / 0 | 0 / 0 |
+
+bounds-cut's 2 counts broken are at frames -2 and 0 (D:/Slippi/doubles 20221126T172218 f-2, 20220517T204429 f0); the
+fresh freezes broken are not read.
+
+**On answers** (`.cache/debug/hitlag-rebuild/V23-*` and `mV23-*`, every replay's frames stripped to Slippi 3.5.0 and
+3.7.0, against the previous build's `Q-*` and `mQ-*` and the native arm `.cache/arms/dec3`):
+
+- As the page answers (`lastHitBy` kept): no answer changed on either set at either version.
+- Blind, D:/Slippi/2026-10: 2 hits turned right (f9754, own-bomb; f5955, phantom-timer), none lost, at both versions;
+  against the native arm 0 wrong and 2 open, from 0 and 4.
+- Blind, D:/Slippi/doubles: 1 hit lost at both versions, none turned right, and 14 right answers moved from move-timing to
+  exact-damage; against the native arm 2 wrong and 5 open at 3.5.0, from 1 and 5, and 2 and 4 at 3.7.0, from 1 and 4.
+  The one lost is 20260709T180020 f2239, a back throw's release on a fighter in ThrownB. He froze 5 at f2238 with no
+  damage and nobody else frozen, and the release's 3 froze him 4 a frame on, which reads as a countdown. The old build read
+  the run 9 down, every count wrong but the countdown into the release right by accident, and the throw rule answered.
+  chain-fit reads f2239-2242 right and f2238 as 1, a fresh freeze at the release, and move timing names another player.
+  Two narrowings were tried and rejected (the comment at chain-fit records both): reading a first stretch of one frame
+  as a countdown into the first hurt fixed it, but read 22 fresh freezes over D:/Slippi/doubles and 1 over
+  D:/Slippi/2026-10 as countdowns (20220413T232542 f7231, a forward tilt's landing on a shield freezing its lander 5, a
+  hit a frame on freezing 6). Not asking the chain there broke 87 counts and 47 fresh freezes over D:/Slippi/doubles to
+  fix 2. The bit cannot tell the two apart, and what froze him at f2238 is not read. **Read, not built: a loss the
+  section's readings cost.**
+
+**A mistake in the running, recorded:** the first arms of these readings reused the prefixes `R` and `mR`, which 20 Dec
+2026's arms had used, so `R-y-keep5`, `R-y-blind5` and part of `mR-y-keep5` were overwritten. Their figures stand in the
+sections above. Each folder carries an `OVERWRITTEN.txt`, and `run.sh` now refuses a folder that exists.
+
+**Left, read and not built:** 20261014T164003 f5967 (the Jigglypuff frozen three times by bomb hits and a landing) and
+20261019T185301 f1413 (the undamaged one-frame freeze before three fighters' fresh runs), both open blind by the
+two-source split; f2239 above; and the main collection's as that section leaves them.
+
+`npm test` takes a nineteenth test of the rebuild (39): the four readings on made-up scenes shaped as the replays above,
+each switch giving its old reading back.
+
+**Next:** the second set's last two open hits, f5967 and f1413, then the main collection's f5906 shape.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

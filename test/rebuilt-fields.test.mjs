@@ -605,3 +605,22 @@ test("a second landing, two landers, a released captive, a held fighter's pummel
     3: { id: 9, st: () => 14, pct: () => 51, by: () => 6, hl: {} },
   }), 2, { 10: 4, 11: 3, ...run(12, 6, 5, 4), ...countdown(15, 4) }, [["SDS_NO_REBUILD_SHOT_ALONE", 12, 4]]);
 });
+
+test("an undamaged run cut by hurts that chain, and a landing restart a tip's half hides, read as the game wrote them", () => {
+  // chain-fit (as at D:/Slippi/2026-10 20261014T160543 f9751-9759): fighter 0 tipped by his own bomb, frozen 3, and its
+  // 2.0 landing on him twice, three frames apart, each frozen 3: three countdowns of 3, not one of 9.
+  checkScene(scene(7, 22, {
+    0: { id: 20, st: () => 90, pct: at([[0, 40], [13, 42], [16, 44]]), by: at([[0, 6], [10, 0]]), hl: { ...countdown(10, 3), ...countdown(13, 3), ...countdown(16, 3) } },
+    1: { id: 2, st: () => 14, pct: () => 30, by: () => 6, hl: {} },
+  }), 0, { ...countdown(10, 3), ...countdown(13, 3), ...countdown(16, 3) }, [["SDS_NO_REBUILD_CHAIN_FIT", 10, 9]]);
+
+  // landing-first, bounds-cut and tip-landing (as at 20261019T185517 f5951-5958): fighter 1 lands 12 on fighter 2 as a
+  // tip turns his record, frozen 4, the tip's; a frame on he lands 12 on fighter 3, frozen 7; the tip's half of 4.5 lands
+  // four frames after the tip, frozen 4 as 4 remains -- read restarted at his second landing, not at the half.
+  checkScene(scene(7, 20, {
+    0: { id: 2, st: () => 14, pct: () => 30, by: () => 6, hl: {} },
+    1: { id: 15, st: () => 66, pct: at([[0, 48], [14, 52.5]]), by: at([[0, 6], [10, 3]]), hl: { ...run(10, 4), ...countdown(11, 7) } },
+    2: { id: 2, st: () => 88, pct: at([[0, 140], [10, 152]]), by: at([[0, 6], [10, 1]]), hl: countdown(10, 7) },
+    3: { id: 2, st: () => 88, pct: at([[0, 50], [11, 62]]), by: at([[0, 6], [11, 1]]), hl: countdown(11, 7) },
+  }), 1, { ...run(10, 4), ...countdown(11, 7) }, [["SDS_NO_REBUILD_LANDING_FIRST", 11, 6], ["SDS_NO_REBUILD_BOUNDS_CUT", 11, 6], ["SDS_NO_REBUILD_TIP_LANDING", 10, 7]]);
+});

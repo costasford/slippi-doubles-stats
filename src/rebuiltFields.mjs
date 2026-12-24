@@ -201,6 +201,8 @@ function markRestarts(frames, keys, slots) {
   const runEnd = (k, slot) => ends.get(slot).get(k);
   const marks = [];
   const ranOut = [];
+  // tip-landing's first frame, written after every overwrite loop's (below).
+  const tipWrites = [];
   for (const slot of slots) {
     for (const a of keys) {
       if (!freshRun(a, slot)) continue;
@@ -333,15 +335,30 @@ function markRestarts(frames, keys, slots) {
       const flyerInRun = process.env.SDS_NO_REBUILD_FLYER_IN_RUN !== "1";
       const endsIn = (k, o, end) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === end;
       const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
-      let j = a;
+      let j = a, viaHurt = false, landingFirst = -1;
       for (let k = e; k > a; k--) {
-        if (hurtFit && rise(k, slot) > 0.001 && !noFreeze(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; break; }
+        if (hurtFit && rise(k, slot) > 0.001 && !noFreeze(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; viaHurt = true; break; }
         if (rise(k, slot) > 0.001 && !noFreeze(k, slot) && tooLong) { j = k; break; }
         if (tooLong && slots.some((o) => endsWith(k, o))) { j = k; break; }
         if (hurtBeside && slots.some((o) => endsWith(k, o) && hurt(k, o) && !noFreeze(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
         if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
+      }
+      // landing-first: a hurt-fit restart -- a hurt whose own freeze is exactly the rest of the run -- yields to a landing of
+      // his own earlier in the run whose freeze runs through its end (own-landing's test): the hurt then landed on his
+      // countdown with a freeze equal to it, which the record shows as no restart (CLAUDE.md, "two hits on one frame show
+      // in the freeze": a hit overwrites its victim's freeze). D:/Slippi/2026-10 20261019T185517 f5951-5958, a
+      // Jigglypuff frozen 4 by a tip as his 12 lands, restarted at 7 a frame on by his landing on another fighter, the
+      // tip's half of 4.5 landing as 4 remained: read restarted at the half, his landing's 7 lost; open blind at 3.5.0.
+      // 23 Dec 2026 (OUTSTANDING.md 7a, "An undamaged run cut by hurts that chain, rebuilt — built";
+      // SDS_NO_REBUILD_LANDING_FIRST=1).
+      if (viaHurt && ownLanding && process.env.SDS_NO_REBUILD_LANDING_FIRST !== "1") {
+        // A landing whose victim's freeze equals the run's first freeze counted down to it shows no restart, and is passed
+        // over: taken, it read D:/Slippi/doubles 20220423T223329 f3782 (a 9.1 landing frozen 6, a 7.6 landing a frame on
+        // frozen 5, fitted to the run's end only as electric) restarted at 6, 2 counts broken.
+        const h0 = Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3));
+        for (let k = j - 1; k > a; k--) if (slots.some((o) => landedOn(k, o, e) && count(k, o) !== h0 - (k - a))) { j = k; landingFirst = k; break; }
       }
       for (let k = a; k < j; k++) marks.push(at(k, slot));
       const bounds = j > a ? [j] : [];
@@ -390,11 +407,49 @@ function markRestarts(frames, keys, slots) {
       // 21 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a release's body, rebuilt — built";
       // SDS_NO_REBUILD_UNDAMAGED_RANOUT=1).
       if (undamaged && j > a + 1 && process.env.SDS_NO_REBUILD_UNDAMAGED_RANOUT !== "1") for (let k = a; k < j; k++) if (at(k, slot)) ranOut.push([at(k, slot), j - k]);
-      if (undamaged && j === a + 1 && process.env.SDS_NO_REBUILD_TIP_FIRST !== "1") {
+      // tip-landing: the same on a run begun with his own landing whose restart a frame on is landing-first's -- a tip on him
+      // on the run's first frame, his `lastHitBy` turning there with no damage to him -- the tip's freeze standing over his
+      // landing's on that frame (D:/Slippi/2026-10 20261019T185517 f5951, a Jigglypuff's 12 landing as a tip turns his
+      // record, recorded 4, the half's 4.5 landing at f5955; rebuilt 7, his landing's, and the half left open blind at
+      // 3.5.0). Inferred from the record, not read off the code: which of the two writes stands is the order
+      // `Fighter_procCollResolve` takes them in, not checked. 23 Dec 2026 (OUTSTANDING.md 7a, "An undamaged run cut by
+      // hurts that chain, rebuilt — built"; SDS_NO_REBUILD_TIP_LANDING=1).
+      const tipped = !(rise(a, slot) > 0.001) && at(a, slot)?.lastHitBy !== at(a - 1, slot)?.lastHitBy;
+      const tipLanding = landingFirst === a + 1 && tipped && process.env.SDS_NO_REBUILD_TIP_LANDING !== "1";
+      if ((undamaged || tipLanding) && j === a + 1 && process.env.SDS_NO_REBUILD_TIP_FIRST !== "1") {
         for (let r = a + 1; r <= e; r++) {
           if (!(rise(r, slot) > 0.001)) continue;
-          if (Math.trunc(whole(rise(r, slot)) * Math.fround(1 / 3) + 3) === r - a && at(a, slot)) ranOut.push([at(a, slot), r - a]);
+          if (Math.trunc(whole(rise(r, slot)) * Math.fround(1 / 3) + 3) === r - a && at(a, slot)) (undamaged ? ranOut : tipWrites).push([at(a, slot), r - a]);
           break;
+        }
+      }
+      // chain-fit: a run begun with no damage and found no restart, cut by two or more hurts of its own, each stretch from a
+      // hurt to the next and the last to the run's end exactly that hurt's own freeze (plain, electric, or crouched out of a
+      // crouch): each
+      // hit landing as the freeze before it runs out, the bit never clearing, the counts running down to each hurt
+      // (D:/Slippi/2026-10 20261014T160543 f9751-9759, a fighter tipped by his own bomb, frozen 3, and its 2.0 landing on
+      // him twice, three frames apart, each frozen 3: the nine frames read 9 down for 3, 2, 1 three times; open blind at
+      // 3.5.0). Asked only with two hurts or more: the one-hurt form is undamaged-fit, twice rejected (the comment above). 23 Dec 2026
+      // (OUTSTANDING.md 7a, "An undamaged run cut by hurts that chain, rebuilt — built"; SDS_NO_REBUILD_CHAIN_FIT=1).
+      if (undamaged && j === a && process.env.SDS_NO_REBUILD_CHAIN_FIT !== "1") {
+        const hs = [];
+        for (let r = a + 1; r <= e; r++) if (rise(r, slot) > 0.001) hs.push(r);
+        // The crouched freeze only where the fighter stood in Squat, SquatWait or SquatRv (39-41) the frame before the
+        // hurt: offered on any hurt, it read two hits on a fighter in DamageN as crouched, D:/Slippi/doubles
+        // 20230109T143444 f544 and f547 (6.0 and 1.9, frozen 5 and run on to 2, not 3 and 2), 2 counts broken.
+        const crouchBefore = (r) => [39, 40, 41].includes(at(r - 1, slot)?.actionStateId);
+        const chainFits = (dd, len, r) => { const h = Math.trunc(whole(dd) * Math.fround(1 / 3) + 3); return [h, Math.trunc(h * 1.5), ...(crouchBefore(r) ? [Math.trunc(h * Math.fround(2 / 3))] : [])].map((x) => Math.min(20, x)).includes(len); };
+        // A first stretch, from the run's start to its first hurt, of one frame -- shorter than any freeze -- left to the
+        // chain, which writes it 1 and the hurt a fresh freeze. Rejected 23 Dec 2026 both ways it was tried: read as a
+        // countdown into the first hurt, it fixed D:/Slippi/doubles 20260709T180020 f2238 (a fighter in ThrownB frozen 5
+        // by nothing the frames show, his release's 3 freezing him 4 a frame on, the hit turned from the throw's to
+        // another player's blind at 3.5.0 and 3.7.0) and read 22 fresh freezes over D:/Slippi/doubles and 1 over
+        // D:/Slippi/2026-10 as countdowns (20220413T232542 f7231, a forward tilt's landing on a shield freezing its lander 5,
+        // a hit a frame on freezing 6); and the chain not asked there broke 87 counts and 47 fresh freezes over
+        // D:/Slippi/doubles and 5 and 2 over D:/Slippi/2026-10 to fix 2. The bit cannot tell the two apart: what froze him
+        // on that frame is not read.
+        if (hs.length >= 2 && hs.every((r, n) => !noFreeze(r, slot) && chainFits(rise(r, slot), (n + 1 < hs.length ? hs[n + 1] : e + 1) - r, r))) {
+          for (let k = a; k <= e; k++) { const nx = hs.find((r) => r > k) ?? e + 1; if (at(k, slot)) ranOut.push([at(k, slot), nx - k]); }
         }
       }
       // Every restart by a hurt inside a too-long run, not only the last: where the stretch before it is exactly the
@@ -515,9 +570,16 @@ function markRestarts(frames, keys, slots) {
       }
       if (overwrite && d > 0 && !fitsLen) {
         let s0 = a;
+        // bounds-cut: landing-first's restart starts a segment too, though he is not hurt there -- a landing of his own
+        // restarts his freeze with no damage to him -- or the segment before it runs on through it, counting down from its
+        // first freeze (D:/Slippi/2026-10 20261019T185517 f5952, his landing's 7 read as the 6 of a segment begun the frame
+        // before). Asked first of every restart the search found (`bounds`): over D:/Slippi/2026-10 14 counts fixed and 23
+        // broken, over D:/Slippi/doubles 392 and 187. 23 Dec 2026 (OUTSTANDING.md 7a, "An undamaged run cut by hurts that chain, rebuilt — built";
+        // SDS_NO_REBUILD_BOUNDS_CUT=1).
+        const boundsCut = process.env.SDS_NO_REBUILD_BOUNDS_CUT !== "1";
         for (let r = a + 1; r <= e; r++) {
           // A hurt that freezes nobody -- a Fox's throw laser, a knocked-loose holder's release -- starts no segment.
-          if (!(rise(r, slot) > 0.001) || noFreeze(r, slot)) continue;
+          if (!(boundsCut && r === landingFirst) && (!(rise(r, slot) > 0.001) || noFreeze(r, slot))) continue;
           const h = twoLanders(s0, Math.min(20, Math.trunc(whole(rise(s0, slot) > 0 ? rise(s0, slot) : d) * Math.fround(1 / 3) + 3)));
           const pu2 = plainUnknown(s0);
           const hs = typeof pu2 === "number" ? pu2 : pu2 === "shock" ? Math.min(20, Math.trunc(h * 1.5)) : h;
@@ -569,6 +631,7 @@ function markRestarts(frames, keys, slots) {
   }
   for (const post of marks) if (post) post.hitlagRemaining -= 1;
   for (const [post, v] of ranOut) post.hitlagRemaining = v;
+  for (const [post, v] of tipWrites) post.hitlagRemaining = v;
 }
 
 // An item's owner, rebuilt for a replay too old to record it (the Item Update's "Owner", 3.6.0, SPEC.md at 3a85ce8).
