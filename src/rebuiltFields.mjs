@@ -447,7 +447,10 @@ function markRestarts(frames, keys, slots) {
         // D:/Slippi/2026-10 as countdowns (20220413T232542 f7231, a forward tilt's landing on a shield freezing its lander 5,
         // a hit a frame on freezing 6); and the chain not asked there broke 87 counts and 47 fresh freezes over
         // D:/Slippi/doubles and 5 and 2 over D:/Slippi/2026-10 to fix 2. The bit cannot tell the two apart: what froze him
-        // on that frame is not read.
+        // on that frame is not read. Read since (24 Dec 2026): f2238 is consistent with his thrown-back swing (8, a freeze of 5)
+        // meeting a fighter whose hurtbox read invincible, which freezes the lander alone (ftColl_80076ED8); the hurtbox
+        // state is on the replay, not in the frame cache; one count, not built (OUTSTANDING.md 7a, "An undamaged run cut by
+        // hurts that chain, rebuilt — built", its "Read since").
         if (hs.length >= 2 && hs.every((r, n) => !noFreeze(r, slot) && chainFits(rise(r, slot), (n + 1 < hs.length ? hs[n + 1] : e + 1) - r, r))) {
           for (let k = a; k <= e; k++) { const nx = hs.find((r) => r > k) ?? e + 1; if (at(k, slot)) ranOut.push([at(k, slot), nx - k]); }
         }

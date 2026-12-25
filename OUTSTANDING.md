@@ -30967,13 +30967,50 @@ landing on a fighter credited to another, which no field names: the same two-sou
 fighter in DamageFlyTop (90) froze 5 at f1412 with no damage, his `lastHitBy` standing and nobody else freezing afresh,
 and was hurt a frame on -- the shape of f2238 above. **Measured, not understood:** over D:/Slippi/2026-10, 64 fighters
 froze afresh with no damage, `lastHitBy` standing, nobody else freezing afresh on the frame, and were hurt the frame after
-(`.cache/debug/hitlag-rebuild/lone-five.mjs`, `lone-five-2026-10.txt`); the most common shape is 9 flyers in DamageFlyTop
-frozen 5, the freeze a thrown body's 6 gives, and many of the rest are fighters in an aerial or a special. The four looked
+(`.cache/debug/hitlag-rebuild/lone-five.mjs`, `lone-five-2026-10.txt`); the most common shape is ~~9~~ 8 flyers in DamageFlyTop
+frozen 5 *(8 by the census's own tally, `lone-five-2026-10.txt`; corrected 24 Dec 2026)*, the freeze a thrown body's 6 gives, and many of the rest are fighters in an aerial or a special. The four looked
 at (f2238, f1412, 20261001T190831 f2159, 20261008T121304 f4746) have no Nana and no item beside them that could have been
 hit. What froze them is not read: a guess, not checked, is a hitbox of theirs meeting something that freezes no fighter.
 
 **Next:** read what freezes a fighter with no damage and no fighter beside him frozen -- the decomp's writes to the freeze
-outside a hit on a fighter -- against the 64, then the main collection's f5906 shape.
+outside a hit on a fighter -- against the 64, then the main collection's f5906 shape. *(The first part read below, 24 Dec 2026.)*
+
+**Read since (24 Dec 2026), not built.** *Read off the code:* `ftColl_80076ED8` (`src/melee/ft/ftcoll.c` at doldecomp
+cf1955f) writes the lander's landing damage (`x1914`, which freezes him) before it asks whether the fighter hit is
+invincible (`x1988`, `x198C`, `x221D_b6`, the hurt capsule's state); an invincible fighter takes nothing and is not
+frozen, and an intangible one (2) is passed over before the call. So a hitbox meeting an invincible fighter freezes its
+lander alone, at his own hit's freeze. The replay carries each fighter's hurtbox state (the post-frame's 0x34, 0 open, 1
+invincible, 2 intangible, since Slippi 2.1.0: `SPEC.md` at slippi-wiki 3a85ce8), every replay this project reads
+included; the frame cache drops it. *Measured against it:* of the 64, 21 had a fighter within 40 whose hurtbox read
+invincible (`lone-hurtbox.mjs`, `lone-hurtbox-2026-10.txt`); of the 26 undamaged run starts over D:/Slippi/2026-10 with
+one in reach (`inv-split.mjs`), the fighter's own hitbox out on the frame, by the move data, gave the recorded freeze in
+8, did not in 3, and none was out in 15 (`inv-L.mjs`) -- among them a shielder (Guard, 179), which a shot freezes alone
+too. Invincibility explains some of the 64, not most.
+
+*The 8 flyers frozen 5, read:* five had not been thrown in the 240 frames before and had nobody invincible in reach; in
+each the fighter her `lastHitBy` names stood in an aerial 9 to 26 away and landed on her a frame on, for 15, 15, 12.22
+and 12 (and at f1412 a 22.90 shared with a Zelda's), nobody else freezing on the frame (`flyers5.mjs`). Half of each of
+the four clean figures truncates to 6 or 7, a freeze of exactly 5: consistent with a tip of the same aerial a frame
+before its full hit, the tip branch freezing the victim and not the lander. Inferred, not checked: why the same hitbox
+lands again a frame on is not read (the tip's hit-list entry). The other three were flying from a Donkey Kong in his 221,
+hurt 1.82 every two frames, the freeze of 5 between two of them (f2159, f1793, f3172), two with an invincible fighter in
+reach and one without: not read.
+
+*f2238, read:* a Captain Falcon's back throw (220) at counter 12, its release (3) landing a frame on; the thrown fighter
+in ThrownB froze 5 alone, his thrown-back script's own hitbox out (the six throwers' 8, `SWING_THROWERS`, a freeze of 5),
+a fighter respawned at 0% 18 away with an invincible hurtbox. Consistent with the swing meeting that fighter; which
+hurtbox it met is not read.
+
+*What it would buy, measured:* chain-fit reads a one-frame first stretch on 24 runs over D:/Slippi/doubles and 1 over
+D:/Slippi/2026-10 (`chain-first.mjs`, `chain-first-main.txt`): the recorded count runs down into the hurt on 1 (f2238),
+the hurt is a fresh freeze on 23. Gated on an invincible fighter in reach, a countdown reading fixes f2238 and breaks
+20220601T181416 f6116 (a tip, the Ganondorf's `lastHitBy` turning with no damage, the invincible fighter beside him by
+chance); the fighter's own hitbox freeze instead would read f2238 at 5 and leave f6116 (no hitbox out) to the chain, but
+offered without the gate the body's 6 on a tumbling fighter gives 5 where six runs recorded 3 (`chain-first-own.mjs`).
+One count and the one blind answer f2239, for a hurtbox sidecar over every replay: not built.
+
+**Next:** the main collection's f5906 shape -- a lander's restart inside his own run -- if it can be read without the
+undamaged-restart family's losses.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
