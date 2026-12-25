@@ -30885,7 +30885,7 @@ four frames on, not at his second landing: the next section, 23 Dec 2026)*; and 
 and the seven freeze readings on made-up scenes shaped as the replays above, each switch giving its old reading back.
 
 **Next:** the second set's four, then the main collection's f5906 shape -- a lander's restart inside his own run -- if
-it can be read without the undamaged-restart family's losses.
+it can be read without the undamaged-restart family's losses. *(Read since, 25 Dec 2026: "A clank and a landing on a frozen fighter restart a rebuilt freeze — built", below.)*
 
 ### An undamaged run cut by hurts that chain, rebuilt — built
 
@@ -31010,7 +31010,54 @@ offered without the gate the body's 6 on a tumbling fighter gives 5 where six ru
 One count and the one blind answer f2239, for a hurtbox sidecar over every replay: not built.
 
 **Next:** the main collection's f5906 shape -- a lander's restart inside his own run -- if it can be read without the
-undamaged-restart family's losses.
+undamaged-restart family's losses. *(Read since, 25 Dec 2026: "A clank and a landing on a frozen fighter restart a rebuilt freeze — built", below.)*
+
+### A clank and a landing on a frozen fighter restart a rebuilt freeze — built
+
+(24-25 Dec 2026, the main collection's f5906 shape named in the two sections above.) A rebuilt freeze run is restarted
+inside where something sets the fighter's freeze afresh; the search reads the restarts it knows from the end of the run
+back. Where it found none, two more readings are asked, in this order, each only where nothing before it restarted the
+run (`src/rebuiltFields.mjs`):
+
+- **clank-restart:** the fighter enters ReboundStop (237) inside his run, and the run restarts there. Read off the
+  decomp, not measured: on a clank `ftColl_8007699C` (ftcoll.c at doldecomp cf1955f, its `updateClankDamage`) writes
+  each fighter's own hitbox damage as the damage his freeze is taken from, unless the other hitbox outclasses it by more
+  than the clank range (`p_ftCommonData->x3CC`), and a grounded attack then enters ReboundStop. The length is not read
+  here: the run's end gives it. Met at D:/Slippi/doubles 20221121T215842 f1854, an up tilt frozen 6 by its landing and
+  clanking four frames on with another fighter's up smash, recorded 5 afresh, read before as the countdown (2).
+- **landing-unfresh:** his own landing on a fighter already frozen -- her hitlag bit already set, so own-fit's fresh
+  run is not there to ask -- where the rest of his run is exactly that hit's own freeze, plain, electric or crouched.
+  Met at D:/Slippi/doubles 20260805T201202 f4743, a down smash's 13 landing on a fighter frozen by her own aerial's
+  landing three frames before, his recorded 7 read before as his first freeze's countdown (5).
+
+**Measured against the recorded count**, each reading switched off alone over every game with one
+(`switch-count-src-on.mjs`, `.cache/debug/hitlag-rebuild/final-*.txt`): on D:/Slippi/2026-10, clank-restart made 66
+counts exact and fixed 21 fresh freezes against 1 and 1 broken, landing-unfresh 48 and 17 against none; on
+D:/Slippi/doubles, clank-restart measured with landing-beside still in, 1,501 and 480 against 4 and 3, 459 runs fixed and 3 broken (`lbx-rebound-main.txt`), landing-unfresh with it in, 380 and 111 against 12 and 2 (`lbx-unfresh-main.txt`); the main collection's count of the final form, landing-beside out, not yet made.
+
+**Measured on answers**, stripped as the page reads an older replay (arms `CK-*` and `mCK-*`) against the build before
+(`V23-*`, `mV23-*`): no answer moved on either set at 3.5.0 or 3.7.0, as the page answers or blind. An earlier arm
+with landing-unfresh and landing-beside both in (`LU-*`, `mLU-*`) moved 33 blind hits on the main collection and 15 on
+the second set from move timing to exact damage, every one right before and after.
+
+**Measured and rejected: landing-beside.** The f5906 hit itself is an aerial of 12 to 14 landing on a Fox on the frame
+the game credits a Shine on her (his own fresh freeze of 7, hers the Shine's 7 x1.5): own-landing's restart where the
+fighter hurt there names another. Read as: she hurt and frozen there within 30 of him, he neither hurt nor flying, the
+fighter she names frozen afresh and unhurt, the rest of his run 3 or more and no longer than the plain freeze of her
+damage. Before clank-restart it fixed 149 runs on the main collection and broke 61, most of its fixes clanks (67 fresh
+freezes in ReboundStop) beside a third fighter's hit by chance -- which is how clank-restart was found. With
+clank-restart in, 210 counts and 53 fresh freezes fixed against 131 and 43 (75 runs fixed, 53 broken), and on the
+second set 14 and 5 against 3 and 1: a reading wrong about four times in ten, moving no answer on either set at either
+version (arms `LB-*`, `mLB-*`). Its earlier forms broke more: one taken inside the search read later coincidences
+ahead of the true restart. The numbers are kept in the code where it would have lived.
+
+**Left:** f5906's victim, still open blind: her run needs two-landers to see a restart across slots, the aerial's
+landing and the Shine's on one frame; not built.
+
+`npm test` takes a twentieth test of the rebuild (40): both readings on made-up scenes shaped as the two replays above,
+each switch giving its old reading back.
+
+**Next:** a cross-slot two-landers reading for f5906's victim, if one can be read that the counts do not refuse.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

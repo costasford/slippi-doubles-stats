@@ -551,8 +551,9 @@ function checkScene(build, slot, want, switches) {
   const read = rebuildHitlag(build());
   for (const k of Object.keys(read)) assert.equal(read[k].players[slot].post.hitlagRemaining, want[k] ?? 0, `slot ${slot} on ${k}`);
   for (const [name, k, old] of switches) {
-    process.env[name] = "1";
-    try { assert.equal(rebuildHitlag(build())[k].players[slot].post.hitlagRemaining, old, name); } finally { delete process.env[name]; }
+    const names = name.split(","); // several switches at once, where a later reading reads the case too
+    for (const n of names) process.env[n] = "1";
+    try { assert.equal(rebuildHitlag(build())[k].players[slot].post.hitlagRemaining, old, name); } finally { for (const n of names) delete process.env[n]; }
   }
 }
 const at = (pairs, dflt) => (k) => { let v = dflt; for (const [from, x] of pairs) if (k >= from) v = x; return v; };
@@ -565,7 +566,7 @@ test("a second landing, two landers, a released captive, a held fighter's pummel
     1: { id: 2, st: () => 14, pct: () => 10, by: () => 6, hl: { ...countdown(10, 4 + 7), ...run(10, 7, 6, 5, 4), ...countdown(14, 7) } },
     2: { id: 2, st: () => 14, pct: at([[0, 11], [10, 25]]), by: at([[0, 6], [10, 1]]), hl: countdown(10, 7) },
     3: { id: 2, st: () => 14, pct: at([[0, 70], [14, 84], [21, 89]]), by: at([[0, 6], [14, 1], [21, 0]]), hl: { ...countdown(14, 7), ...countdown(21, 4) } },
-  }), 1, { ...run(10, 7, 6, 5, 4), ...countdown(14, 7) }, [["SDS_NO_REBUILD_OWN_FIT", 10, 11]]);
+  }), 1, { ...run(10, 7, 6, 5, 4), ...countdown(14, 7) }, [["SDS_NO_REBUILD_OWN_FIT,SDS_NO_REBUILD_LANDING_UNFRESH", 10, 11]]);
 
   // two-landers and throw-shooter (as at 20260709T193835 f1802-1813): two Foxes in an up aerial (68) land 17.85 between
   // them on fighter 0, frozen 7 -- the landers 7 and 4 -- and fighter 2 lands 11.57 as that runs out, frozen 6.
@@ -623,4 +624,26 @@ test("an undamaged run cut by hurts that chain, and a landing restart a tip's ha
     2: { id: 2, st: () => 88, pct: at([[0, 140], [10, 152]]), by: at([[0, 6], [10, 1]]), hl: countdown(10, 7) },
     3: { id: 2, st: () => 88, pct: at([[0, 50], [11, 62]]), by: at([[0, 6], [11, 1]]), hl: countdown(11, 7) },
   }), 1, { ...run(10, 4), ...countdown(11, 7) }, [["SDS_NO_REBUILD_LANDING_FIRST", 11, 6], ["SDS_NO_REBUILD_BOUNDS_CUT", 11, 6], ["SDS_NO_REBUILD_TIP_LANDING", 10, 7]]);
+});
+
+test("a landing on a fighter already frozen, and a clank, restart the lander's freeze", () => {
+  // landing-unfresh (as at D:/Slippi/doubles 20260805T201202 f4740-4750): fighter 2's aerial lands 2 on fighter 3, both
+  // frozen 3; a frame on fighter 0's down smash lands 13 on fighter 3, frozen 7; two frames on it lands 13 on fighter 2,
+  // still frozen from her own landing, restarting his freeze at 7; two frames on fighter 1 lands 9 on her.
+  checkScene(scene(7, 24, {
+    0: { id: 2, st: () => 64, pct: () => 0, by: () => 6, hl: { ...countdown(10, 2), ...countdown(12, 7) } },
+    1: { id: 1, st: () => 65, pct: () => 0, by: () => 6, hl: countdown(14, 6) },
+    2: { id: 15, st: at([[0, 69], [12, 88]]), pct: at([[0, 99.5], [12, 112.5], [14, 121.5]]), by: at([[0, 6], [12, 0], [14, 1]]), hl: { ...countdown(9, 3), ...countdown(12, 2), ...countdown(14, 6) } },
+    3: { id: 2, st: at([[0, 179], [9, 82], [10, 91]]), pct: at([[0, 135.8], [9, 137.8], [10, 150.8]]), by: at([[0, 6], [9, 2], [10, 0]]), hl: { 9: 3, ...countdown(10, 7) } },
+  }), 0, { 10: 7, 11: 6, ...countdown(12, 7) }, [["SDS_NO_REBUILD_LANDING_UNFRESH", 10, 9]]);
+
+  // clank-restart (as at 20221121T215842 f1850-1858): fighter 3's up tilt (56) lands 9 on fighter 0, both frozen 6; four
+  // frames on it clanks with fighter 1's up smash (63), which lands 16.5 on fighter 0: both attackers enter ReboundStop
+  // (237), fighter 3 frozen 5 afresh.
+  checkScene(scene(7, 26, {
+    0: { id: 2, st: at([[0, 14], [10, 87], [14, 90]]), pct: at([[0, 61], [10, 70], [14, 86.5]]), by: at([[0, 1], [10, 3], [14, 1]]), hl: { ...run(10, 6, 5, 4, 3), ...countdown(14, 8) } },
+    1: { id: 2, st: at([[0, 63], [14, 237]]), pct: () => 39.5, by: () => 6, hl: countdown(14, 8) },
+    2: { id: 2, st: () => 90, pct: () => 86.9, by: () => 0, hl: {} },
+    3: { id: 9, st: at([[0, 56], [14, 237]]), pct: () => 11.2, by: () => 0, hl: { ...run(10, 6, 5, 4, 3), ...countdown(14, 5) } },
+  }), 3, { ...run(10, 6, 5, 4, 3), ...countdown(14, 5) }, [["SDS_NO_REBUILD_CLANK", 10, 9]]);
 });

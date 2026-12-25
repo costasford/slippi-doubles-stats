@@ -26,6 +26,8 @@ const GUARD_SET_OFF = 181;
 const YOSHI_GUARD = [341, 345];
 const YOSHI_GUARD_DAMAGE = 344;
 const THROWN = [239, 243];
+// ReboundStop, the state a grounded attack enters on a clank (the resolver's 4936 note, "states 237 and 238").
+const REBOUND_STOP = 237;
 const DAMAGE_FLY = [0x57, 0x5b];
 // The damage states (75-91) and the capture states but Thrown -- a hold's, a command grab's, a Kirby's or Yoshi's
 // swallow -- as src/doublesKnockouts.mjs's CAPTURE_STATE_RANGES list them; read by cut-release.
@@ -345,6 +347,37 @@ function markRestarts(frames, keys, slots) {
         if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
+      // clank-restart, asked only where the search found no restart at all: the fighter entering ReboundStop inside his run.
+      // A clank writes each fighter's own hitbox damage as the damage his freeze is taken from, unless the other's hitbox
+      // outclasses it by more than the clank range (ftColl_8007699C, ftcoll.c at doldecomp cf1955f, its updateClankDamage),
+      // and a grounded attack then enters ReboundStop: his freeze restarts on that frame, the run's end its end (inferred
+      // from the code; the length itself not read here, the run giving it). D:/Slippi/doubles 20221121T215842 f1854, an up
+      // tilt frozen 6 by its landing and clanking four frames on with another fighter's up smash, recorded 5 afresh, read on
+      // as the countdown (2). Over every game against the recorded count, switched off alone: D:/Slippi/2026-10 66 counts
+      // made exact and 21 fresh freezes fixed against 1 and 1 (final-CLANK-2026-10.txt); D:/Slippi/doubles, measured with
+      // landing-beside (below) still in, 1,501 and 480 against 4 and 3, 459 runs fixed and 3 broken (lbx-rebound-main.txt). 25 Dec 2026 (OUTSTANDING.md 7a, "A clank and a landing on a frozen fighter restart a
+      // rebuilt freeze — built"; SDS_NO_REBUILD_CLANK=1).
+      if (j === a && process.env.SDS_NO_REBUILD_CLANK !== "1") for (let k = e; k > a; k--) if (at(k, slot)?.actionStateId === REBOUND_STOP && at(k - 1, slot)?.actionStateId !== REBOUND_STOP) { j = k; break; }
+      // landing-unfresh, asked only where neither found a restart: his own landing on a fighter already frozen --
+      // her bit run begun before, so own-fit's fresh run is not there to ask -- where the rest of his run is exactly that
+      // hit's own freeze (plain, electric or crouched). D:/Slippi/doubles 20260805T201202 f4743, a down smash's 13 landing
+      // on a fighter frozen by her own aerial's landing three frames before, his recorded 7 read on as his first freeze's
+      // countdown (5). Over every game against the recorded count, with landing-beside (below) on: D:/Slippi/2026-10 48
+      // counts made exact and 17 fresh freezes fixed, none broken; D:/Slippi/doubles 380 and 111 against 12 and 2
+      // (lbx-unfresh-*.txt). 24-25 Dec 2026 (OUTSTANDING.md 7a, "A clank and a landing on a frozen fighter restart a rebuilt
+      // freeze — built"; SDS_NO_REBUILD_LANDING_UNFRESH=1).
+      const landUnfresh = process.env.SDS_NO_REBUILD_LANDING_UNFRESH !== "1";
+      if (j === a && ownLanding && landUnfresh) for (let k = e; k > a; k--) if (slots.some((o) => o !== slot && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === Number(slot[1]) && fitsOwn(rise(k, o), e - k + 1))) { j = k; break; }
+      // Measured and rejected, 24-25 Dec 2026: landing-beside, asked after these -- own-landing's restart where the fighter
+      // hurt there names another, his landing on a fighter credited to somebody else's hit on the same frame (D:/Slippi/
+      // doubles 20260716T181506 f5906, an aerial of 12 to 14 on a Fox the game credits to a Shine): she hurt and frozen
+      // there within 30 of him, not hurt nor flying himself, the fighter she names frozen afresh and unhurt, the rest of his
+      // run 3 or more and no longer than the plain freeze of her damage. Before clank-restart it fixed 149 runs and broke
+      // 61, most of its fixes clanks (67 fresh freezes in ReboundStop) beside a third fighter's hit by chance; with
+      // clank-restart in, D:/Slippi/doubles 210 counts and 53 fresh freezes fixed against 131 and 43 (75 runs fixed, 53
+      // broken), and D:/Slippi/2026-10 14 and 5 against 3 and 1 before it: a reading wrong about four times in ten, no
+      // answer moving on either set at 3.5.0 or 3.7.0 (arms LB-*, mLB-*). In it a victim's own bit run begun before (her own
+      // landing) had to be let pass, and taken inside the search it read later coincidences ahead of the true restart.
       // landing-first: a hurt-fit restart -- a hurt whose own freeze is exactly the rest of the run -- yields to a landing of
       // his own earlier in the run whose freeze runs through its end (own-landing's test): the hurt then landed on his
       // countdown with a freeze equal to it, which the record shows as no restart (CLAUDE.md, "two hits on one frame show
