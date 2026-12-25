@@ -540,7 +540,7 @@ function scene(from, to, slots) {
     const frames = {};
     for (let k = from; k <= to; k++) {
       frames[k] = { frame: k, players: {} };
-      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0) } };
+      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0), ...(s.crouch?.(k) ? { crouchedAtHit: true } : {}) } };
     }
     return frames;
   };
@@ -646,4 +646,15 @@ test("a landing on a fighter already frozen, and a clank, restart the lander's f
     2: { id: 2, st: () => 90, pct: () => 86.9, by: () => 0, hl: {} },
     3: { id: 9, st: at([[0, 56], [14, 237]]), pct: () => 11.2, by: () => 0, hl: { ...run(10, 6, 5, 4, 3), ...countdown(14, 5) } },
   }), 3, { ...run(10, 6, 5, 4, 3), ...countdown(14, 5) }, [["SDS_NO_REBUILD_CLANK", 10, 9]]);
+});
+
+test("a run begun on a crouched fighter counts down the crouched freeze", () => {
+  // crouch-start (as at D:/Slippi/doubles 20260716T181506 f5901-5915): fighter 1, in SquatWait, takes 11.4 crouched,
+  // frozen 4 (the plain 6 x2/3); a 9.0 lands as that runs out, frozen 6 afresh. Without the crouch the first four read
+  // as the plain 6 counting down, overwritten.
+  checkScene(scene(8, 22, {
+    1: { id: 2, st: at([[0, 40], [10, 79]]), pct: at([[0, 0], [10, 11.4], [14, 20.4]]), by: at([[0, 6], [10, 2], [14, 3]]), crouch: (k) => k === 10, hl: { ...countdown(10, 4), ...countdown(14, 6) } },
+    2: { id: 2, st: () => 65, pct: () => 0, by: () => 6, hl: countdown(10, 6) },
+    3: { id: 2, st: () => 65, pct: () => 0, by: () => 6, hl: countdown(14, 6) },
+  }), "1", { ...countdown(10, 4), ...countdown(14, 6) }, [["SDS_NO_REBUILD_CROUCH_START", 10, 6]]);
 });

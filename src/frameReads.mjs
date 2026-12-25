@@ -27,7 +27,7 @@ import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters,
 import { attachCrouchAtHit } from "./knockback.mjs";
 import { attachGlassCharges, attachSelfDamage, attachCargoBreakouts } from "./magnifyingGlass.mjs";
 import { attachScriptClock } from "./scriptClock.mjs";
-import { rebuildHitlag, rebuildItemOwners } from "./rebuiltFields.mjs";
+import { lacksHitlag, rebuildHitlag, rebuildItemOwners } from "./rebuiltFields.mjs";
 
 /**
  * What a replay's file says that slippi-js does not parse, or that the frame cache does not keep, read off the file
@@ -64,6 +64,9 @@ export function attachFrameReads(frames, players, reads) {
   attachStateFlags(frames, reads.flags);
   // A replay older than 3.8 records no freeze count: rebuilt off the flags' "in hitlag" bit, before the crouch, which
   // reads it (frozenThrough). A replay that records it is left as it is (src/rebuiltFields.mjs; SDS_NO_REBUILD_FIELDS=1).
+  // crouch-start: for a replay that records no freeze, the crouch put on once before the rebuild too, which asks it at a
+  // run's first frame, where it reads no freeze; put on again below with the rebuilt count.
+  if (rebuildFields() && lacksHitlag(frames)) { attachCharacters(frames, reads.characters); attachCrouchAtHit(frames, reads.preFrames, reads.stageId); }
   if (rebuildFields()) rebuildHitlag(frames);
   attachCharacters(frames, reads.characters);
   // The crouch after the characters: crouchedOutOfLanding names the fighter by post.internalCharacterId. Not asserted:

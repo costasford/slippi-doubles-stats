@@ -30868,8 +30868,8 @@ the second set 1 right more at each version (20261019T192129 f5599), the main co
 (20260730T153231 f7304, 20260709T193835 f1802, 20260722T104617 f10193, 20260714T210809 f5774, 20260715T162717 f1871,
 and at 3.5.0 the Beam Sword, 20260626T183249 f4328), and one right turned open at both: 20260716T181506 f5906, its
 rebuilt freeze wrong before and after -- 15, then 12, for the 10 recorded -- a frame of two hits on the victim, a
-fighter's aerial of 12 to 14 (his landing's own fresh freeze of 7) and the credited electric hit of another, her freeze
-the larger's 7 x1.5; two-landers would read it but for the aerial's landing restarting a run he was already in, which
+fighter's ~~aerial~~ down smash *(a Peach's down smash, AttackLw4, 14 at 0.89 -- 12.46 -- as 2e's own note on f5906 reads it; "aerial" corrected 25 Dec 2026)* of 12 to 14 (his landing's own fresh freeze of 7) and the credited electric hit of another, her freeze
+the larger's 7 x1.5; two-landers would read it but for the ~~aerial's~~ down smash's landing restarting a run he was already in, which
 the rebuild does not see. Against `dec3`, blind: the second set 0 wrong and 4 open at both versions; the main
 collection 1 and 5 at 3.5.0, 1 and 4 at 3.7.0. The two sets' blind loss 16 to 10 at 3.5.0 and 14 to 9 at 3.7.0.
 
@@ -31040,7 +31040,7 @@ D:/Slippi/doubles, clank-restart measured with landing-beside still in, 1,501 an
 with landing-unfresh and landing-beside both in (`LU-*`, `mLU-*`) moved 33 blind hits on the main collection and 15 on
 the second set from move timing to exact damage, every one right before and after.
 
-**Measured and rejected: landing-beside.** The f5906 hit itself is an aerial of 12 to 14 landing on a Fox on the frame
+**Measured and rejected: landing-beside.** The f5906 hit itself is ~~an aerial~~ a down smash *(a Peach's down smash, AttackLw4, 14 at 0.89 -- 12.46 -- as 2e's own note on f5906 reads it; "aerial" corrected 25 Dec 2026)* of 12 to 14 landing on a Fox on the frame
 the game credits a Shine on her (his own fresh freeze of 7, hers the Shine's 7 x1.5): own-landing's restart where the
 fighter hurt there names another. Read as: she hurt and frozen there within 30 of him, he neither hurt nor flying, the
 fighter she names frozen afresh and unhurt, the rest of his run 3 or more and no longer than the plain freeze of her
@@ -31051,13 +31051,57 @@ second set 14 and 5 against 3 and 1: a reading wrong about four times in ten, mo
 version (arms `LB-*`, `mLB-*`). Its earlier forms broke more: one taken inside the search read later coincidences
 ahead of the true restart. The numbers are kept in the code where it would have lived.
 
-**Left:** f5906's victim, still open blind: her run needs two-landers to see a restart across slots, the aerial's
+**Left:** f5906's victim, still open blind: her run needs two-landers to see a restart across slots, the ~~aerial's~~ down smash's
 landing and the Shine's on one frame; not built.
 
 `npm test` takes a twentieth test of the rebuild (40): both readings on made-up scenes shaped as the two replays above,
 each switch giving its old reading back.
 
-**Next:** a cross-slot two-landers reading for f5906's victim, if one can be read that the counts do not refuse.
+**Next:** a cross-slot two-landers reading for f5906's victim, if one can be read that the counts do not refuse. *(Read since, 25 Dec 2026: its first segment in "A run begun on a crouched fighter, rebuilt with the game's crouch", below; its second left there.)*
+
+### A run begun on a crouched fighter, rebuilt with the game's crouch — built
+
+(25 Dec 2026, f5906's victim, named in the section above.) The Fox hit at D:/Slippi/doubles 20260716T181506 f5902 took
+11.4 in SquatWait and froze 4, recorded 4, 3, 2, 1, the crouched x2/3 of the plain 6 (CLAUDE.md, "two hits on one frame
+show in the freeze"); the rebuild read the plain 6 counting down into the next hit at f5906. A rebuilt run's first segment
+now takes the crouched freeze where the fighter was crouched as the hit resolved, read off `post.crouchedAtHit`
+(`src/knockback.mjs`, `attachCrouchAtHit`) -- crouch-start (`src/rebuiltFields.mjs`, `crouchSeg`;
+`SDS_NO_REBUILD_CROUCH_START=1`). The crouch reads a freeze count only on frames before the hit -- a victim frozen through
+k-1, a smash charge at k-1, a hitstun's end at n-1 -- so on a run's first frame, where the fighter was unfrozen the frame
+before, it needs no rebuilt count: read off the code, not measured. For a replay that records no freeze `attachFrameReads`
+(`src/frameReads.mjs`) now puts the characters and the crouch on once before the rebuild as well as after it
+(`lacksHitlag`, `src/rebuiltFields.mjs`); a replay that records the freeze is read as before.
+
+**Measured against the recorded count**, the reading switched off alone over every game with one
+(`switch-count-src-on.mjs`, `.cache/debug/hitlag-rebuild/cs-2026-10.txt`): on D:/Slippi/2026-10, 19 counts made exact
+and 2 fresh freezes fixed, none broken. The main collection's count, `cs-doubles.txt`, not yet made.
+
+**Measured on answers**, stripped as the page reads an older replay (arms `CS-*` and `mCS-*`) against the build before
+(`CK-*`, `mCK-*`): no answer moved on either set at 3.5.0 or 3.7.0, as the page answers or blind. Against the native
+answers (`.cache/arms/dec3`), blind at 3.5.0: the second set 2 open (f5967 and f1413, read above), the main collection 2
+wrong and 5 open -- 20260722T121418 f1818 and 20260805T200907 f7571 (shot-fit, read and not built), 20250416T210555 f6812
+and 20250425T152332 f3742 (the undamaged one-frame restarts), 20260709T180020 f2239 (the hurtbox sidecar), 20260720T174441 f1
+(guard-entry, rejected) and f5906 -- every one read in the sections above; as the page answers, none.
+
+**Measured and rejected, 25 Dec 2026** (numbers kept in the code where they would have lived):
+- the crouch read off the state the frame before alone (Squat, SquatWait or SquatRv), on any segment: over
+  D:/Slippi/2026-10 12 counts and 2 fresh freezes fixed against 95 counts broken, 80 of them a Fox or Falco who entered his
+  Shine out of the crouch on the hit's frame and 10 in a damage state. The crouch is set on the hit's own frame from that
+  frame's inputs (CLAUDE.md, "two hits on one frame show in the freeze"), which the state before cannot see.
+- landers-in-run: two-landers taking as a lander a fighter frozen and unhurt partway through a run of his own, his freeze
+  the rest of it (f5906's Peach): over D:/Slippi/2026-10 none fixed, 13 counts and 1 fresh freeze broken.
+
+**Left:** f5906's victim's second segment, f5906-5915, recorded 10 and rebuilt 12. Two hits landed on her there: a Fox's
+Shine, its lander's own fresh freeze 4 (a 5), and the Peach's down smash, 14 at 0.89, whose lander was already frozen by
+the same smash's landing on another fighter at f5905 -- so her freeze is the larger hit's 7 x1.5 for the credited Shine's
+electric, and two-landers, which asks fresh landers only, sees one. The Peach's own count at f5905 is rebuilt 8 against
+the recorded 6 for the same reason.
+
+`npm test` takes a twenty-first test of the rebuild (41): a scene shaped as f5902, its switch giving the plain freeze back.
+
+**Next:** two-landers asked of a second lander already frozen where the victim took more than the one fresh lander's
+freeze allows and his own run is longer than its first landing's freeze -- the narrow form of landers-in-run -- counted
+against the recorded freeze on both sets.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

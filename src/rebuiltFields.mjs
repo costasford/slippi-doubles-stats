@@ -44,6 +44,12 @@ const THROWS = [219, 222];
  * Sets post.hitlagRemaining on every fighter's post of a replay that carries none, from the "in hitlag" bit read ahead
  * to its clearing. Leaves a replay that records the count, or carries no flags, untouched.
  */
+// Whether a replay's frames carry a post and no freeze count: the replays rebuildHitlag rebuilds (it asks the flags too).
+export function lacksHitlag(frames) {
+  for (const f of Object.values(frames ?? {})) for (const grp of ["players", "followers"]) for (const e of Object.values(f?.[grp] ?? {})) if (e?.post) return e.post.hitlagRemaining === undefined;
+  return false;
+}
+
 export function rebuildHitlag(frames) {
   if (!frames) return frames;
   const keys = Object.keys(frames).map(Number).sort((a, b) => a - b);
@@ -370,7 +376,7 @@ function markRestarts(frames, keys, slots) {
       if (j === a && ownLanding && landUnfresh) for (let k = e; k > a; k--) if (slots.some((o) => o !== slot && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === Number(slot[1]) && fitsOwn(rise(k, o), e - k + 1))) { j = k; break; }
       // Measured and rejected, 24-25 Dec 2026: landing-beside, asked after these -- own-landing's restart where the fighter
       // hurt there names another, his landing on a fighter credited to somebody else's hit on the same frame (D:/Slippi/
-      // doubles 20260716T181506 f5906, an aerial of 12 to 14 on a Fox the game credits to a Shine): she hurt and frozen
+      // doubles 20260716T181506 f5906, a Peach's down smash of 12.46, 14 at 0.89 -- read as an aerial until 25 Dec 2026 -- on a Fox the game credits to a Shine): she hurt and frozen
       // there within 30 of him, not hurt nor flying himself, the fighter she names frozen afresh and unhurt, the rest of his
       // run 3 or more and no longer than the plain freeze of her damage. Before clank-restart it fixed 149 runs and broke
       // 61, most of its fixes clanks (67 fresh freezes in ReboundStop) beside a third fighter's hit by chance; with
@@ -579,6 +585,22 @@ function markRestarts(frames, keys, slots) {
         if (!(rise(s0, slot) > 0.001 && (rise(s0, slot) < 4 || alone))) return false;
         return ([s0, s0 - 1].some((k) => { const p = frames[k]?.players?.[by]?.post; return p && SHOOTERS.includes(p.internalCharacterId) && p.actionStateId >= THROWS[0] && p.actionStateId <= THROWS[1]; })) ? "shock" : false;
       };
+      // crouch-start: a run's first segment on a fighter crouched as its hit resolved (post.crouchedAtHit, which
+      // attachFrameReads puts on once before the rebuild for a replay that records no freeze: at a run's first frame the
+      // fighter was unfrozen the frame before, the only frame the crouch reads a freeze on) takes the crouched freeze,
+      // x2/3 (CLAUDE.md, "two hits on one frame show in the freeze"). D:/Slippi/doubles 20260716T181506 f5902, an 11.4 on
+      // a Fox in SquatWait frozen 4, run out as the next hit lands, read as the plain 6 counting down
+      // (SDS_NO_REBUILD_CROUCH_START=1). Over every game of D:/Slippi/2026-10 against the recorded count, 19 counts made
+      // exact and 2 fresh freezes fixed, none broken (cs-2026-10.txt); on answers stripped to 3.5.0 and 3.7.0, none moved on
+      // either set, as the page or blind (arms CS-*, mCS-* against CK-*, mCK-*; OUTSTANDING.md 7a, "A run begun on a
+      // crouched fighter, rebuilt with the game's crouch — built"). Measured and rejected, 25 Dec 2026: the crouch read off the state the frame
+      // before alone (Squat, SquatWait or SquatRv), on any segment -- over D:/Slippi/2026-10 12 counts and 2 fresh freezes
+      // fixed against 95 counts broken, 80 of them a Fox or Falco who entered his Shine out of the crouch on the hit's
+      // frame and 10 in a damage state (a SquatRv's plain 8, a jab's plain 4 on a Squat). And landers-in-run: two-landers
+      // taking as a lander a fighter frozen and unhurt partway through a run of his own, his freeze the rest of it (the
+      // f5906 victim's Peach, her restart there the rejected landing-beside's) -- over D:/Slippi/2026-10 none fixed, 13
+      // counts and 1 fresh freeze broken.
+      const crouchSeg = (s0) => process.env.SDS_NO_REBUILD_CROUCH_START !== "1" && s0 === a && at(a, slot)?.crouchedAtHit === true;
       const twoLanders = (s0, h0) => {
         if (process.env.SDS_NO_REBUILD_TWO_LANDERS === "1" || !(rise(s0, slot) > 0.001)) return h0;
         const landers = slots.filter((o) => o !== slot && freshRun(s0, o) && !hurt(s0, o));
@@ -600,7 +622,7 @@ function markRestarts(frames, keys, slots) {
           // frozen 7, the landers 7 and 4, read 8). 22 Dec 2026 (OUTSTANDING.md 7a, "A Peach's pulled item owned by her,
           // rebuilt — built"; SDS_NO_REBUILD_TWO_LANDERS=1).
           h0 = twoLanders(s0, h0);
-          const h = typeof pu === "number" ? pu : pu === "shock" ? Math.min(20, Math.trunc(h0 * 1.5)) : h0;
+          const h = typeof pu === "number" ? pu : pu === "shock" ? Math.min(20, Math.trunc(h0 * 1.5)) : crouchSeg(s0) ? Math.trunc(h0 * Math.fround(2 / 3)) : h0;
           if (h >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), h - (k - s0)]);
         }
       }
@@ -621,7 +643,7 @@ function markRestarts(frames, keys, slots) {
           const hs = typeof pu2 === "number" ? pu2 : pu2 === "shock" ? Math.min(20, Math.trunc(h * 1.5)) : h;
           if (pu2 === "shock" || typeof pu2 === "number") { if (hs >= r - s0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), hs - (k - s0)]); }
           else if (pu2) { if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1" && [h, Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].includes(r - s0)) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]); }
-          else if (h >= r - s0) for (let k = s0; k < r; k++) { if (at(k, slot)) ranOut.push([at(k, slot), h - (k - s0)]); }
+          else if ((crouchSeg(s0) ? Math.trunc(h * Math.fround(2 / 3)) : h) >= r - s0) { const hc = crouchSeg(s0) ? Math.trunc(h * Math.fround(2 / 3)) : h; for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), hc - (k - s0)]); }
           else if (tooLong && process.env.SDS_NO_REBUILD_MULTI !== "1" && [Math.trunc(h * 1.5), Math.trunc(h * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(r - s0)) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), r - k]);
           s0 = r;
         }
