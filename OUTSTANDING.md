@@ -31033,7 +31033,7 @@ run (`src/rebuiltFields.mjs`):
 **Measured against the recorded count**, each reading switched off alone over every game with one
 (`switch-count-src-on.mjs`, `.cache/debug/hitlag-rebuild/final-*.txt`): on D:/Slippi/2026-10, clank-restart made 66
 counts exact and fixed 21 fresh freezes against 1 and 1 broken, landing-unfresh 48 and 17 against none; on
-D:/Slippi/doubles, clank-restart measured with landing-beside still in, 1,501 and 480 against 4 and 3, 459 runs fixed and 3 broken (`lbx-rebound-main.txt`), landing-unfresh with it in, 380 and 111 against 12 and 2 (`lbx-unfresh-main.txt`); the main collection's count of the final form, landing-beside out, not yet made.
+D:/Slippi/doubles, clank-restart measured with landing-beside still in, 1,501 and 480 against 4 and 3, 459 runs fixed and 3 broken (`lbx-rebound-main.txt`), landing-unfresh with it in, 380 and 111 against 12 and 2 (`lbx-unfresh-main.txt`); ~~the main collection's count of the final form, landing-beside out, not yet made~~ *(made since, 25 Dec 2026, `final-CLANK-doubles.txt` and `final-LANDING_UNFRESH-doubles.txt`: clank-restart 1,739 counts made exact and 540 fresh freezes fixed against 4 and 3 broken, landing-unfresh 382 and 107 against 8 and 1 -- the second run on a tree with crouch-start in)*.
 
 **Measured on answers**, stripped as the page reads an older replay (arms `CK-*` and `mCK-*`) against the build before
 (`V23-*`, `mV23-*`): no answer moved on either set at 3.5.0 or 3.7.0, as the page answers or blind. An earlier arm
@@ -31074,7 +31074,9 @@ before, it needs no rebuilt count: read off the code, not measured. For a replay
 
 **Measured against the recorded count**, the reading switched off alone over every game with one
 (`switch-count-src-on.mjs`, `.cache/debug/hitlag-rebuild/cs-2026-10.txt`): on D:/Slippi/2026-10, 19 counts made exact
-and 2 fresh freezes fixed, none broken. The main collection's count, `cs-doubles.txt`, not yet made.
+and 2 fresh freezes fixed, none broken; on D:/Slippi/doubles (`cs-doubles.txt`), 339 counts made exact and 11 fresh
+freezes fixed against 2 fresh freezes broken -- 20230105T233644 f764 and 20220422T225238 f6860, their counts still exact,
+the frame before's changed -- and 10 counts changed and still off.
 
 **Measured on answers**, stripped as the page reads an older replay (arms `CS-*` and `mCS-*`) against the build before
 (`CK-*`, `mCK-*`): no answer moved on either set at 3.5.0 or 3.7.0, as the page answers or blind. Against the native
@@ -31102,6 +31104,15 @@ the recorded 6 for the same reason.
 **Next:** two-landers asked of a second lander already frozen where the victim took more than the one fresh lander's
 freeze allows and his own run is longer than its first landing's freeze -- the narrow form of landers-in-run -- counted
 against the recorded freeze on both sets.
+
+*(Measured and rejected since, 25 Dec 2026: built as lander-restarted -- one fresh lander whose freeze caps his hit
+below what she took, and one other fighter frozen unhurt within 40 of her partway through a run of his own longer than
+its first landing's freeze, the fighter hurt where it began naming him, he hurt nowhere in it to that frame, her segment
+capped at the longer of the two landers' freezes. It read f5906-5915 exactly. Counted against the recorded freeze
+(`switch-count-src-on.mjs`): D:/Slippi/2026-10 no frame changed; D:/Slippi/doubles 14 counts fixed (f5906-5915 and
+20260626T184058 f5986-5989) against 35 broken over nine runs, no fresh freeze moved either way
+(`.cache/debug/hitlag-rebuild/lr-doubles.txt`). Deleted, its numbers in the comment at `twoLanders`. f5906's second
+segment stays open; what tells its restarted lander from the nine runs it breaks is not read.)*
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

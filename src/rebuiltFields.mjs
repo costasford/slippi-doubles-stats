@@ -361,7 +361,8 @@ function markRestarts(frames, keys, slots) {
       // tilt frozen 6 by its landing and clanking four frames on with another fighter's up smash, recorded 5 afresh, read on
       // as the countdown (2). Over every game against the recorded count, switched off alone: D:/Slippi/2026-10 66 counts
       // made exact and 21 fresh freezes fixed against 1 and 1 (final-CLANK-2026-10.txt); D:/Slippi/doubles, measured with
-      // landing-beside (below) still in, 1,501 and 480 against 4 and 3, 459 runs fixed and 3 broken (lbx-rebound-main.txt). 25 Dec 2026 (OUTSTANDING.md 7a, "A clank and a landing on a frozen fighter restart a
+      // landing-beside (below) still in, 1,501 and 480 against 4 and 3, 459 runs fixed and 3 broken (lbx-rebound-main.txt);
+      // landing-beside out, 1,739 and 540 against 4 and 3 (final-CLANK-doubles.txt). 25 Dec 2026 (OUTSTANDING.md 7a, "A clank and a landing on a frozen fighter restart a
       // rebuilt freeze — built"; SDS_NO_REBUILD_CLANK=1).
       if (j === a && process.env.SDS_NO_REBUILD_CLANK !== "1") for (let k = e; k > a; k--) if (at(k, slot)?.actionStateId === REBOUND_STOP && at(k - 1, slot)?.actionStateId !== REBOUND_STOP) { j = k; break; }
       // landing-unfresh, asked only where neither found a restart: his own landing on a fighter already frozen --
@@ -370,7 +371,7 @@ function markRestarts(frames, keys, slots) {
       // on a fighter frozen by her own aerial's landing three frames before, his recorded 7 read on as his first freeze's
       // countdown (5). Over every game against the recorded count, with landing-beside (below) on: D:/Slippi/2026-10 48
       // counts made exact and 17 fresh freezes fixed, none broken; D:/Slippi/doubles 380 and 111 against 12 and 2
-      // (lbx-unfresh-*.txt). 24-25 Dec 2026 (OUTSTANDING.md 7a, "A clank and a landing on a frozen fighter restart a rebuilt
+      // (lbx-unfresh-*.txt); landing-beside out, with crouch-start in, 382 and 107 against 8 and 1 (final-LANDING_UNFRESH-doubles.txt). 24-25 Dec 2026 (OUTSTANDING.md 7a, "A clank and a landing on a frozen fighter restart a rebuilt
       // freeze — built"; SDS_NO_REBUILD_LANDING_UNFRESH=1).
       const landUnfresh = process.env.SDS_NO_REBUILD_LANDING_UNFRESH !== "1";
       if (j === a && ownLanding && landUnfresh) for (let k = e; k > a; k--) if (slots.some((o) => o !== slot && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === Number(slot[1]) && fitsOwn(rise(k, o), e - k + 1))) { j = k; break; }
@@ -591,7 +592,8 @@ function markRestarts(frames, keys, slots) {
       // x2/3 (CLAUDE.md, "two hits on one frame show in the freeze"). D:/Slippi/doubles 20260716T181506 f5902, an 11.4 on
       // a Fox in SquatWait frozen 4, run out as the next hit lands, read as the plain 6 counting down
       // (SDS_NO_REBUILD_CROUCH_START=1). Over every game of D:/Slippi/2026-10 against the recorded count, 19 counts made
-      // exact and 2 fresh freezes fixed, none broken (cs-2026-10.txt); on answers stripped to 3.5.0 and 3.7.0, none moved on
+      // exact and 2 fresh freezes fixed, none broken (cs-2026-10.txt); D:/Slippi/doubles 339 counts and 11 fresh freezes fixed
+      // against 2 fresh freezes broken, their counts still exact (cs-doubles.txt); on answers stripped to 3.5.0 and 3.7.0, none moved on
       // either set, as the page or blind (arms CS-*, mCS-* against CK-*, mCK-*; OUTSTANDING.md 7a, "A run begun on a
       // crouched fighter, rebuilt with the game's crouch — built"). Measured and rejected, 25 Dec 2026: the crouch read off the state the frame
       // before alone (Squat, SquatWait or SquatRv), on any segment -- over D:/Slippi/2026-10 12 counts and 2 fresh freezes
@@ -604,7 +606,18 @@ function markRestarts(frames, keys, slots) {
       const twoLanders = (s0, h0) => {
         if (process.env.SDS_NO_REBUILD_TWO_LANDERS === "1" || !(rise(s0, slot) > 0.001)) return h0;
         const landers = slots.filter((o) => o !== slot && freshRun(s0, o) && !hurt(s0, o));
-        return landers.length >= 2 ? Math.min(h0, Math.max(...landers.map((o) => runEnd(s0, o) - s0 + 1))) : h0;
+        if (landers.length >= 2) return Math.min(h0, Math.max(...landers.map((o) => runEnd(s0, o) - s0 + 1)));
+        // lander-restarted (measured and rejected, 25 Dec 2026): one fresh lander whose own freeze caps his hit below what
+        // she took -- so another hit landed -- and one other fighter frozen unhurt beside her (within 40) partway through a
+        // run of his own longer than its first landing's freeze (the fighter hurt where it began naming him, he hurt nowhere
+        // in it to that frame), read as the second lander, her segment capped at the longer of the two landers' freezes.
+        // Built for D:/Slippi/doubles 20260716T181506 f5906 (the Fox victim's second segment, a Peach's down smash landing
+        // inside her own freeze beside a Fox's Shine), which it read exactly. Counted against the recorded freeze
+        // (switch-count-src-on.mjs): D:/Slippi/2026-10 no frame changed; D:/Slippi/doubles 14 counts fixed (f5906-5915 and
+        // 20260626T184058 f5986-5989) against 35 broken over nine runs (20220530T194310 f6215 the first), no fresh freeze
+        // moved either way. Deleted; SDS_NO_REBUILD_LANDER_RESTARTED is gone with it
+        // (.cache/debug/hitlag-rebuild/lr-doubles.txt).
+        return h0;
       };
       if (overwrite && d > 0 && !fitsLen && bounds.length) {
         const bs = [a, ...bounds.sort((x, y) => x - y)];
