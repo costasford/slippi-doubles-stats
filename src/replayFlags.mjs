@@ -146,6 +146,53 @@ const GROUND_AT = 0x30;
 const GROUND_END = 0x31;
 const NO_GROUND = 0xffff;
 
+// And the post-frame's hurtbox collision state (0x34, u8: 0 vulnerable, 1 invincible, 2 intangible; slippi-wiki SPEC.md
+// at 3a85ce8, since 2.1.0), which slippi-js parses as hurtboxCollisionState and the frame cache's entries drop, since
+// 26 Dec 2026 for the rebuilt freeze (src/rebuiltFields.mjs, inv-refreeze). The offset checked against slippi-js's
+// parse over one game, 76,561 of 76,604 post-frames alike, the rest a rolled-back frame's earlier copies, which this
+// reader, keeping each frame's last copy as slippi-js does, passes over.
+const HURTBOX_AT = 0x34;
+
+/**
+ * Every post-frame's hurtbox collision state: { players: { frame: [p0, p1, p2, p3] }, followers: { ... } }, or null
+ * for a replay too old to carry it.
+ */
+export function readHurtboxStates(file) {
+  const out = { players: {}, followers: {} };
+  const read = scanPostFrames(file, HURTBOX_AT, (buf, pos, view) => {
+    const frame = view.getInt32(pos + 1);
+    const group = buf[pos + 6] ? out.followers : out.players;
+    (group[frame] ??= [null, null, null, null])[buf[pos + 5]] = buf[pos + HURTBOX_AT];
+  });
+  return read ? out : null;
+}
+
+/** The same off a parsed game's own posts, where there is no file. */
+export function packHurtboxStates(frames) {
+  const out = { players: {}, followers: {} };
+  let any = false;
+  for (const key of Object.keys(frames)) for (const grp of ["players", "followers"]) for (const [i, e] of Object.entries(frames[key]?.[grp] ?? {})) {
+    const v = e?.post?.hurtboxCollisionState;
+    if (v == null) continue;
+    (out[grp][key] ??= [null, null, null, null])[i] = v;
+    any = true;
+  }
+  return any ? out : null;
+}
+
+/** Puts each post-frame's hurtbox state on it as post.hurtboxCollisionState, where the post does not carry it already. */
+export function attachHurtboxStates(frames, hurt) {
+  if (!hurt) return;
+  for (const grp of ["players", "followers"]) for (const [frame, row] of Object.entries(hurt[grp])) {
+    const entry = frames[frame]?.[grp];
+    if (!entry) continue;
+    for (let i = 0; i < 4; i++) {
+      const post = entry[i]?.post;
+      if (post && post.hurtboxCollisionState == null && row[i] != null) post.hurtboxCollisionState = row[i];
+    }
+  }
+}
+
 /** Flag byte n (1-5) of a packed value. */
 export function flagByte(packed, n) {
   return Math.floor(packed / 2 ** (8 * (5 - n))) % 256;

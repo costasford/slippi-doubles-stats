@@ -533,14 +533,14 @@ test("a Peach's pulled item is hers, a landed Mr. Saturn nobody's until it is pi
 // Peach's pulled item owned by her, rebuilt — built"). Made-up cases shaped as the replays named in each reading's
 // comment recorded them, their figures the game's formula; every frame checked, each switch giving its old reading back.
 // A scene: for each slot its internal character id and, by frame, its state, percent, lastHitBy and recorded freeze, and
-// where given whether it holds somebody (the holding bit, flag byte 3's 0x04).
+// where given whether it holds somebody (the holding bit, flag byte 3's 0x04), its x and its hurtbox state.
 function scene(from, to, slots) {
   const bit = 0x20 * 2 ** 24;
   return () => {
     const frames = {};
     for (let k = from; k <= to; k++) {
       frames[k] = { frame: k, players: {} };
-      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0), ...(s.crouch?.(k) ? { crouchedAtHit: true } : {}), ...(s.x ? { positionX: s.x(k), positionY: 0 } : {}) } };
+      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0), ...(s.crouch?.(k) ? { crouchedAtHit: true } : {}), ...(s.x ? { positionX: s.x(k), positionY: 0 } : {}), ...(s.inv ? { hurtboxCollisionState: s.inv(k) } : {}) } };
     }
     return frames;
   };
@@ -690,4 +690,15 @@ test("a shield hit's attacker landing inside his freeze restarts it", () => {
     1: { id: 2, st: () => 181, pct: () => 60, by: () => 6, hl: countdown(10, 9) },
     3: { id: 2, st: (k) => (k >= 18 ? 88 : 14), pct: (k) => (k >= 18 ? 68 : 50), by: (k) => (k >= 18 ? 0 : 6), hl: countdown(18, 13) },
   }), "0", { ...run(10, 9, 8, 7, 6, 5, 4, 3, 2), ...countdown(18, 9) }, [["SDS_NO_REBUILD_LANDING_UNDAMAGED", 10, 17]]);
+});
+
+test("an attacker's hitbox on an invincible fighter restarts his freeze", () => {
+  // inv-refreeze (as at D:/Slippi/2026-10 20261001T192323 f5302-5317): fighter 0's up aerial lands 15 on fighter 1,
+  // both frozen 8; as hers runs out it meets fighter 2, respawned and invincible 16 away, and freezes him 8 again. His
+  // bit never clears, so his run reads as one freeze of 16 counted down.
+  checkScene(scene(8, 30, {
+    0: { id: 2, st: () => 68, pct: () => 40, by: () => 6, x: () => 0, inv: () => 0, hl: { ...countdown(10, 8), ...countdown(18, 8) } },
+    1: { id: 2, st: (k) => (k >= 10 ? 88 : 14), pct: (k) => (k >= 10 ? 45 : 30), by: (k) => (k >= 10 ? 0 : 6), x: () => 10, inv: () => 0, hl: countdown(10, 8) },
+    2: { id: 2, st: () => 14, pct: () => 0, by: () => 6, x: () => 16, inv: () => 1, hl: {} },
+  }), "0", { ...countdown(10, 8), ...countdown(18, 8) }, [["SDS_NO_REBUILD_INV_REFREEZE", 10, 16]]);
 });

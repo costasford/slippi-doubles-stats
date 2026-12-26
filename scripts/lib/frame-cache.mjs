@@ -25,7 +25,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
-import { readStateFlags, readCharacterBytes, readStageId, readPreFrames, readItemMisc, finalItemsOn, readItemCopies } from "../../src/replayFlags.mjs";
+import { readStateFlags, readHurtboxStates, readCharacterBytes, readStageId, readPreFrames, readItemMisc, finalItemsOn, readItemCopies } from "../../src/replayFlags.mjs";
 import { attachFrameReads, readFrameReads, parsedFrameReads } from "../../src/frameReads.mjs";
 
 // Every field src/*.mjs reads off a post-frame, an item or a player.
@@ -73,6 +73,16 @@ function charactersPath(dir, file) {
 
 function loadCharacters(dir, file) {
   return loadBeside(charactersPath(dir, file), () => readCharacterBytes(file));
+}
+
+// The post-frame's hurtbox collision state (src/replayFlags.mjs, readHurtboxStates) the same way, since 26 Dec 2026,
+// for the rebuilt freeze: the entries never kept it.
+function hurtboxPath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".hurt.v8");
+}
+
+function loadHurtbox(dir, file) {
+  return loadBeside(hurtboxPath(dir, file), () => readHurtboxStates(file));
 }
 
 // The pre-frame's state, stick and buttons (src/replayFlags.mjs, readPreFrames) the same way, for
@@ -165,6 +175,7 @@ export function read(dir, file) {
   // off the Game Start each time.
   attachFrameReads(cached.frames, cached.settings?.players, {
     flags: loadFlags(dir, file),
+    hurtbox: loadHurtbox(dir, file),
     characters: loadCharacters(dir, file),
     preFrames: loadPreFrames(dir, file),
     itemMisc: loadItemMisc(dir, file),

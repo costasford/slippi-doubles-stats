@@ -31007,7 +31007,7 @@ the hurt is a fresh freeze on 23. Gated on an invincible fighter in reach, a cou
 20220601T181416 f6116 (a tip, the Ganondorf's `lastHitBy` turning with no damage, the invincible fighter beside him by
 chance); the fighter's own hitbox freeze instead would read f2238 at 5 and leave f6116 (no hitbox out) to the chain, but
 offered without the gate the body's 6 on a tumbling fighter gives 5 where six runs recorded 3 (`chain-first-own.mjs`).
-One count and the one blind answer f2239, for a hurtbox sidecar over every replay: not built.
+One count and the one blind answer f2239, for a hurtbox sidecar over every replay: not built. *(A sidecar built since, 26 Dec 2026, for another shape: "An attacker's hit on an invincible fighter restarts his rebuilt freeze — built", below; f2238 not read by it.)*
 
 **Next:** the main collection's f5906 shape -- a lander's restart inside his own run -- if it can be read without the
 undamaged-restart family's losses. *(Read since, 25 Dec 2026: "A clank and a landing on a frozen fighter restart a rebuilt freeze — built", below.)*
@@ -31226,7 +31226,55 @@ collection moved method, 149 of them from move timing to exact damage.
 `npm test` takes a 24th test of the rebuild (44), a shield hit's attacker landing at 2 left, failing with the switch
 set. `node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, as before: a genuinely old replay.
 
-**Next**: the census again.
+**Next**: the census again. *(Read since, 26 Dec 2026: "An attacker's hit on an invincible fighter restarts his rebuilt freeze — built", below.)*
+
+### An attacker's hit on an invincible fighter restarts his rebuilt freeze — built
+
+*(26 Dec 2026. `src/rebuiltFields.mjs`, inv-refreeze; `SDS_NO_REBUILD_INV_REFREEZE=1`; the post-frame's hurtbox state read
+off the file, `src/replayFlags.mjs` (`readHurtboxStates`), kept beside the frame cache as `.cache/frames/*.hurt.v8`;
+`test/rebuilt-fields.test.mjs`, its 25th test.)*
+
+Read off the census re-made with landing-undamaged in (`.cache/debug/hitlag-rebuild/off-runs-2026-10-lu.txt`): 973 runs
+off over D:/Slippi/2026-10, the attackers in an aerial on a run begun with no damage still about 340 of them. Of those
+runs, 71 had one restart that no fighter's freeze explains and a fighter within 40 whose hurtbox read invincible, 134 a
+lone restart and nobody invincible near, and 768 no lone restart (`off-inv.mjs`, `off-inv-2026-10.txt`). Of 74 such
+restarts, the new freeze was the run's first freeze again in 52, another in 20, and none in 2; every invincible fighter
+was at 0%, just respawned (`inv-shape.mjs`, `inv-shape-2026-10.txt`). D:/Slippi/2026-10 20261001T192323 f5302-5317: an
+up aerial lands 15 on a fighter, both frozen 8; as hers runs out the attacker is frozen 8 again, alone, nobody hurt, a
+fighter respawned at 0% 16 away -- read as his hitbox meeting her, which `ftColl_80076ED8` freezes its lander for
+("An undamaged run cut by hurts that chain, rebuilt — built", its "Read since"). Which hurtbox the swing met is not read.
+
+The frame cache's entries never kept the hurtbox state, so it is read off the file as the flags are (offset 0x34,
+`SPEC.md` at slippi-wiki 3a85ce8, since Slippi 2.1.0) and kept in a sidecar; checked against slippi-js's own parse, 111,225
+of 111,225 post-frames alike over three October games and 387,748 of 387,748 over one main folder (`hurt-check.mjs`). A
+parsed game's posts carry it already (`packHurtboxStates`), so the page reads it as the CLI does.
+
+The reading, narrow on purpose -- the 52: a run begun unhurt, in an attack or a special, whose length is no freeze of the
+damage it took; a fighter who began a fresh freeze with him, that damage's plain freeze long, runs out, and the rest of
+his run is that freeze again; at that frame he is still attacking, not hurt, nobody else begins a freeze, and a fighter
+within 40 reads invincible. The counts before it are the partner's.
+
+Measured against the recorded count over every game (`switch-count-src-on.mjs`; "broken" there is what the reading fixes):
+
+- D:/Slippi/2026-10: 68 counts and 11 fresh freezes fixed, none broken (`inv5-2026-10.txt`).
+- D:/Slippi/doubles: 904 counts and 151 fresh freezes fixed against 9 and 6, 2 changed and still off (`inv5-doubles.txt`);
+  the breaks five attackers in an aerial or a tilt whose freeze ran on unrestarted (20221226T135529 f941, 20230108T113517
+  f3602, 20250425T152709 f7167, 20260713T120428 f932, 20260810T193203 f1613), nothing in the replay telling them apart.
+
+Measured and not kept, on D:/Slippi/2026-10 (fixed against broken, counts/fresh): the restart at e - L + 1 for any partner,
+157/29 against 64/61; that with the damage's freeze the partner's length, 118/22 against 30/35; at the partner's end, the
+rest not asked, 151/15 against 136/61; and with it asked but the fighter not held to an attack at the restart, 68/11
+against 2/4, the two breaks fighters in a damage state (20261009T161031 f1797, f7826).
+
+On answers, stripped to 3.5.0 and 3.7.0 (arms INV-*, mINV-* against LUd-*, mLUd-*): nothing turned wrong, open or right on
+either set, as the page answers or blind; blind, one right answer on the main collection moved from exact damage to move
+timing at each version.
+
+`npm test` takes a 25th test of the rebuild (45), the f5302 shape, failing with the switch set or with nobody
+invincible. `node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, as before: a genuinely old replay.
+
+**Next**: the 20 invincible refreezes at another length (a later, weaker hitbox of the same move, as at 20261001T213209
+f3544, 6 after 8) and the 134 lone restarts with nobody invincible near.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

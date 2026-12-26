@@ -310,6 +310,30 @@ function markRestarts(frames, keys, slots) {
       // either set, as the page answers or blind (arms LUd-*, mLUd-* against SRg-*, mSRg-*).
       const landingUndamaged = undamaged && process.env.SDS_NO_REBUILD_LANDING_UNDAMAGED !== "1";
       const landAt = new Set();
+      // inv-refreeze (26 Dec 2026): a run begun unhurt, the fighter in an attack or a special, whose length is no freeze
+      // of the damage it took (that of the fighter he froze with), restarted where a fighter who began a fresh freeze with
+      // him, that damage's own plain freeze long, runs out -- the rest of his run that same freeze again -- he still in an
+      // attack or a special there, not hurt, nobody else beginning a freeze, and a fighter within 40 reading an invincible
+      // hurtbox (post.hurtboxCollisionState 1): his hitbox meeting the invincible fighter, which freezes its lander alone at
+      // his own hit's freeze (ftColl_80076ED8 writes the landing damage before it asks for invincibility; doldecomp
+      // cf1955f, read 24 Dec 2026, OUTSTANDING.md 7a, "An undamaged run cut by hurts that chain, rebuilt — built", its "Read since"). D:/Slippi/2026-10
+      // 20261001T192323 f5302-5317, an up aerial's 15 on a fighter, both frozen 8, the attacker frozen 8 again as hers runs
+      // out, a fighter respawned at 0% 16 away. The counts before it are the partner's. Over D:/Slippi/2026-10 against the
+      // recorded count (.cache/debug/hitlag-rebuild/switch-count-src-on.mjs, inv5-2026-10.txt): 68 counts and 11 fresh
+      // freezes fixed, none broken; over D:/Slippi/doubles 904 and 151 fixed, 9 and 6 broken (inv5-doubles.txt), five
+      // attackers whose freeze ran on unrestarted. Measured and not kept, on D:/Slippi/2026-10 (fixed against broken,
+      // counts/fresh): the restart at e - L + 1 for any partner, 157/29 against 64/61; that with the damage's freeze the
+      // partner's length, 118/22 against 30/35; at the partner's end with the rest not asked, 151/15 against 136/61; and
+      // with it asked but the fighter not held to an attack at the restart, 68/11 against 2/4, the two breaks fighters in
+      // a damage state (20261009T161031 f1797, f7826). OUTSTANDING.md 7a, "An attacker's hit on an invincible fighter
+      // restarts his rebuilt freeze — built"; SDS_NO_REBUILD_INV_REFREEZE=1.
+      const invRefreeze = !(rise(a, slot) > 0.001) && process.env.SDS_NO_REBUILD_INV_REFREEZE !== "1" && (() => { const t = at(a, slot)?.actionStateId; return (t >= 44 && t <= 69) || t >= 341; })();
+      const invPartner = invRefreeze && d > 0 && !fitsLen ? slots.find((o) => o !== slot && freshRun(a, o) && runEnd(a, o) < e && runEnd(a, o) - a + 1 === hh) : undefined;
+      const invK = invPartner && e - runEnd(a, invPartner) === hh ? runEnd(a, invPartner) + 1 : -1;
+      const invHere = (k) => invPartner !== undefined && k === invK && (() => { const t = at(k, slot)?.actionStateId; return (t >= 44 && t <= 69) || t >= 341; })() && k > a && k <= runEnd(a, invPartner) + 1 && !(rise(k, slot) > 0.001) &&
+        !slots.some((o) => o !== slot && freshRun(k, o)) &&
+        slots.some((o) => o !== slot && at(k, o)?.hurtboxCollisionState === 1 && Math.hypot(at(k, o).positionX - at(k, slot).positionX, at(k, o).positionY - at(k, slot).positionY) <= 40);
+      const invAt = new Set();
       // own-fit: the fighter he lands on frozen afresh there, her own hit's freeze (plain, electric or crouched) ending with
       // his run, though her run goes on -- she is frozen again as it ends, so her look-ahead runs past his (D:/Slippi/doubles
       // 20260730T153231 f7304, a Captain Falcon's second landing in one aerial, its 14 on a fighter frozen 7 to f7310 and
@@ -385,6 +409,7 @@ function markRestarts(frames, keys, slots) {
         if (shieldRehit && slots.some((o) => rehitBy(k, o, e))) { j = k; rehitAt.add(k); break; }
         if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
         if (landingUndamaged && slots.some((o) => landedOn(k, o, e))) { j = k; landAt.add(k); break; }
+        if (invRefreeze && invHere(k)) { j = k; invAt.add(k); break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       // clank-restart, asked only where the search found no restart at all: the fighter entering ReboundStop inside his run.
@@ -512,6 +537,8 @@ function markRestarts(frames, keys, slots) {
         const p = slots.find((o) => o !== slot && freshRun(a, o) && !hurt(a, o) && runEnd(a, o) >= first - 1);
         if (p) for (let k = a; k < first; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, p)]);
       }
+      // inv-refreeze's first segment, its partner's counts.
+      if (invRefreeze && bounds.length && invAt.has(Math.min(...bounds))) for (let k = a; k < Math.min(...bounds); k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, invPartner)]);
       // landing-undamaged's first segment, the same, where it found the run's earliest restart.
       if (landingUndamaged && bounds.length && landAt.has(Math.min(...bounds))) {
         const first = Math.min(...bounds);

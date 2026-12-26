@@ -23,7 +23,7 @@
 // breakout's mark reads a percent rise less the glass's point and a fighter's own move's damage (hitDamage in
 // src/magnifyingGlass.mjs, reading post.glassCharge and post.selfDamage), so the glass's charges and self-damage go on
 // before it. The rest read only what slippi-js parses.
-import { readStateFlags, attachStateFlags, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc, finalItemsOn, readItemCopies, attachFinalItems } from "./replayFlags.mjs";
+import { readStateFlags, attachStateFlags, readHurtboxStates, packHurtboxStates, attachHurtboxStates, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc, finalItemsOn, readItemCopies, attachFinalItems } from "./replayFlags.mjs";
 import { attachCrouchAtHit } from "./knockback.mjs";
 import { attachGlassCharges, attachSelfDamage, attachCargoBreakouts } from "./magnifyingGlass.mjs";
 import { attachScriptClock } from "./scriptClock.mjs";
@@ -38,6 +38,7 @@ import { lacksHitlag, rebuildHitlag, rebuildItemOwners } from "./rebuiltFields.m
 export function readFrameReads(file) {
   return {
     flags: readStateFlags(file),
+    hurtbox: readHurtboxStates(file),
     characters: readCharacterBytes(file),
     preFrames: readPreFrames(file),
     itemMisc: readItemMisc(file),
@@ -51,7 +52,7 @@ export function readFrameReads(file) {
  * frames, the stage off its settings; no flags, no character bytes, and no final-copy cut.
  */
 export function parsedFrameReads(frames, settings) {
-  return { flags: null, characters: null, preFrames: packPreFrames(frames), itemMisc: packItemMisc(frames), itemCopies: null, stageId: settings?.stageId ?? null };
+  return { flags: null, hurtbox: packHurtboxStates(frames), characters: null, preFrames: packPreFrames(frames), itemMisc: packItemMisc(frames), itemCopies: null, stageId: settings?.stageId ?? null };
 }
 
 const rebuildFields = () => process.env.SDS_NO_REBUILD_FIELDS !== "1";
@@ -62,6 +63,8 @@ const rebuildFields = () => process.env.SDS_NO_REBUILD_FIELDS !== "1";
  */
 export function attachFrameReads(frames, players, reads) {
   attachStateFlags(frames, reads.flags);
+  // The hurtbox state, for the rebuilt freeze's inv-refreeze; a parsed post keeps its own.
+  attachHurtboxStates(frames, reads.hurtbox);
   // A replay older than 3.8 records no freeze count: rebuilt off the flags' "in hitlag" bit, before the crouch, which
   // reads it (frozenThrough). A replay that records it is left as it is (src/rebuiltFields.mjs; SDS_NO_REBUILD_FIELDS=1).
   // crouch-start: for a replay that records no freeze, the crouch put on once before the rebuild too, which asks it at a
