@@ -31193,6 +31193,41 @@ method, most from move timing to the two-hit launch.
 
 **Next**: the census again for the next family, the aerials (65-69) of attackers.
 
+### A shield hit's attacker landing inside his freeze, rebuilt — built
+
+*(26 Dec 2026. `src/rebuiltFields.mjs`, landing-undamaged; `SDS_NO_REBUILD_LANDING_UNDAMAGED=1`; `test/rebuilt-fields.test.mjs`, its 24th test.)*
+
+Read off the census re-made with shield-rehit in (`.cache/debug/hitlag-rebuild/off-runs-2026-10-sr.txt`): 991 runs off
+over D:/Slippi/2026-10, the shielders down to 160 and the attackers in an aerial (65-69) on a run begun with no damage
+now the largest family, 347 runs, 255 of them rebuilt too long. D:/Slippi/2026-10 20261001T190316 f2494-2510: a back
+aerial lands on a shield, its attacker and the shielder frozen 9 alike; at 2 left the same aerial lands on a third
+fighter for 18, her `lastHitBy` naming him, his freeze 9 afresh -- floor(18/3+3) -- and hers 13, the electric x1.5. His
+bit never clears, so his run read as one freeze of 17 counted down. Own-landing, which reads exactly this restart, was
+asked only on a run begun with damage whose length fits no freeze ("An attacker's own landing restarts his rebuilt
+freeze — built"); landing-undamaged asks the same test (`landedOn`: the fighter he lands on hurt, naming him, her posted
+freeze ending with his run or, by own-fit, her fresh freeze fitting the rest of it) on a run begun with no damage, and
+where it finds the run's earliest restart reads the counts before it off his partner, as shield-rehit does. That an
+attacker's freeze takes no electric x1.5 where his victim's does is what the record shows here, not read off the code.
+It is not landing-beside, measured and rejected on 25 Dec 2026, whose fighter hurt names another.
+
+Measured against the recorded count over every game (`switch-count-src-on.mjs`; "broken" there is what the reading
+fixes):
+
+- D:/Slippi/2026-10: 86 counts made exact and 35 fresh freezes fixed against 6 and 2; 79 changed and still off (`lu-2026-10.txt`).
+- D:/Slippi/doubles: 1,567 counts and 560 fresh freezes fixed against 20 and 10 (`lu-doubles.txt`).
+
+October's two breaks (20261014T153721 f8500, 20261014T162126 f5589) are a landing whose freeze equals what the fighter
+had left, so that the record shows no restart -- the ambiguity hurt-fit's record already names.
+
+On answers, stripped to 3.5.0 and 3.7.0 (arms LUd-*, mLUd-* against SRg-*, mSRg-*): nothing turned wrong, open or right on
+either set, as the page answers or blind. Blind at 3.5.0, 33 right answers on the second set and 120 on the main
+collection moved method, 149 of them from move timing to exact damage.
+
+`npm test` takes a 24th test of the rebuild (44), a shield hit's attacker landing at 2 left, failing with the switch
+set. `node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, as before: a genuinely old replay.
+
+**Next**: the census again.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan

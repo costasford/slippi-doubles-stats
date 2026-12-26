@@ -680,3 +680,14 @@ test("a second shield hit restarts the shield's freeze", () => {
     3: { id: 2, st: () => 69, pct: () => 58, by: () => 2, x: () => -10, hl: { ...countdown(10, 4), ...countdown(16, 4) } },
   }), "0", { ...run(10, 4, 3), ...countdown(12, 4), ...countdown(16, 4) }, [["SDS_NO_REBUILD_SHIELD_REHIT", 10, 10]]);
 });
+
+test("a shield hit's attacker landing inside his freeze restarts it", () => {
+  // landing-undamaged (as at D:/Slippi/2026-10 20261001T190316 f2494-2510): fighter 0's back aerial lands on fighter 1's
+  // shield, both frozen 9; eight frames on, at 2 left, it lands on fighter 3 for 18 -- her freeze the electric 13, his
+  // the plain 9 afresh. His bit never clears, so his run reads as one freeze of 17 counted down.
+  checkScene(scene(8, 34, {
+    0: { id: 2, st: () => 66, pct: () => 40, by: () => 6, hl: { ...run(10, 9, 8, 7, 6, 5, 4, 3, 2), ...countdown(18, 9) } },
+    1: { id: 2, st: () => 181, pct: () => 60, by: () => 6, hl: countdown(10, 9) },
+    3: { id: 2, st: (k) => (k >= 18 ? 88 : 14), pct: (k) => (k >= 18 ? 68 : 50), by: (k) => (k >= 18 ? 0 : 6), hl: countdown(18, 13) },
+  }), "0", { ...run(10, 9, 8, 7, 6, 5, 4, 3, 2), ...countdown(18, 9) }, [["SDS_NO_REBUILD_LANDING_UNDAMAGED", 10, 17]]);
+});

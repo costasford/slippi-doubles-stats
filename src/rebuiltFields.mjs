@@ -299,6 +299,17 @@ function markRestarts(frames, keys, slots) {
       const hh = Math.trunc(whole(d) * Math.fround(1 / 3) + 3);
       const fitsLen = d > 0 && [hh, ...(mayShock(a, slot) ? [Math.trunc(hh * 1.5)] : []), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(e - a + 1);
       const ownLanding = !undamaged && !fitsLen && process.env.SDS_NO_REBUILD_LANDING !== "1";
+      // landing-undamaged (26 Dec 2026; OUTSTANDING.md 7a, "A shield hit's attacker landing inside his freeze, rebuilt --
+      // built"): own-landing's restart asked on a run begun with no damage -- a shield
+      // hit's attacker landing on another fighter inside his freeze, her fresh freeze or her posted end fitting the rest of
+      // his run -- the counts before it read off his partner where it is the run's earliest (D:/Slippi/2026-10
+      // 20261001T190316 f2494-2510, a back aerial on a shield, both frozen 9, the aerial landing on a third fighter for 18 at
+      // f2502, his freeze 9 afresh, hers the electric 13). Against the recorded count: D:/Slippi/2026-10 86 counts and 35
+      // fresh freezes fixed against 6 and 2 (a landing whose freeze equals what was left, which the record cannot show);
+      // D:/Slippi/doubles 1,567 and 560 against 20 and 10. On answers, stripped to 3.5.0 and 3.7.0, nothing turned on
+      // either set, as the page answers or blind (arms LUd-*, mLUd-* against SRg-*, mSRg-*).
+      const landingUndamaged = undamaged && process.env.SDS_NO_REBUILD_LANDING_UNDAMAGED !== "1";
+      const landAt = new Set();
       // own-fit: the fighter he lands on frozen afresh there, her own hit's freeze (plain, electric or crouched) ending with
       // his run, though her run goes on -- she is frozen again as it ends, so her look-ahead runs past his (D:/Slippi/doubles
       // 20260730T153231 f7304, a Captain Falcon's second landing in one aerial, its 14 on a fighter frozen 7 to f7310 and
@@ -373,6 +384,7 @@ function markRestarts(frames, keys, slots) {
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
         if (shieldRehit && slots.some((o) => rehitBy(k, o, e))) { j = k; rehitAt.add(k); break; }
         if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
+        if (landingUndamaged && slots.some((o) => landedOn(k, o, e))) { j = k; landAt.add(k); break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       // clank-restart, asked only where the search found no restart at all: the fighter entering ReboundStop inside his run.
@@ -470,6 +482,7 @@ function markRestarts(frames, keys, slots) {
             if (shieldEntry && k === a + 1 && slots.some((o) => ends2(k, o))) { j2 = k; break; }
             if (shieldRehit && slots.some((o) => rehitBy(k, o, E))) { j2 = k; rehitAt.add(k); break; }
             if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => landedOn(k, o, E))) { j2 = k; break; }
+            if (landingUndamaged && slots.some((o) => landedOn(k, o, E))) { j2 = k; landAt.add(k); break; }
             if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
           }
           if (j2 === a) break;
@@ -495,6 +508,12 @@ function markRestarts(frames, keys, slots) {
       // shield-rehit's first segment, on a run begun in GuardSetOff, to the earliest restart where shield-rehit found it, read
       // off the fighter who began a fresh freeze unhurt with her.
       if (shieldRehit && bounds.length && inStun(a) && rehitAt.has(Math.min(...bounds))) {
+        const first = Math.min(...bounds);
+        const p = slots.find((o) => o !== slot && freshRun(a, o) && !hurt(a, o) && runEnd(a, o) >= first - 1);
+        if (p) for (let k = a; k < first; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, p)]);
+      }
+      // landing-undamaged's first segment, the same, where it found the run's earliest restart.
+      if (landingUndamaged && bounds.length && landAt.has(Math.min(...bounds))) {
         const first = Math.min(...bounds);
         const p = slots.find((o) => o !== slot && freshRun(a, o) && !hurt(a, o) && runEnd(a, o) >= first - 1);
         if (p) for (let k = a; k < first; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, p)]);
