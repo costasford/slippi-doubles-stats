@@ -540,7 +540,7 @@ function scene(from, to, slots) {
     const frames = {};
     for (let k = from; k <= to; k++) {
       frames[k] = { frame: k, players: {} };
-      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0), ...(s.crouch?.(k) ? { crouchedAtHit: true } : {}) } };
+      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0), ...(s.crouch?.(k) ? { crouchedAtHit: true } : {}), ...(s.x ? { positionX: s.x(k), positionY: 0 } : {}) } };
     }
     return frames;
   };
@@ -668,4 +668,15 @@ test("a hit through a shield's freeze restarts it, the counts before it the atta
     2: { id: 2, st: at([[0, 179], [10, 181], [14, 90]]), pct: at([[0, 99], [14, 113]]), by: at([[0, 1], [14, 3]]), hl: { ...run(10, 7, 6, 5, 4), ...countdown(14, 7) } },
     3: { id: 2, st: () => 356, pct: () => 40, by: () => 1, hl: countdown(14, 7) },
   }), "2", { ...run(10, 7, 6, 5, 4), ...countdown(14, 7) }, [["SDS_NO_REBUILD_PARTNER_HURT", 10, 11]]);
+});
+
+test("a second shield hit restarts the shield's freeze", () => {
+  // shield-rehit (as at D:/Slippi/2026-10 20261001T190548 f1775-1784): fighter 3's down aerial lands on fighter 0's
+  // shield, both frozen 4; two frames on fighter 1's special lands on it, both frozen 4; four frames on the aerial again,
+  // both frozen 4. The attackers' bits clear between hits, the shield's does not.
+  checkScene(scene(8, 22, {
+    0: { id: 2, st: () => 181, pct: () => 95.9, by: () => 3, x: () => 0, hl: { ...run(10, 4, 3), ...countdown(12, 4), ...countdown(16, 4) } },
+    1: { id: 2, st: () => 360, pct: () => 8, by: () => 6, x: () => 10, hl: countdown(12, 4) },
+    3: { id: 2, st: () => 69, pct: () => 58, by: () => 2, x: () => -10, hl: { ...countdown(10, 4), ...countdown(16, 4) } },
+  }), "0", { ...run(10, 4, 3), ...countdown(12, 4), ...countdown(16, 4) }, [["SDS_NO_REBUILD_SHIELD_REHIT", 10, 10]]);
 });

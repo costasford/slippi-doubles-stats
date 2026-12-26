@@ -260,6 +260,27 @@ function markRestarts(frames, keys, slots) {
       const hurtBeside = undamaged && process.env.SDS_NO_REBUILD_HURT_BESIDE !== "1";
       const thrown = (k) => at(k, slot)?.actionStateId >= THROWN[0] && at(k, slot)?.actionStateId <= THROWN[1];
       const endsWith = (k, o) => o !== slot && freshRun(k, o) && runEnd(k, o) === e;
+      // shield-rehit (25 Dec 2026; OUTSTANDING.md 7a, "A second shield hit restarts the shield's rebuilt freeze -- built"): a run begun with no damage on a fighter still in GuardSetOff (a Yoshi's 344)
+      // restarted where another fighter, attacking, unhurt and within 40 of her, begins a fresh freeze of his own that
+      // ends with her run (or the part of it before a later restart): a second shield hit, which freezes its attacker and
+      // its shielder alike, his bit clearing between his hits and hers not (D:/Slippi/2026-10 20261001T190548 f1775-1784,
+      // a down aerial on a shield, another fighter's special two frames on, the aerial again four on). Where that restart is
+      // the run's earliest, the counts before it are its partner's (below). The 40 is a bound, read off nothing. Unlike the
+      // shield reading own-landing's comment rejects, it asks the second hitter to be attacking, unhurt and near, her still
+      // in GuardSetOff. Against the recorded count: D:/Slippi/2026-10 327 counts and 81 fresh freezes fixed against 5 and 6;
+      // D:/Slippi/doubles 4,685 and 1,256 against 100 and 74. On answers, stripped to 3.5.0 and 3.7.0, nothing turned on
+      // either set, as the page answers or blind (arms SRg-*, mSRg-* against PH-*, mPH-*). Measured and not kept: the
+      // partner write on any undamaged run with a restart (October 610 and 87 against 38 and 12, mostly aerials' and up
+      // tilts' runs); on any restart of a GuardSetOff run, whichever reading found it (the main collection 4,710 and 1,264
+      // against 117 and 83: 20230102T012316 f3671, a hurt's restart, the partner's own bit merged on to her end, 17 read
+      // where the record shows 9); and that with the partner's run asked to end before hers (October 42 counts and 30 fresh
+      // broken, the main collection 444 and 371, runs whose record shows no restart, where only the merged count fits).
+      const shieldRehit = undamaged && process.env.SDS_NO_REBUILD_SHIELD_REHIT !== "1";
+      const rehitAt = new Set();
+      const inStun = (k) => at(k, slot)?.actionStateId === GUARD_SET_OFF || (yoshi && at(k, slot)?.actionStateId === YOSHI_GUARD_DAMAGE);
+      const attacking = (k, o) => { const t = at(k, o)?.actionStateId; return (t >= 44 && t <= 69) || t >= 341; };
+      const rehitBy = (k, o, end) => o !== slot && freshRun(k, o) && runEnd(k, o) === end && !hurt(k, o) && attacking(k, o) && inStun(k) &&
+        Math.hypot(at(k, o).positionX - at(k, slot).positionX, at(k, o).positionY - at(k, slot).positionY) <= 40;
       // own-landing: a run begun with damage whose length is no freeze that damage gives -- plain, electric or crouched,
       // to the cap -- restarted where another fighter is hurt, his posted freeze ending with this one and his lastHitBy
       // naming this fighter: a landing of his own inside his freeze, which sets the lander's freeze to the landing's own
@@ -350,6 +371,7 @@ function markRestarts(frames, keys, slots) {
         if (tooLong && slots.some((o) => endsWith(k, o))) { j = k; break; }
         if (hurtBeside && slots.some((o) => endsWith(k, o) && hurt(k, o) && !noFreeze(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
+        if (shieldRehit && slots.some((o) => rehitBy(k, o, e))) { j = k; rehitAt.add(k); break; }
         if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
@@ -446,6 +468,7 @@ function markRestarts(frames, keys, slots) {
             if (segLong && slots.some((o) => ends2(k, o))) { j2 = k; break; }
             if (hurtBeside && slots.some((o) => ends2(k, o) && hurt(k, o) && !noFreeze(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j2 = k; break; }
             if (shieldEntry && k === a + 1 && slots.some((o) => ends2(k, o))) { j2 = k; break; }
+            if (shieldRehit && slots.some((o) => rehitBy(k, o, E))) { j2 = k; rehitAt.add(k); break; }
             if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => landedOn(k, o, E))) { j2 = k; break; }
             if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
           }
@@ -469,6 +492,13 @@ function markRestarts(frames, keys, slots) {
       // SDS_NO_REBUILD_UNDAMAGED_RANOUT=1).
       if (undamaged && j > a + 1 && process.env.SDS_NO_REBUILD_UNDAMAGED_RANOUT !== "1") for (let k = a; k < j; k++) if (at(k, slot)) ranOut.push([at(k, slot), j - k]);
       if (partner) for (let k = a; k < j; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, partner)]);
+      // shield-rehit's first segment, on a run begun in GuardSetOff, to the earliest restart where shield-rehit found it, read
+      // off the fighter who began a fresh freeze unhurt with her.
+      if (shieldRehit && bounds.length && inStun(a) && rehitAt.has(Math.min(...bounds))) {
+        const first = Math.min(...bounds);
+        const p = slots.find((o) => o !== slot && freshRun(a, o) && !hurt(a, o) && runEnd(a, o) >= first - 1);
+        if (p) for (let k = a; k < first; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, p)]);
+      }
       // tip-landing: the same on a run begun with his own landing whose restart a frame on is landing-first's -- a tip on him
       // on the run's first frame, his `lastHitBy` turning there with no damage to him -- the tip's freeze standing over his
       // landing's on that frame (D:/Slippi/2026-10 20261019T185517 f5951, a Jigglypuff's 12 landing as a tip turns his

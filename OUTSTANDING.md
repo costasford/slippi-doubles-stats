@@ -31143,6 +31143,56 @@ Checked the same day: lander-restarted's October count, first made from a workin
 reads no game, was re-made from the repository root on a side copy (`lrx/`, `lr-2026-10-recheck.txt`): no frame changed,
 as recorded.
 
+### A second shield hit restarts the shield's rebuilt freeze — built
+
+*(25 Dec 2026. `src/rebuiltFields.mjs`, shield-rehit; `SDS_NO_REBUILD_SHIELD_REHIT=1`; `test/rebuilt-fields.test.mjs`, its 23rd test.)*
+
+Read off the same census re-made after partner-hurt (`off-runs-2026-10-ph.txt`, 1,067 runs off), whose largest family
+is still a shielder in GuardSetOff (181) on a run begun with no damage, 236 runs. D:/Slippi/2026-10 20261001T190548
+f1775-1784: a down aerial lands on a shield, its attacker and the shielder frozen alike; another fighter's special
+lands on the same shield two frames on, and the aerial again four frames after that. Each attacker's own freeze shows
+as a clean fresh run, his bit clearing between his hits, while the shielder's bit never clears, so her run reads as one
+freeze counted down. The reading: a run begun with no damage on a fighter still in GuardSetOff (a Yoshi's 344) is
+restarted where another fighter -- in an attack (44-69) or a special (341 on), unhurt, within 40 of her -- begins a
+fresh freeze of his own that ends with her run, or with the part of it before a later restart; and where that restart
+is the run's earliest, the counts before it are read off the fighter who began a fresh freeze unhurt with her on the
+run's first frame. That a shield hit freezes its attacker and its shielder alike is what the record shows here, as for
+partner-hurt, not read off the code; the 40 is a bound, not read off anything.
+
+It differs from the reading rejected on 17 Dec 2026, "a shield hit's second freeze read as a restart" (7 counts fewer
+exact and 6 more read where none shows over the first 20 games; own-landing's comment and "An attacker's own landing
+restarts his rebuilt freeze"), in asking the second hitter to be attacking, unhurt and near her, and her to be still in
+GuardSetOff when he begins.
+
+Measured against the recorded count over every game (`switch-count-src-on.mjs`; in its output "count broken" and
+"fresh broken" are what the reading fixes):
+
+- D:/Slippi/2026-10: 327 counts made exact and 81 fresh freezes fixed against 5 and 6; 72 changed and still off (`sr4-2026-10.txt`).
+- D:/Slippi/doubles: 4,685 counts and 1,256 fresh freezes fixed against 100 and 74 (`sr4-doubles.txt`).
+
+Two forms measured on the way and not kept:
+
+- The first-segment write on any undamaged run that had a restart: October 610 counts and 87 fresh fixed against 38 and
+  12 (`sr-2026-10.txt`), most of the breaks on runs not begun in GuardSetOff (an aerial's, 68, an up tilt's, 56).
+  Narrowed to runs begun in GuardSetOff (`sr2-*.txt`).
+- The write on any restart of such a run, whichever reading found it: the main collection 4,710 counts and 1,264 fresh
+  fixed against 117 and 83 (`sr2-doubles.txt`), October as kept. On D:/Slippi/doubles 20230102T012316 f3671 an
+  attacker's special on a shield froze both 9; a third fighter hit them both nine frames on, the restart a hurt's. The
+  attacker's bit, hit too, runs on to her run's end, and the write read 17 off it where the record shows 9. Asking the
+  partner's run to end before hers (as partner-hurt asks) cost more than it saved: October 42 counts and 30 fresh
+  broken, the main collection 444 and 371 (`sr3-*.txt`), on runs whose record shows no restart at all, an attacker's
+  fresh 3 beginning as she had 3 left, where only the partner's merged count gives her countdown. Kept: the write only
+  where shield-rehit itself found the earliest restart.
+
+On answers, stripped to 3.5.0 and 3.7.0 (arms SRg-*, mSRg-* against PH-*, mPH-*): nothing turned wrong, open or right on
+either set, as the page answers or blind. Blind, 2 right answers on the second set and 8 on the main collection moved
+method, most from move timing to the two-hit launch.
+
+`npm test` takes a 23rd test of the rebuild (43), a second shield hit beside the first's, failing with the switch set.
+`node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, as before: a genuinely old replay.
+
+**Next**: the census again for the next family, the aerials (65-69) of attackers.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan
