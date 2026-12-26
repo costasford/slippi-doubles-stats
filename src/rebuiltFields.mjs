@@ -375,6 +375,27 @@ function markRestarts(frames, keys, slots) {
       // freeze — built"; SDS_NO_REBUILD_LANDING_UNFRESH=1).
       const landUnfresh = process.env.SDS_NO_REBUILD_LANDING_UNFRESH !== "1";
       if (j === a && ownLanding && landUnfresh) for (let k = e; k > a; k--) if (slots.some((o) => o !== slot && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === Number(slot[1]) && fitsOwn(rise(k, o), e - k + 1))) { j = k; break; }
+      // partner-hurt: a run begun with no damage and found no restart, whose latest hurt leaves
+      // exactly that hit's own freeze (plain, electric or crouched) to the run's end, where a fighter who began a fresh
+      // freeze unhurt on the run's first frame -- the shield hit's attacker, a landing's partner -- was still frozen at the
+      // hurt and ran out before her: her first freeze, his length, had not run out, so the hurt overwrote it
+      // (D:/Slippi/2026-10 20261001T185723 f10976, a shield frozen 7 beside its attacker's 7, hit through four frames on
+      // for 14, frozen 7 afresh; rebuilt 11 for 7). The counts before the hurt read as the partner's freeze counting down,
+      // his length hers (a shield hit freezes its attacker and its shielder alike; a landing's partner, inferred, not read).
+      // Undamaged hurt-fit, asked without the partner, was measured and rejected twice (hurt-fit's comment above). Over every
+      // game against the recorded count (switch-count-src-on.mjs): D:/Slippi/2026-10 90 counts made exact and 45 fresh
+      // freezes fixed, none broken (ph-2026-10.txt); D:/Slippi/doubles 1,579 and 607 against 6 and 6 (ph-doubles.txt).
+      // On answers, stripped to 3.5.0 and 3.7.0 against crouch-start's arms (PH-*, mPH-* against CS-*, mCS-*): nothing
+      // turned wrong, open or right on either set, as the page or blind; blind at 3.5.0, 132 right answers on the main
+      // collection and 36 on the second moved method, most from move timing to exact damage as the native replay answers. 25 Dec 2026 (OUTSTANDING.md 7a, "A hit through a shield's freeze, rebuilt off its partner — built";
+      // SDS_NO_REBUILD_PARTNER_HURT=1).
+      let partner = null;
+      if (j === a && undamaged && process.env.SDS_NO_REBUILD_PARTNER_HURT !== "1") for (let k = e; k > a; k--) {
+        if (!(rise(k, slot) > 0.001)) continue;
+        const ps = noFreeze(k, slot) || !fitsOwn(rise(k, slot), e - k + 1) ? [] : slots.filter((o) => o !== slot && freshRun(a, o) && !hurt(a, o) && runEnd(a, o) >= k && runEnd(a, o) < e);
+        if (ps.length) { j = k; partner = ps[0]; }
+        break;
+      }
       // Measured and rejected, 24-25 Dec 2026: landing-beside, asked after these -- own-landing's restart where the fighter
       // hurt there names another, his landing on a fighter credited to somebody else's hit on the same frame (D:/Slippi/
       // doubles 20260716T181506 f5906, a Peach's down smash of 12.46, 14 at 0.89 -- read as an aerial until 25 Dec 2026 -- on a Fox the game credits to a Shine): she hurt and frozen
@@ -447,6 +468,7 @@ function markRestarts(frames, keys, slots) {
       // 21 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a release's body, rebuilt — built";
       // SDS_NO_REBUILD_UNDAMAGED_RANOUT=1).
       if (undamaged && j > a + 1 && process.env.SDS_NO_REBUILD_UNDAMAGED_RANOUT !== "1") for (let k = a; k < j; k++) if (at(k, slot)) ranOut.push([at(k, slot), j - k]);
+      if (partner) for (let k = a; k < j; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, partner)]);
       // tip-landing: the same on a run begun with his own landing whose restart a frame on is landing-first's -- a tip on him
       // on the run's first frame, his `lastHitBy` turning there with no damage to him -- the tip's freeze standing over his
       // landing's on that frame (D:/Slippi/2026-10 20261019T185517 f5951, a Jigglypuff's 12 landing as a tip turns his

@@ -31114,6 +31114,35 @@ capped at the longer of the two landers' freezes. It read f5906-5915 exactly. Co
 (`.cache/debug/hitlag-rebuild/lr-doubles.txt`). Deleted, its numbers in the comment at `twoLanders`. f5906's second
 segment stays open; what tells its restarted lander from the nine runs it breaks is not read.)*
 
+### A hit through a shield's freeze, rebuilt off its partner — built
+
+*(25 Dec 2026. `src/rebuiltFields.mjs`, partner-hurt; `SDS_NO_REBUILD_PARTNER_HURT=1`; `test/rebuilt-fields.test.mjs`, its 22nd test.)*
+
+Read off a census of the rebuilt freezes still wrong over every game of D:/Slippi/2026-10 against the recorded count
+(`.cache/debug/hitlag-rebuild/off-runs.mjs`, `off-runs-2026-10.txt`): 1,100 runs off, 1,043 of them on a run begun
+with no damage, the largest family a shielder in GuardSetOff (181), 245 runs, every one rebuilt too long.
+D:/Slippi/2026-10 20261001T185723 f10976: an up tilt lands on a shield, attacker and shielder frozen 7 alike; four
+frames on a third fighter hits the shielder through it for 14, frozen 7 afresh. Her bit never clears, so the run reads
+as one freeze of 11 counted down. Undamaged hurt-fit -- the latest hurt where the rest of the run is exactly its own
+freeze -- was measured and rejected twice on 19-20 Dec 2026 (hurt-fit's comment); here it is asked only where a fighter
+who began a fresh freeze unhurt on the run's first frame was still frozen at the hurt and ran out before her, so her
+first freeze, if it was his length, had not run out. The counts before the hurt read as his count. That a shield hit
+freezes its attacker and its shielder alike is what the record shows here, not read off the code; a landing's partner
+standing for her first freeze is inferred.
+
+Measured against the recorded count over every game (`switch-count-src-on.mjs`):
+
+- D:/Slippi/2026-10: 90 counts made exact and 45 fresh freezes fixed, none broken; 70 changed and still off (`ph-2026-10.txt`).
+- D:/Slippi/doubles: 1,579 counts and 607 fresh freezes fixed against 6 and 6 (`ph-doubles.txt`).
+
+On answers, stripped to 3.5.0 and 3.7.0 (arms PH-*, mPH-* against CS-*, mCS-*): nothing turned wrong, open or right on
+either set, as the page answers or blind. Blind at 3.5.0, 132 right answers on the main collection and 36 on the second
+moved method, 122 of the main collection's from move timing to exact damage.
+
+Checked the same day: lander-restarted's October count, first made from a working directory where the counting script
+reads no game, was re-made from the repository root on a side copy (`lrx/`, `lr-2026-10-recheck.txt`): no frame changed,
+as recorded.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan

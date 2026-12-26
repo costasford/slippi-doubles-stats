@@ -658,3 +658,14 @@ test("a run begun on a crouched fighter counts down the crouched freeze", () => 
     3: { id: 2, st: () => 65, pct: () => 0, by: () => 6, hl: countdown(14, 6) },
   }), "1", { ...countdown(10, 4), ...countdown(14, 6) }, [["SDS_NO_REBUILD_CROUCH_START", 10, 6]]);
 });
+
+test("a hit through a shield's freeze restarts it, the counts before it the attacker's", () => {
+  // partner-hurt (as at D:/Slippi/2026-10 20261001T185723 f10976-10986): fighter 1's up tilt lands on fighter 2's
+  // shield, both frozen 7; four frames on fighter 3 hits her through it for 14, frozen 7 afresh. Without the reading
+  // the shield's run, its bit never clearing, reads as one freeze counted down to the hit.
+  checkScene(scene(8, 24, {
+    1: { id: 2, st: () => 56, pct: () => 20.6, by: () => 6, hl: countdown(10, 7) },
+    2: { id: 2, st: at([[0, 179], [10, 181], [14, 90]]), pct: at([[0, 99], [14, 113]]), by: at([[0, 1], [14, 3]]), hl: { ...run(10, 7, 6, 5, 4), ...countdown(14, 7) } },
+    3: { id: 2, st: () => 356, pct: () => 40, by: () => 1, hl: countdown(14, 7) },
+  }), "2", { ...run(10, 7, 6, 5, 4), ...countdown(14, 7) }, [["SDS_NO_REBUILD_PARTNER_HURT", 10, 11]]);
+});
