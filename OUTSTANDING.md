@@ -31290,7 +31290,25 @@ hitbox's and the invincible hurtbox's geometry (`scripts/lib/geometry.mjs` poses
 rebuild does not read; the partner's end only coincides with it, and inv-refreeze's narrow shape is where it coincides
 cleanly on the record.
 
-**Next**: the 134 lone restarts with nobody invincible near.
+**Next**: the 134 lone restarts with nobody invincible near. *(Read below, 26 Dec 2026.)*
+
+**The 134 lone restarts with nobody invincible near, read (26 Dec 2026): measured, not built.** Re-censused with
+inv-refreeze in (`off-runs-2026-10-inv.txt`, 962 runs off over D:/Slippi/2026-10; `off-inv2-2026-10.txt`): of the 134, 48
+are shielders in GuardSetOff (181), 13 a fighter in an up aerial (67), 11 a down aerial (69), 9 a back aerial, 7 a neutral
+aerial and the rest scattered. Of the shielders' restarts (`shield-item.mjs`, `shield-item2-2026-10.txt`), 82 have an
+item within 40 of the shield on the frame or the frame before and 2 none: an item's hit on a shield freezes the shielder
+alone (CLAUDE.md, Measuring, "two hits on one frame show in the freeze", and "An undamaged run cut by hurts that chain,
+rebuilt — built", its "Read since"). Most are a Sheik's needles (79), then a Young Link's bombs (59), item 74, and Falco's
+(55) and Fox's (54) lasers; the restarts freeze 3 in 47 and 4 in 34, which of the two a needle gives turning on its
+staled damage, which the rebuild, run before the stale table, does not have. Fifteen are a Young Link's own bomb exploding
+at his own shield, restarted every 3 frames (20261014T154009 f48-56). Read as a chain of 3s beside an exploding bomb
+(shield-bomb; its numbers in a comment beside inv-refreeze), D:/Slippi/2026-10 gave 54/18 against 140/43 for any shielder
+(fixed against broken, counts/fresh; `bomb-2026-10.txt`), and 24/8 against 15/5 held to a Young Link's own shield and a run
+a whole number of 3s (`bomb2-2026-10.txt`): his own bomb freezes his shield 6 straight as often as 3 and 3, which of its
+three explosions landed (`YOUNG_LINK_BOMB` in `src/resolveAttacker.mjs`) not read here.
+
+**Next**: the aerials' lone restarts (some 45 of the 134) -- whether they are hits on an item's hurtbox or a clank the
+replay shows -- and the 768 runs with no lone restart.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

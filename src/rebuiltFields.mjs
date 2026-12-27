@@ -344,6 +344,13 @@ function markRestarts(frames, keys, slots) {
       // -- 20221121T214041 f6722, a forward smash's attacker restarted as an invincible fighter running past reaches its
       // hitbox, the partner's end two frames later: when the restart comes is the hitbox's and the hurtbox's geometry, which
       // the rebuild does not read, and the partner's end only coincides with it.
+      // shield-bomb (measured and not kept, 26 Dec 2026): a shielder in GuardSetOff (181) on a run begun with no damage,
+      // nobody else beginning a freeze, a Young Link's bomb (59) exploding (its state 5) within 30 of her, read as a chain
+      // of freezes of 3 (D:/Slippi/2026-10 20261014T154009 f48-56, a Young Link's own bomb at his shield). Against the
+      // recorded count over D:/Slippi/2026-10 (fixed against broken, counts/fresh; bomb*-2026-10.txt): for any shielder,
+      // 54/18 against 140/43, bombs thrown at another's shield freezing it 7 down; held to a Young Link shielder and a run
+      // a whole number of 3s, 24/8 against 15/5, his own bomb freezing his shield 6 straight as often as 3 and 3. Which of
+      // the bomb's three explosions landed is not read here.
       // own-fit: the fighter he lands on frozen afresh there, her own hit's freeze (plain, electric or crouched) ending with
       // his run, though her run goes on -- she is frozen again as it ends, so her look-ahead runs past his (D:/Slippi/doubles
       // 20260730T153231 f7304, a Captain Falcon's second landing in one aerial, its 14 on a fighter frozen 7 to f7310 and
