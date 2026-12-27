@@ -718,3 +718,22 @@ test("an attacker's hit on a Shy Guy restarts his freeze", () => {
   };
   checkScene(withShyGuy, "3", { ...run(10, 7, 6, 5, 4, 3), ...countdown(15, 6) }, [["SDS_NO_REBUILD_ITEM_STRUCK", 10, 11]]);
 });
+
+test("a Sheik's needles gone on a shield restart its freeze", () => {
+  // needle-gone (as at D:/Slippi/2026-10 20261029T222050 f7892-7910, a shield chain of needles): fighter 0 shields,
+  // 181, and a needle of fighter 1's meets it and is gone, freezing him 4; three frames on a second needle is gone on
+  // it and freezes him 4 afresh. His bit never clears, so his run reads as one freeze of 7 counted down.
+  const build = scene(8, 20, {
+    0: { id: 3, st: () => 181, pct: () => 30, by: () => 6, x: () => 0, hl: { ...run(10, 4, 3, 2), ...countdown(13, 4) } },
+    1: { id: 19, st: () => 14, pct: () => 20, by: () => 6, x: () => -60, hl: {} },
+  });
+  const withNeedles = () => {
+    const frames = build();
+    for (const f of Object.values(frames)) f.items = [
+      ...(f.frame <= 9 ? [{ typeId: 79, spawnId: 1, state: 0, owner: 1, positionX: -6, positionY: 10 }] : []),
+      ...(f.frame <= 12 ? [{ typeId: 79, spawnId: 2, state: 0, owner: 1, positionX: -6, positionY: 10 }] : []),
+    ];
+    return frames;
+  };
+  checkScene(withNeedles, "0", { ...run(10, 4, 3, 2), ...countdown(13, 4) }, [["SDS_NO_REBUILD_NEEDLE_GONE", 10, 7], ["SDS_NO_REBUILD_NEEDLE_CHAIN", 10, 3], ["SDS_NO_REBUILD_NEEDLE_FIRST", 10, 3]]);
+});

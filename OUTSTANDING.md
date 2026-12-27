@@ -31353,7 +31353,58 @@ near 60; no lone restart 767.
 `node scripts/regression-test.mjs` 3 of 3 MATCH; the page's build check and smoke test pass. **Not measured**, as before:
 a genuinely old replay.
 
-**Next**: the 34 aerial and 36 other lone restarts left, and the 767 runs with no lone restart.
+**Next**: the 34 aerial and 36 other lone restarts left, and the 767 runs with no lone restart. *(A Sheik's needle's
+part built below, 27 Dec 2026.)*
+
+### A Sheik's needle on a shield or a reflector restarts the rebuilt freeze — built
+
+*(27 Dec 2026. `src/rebuiltFields.mjs`, needle-gone (`SHEIK_NEEDLE`, `NEEDLE_LAST_AGE`); `SDS_NO_REBUILD_NEEDLE_GONE=1`, its
+parts `SDS_NO_REBUILD_NEEDLE_CHAIN=1` and `SDS_NO_REBUILD_NEEDLE_FIRST=1`; `test/rebuilt-fields.test.mjs`, its 27th test.)*
+
+The section before left a needle's turn unread, since a needle turns on landing on a fighter as well. Its going is read
+instead. Of the lone restarts over D:/Slippi/2026-10 (`lone-item-gone.mjs`, `.cache/debug/hitlag-rebuild/lone-item-gone-2026-10.txt`),
+60 had an item listed within 40 of the restarted fighter on the frame before and gone on the frame, 57 of them a Sheik's
+needle (79): 24 on a fighter shielding, 6 on a Fox in his reflector (360), the rest in aerials and other attacks; 68 had
+none. Traced: 20261029T222050 f7892-7910, a Donkey Kong's shield met by a chain of needles, his freeze restarted at each;
+20261012T172602 f2316-2330, a Fox in his reflector frozen 4 every 3 frames as needles are gone beside him. Nobody else is
+frozen or hurt, so the hit is the needle's on him alone, and his bit never clears between them. A flying needle that meets
+nothing is last listed at age 29 (measured: 402 needles on D:/Slippi/2026-10, `needle-age.mjs`), so one gone younger met
+something. Which code path freezes the shield or the reflector for the needle is not read off the decomp, and the freeze's
+length is not read: the restarts in a run take its lengths.
+
+The reading: a needle flying (state 0) on the frame before, younger than 29, within 40 of the fighter's body's middle
+(y + 10), gone on the frame; he in an attack, a special or a guard state (178-182), unhurt there; nobody else beginning a
+freeze or hurt there; and no other frozen fighter nearer the needle. Every such restart in the run is read (the chain),
+each counting the run's last stretch or running out at the next restart where that stretch is longer, and the counts
+before the first counting the same, or a run begun with damage that hit's plain freeze (the first). Against the recorded
+count (`switch-count-src-on.mjs`; "broken" there is what the reading fixes), fixed against broken, counts/fresh:
+
+- D:/Slippi/2026-10: 45/32 against 0/4 (`gone7-2026-10.txt`), the four a restart to a lower count the record cannot show
+  as fresh, their counts right (20261009T160825 f3406, 20261014T150558 f581, 20261014T153037 f5001, 20261029T222050 f7896).
+  Each part against the build without it alone: the chain 32/11 against 3/3, the first 18/3 against 3/2.
+- D:/Slippi/doubles: 1,105/621 against 32/26 (`gone7-doubles.txt`), most of the 32 a guard chain whose needles froze it
+  for different lengths, which the chain's one length cannot give (20260730T142652 f4360-4368, a Marth in Counter's catch,
+  370, the true counts 11 down to 7, then 6 down, then 3 down); the fresh breaks mostly the same unshowable restart.
+
+Measured and not kept, on D:/Slippi/2026-10 (counts/fresh): any needle gone beside a fighter in any state, 116/53 against
+235/88, the breaks fighters in damage states; in an attack or guard state but the needle in any state, 96/44 against 97/38,
+the breaks needles stuck in a stage (state 2) running out; flying only, no nearest-frozen test, 17/21 against 29/9; no age
+test, 17/21 against 11/5, the breaks needles flying out their life; no test of another fighter hurt, 17/21 against 2/2, a
+needle landing on another fighter. Other items gone (the three of the 60 not needles) not read.
+
+On answers, stripped to 3.5.0 and 3.7.0 (arms NDL-*, mNDL-* against STR-*, mSTR-*): nothing turned wrong, open or right on
+either set, as the page answers or blind, and no right answer moved between methods.
+
+Re-censused with it in (`off-runs-2026-10-ndl.txt`, `off-inv-2026-10-ndl.txt`): 939 runs off over D:/Slippi/2026-10, from
+945; lone restarts with nobody invincible near 112, from 118 (34 aerial, 36 other, 42 shield); with somebody invincible
+near 60; no lone restart 767. The count fell by six runs where the reading fixed 45 counts: most of its fixes were inside
+runs that stay off elsewhere.
+
+`npm test` takes a 27th test of the rebuild (47), a shield chain of two needles, failing with any of its three switches
+set. `node scripts/regression-test.mjs` 3 of 3 MATCH; the page's build check and smoke test pass. **Not measured**, as
+before: a genuinely old replay.
+
+**Next**: the 34 aerial, 36 other and 42 shield lone restarts left, and the 767 runs with no lone restart.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

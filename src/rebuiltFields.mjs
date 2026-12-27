@@ -99,6 +99,10 @@ export function rebuildHitlag(frames) {
 // state 1 is its flight; a hit turns it to 2 or 3 on the frame (measured: every turn met on D:/Slippi/2026-10 at an
 // attacker beside it, .cache/debug/hitlag-rebuild/lone-item-turn-2026-10.txt). Read by item-struck below.
 const SHY_GUY = 210;
+// A Sheik's needle, 79 (the stale table's SHEIK_NEEDLE_ITEM), flies in its state 0; one that flies out its life is last
+// listed at age 29 (measured: 402 needles on D:/Slippi/2026-10, .cache/debug/hitlag-rebuild/needle-age.mjs), so one
+// gone younger met something. Read by needle-gone below.
+const SHEIK_NEEDLE = 79, NEEDLE_LAST_AGE = 29;
 const CHARACTER_NAMES = [
   "Mario", "Fox", "Captain Falcon", "Donkey Kong", "Kirby", "Bowser", "Link", "Sheik", "Ness", "Peach", "Popo", "Nana", "Pikachu", "Samus",
   "Yoshi", "Jigglypuff", "Mewtwo", "Luigi", "Marth", "Zelda", "Young Link", "Dr. Mario", "Falco", "Pichu", "Mr. Game & Watch", "Ganondorf", "Roy",
@@ -356,6 +360,30 @@ function markRestarts(frames, keys, slots) {
       // SDS_NO_REBUILD_ITEM_STRUCK=1.
       const itemStruck = process.env.SDS_NO_REBUILD_ITEM_STRUCK !== "1";
       const struckAt = (k) => itemStruck && (() => { const t = at(k, slot)?.actionStateId; return (t >= 44 && t <= 69) || t >= 341; })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && freshRun(k, o)) && (frames[k]?.items ?? []).some((it) => { if (it.typeId !== SHY_GUY) return false; const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId); const dist = (o) => Math.hypot(it.positionX - at(k, o).positionX, it.positionY - (at(k, o).positionY + 10)); return b && b.state === 1 && (it.state === 2 || it.state === 3) && dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && dist(o) < dist(slot)); });
+      // needle-gone: a Sheik's needle that meets a shield, a reflector or a hitbox is gone on the frame, and freezes the
+      // fighter it met alone, nobody hurt -- a chain of them on a shield restarts his freeze at each, the run one too long
+      // for any freeze (traced: 20261029T222050 f7892-7910, a Donkey Kong's shield; 20261012T172602 f2316-2330, a Fox's
+      // reflector, 360, frozen 4 every 3 frames; 57 of the 60 lone restarts on D:/Slippi/2026-10 with an item gone within
+      // 40 were needles, .cache/debug/hitlag-rebuild/lone-item-gone-2026-10.txt). Read where a needle flying (state 0) on
+      // the frame before, younger than its last age, within 40 of his body's middle (y + 10), is gone on the frame, he in
+      // an attack, a special or a guard state (178-182), unhurt there, nobody else beginning a freeze or hurt there, and
+      // no other fighter frozen nearer the needle than he is. The freeze such a hit gives is not read off the game: every
+      // restart in the run is read (the chain), each counting the run's last stretch, or running out at the next restart
+      // where that stretch is longer, and the counts before the first counting the same or, for a run begun with damage,
+      // that hit's plain freeze (the first). Against the recorded count (switch-count-src-on.mjs, fixed against broken,
+      // counts/fresh): D:/Slippi/2026-10 45/32 against 0/4, the four a restart to a lower count the record cannot show as
+      // fresh, their counts right (gone7-2026-10.txt); D:/Slippi/doubles 1,105/621 against 32/26, most a guard chain
+      // whose needles froze it for different lengths, 20260730T142652 f4360 a Marth in Counter's catch, 370 (gone7-doubles.txt).
+      // Each part against the build without it alone, on 2026-10: the chain 32/11 against 3/3, the first 18/3 against 3/2.
+      // Measured and not kept on 2026-10: any needle gone in any state of his,
+      // 116/53 against 235/88, the breaks fighters in damage states; in any of his attack or guard states but the needle
+      // in any state, 96/44 against 97/38, the breaks needles stuck in a stage (state 2) running out; flying only, no
+      // nearest test, 17/21 against 29/9; no age test, 17/21 against 11/5, the breaks needles flying out their life; no
+      // other-hurt test, 17/21 against 2/2, a needle landing on another fighter. Other items gone not read.
+      // OUTSTANDING.md 7a, "A Sheik's needle on a shield or a reflector restarts the rebuilt freeze — built";
+      // SDS_NO_REBUILD_NEEDLE_GONE=1, the parts SDS_NO_REBUILD_NEEDLE_CHAIN=1 and SDS_NO_REBUILD_NEEDLE_FIRST=1.
+      const needleGone = process.env.SDS_NO_REBUILD_NEEDLE_GONE !== "1";
+      const goneAt = (k) => needleGone && (() => { const t = at(k, slot)?.actionStateId; return (t >= 44 && t <= 69) || t >= 341 || (t >= 178 && t <= 182); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && b.state === 0 && (() => { let j = k - 1; while (j > k - 40 && (frames[j - 1]?.items ?? []).some((x) => x.spawnId === b.spawnId)) j--; return k - 1 - j < NEEDLE_LAST_AGE; })() && !(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) && (() => { const dist = (o) => Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)); return dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && dist(o) < dist(slot)); })());
       // inv-own (measured and not kept, 26 Dec 2026): the 20 invincible refreezes at another length than the first freeze
       // (D:/Slippi/2026-10 20261001T213209 f3544, 6 after 8), read as a restart whose rest is the plain freeze of a hitbox he
       // has out there (getMoveDamageWindows at his counter), staled as his first hit was (its damage over a hitbox out on
@@ -438,7 +466,7 @@ function markRestarts(frames, keys, slots) {
       const flyerInRun = process.env.SDS_NO_REBUILD_FLYER_IN_RUN !== "1";
       const endsIn = (k, o, end) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === end;
       const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
-      let j = a, viaHurt = false, landingFirst = -1;
+      let j = a, viaHurt = false, landingFirst = -1, goneHit = false;
       for (let k = e; k > a; k--) {
         if (hurtFit && rise(k, slot) > 0.001 && !noFreeze(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; viaHurt = true; break; }
         if (rise(k, slot) > 0.001 && !noFreeze(k, slot) && tooLong) { j = k; break; }
@@ -450,6 +478,7 @@ function markRestarts(frames, keys, slots) {
         if (landingUndamaged && slots.some((o) => landedOn(k, o, e))) { j = k; landAt.add(k); break; }
         if (invRefreeze && invHere(k)) { j = k; invAt.add(k); break; }
         if (struckAt(k)) { j = k; break; }
+        if (goneAt(k)) { j = k; goneHit = true; break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       // clank-restart, asked only where the search found no restart at all: the fighter entering ReboundStop inside his run.
@@ -549,6 +578,7 @@ function markRestarts(frames, keys, slots) {
             if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => landedOn(k, o, E))) { j2 = k; break; }
             if (landingUndamaged && slots.some((o) => landedOn(k, o, E))) { j2 = k; landAt.add(k); break; }
             if (struckAt(k)) { j2 = k; break; }
+            if (goneAt(k)) { j2 = k; break; }
             if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
           }
           if (j2 === a) break;
@@ -836,6 +866,14 @@ function markRestarts(frames, keys, slots) {
             for (let m = k; m <= e; m++) if (at(m, slot)) ranOut.push([at(m, slot), e - m + 1]);
           }
         }
+      }
+      // needle-gone's chain and first, above.
+      if (goneHit && process.env.SDS_NO_REBUILD_NEEDLE_CHAIN !== "1") {
+        const gs = []; for (let k = a + 1; k <= e; k++) if (goneAt(k)) gs.push(k);
+        const h = e - gs[gs.length - 1] + 1;
+        for (let n = 0; n < gs.length; n++) { const g = gs[n], nx = n + 1 < gs.length ? gs[n + 1] : e + 1; for (let k = g; k < nx; k++) if (at(k, slot)) ranOut.push([at(k, slot), h >= nx - g ? h - (k - g) : nx - k]); }
+        const h0 = undamaged ? h : Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3));
+        if (process.env.SDS_NO_REBUILD_NEEDLE_FIRST !== "1") for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), h0 >= gs[0] - a ? h0 - (k - a) : gs[0] - k]);
       }
     }
   }
