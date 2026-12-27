@@ -31404,7 +31404,95 @@ runs that stay off elsewhere.
 set. `node scripts/regression-test.mjs` 3 of 3 MATCH; the page's build check and smoke test pass. **Not measured**, as
 before: a genuinely old replay.
 
-**Next**: the 34 aerial, 36 other and 42 shield lone restarts left, and the 767 runs with no lone restart.
+**Next**: the 34 aerial, 36 other and 42 shield lone restarts left, and the 767 runs with no lone restart. *(Since:
+needle-stuck, needle-fall, needle-knock, getup-strike and near-striker, "A stuck, falling or knocked needle, and a getup
+attack, restart the rebuilt freeze — built", below, and the residue classified after it.)*
+
+### A stuck, falling or knocked needle, and a getup attack, restart the rebuilt freeze — built
+
+*(27 Dec 2026. `src/rebuiltFields.mjs`, needle-gone's `needleLive` (`NEEDLE_STUCK_LAST`, `NEEDLE_FALL_LAST`) and the
+strikers' tests (`strikes`, `couldStrike`); `SDS_NO_REBUILD_NEEDLE_STUCK=1`, `SDS_NO_REBUILD_NEEDLE_FALL=1`,
+`SDS_NO_REBUILD_NEEDLE_KNOCK=1`, `SDS_NO_REBUILD_GETUP_STRIKE=1`, `SDS_NO_REBUILD_NEAR_STRIKER=1`;
+`test/rebuilt-fields.test.mjs`, its 28th test.)*
+
+The section before read only a flying needle gone young. A needle stuck in the ground (its state 2) stands there 119
+frames and is gone on the next, and one falling (state 1) stands 29 (measured: 533 stuck needles near a fighter and 114
+far, every one gone at 119, and the one falling needle that ran out, at 29, on D:/Slippi/2026-10,
+`.cache/debug/hitlag-rebuild/needle-age2.mjs`, `needle-age2-2026-10.txt`), so one gone sooner met something, as a flying
+one gone young did. A stuck needle struck by a hitbox is not gone: it turns to its state 4 and stays listed (traced:
+20261023T213446 f2889, a Jigglypuff's up aerial). Five readings, each against the recorded count
+(`switch-count-src-on.mjs`, fixed counts/fresh starts against broken, with every other reading on; the files in
+`.cache/debug/hitlag-rebuild`):
+
+- **needle-stuck**: a stuck needle gone short of its 119. D:/Slippi/doubles 549/98 against 3/1 (`stuck-doubles.txt`), the
+  3/1 at 20250416T211305 f494-499, a Donkey Kong's getup attack on two stuck needles, given to a shield beside them,
+  read since by getup-strike; D:/Slippi/2026-10 38/7 against 0/0.
+- **needle-fall**: a falling needle gone short of its 29. D:/Slippi/doubles 557/208 against 0/0 (`fall-doubles.txt`);
+  D:/Slippi/2026-10 4/2 against 0/0.
+- **needle-knock**: a stuck needle turned to state 4, read as gone. D:/Slippi/doubles 199/34, D:/Slippi/2026-10 14/1, both
+  against 0/0 (`knock-*.txt`).
+- **getup-strike**: a getup or ledge attack -- DownAttackU 187, DownAttackD 195, CliffAttackSlow 256, CliffAttackQuick
+  257, each making a hitbox (`DISC_ONLY_STATE_ACTIONS` in `src/framedata.mjs`) -- strikes an item as an attack does, for
+  item-struck and needle-gone alike. D:/Slippi/doubles 76/25, D:/Slippi/2026-10 11/5, both against 0/0
+  (`getup-doubles.txt`, `getup-2026-10.txt`).
+- **near-striker**: the nearer frozen fighter who stands item-struck and needle-gone aside counts only where he could
+  have struck the item himself -- in an attack, a special, a guard state or a getup attack; one frozen in a damage state
+  is the item's victim or another's, not its striker. D:/Slippi/doubles 361/174 against 4/2 (`near2-doubles.txt`),
+  D:/Slippi/2026-10 24/10 against 0/0. The broken, not read: 20221211T212829 f1864-1866, a Donkey Kong's own landing on a
+  fighter three frames before his strike on a Sheik's falling needles, which needle-gone's first segment counts down to
+  the needle; 20260720T172937 f9358-9359, beside a Shy Guy; 20220909T005635 f1188, wrong both ways (7 against 3 here, 10
+  without).
+
+Why the game freezes a fighter for a needle he strikes, and for how long, is not read off the decomp: the restart takes
+the run's own lengths, as needle-gone's does.
+
+On answers, stripped to 3.5.0 and 3.7.0 (arms NSK-*, mNSK-* against NDL-*, mNDL-*): nothing turned wrong, open, nobody's or right on either set, as the page answers or blind,
+and no right answer moved between methods.
+
+Re-censused with it in (`off-runs-2026-10-nsk.txt`, `off-inv-2026-10-nsk.txt`): 920 runs off over D:/Slippi/2026-10, from
+939; lone restarts with nobody invincible near 94, from 112 (20 aerial, 32 other, 42 shield); with somebody invincible
+near 59; no lone restart 767.
+
+`npm test` takes a 28th test of the rebuild (48), a getup attack's run restarted by a falling needle gone and a stuck one
+knocked, failing with any of its five switches set. `node scripts/regression-test.mjs` 3 of 3 MATCH; the page's build check and smoke test pass. **Not measured**, as before: a genuinely old replay.
+
+**Next**: the residue the workflow below classified.
+
+### The rebuilt freeze's residue classified by a workflow — measured, not built
+
+*(27 Dec 2026. A workflow of 18 agents, read-only on `src/`: twelve traced the 94 lone restarts and 46 of the 767 runs
+with no lone restart on D:/Slippi/2026-10 (`.cache/debug/hitlag-rebuild/wf/lone94.txt`, `nolone48.txt`, their outputs
+in `wf/lone-*`, `wf/nolone-*`), one pooled their 140 rows into 22 groups (`wf/result-groups.json`, its census scripts in
+`wf/group-140/`), and five tried to refute the five groups of the most cases by a census of the recorded count over every
+cached game of the set (`wf/refute-0` to `wf/refute-4`, `wf/result-verdicts.json`). Every figure here is a signal's
+precision against the recorded freeze on all frames, not the reading's net over what is already read: no arm was run.)*
+
+- **An item damaged by his hitbox** (20 of the 140): an unhurt attacker refreezes on the frame an item beside him takes
+  damage -- a bomb's, a boomerang's, a Shy Guy's (item-struck reads only a Shy Guy's turn). As refined (he the nearest
+  fighter to the item, nobody else hurt, no other item within 20 of it, the Mario fireball's going dropped): not refuted,
+  the spec 373 at a restart against 52 without (`wf/refute-0/census2.mjs`). It cannot be built yet: **the frame cache
+  drops an item's damage taken**: `ITEM_FIELDS` in `scripts/lib/frame-cache.mjs` picks `damage`, and slippi-js names the
+  field `damageTaken` (read at 0x1c). The cache needs that field first.
+- **A Young Link's bomb pulsing on a shield** (15): its explosion is three hit lists, at its timer's 79, 76 and 73; a
+  shielder in GuardSetOff within 10 of it, not invincible, freezes 3 at each. 37 at a restart against 0 at radius 10
+  (`wf/refute-1/census2.mjs`), every one on 14 Oct; at 15, 51 against 3 to 9. The earlier shield-bomb, any bomb within 30,
+  was measured and not kept for that reason.
+- **A flying needle bounced off a shield** (12): it turns 0 to 4 and stays listed; read where he is in a guard state and
+  the needle at least 1.5 above his feet, and a falling needle turned to 4 rising near a striker. 28 against 0 as refined
+  (`wf/refute-2/census.mjs`).
+- **A tip a frame before its whole hit** (12): on frame a a fighter takes no damage and his lastHitBy turns to P; on a + 1
+  P's hit lands, and the count on a is the half's freeze (crouched where he is). 104 at a restart against 0; the count on
+  a right on 103 of 104 with the crouch (`wf/refute-3/census.mjs`). Why a half-size freeze shows a frame early is a guess:
+  a contact at the half's range on a, its whole on a + 1.
+- **A second shield hit not read** (12): as proposed, 172 against 1,239, the start clauses misfiring; refined to a
+  shielder in GuardSetOff and an attacker unhurt starting a fresh run, its figures not re-run (`wf/refute-4/census.mjs`).
+  Not built.
+- The other 17 groups, of 9 cases and fewer, are in `wf/result-groups.json` with their predicates, among them a shot made
+  and spent on a shield inside its frame (9), a throw's own hitbox on an unfrozen bystander refreezing its thrower (7,
+  31 against 0 by the pooling census), and a Falco laser gone at a shield (5; 141 against 17, a Fox's 31 against 83).
+
+**Next**: build the pulse, the bounced needle and the tip a frame early, each switchable and counted on both sets, and
+take `damageTaken` into the frame cache for the item damaged.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

@@ -737,3 +737,25 @@ test("a Sheik's needles gone on a shield restart its freeze", () => {
   };
   checkScene(withNeedles, "0", { ...run(10, 4, 3, 2), ...countdown(13, 4) }, [["SDS_NO_REBUILD_NEEDLE_GONE", 10, 7], ["SDS_NO_REBUILD_NEEDLE_CHAIN", 10, 3], ["SDS_NO_REBUILD_NEEDLE_FIRST", 10, 3]]);
 });
+
+test("a falling needle gone and a stuck one knocked, struck by a getup attack, restart its freeze", () => {
+  // needle-fall, needle-stuck, needle-knock, getup-strike and near-striker (as at D:/Slippi/doubles 20250416T211305
+  // f494-499, a getup attack on stuck needles, and D:/Slippi/2026-10 20261023T213446 f2889, a stuck needle knocked):
+  // fighter 0 in his getup attack (187), frozen 4, strikes a Sheik's falling needle (state 1) three frames on, gone,
+  // frozen 4 afresh, and three frames on again a stuck one (state 2), which turns to 4 and stays listed, frozen 4
+  // afresh. Fighter 2, frozen in a damage state (90) nearer the needles, could not have struck them.
+  const build = scene(8, 24, {
+    0: { id: 3, st: () => 187, pct: () => 30, by: () => 6, x: () => 0, hl: { ...run(10, 4, 3, 2), ...run(13, 4, 3, 2), ...countdown(16, 4) } },
+    1: { id: 19, st: () => 14, pct: () => 20, by: () => 6, x: () => -60, hl: {} },
+    2: { id: 2, st: () => 90, pct: () => 50, by: () => 1, x: () => -8, hl: countdown(8, 14) },
+  });
+  const withNeedles = () => {
+    const frames = build();
+    for (const f of Object.values(frames)) f.items = [
+      ...(f.frame <= 12 ? [{ typeId: 79, spawnId: 1, state: 1, owner: 1, positionX: -6, positionY: 10 }] : []),
+      { typeId: 79, spawnId: 2, state: f.frame <= 15 ? 2 : 4, owner: 1, positionX: -6, positionY: 10 },
+    ];
+    return frames;
+  };
+  checkScene(withNeedles, "0", { ...run(10, 4, 3, 2), ...run(13, 4, 3, 2), ...countdown(16, 4) }, [["SDS_NO_REBUILD_NEEDLE_FALL", 10, 6], ["SDS_NO_REBUILD_NEEDLE_STUCK", 13, 7], ["SDS_NO_REBUILD_NEEDLE_KNOCK", 13, 7], ["SDS_NO_REBUILD_GETUP_STRIKE", 10, 10], ["SDS_NO_REBUILD_NEAR_STRIKER", 10, 10]]);
+});

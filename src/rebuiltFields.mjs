@@ -103,6 +103,11 @@ const SHY_GUY = 210;
 // listed at age 29 (measured: 402 needles on D:/Slippi/2026-10, .cache/debug/hitlag-rebuild/needle-age.mjs), so one
 // gone younger met something. Read by needle-gone below.
 const SHEIK_NEEDLE = 79, NEEDLE_LAST_AGE = 29;
+// A needle stuck in the ground (its state 2) stands there 119 frames and is gone on the next; one falling (state 1)
+// stands 29 (measured: 533 stuck needles near a fighter and 114 far, every one at 119, and the one falling needle that
+// ran out, at 29, on D:/Slippi/2026-10, .cache/debug/hitlag-rebuild/needle-age2.mjs, needle-age2-2026-10.txt), so one
+// gone sooner met something too. Read by needle-gone below (needle-stuck, needle-fall).
+const NEEDLE_STUCK_LAST = 119, NEEDLE_FALL_LAST = 29;
 const CHARACTER_NAMES = [
   "Mario", "Fox", "Captain Falcon", "Donkey Kong", "Kirby", "Bowser", "Link", "Sheik", "Ness", "Peach", "Popo", "Nana", "Pikachu", "Samus",
   "Yoshi", "Jigglypuff", "Mewtwo", "Luigi", "Marth", "Zelda", "Young Link", "Dr. Mario", "Falco", "Pichu", "Mr. Game & Watch", "Ganondorf", "Roy",
@@ -343,6 +348,24 @@ function markRestarts(frames, keys, slots) {
         !slots.some((o) => o !== slot && freshRun(k, o)) &&
         slots.some((o) => o !== slot && at(k, o)?.hurtboxCollisionState === 1 && Math.hypot(at(k, o).positionX - at(k, slot).positionX, at(k, o).positionY - at(k, slot).positionY) <= 40);
       const invAt = new Set();
+      // getup-strike: a getup or ledge attack -- DownAttackU 187, DownAttackD 195, CliffAttackSlow 256, CliffAttackQuick
+      // 257, each of which makes a hitbox (DISC_ONLY_STATE_ACTIONS in src/framedata.mjs) -- strikes an item as an attack
+      // does, for item-struck and needle-gone alike. Measured with every part below on (fixed counts/fresh starts against
+      // broken): D:/Slippi/doubles 76/25 against 0/0, D:/Slippi/2026-10 11/5 against 0/0 (getup-doubles.txt,
+      // getup-2026-10.txt in .cache/debug/hitlag-rebuild); it read 20250416T211305 f494-499, a Donkey Kong's getup attack
+      // on two stuck needles, which needle-stuck alone had given to a shield beside them (3/1 broken there).
+      // near-striker: the nearer frozen fighter that stands item-struck and needle-gone aside counts only where he could
+      // himself have struck the item -- in an attack, a special, a guard state or the getup attacks; a fighter frozen in a
+      // damage state is the item's victim or another's, not its striker. D:/Slippi/doubles 361/174 against 4/2,
+      // D:/Slippi/2026-10 24/10 against 0/0 (near2-doubles.txt, near-2026-10.txt). The broken: 20221211T212829 f1864-1866,
+      // a Donkey Kong's own landing on a fighter three frames before his strike on a Sheik's falling needles, which
+      // needle-gone's first segment counts down to the needle; 20260720T172937 f9358-9359, beside a Shy Guy, not read;
+      // and 20220909T005635 f1188, wrong both ways (7 against 3 here, 10 without). SDS_NO_REBUILD_NEAR_STRIKER=1 counts
+      // any frozen fighter again. OUTSTANDING.md 7a, "A stuck, falling or knocked needle, and a getup attack, restart the
+      // rebuilt freeze — built".
+      const GETUP = process.env.SDS_NO_REBUILD_GETUP_STRIKE !== "1";
+      const strikes = (t) => (t >= 44 && t <= 69) || t >= 341 || (GETUP && (t === 187 || t === 195 || t === 256 || t === 257));
+      const couldStrike = (po) => process.env.SDS_NO_REBUILD_NEAR_STRIKER === "1" || (() => { const t = po.actionStateId; return strikes(t) || (t >= 178 && t <= 182); })();
       // item-struck: an attacker unhurt, his hitbox meeting an item's hurtbox, freezes alone -- the item's hit freezes its
       // lander and nobody else (ftColl_80076ED8's item branch, doldecomp cf1955f; inferred from the code, the freeze's
       // length not read) -- so a run he began on such a hit and then restarted on another one reads as one run too long
@@ -359,7 +382,7 @@ function markRestarts(frames, keys, slots) {
       // turns as it lands on a fighter too, so its turn alone does not say what it met. OUTSTANDING.md 7a, "An attacker's hit on a Shy Guy restarts his rebuilt freeze — built";
       // SDS_NO_REBUILD_ITEM_STRUCK=1.
       const itemStruck = process.env.SDS_NO_REBUILD_ITEM_STRUCK !== "1";
-      const struckAt = (k) => itemStruck && (() => { const t = at(k, slot)?.actionStateId; return (t >= 44 && t <= 69) || t >= 341; })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && freshRun(k, o)) && (frames[k]?.items ?? []).some((it) => { if (it.typeId !== SHY_GUY) return false; const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId); const dist = (o) => Math.hypot(it.positionX - at(k, o).positionX, it.positionY - (at(k, o).positionY + 10)); return b && b.state === 1 && (it.state === 2 || it.state === 3) && dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && dist(o) < dist(slot)); });
+      const struckAt = (k) => itemStruck && (() => { const t = at(k, slot)?.actionStateId; return strikes(t); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && freshRun(k, o)) && (frames[k]?.items ?? []).some((it) => { if (it.typeId !== SHY_GUY) return false; const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId); const dist = (o) => Math.hypot(it.positionX - at(k, o).positionX, it.positionY - (at(k, o).positionY + 10)); return b && b.state === 1 && (it.state === 2 || it.state === 3) && dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && couldStrike(at(k, o)) && dist(o) < dist(slot)); });
       // needle-gone: a Sheik's needle that meets a shield, a reflector or a hitbox is gone on the frame, and freezes the
       // fighter it met alone, nobody hurt -- a chain of them on a shield restarts his freeze at each, the run one too long
       // for any freeze (traced: 20261029T222050 f7892-7910, a Donkey Kong's shield; 20261012T172602 f2316-2330, a Fox's
@@ -383,7 +406,21 @@ function markRestarts(frames, keys, slots) {
       // OUTSTANDING.md 7a, "A Sheik's needle on a shield or a reflector restarts the rebuilt freeze — built";
       // SDS_NO_REBUILD_NEEDLE_GONE=1, the parts SDS_NO_REBUILD_NEEDLE_CHAIN=1 and SDS_NO_REBUILD_NEEDLE_FIRST=1.
       const needleGone = process.env.SDS_NO_REBUILD_NEEDLE_GONE !== "1";
-      const goneAt = (k) => needleGone && (() => { const t = at(k, slot)?.actionStateId; return (t >= 44 && t <= 69) || t >= 341 || (t >= 178 && t <= 182); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && b.state === 0 && (() => { let j = k - 1; while (j > k - 40 && (frames[j - 1]?.items ?? []).some((x) => x.spawnId === b.spawnId)) j--; return k - 1 - j < NEEDLE_LAST_AGE; })() && !(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) && (() => { const dist = (o) => Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)); return dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && dist(o) < dist(slot)); })());
+      // needle-stuck, needle-fall: a needle stuck (2) or falling (1), gone short of its stand in that state, met something
+      // as a flying one gone young did. D:/Slippi/doubles 549/98 against 3/1 (the getup attack above, read since) and
+      // 557/208 against 0/0; D:/Slippi/2026-10 38/7 and 4/2, both against 0/0 (stuck-*.txt, fall-*.txt).
+      // needle-knock: a stuck needle struck by a hitbox turns to its state 4 and stays listed (20261023T213446 f2889, a
+      // Jigglypuff's up aerial), read as gone. D:/Slippi/doubles 199/34, D:/Slippi/2026-10 14/1, both against 0/0
+      // (knock-*.txt). SDS_NO_REBUILD_NEEDLE_STUCK=1, SDS_NO_REBUILD_NEEDLE_FALL=1, SDS_NO_REBUILD_NEEDLE_KNOCK=1.
+      const STUCK_ON = process.env.SDS_NO_REBUILD_NEEDLE_STUCK !== "1", FALL_ON = process.env.SDS_NO_REBUILD_NEEDLE_FALL !== "1";
+      const needleLive = (b, k) => {
+        if (b.state === 0) { let j = k - 1; while (j > k - 40 && (frames[j - 1]?.items ?? []).some((x) => x.spawnId === b.spawnId)) j--; return k - 1 - j < NEEDLE_LAST_AGE; }
+        const cap = b.state === 2 && STUCK_ON ? NEEDLE_STUCK_LAST : b.state === 1 && FALL_ON ? NEEDLE_FALL_LAST : -1;
+        if (cap < 0) return false;
+        let j = k - 1; while (j > k - 1 - cap - 2 && (frames[j - 1]?.items ?? []).some((x) => x.spawnId === b.spawnId && x.state === b.state)) j--;
+        return k - 1 - j < cap;
+      };
+      const goneAt = (k) => needleGone && (() => { const t = at(k, slot)?.actionStateId; return strikes(t) || (t >= 178 && t <= 182); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && needleLive(b, k) && (!(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) || (process.env.SDS_NO_REBUILD_NEEDLE_KNOCK !== "1" && b.state === 2 && (frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId && x.state === 4))) && (() => { const dist = (o) => Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)); return dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && couldStrike(at(k, o)) && dist(o) < dist(slot)); })());
       // inv-own (measured and not kept, 26 Dec 2026): the 20 invincible refreezes at another length than the first freeze
       // (D:/Slippi/2026-10 20261001T213209 f3544, 6 after 8), read as a restart whose rest is the plain freeze of a hitbox he
       // has out there (getMoveDamageWindows at his counter), staled as his first hit was (its damage over a hitbox out on
