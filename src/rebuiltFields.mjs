@@ -334,6 +334,16 @@ function markRestarts(frames, keys, slots) {
         !slots.some((o) => o !== slot && freshRun(k, o)) &&
         slots.some((o) => o !== slot && at(k, o)?.hurtboxCollisionState === 1 && Math.hypot(at(k, o).positionX - at(k, slot).positionX, at(k, o).positionY - at(k, slot).positionY) <= 40);
       const invAt = new Set();
+      // inv-own (measured and not kept, 26 Dec 2026): the 20 invincible refreezes at another length than the first freeze
+      // (D:/Slippi/2026-10 20261001T213209 f3544, 6 after 8), read as a restart whose rest is the plain freeze of a hitbox he
+      // has out there (getMoveDamageWindows at his counter), staled as his first hit was (its damage over a hitbox out on
+      // the run's first frame), a fighter hurt on that frame naming him and nobody else beginning a freeze between. Against
+      // the recorded count (switch-count-src-on.mjs, fixed against broken, counts/fresh; invown*-*.txt): asked at any frame
+      // up to the partner's end, D:/Slippi/2026-10 44/7 against 8/5; asked only at the partner's end, D:/Slippi/2026-10 19/3
+      // against none, D:/Slippi/doubles 266/26 against 43/27. The breaks are restarts at another frame than the one asked
+      // -- 20221121T214041 f6722, a forward smash's attacker restarted as an invincible fighter running past reaches its
+      // hitbox, the partner's end two frames later: when the restart comes is the hitbox's and the hurtbox's geometry, which
+      // the rebuild does not read, and the partner's end only coincides with it.
       // own-fit: the fighter he lands on frozen afresh there, her own hit's freeze (plain, electric or crouched) ending with
       // his run, though her run goes on -- she is frozen again as it ends, so her look-ahead runs past his (D:/Slippi/doubles
       // 20260730T153231 f7304, a Captain Falcon's second landing in one aerial, its 14 on a fighter frozen 7 to f7310 and

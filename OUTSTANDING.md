@@ -31276,6 +31276,22 @@ invincible. `node scripts/regression-test.mjs` 3 of 3 MATCH. **Not measured**, a
 **Next**: the 20 invincible refreezes at another length (a later, weaker hitbox of the same move, as at 20261001T213209
 f3544, 6 after 8) and the 134 lone restarts with nobody invincible near.
 
+**The 20 at another length, read (26 Dec 2026): measured, not kept.** Read as a restart whose rest is the plain freeze of
+a hitbox the attacker has out there (`getMoveDamageWindows` at his counter), staled as his first hit was, a fighter hurt
+on the run's first frame naming him and nobody else beginning a freeze between (inv-own; its numbers in a comment beside
+inv-refreeze). Against the recorded count (fixed against broken, counts/fresh; `.cache/debug/hitlag-rebuild/invown*-*.txt`):
+asked at any frame up to the partner's end, D:/Slippi/2026-10 44/7 against 8/5; asked only at the partner's end,
+D:/Slippi/2026-10 19/3 against none and D:/Slippi/doubles 266/26 against 43/27. Two of the gates came off its breaks: a
+second landing inside the run (20221121T205136 f7651, a forward smash on a second fighter, met by the backward search
+after the partner's end) and a partner frozen beside him by a third fighter's hit (20230103T194851 f3676). What is left
+is the frame: at 20221121T214041 f6717-6728 a forward smash's attacker is restarted at f6722 as a fighter respawned at 0%,
+running past 3 away, reaches its hitbox -- the partner's end falls two frames later. When the restart comes is the
+hitbox's and the invincible hurtbox's geometry (`scripts/lib/geometry.mjs` poses both, read by no rule), which the
+rebuild does not read; the partner's end only coincides with it, and inv-refreeze's narrow shape is where it coincides
+cleanly on the record.
+
+**Next**: the 134 lone restarts with nobody invincible near.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan
