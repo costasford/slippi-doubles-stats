@@ -702,3 +702,19 @@ test("an attacker's hitbox on an invincible fighter restarts his freeze", () => 
     2: { id: 2, st: () => 14, pct: () => 0, by: () => 6, x: () => 16, inv: () => 1, hl: {} },
   }), "0", { ...countdown(10, 8), ...countdown(18, 8) }, [["SDS_NO_REBUILD_INV_REFREEZE", 10, 16]]);
 });
+
+test("an attacker's hit on a Shy Guy restarts his freeze", () => {
+  // item-struck (as at D:/Slippi/2026-10 20261001T214141 f534-548): fighter 3's back aerial lands 14 on fighter 0, both
+  // frozen 7; five frames on it meets a flying Shy Guy beside him, which turns out of its flight, 1, into 3, and he is
+  // frozen 6 afresh. His bit never clears, so his run reads as one freeze of 11 counted down.
+  const build = scene(8, 22, {
+    0: { id: 2, st: (k) => (k >= 10 ? 77 : 14), pct: (k) => (k >= 10 ? 37 : 23), by: () => 3, x: () => 12, hl: countdown(10, 7) },
+    3: { id: 7, st: () => 65, pct: () => 7, by: () => 6, x: () => 0, hl: { ...run(10, 7, 6, 5, 4, 3), ...countdown(15, 6) } },
+  });
+  const withShyGuy = () => {
+    const frames = build();
+    for (const f of Object.values(frames)) f.items = [{ typeId: 210, spawnId: 4, state: f.frame >= 15 ? 3 : 1, owner: -1, positionX: 3, positionY: 7 }];
+    return frames;
+  };
+  checkScene(withShyGuy, "3", { ...run(10, 7, 6, 5, 4, 3), ...countdown(15, 6) }, [["SDS_NO_REBUILD_ITEM_STRUCK", 10, 11]]);
+});

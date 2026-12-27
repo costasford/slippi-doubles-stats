@@ -94,6 +94,11 @@ export function rebuildHitlag(frames) {
 // the plain look-ahead's 41,362 (.cache/debug/hitlag-rebuild/check-src.mjs).
 // The internal character ids by name, as src/knockback.mjs reads them; and the shooters whose shots can be electric:
 // Fox's and Falco's throws, Ness's PK Thunder, Pikachu's and Pichu's jolts and Thunder.
+// Yoshi's Story's Shy Guy, It_Kind_Heiho, 210 by the decomp's It_Kind enum (src/melee/it/forward.h at 2f8eab8:
+// It_Kind_Kyasarin + 1 is 234, and Heiho stands 23 entries before Kyasarin), owner -1, listed only on stage 8. Its
+// state 1 is its flight; a hit turns it to 2 or 3 on the frame (measured: every turn met on D:/Slippi/2026-10 at an
+// attacker beside it, .cache/debug/hitlag-rebuild/lone-item-turn-2026-10.txt). Read by item-struck below.
+const SHY_GUY = 210;
 const CHARACTER_NAMES = [
   "Mario", "Fox", "Captain Falcon", "Donkey Kong", "Kirby", "Bowser", "Link", "Sheik", "Ness", "Peach", "Popo", "Nana", "Pikachu", "Samus",
   "Yoshi", "Jigglypuff", "Mewtwo", "Luigi", "Marth", "Zelda", "Young Link", "Dr. Mario", "Falco", "Pichu", "Mr. Game & Watch", "Ganondorf", "Roy",
@@ -334,6 +339,23 @@ function markRestarts(frames, keys, slots) {
         !slots.some((o) => o !== slot && freshRun(k, o)) &&
         slots.some((o) => o !== slot && at(k, o)?.hurtboxCollisionState === 1 && Math.hypot(at(k, o).positionX - at(k, slot).positionX, at(k, o).positionY - at(k, slot).positionY) <= 40);
       const invAt = new Set();
+      // item-struck: an attacker unhurt, his hitbox meeting an item's hurtbox, freezes alone -- the item's hit freezes its
+      // lander and nobody else (ftColl_80076ED8's item branch, doldecomp cf1955f; inferred from the code, the freeze's
+      // length not read) -- so a run he began on such a hit and then restarted on another one reads as one run too long
+      // for any freeze. Read where a Shy Guy within 40 of him (his body's middle, y + 10) turns out of its flight, 1, into
+      // 2 or 3 on the frame, he in an attack or a special, unhurt there, nobody else beginning a freeze there, and no
+      // other fighter frozen nearer the Shy Guy than he is. Against the recorded count (switch-count-src-on.mjs, fixed
+      // against broken, counts/fresh): D:/Slippi/2026-10 86/20 against 0/1, the one 20261002T224255 f10235, its count
+      // now right, a restart to a lower count the record cannot show as fresh (struck3-2026-10.txt); D:/Slippi/doubles
+      // 1,475/391 against 32/14 over 13 games, most a restart read one frame early, the true count at the turn still the
+      // count before it, 20221221T230237 f3604 (struck3-doubles.txt). Measured and not kept on 2026-10: any change of
+      // the Shy Guy's state, 94/24 against 23/9, the breaks its 3 to 4 once struck; any 1 to 2 or 3 with no nearest-
+      // frozen test, 94/24 against 3/2, the break a Roy in Counter frozen beside it. Other items' turns (a Sheik's needle,
+      // 18 of the 50 lone restarts with an item turning near, a Young Link's bomb, 7) not read or measured: a needle
+      // turns as it lands on a fighter too, so its turn alone does not say what it met. OUTSTANDING.md 7a, "An attacker's hit on a Shy Guy restarts his rebuilt freeze — built";
+      // SDS_NO_REBUILD_ITEM_STRUCK=1.
+      const itemStruck = process.env.SDS_NO_REBUILD_ITEM_STRUCK !== "1";
+      const struckAt = (k) => itemStruck && (() => { const t = at(k, slot)?.actionStateId; return (t >= 44 && t <= 69) || t >= 341; })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && freshRun(k, o)) && (frames[k]?.items ?? []).some((it) => { if (it.typeId !== SHY_GUY) return false; const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId); const dist = (o) => Math.hypot(it.positionX - at(k, o).positionX, it.positionY - (at(k, o).positionY + 10)); return b && b.state === 1 && (it.state === 2 || it.state === 3) && dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && dist(o) < dist(slot)); });
       // inv-own (measured and not kept, 26 Dec 2026): the 20 invincible refreezes at another length than the first freeze
       // (D:/Slippi/2026-10 20261001T213209 f3544, 6 after 8), read as a restart whose rest is the plain freeze of a hitbox he
       // has out there (getMoveDamageWindows at his counter), staled as his first hit was (its damage over a hitbox out on
@@ -427,6 +449,7 @@ function markRestarts(frames, keys, slots) {
         if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
         if (landingUndamaged && slots.some((o) => landedOn(k, o, e))) { j = k; landAt.add(k); break; }
         if (invRefreeze && invHere(k)) { j = k; invAt.add(k); break; }
+        if (struckAt(k)) { j = k; break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
       }
       // clank-restart, asked only where the search found no restart at all: the fighter entering ReboundStop inside his run.
@@ -525,6 +548,7 @@ function markRestarts(frames, keys, slots) {
             if (shieldRehit && slots.some((o) => rehitBy(k, o, E))) { j2 = k; rehitAt.add(k); break; }
             if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => landedOn(k, o, E))) { j2 = k; break; }
             if (landingUndamaged && slots.some((o) => landedOn(k, o, E))) { j2 = k; landAt.add(k); break; }
+            if (struckAt(k)) { j2 = k; break; }
             if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
           }
           if (j2 === a) break;

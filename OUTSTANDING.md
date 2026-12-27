@@ -31308,7 +31308,52 @@ a whole number of 3s (`bomb2-2026-10.txt`): his own bomb freezes his shield 6 st
 three explosions landed (`YOUNG_LINK_BOMB` in `src/resolveAttacker.mjs`) not read here.
 
 **Next**: the aerials' lone restarts (some 45 of the 134) -- whether they are hits on an item's hurtbox or a clank the
-replay shows -- and the 768 runs with no lone restart.
+replay shows -- and the 768 runs with no lone restart. *(A Shy Guy's part built below, 26 Dec 2026.)*
+
+### An attacker's hit on a Shy Guy restarts his rebuilt freeze — built
+
+*(26 Dec 2026. `src/rebuiltFields.mjs`, item-struck (`SHY_GUY`); `SDS_NO_REBUILD_ITEM_STRUCK=1`;
+`test/rebuilt-fields.test.mjs`, its 26th test.)*
+
+Read off the lone restarts of the section before. Of the 178 lone restarts over D:/Slippi/2026-10 (`lone-item-turn.mjs`,
+`.cache/debug/hitlag-rebuild/lone-item-turn-2026-10.txt`), 50 had an item beside the restarted fighter change state on the
+frame: 23 item 210, 18 a Sheik's needle (79), 7 a Young Link's bomb (59), and one each of 58 and 61; 128 had none. Item 210
+is listed only on Yoshi's Story, owner -1, and is `It_Kind_Heiho`, the stage's Shy Guy, by the decomp's It_Kind enum
+(`src/melee/it/forward.h` at 2f8eab8: `It_Kind_Kyasarin + 1` is 234, Heiho 23 entries before Kyasarin; counted, not read
+off a number). It flies in state 1 and turns to 2 or 3 on the frame an attacker beside it is frozen alone
+(D:/Slippi/2026-10 20261001T214141 f534-548: a Sheik's back aerial lands 14, both frozen 7; five frames on a Shy Guy 4 from
+her turns 1 to 3 and she is frozen 6 afresh). An item's hit freezes its lander and nobody else (`ftColl_80076ED8`'s item
+branch, doldecomp cf1955f; inferred from the code), so the bit never clears and the run reads as one freeze of 11. The
+freeze's length is not read: the restart takes the rest of the run.
+
+The reading: a Shy Guy within 40 of the fighter (his body's middle, y + 10) turning from 1 to 2 or 3 on the frame, he in an
+attack or a special and unhurt there, nobody else beginning a freeze there, and no other frozen fighter nearer the Shy Guy.
+Against the recorded count (`switch-count-src-on.mjs`; "broken" there is what the reading fixes):
+
+- D:/Slippi/2026-10: 86 counts and 20 fresh freezes fixed against 0 and 1 (`struck3-2026-10.txt`), the one
+  20261002T224255 f10235, its count now right, a restart to a lower count the record cannot show as fresh.
+- D:/Slippi/doubles: 1,475 counts and 391 fresh freezes fixed against 32 and 14 over 13 games (`struck3-doubles.txt`),
+  most a restart read a frame early -- the true count on the turn's frame still the count before it, the restart the
+  frame after (20221221T230237 f3604-3605, 20230406T154340 f4966-4967) -- which the October set never shows; why the turn
+  sometimes leads the freeze by a frame is not read.
+
+Measured and not kept, on D:/Slippi/2026-10 (fixed against broken, counts/fresh): any change of the Shy Guy's state, 94/24
+against 23/9, the breaks its 3 to 4 once struck; any 1 to 2 or 3 with no nearest-frozen test, 94/24 against 3/2, the break
+a Roy in Counter frozen beside it. A needle's turn is not read: it turns on landing on a fighter as well.
+
+On answers, stripped to 3.5.0 and 3.7.0 (arms STR-*, mSTR-* against INV-*, mINV-*): nothing turned wrong, open or right on
+either set, as the page answers or blind; blind, one right answer on the main collection moved from exact damage to move
+timing at each version, 20260629T185843 f2499, one of the 13 games the reading breaks a count in.
+
+Re-censused with it in (`off-runs-2026-10-str.txt`, `off-inv3-2026-10.txt`): 945 runs off over D:/Slippi/2026-10, from
+962; lone restarts with nobody invincible near 118, from 134 (34 aerial, 36 other, 48 shield); with somebody invincible
+near 60; no lone restart 767.
+
+`npm test` takes a 26th test of the rebuild (46), the f541 shape, failing with the switch set.
+`node scripts/regression-test.mjs` 3 of 3 MATCH; the page's build check and smoke test pass. **Not measured**, as before:
+a genuinely old replay.
+
+**Next**: the 34 aerial and 36 other lone restarts left, and the 767 runs with no lone restart.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
