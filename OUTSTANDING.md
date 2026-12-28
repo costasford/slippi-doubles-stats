@@ -31491,8 +31491,105 @@ precision against the recorded freeze on all frames, not the reading's net over 
   and spent on a shield inside its frame (9), a throw's own hitbox on an unfrozen bystander refreezing its thrower (7,
   31 against 0 by the pooling census), and a Falco laser gone at a shield (5; 141 against 17, a Fox's 31 against 83).
 
-**Next**: build the pulse, the bounced needle and the tip a frame early, each switchable and counted on both sets, and
-take `damageTaken` into the frame cache for the item damaged.
+**Next**: ~~build the pulse, the bounced needle and the tip a frame early, each switchable and counted on both sets, and
+take `damageTaken` into the frame cache for the item damaged.~~ The three built (the section below); `damageTaken`
+into the frame cache for the item damaged is still to do.
+
+### A Young Link's bomb's pulse on a shield, a bounced needle and a tip a frame early, rebuilt — built
+
+*27 Dec 2026. Three of the residue's groups (the section above) built into the rebuilt freeze, `src/rebuiltFields.mjs`,
+each by its own builder in a workflow (`wao4o8cqm`, each build in its own worktree, each reviewed by another agent),
+merged by hand; the twenty-ninth rebuilt-fields test, which fails with any of the three off, and since the merge's review
+(28 Dec 2026, three reviewers in a workflow) with part B, bounce-end and the in-run tip off too.*
+
+- **yl-pulse** (`pulseAt`, `YL_BOMB`, `YL_PULSES`; `SDS_NO_REBUILD_YL_PULSE=1`, its chain
+  `SDS_NO_REBUILD_YL_PULSE_CHAIN=1`). A Young Link's bomb exploding, 59 in its state 5, makes a fresh hitbox of 2 three
+  times, three frames apart (the resolver's comment at `YOUNG_LINK_BOMB`, off the disc); listed, the three passes fall
+  where its `expirationTimer` reads 79, 76 and 73. A shielder in GuardSetOff (181; a Yoshi's 341-345), not hurt, not
+  invincible, within 10 of the bomb's (x, y + 10), freezes 3 afresh at each: read as a restart, every pulse in the run
+  read as a chain, as needle-gone's. The census: 37 pulses within 10 at a recorded restart, 0 without
+  (`wf/refute-1/census2.mjs`). The workflow's test that nobody else begin a freeze at the pulse is not asked: it passed
+  over real pulses beside a hit far off. Traced and left: 20261014T160911 f9590-9591, a shield's first two frames frozen
+  11 with a Mario's attack whose own run the bomb restarts, its length nowhere in the frames.
+- **needle-bounce** (`bounced` inside `goneAt`; `SDS_NO_REBUILD_NEEDLE_BOUNCE=1`, part B alone
+  `SDS_NO_REBUILD_NEEDLE_RISE=1`, its run-end guard `SDS_NO_REBUILD_NEEDLE_BOUNCE_END=1`). A Sheik's needle need not go
+  when it meets something: one flying (state 0) that meets a shield turns to its state 4 and stays listed, standing for
+  its freeze and then bouncing up, and one falling (state 1) that a hitbox meets does the same. Read as gone: part A, a
+  flying needle turned to 4, the fighter in a guard state (178-182), the needle at least 1.5 above his feet; part B, a
+  falling needle turned to 4 rising (velocityY above 0), the fighter in `strikes()`; never on the run's last frame
+  (bounce-end). The census: 28 fires at a restart or a fresh start, 0 where the record shows neither
+  (`wf/refute-2/census.mjs`). The builder's two more readings are **measured and not kept**:
+  - needle-hurt-end, a hurt by a needle of the chain's owner pushed among the chain's restarts (D:/Slippi/doubles 65/7
+    against 3/0 on its own): it asks the item's owner, and for a replay older than 3.6 the freeze is rebuilt before the
+    owners (`src/frameReads.mjs`, `scripts/lib/strip-fields.mjs` the same), so it could never fire where it is needed;
+  - needle-partner, a chain's first segment read off a fighter frozen with the shield (56/11 on its own): it moved runs
+    with no bounce in them, and copied a getup attacker's 8-frame run at 20250428T184147 f4339-4341 as 8, 7, 6 where the
+    shield shows 5, 4, 3.
+- **tip-early** (`tipHalf`; `SDS_NO_REBUILD_TIP_EARLY=1`, the in-run part `SDS_NO_REBUILD_TIP_EARLY_IN=1`). On frame k a
+  fighter takes no damage and his `lastHitBy` turns to a player P; on k + 1 P's hit lands, and the rest of the run is
+  exactly that hit's freeze (plain, electric or crouched). The count on k is the freeze of the hit's half, scaled as the
+  whole's run shows, and the run restarts at k + 1. The census: 104 such frames on D:/Slippi/2026-10, every one restarted
+  on k + 1 (`wf/refute-3/census.mjs`). **Why a half-size freeze shows a frame before the whole hit is a guess, not read
+  off the game**: a contact at the half's range on k (`ftColl_80076ED8`'s tip branch freezes its victim), the hitbox's
+  whole on k + 1. The review's two latent cases, a restart the search found before an in-run tip and ran-out stopping at
+  it (`tipPrev`), are fixed; neither is met on these sets. One more change made in the merge and found by its review:
+  `viaHurt` is cleared on every in-run tip, where the builders cleared it only where a restart was kept before the tip,
+  so that a hurt-fit found at exactly k + 1 cannot send landing-first back past it; against the builders' form, 0 posts
+  differ over D:/Slippi/2026-10 (`.cache/debug/review-three/via.mjs`).
+
+**Against the recorded count** (`.cache/debug/hitlag-rebuild/count3.mjs`, outputs in `c3/`; each game read once, the
+rebuild run with every reading on, then with each switch off alone and with the three off together; "fixed" where the
+post matches the record with the reading on and not off; counts/fresh freezes):
+
+| switch off | D:/Slippi/2026-10 fixed | broken | D:/Slippi/doubles fixed | broken |
+|---|---|---|---|---|
+| all three | 248/142 | 2/1 | 2,766/1,860 | 14/10 |
+| YL_PULSE | 97/28 | 2/1 | 12/4 | 0/0 |
+| YL_PULSE_CHAIN | 44/13 | 0/0 | 6/2 | 0/0 |
+| NEEDLE_BOUNCE | 43/12 | 0/0 | 1,238/334 | 14/7 |
+| NEEDLE_RISE | 1/1 | 0/0 | 197/64 | 0/0 |
+| NEEDLE_BOUNCE_END | 0/0 | 0/0 | 5/2 | 0/0 |
+| TIP_EARLY | 108/102 | 0/0 | 1,516/1,522 | 0/3 |
+| TIP_EARLY_IN | 12/6 | 0/0 | 79/33 | 0/0 |
+
+With the three off, the rebuild is HEAD's (b800ccc; the file as 09e08f4 left it, copied beside it for the run and deleted since) on every post of both sets: 0
+differ over 297 and 5,362 games. The breaks, every one traced:
+- 2026-10's 2/1 is 20261014T160911 f9590-9592, the pulse's partner case above.
+- the doubles bounce's 14/7: 20221203T004028 f947-949 and 20221211T214130 f2923-2924, the chain's other segments
+  (needle-hurt-end and needle-partner would read them); 20220501T203557 f6796-6797, a second shield hit neither build
+  finds, the counts without the bounce right there by chance; 20250428T184147 f4339-4341, a bounce credited to the
+  shield, the nearer fighter, where the record shows the getup attacker behind it refrozen; and 20220425T165524
+  f4100-4103, a Young Link's shield bounced at f4095, f4098 and f4100 and a needle gone at f4104 and f4107, each a
+  recorded restart of 4, then hurt by a needle through the shield at f4109. The undamaged run's search does not take
+  that hurt, so needle-gone's chain reads its last stretch, f4107 to the run's end, 6 frames, as each needle's freeze: 6
+  where the record shows 4. That is the chain's height, needle-gone's own, met here because the bounces made a chain;
+  without the bounce the counts at f4100-4103 are right by chance, the run's countdown from 9 reaching them. Traced
+  with a scratch copy of the file printing the run and its chain (deleted since).
+- the doubles tip's 0/3: a Donkey Kong's forward aerial as the tipper, the victim's count on the tip's frame recorded 9,
+  9 and 7 where the half gives 4 (20230110T203645 f1116, 20220520T175036 f3285, 20230312T013729 f9201): the count is
+  wrong with the reading off too, and what freezes 7 or 9 there is not read.
+- the doubles bounce's 7 fresh freezes (the review's scratch copy, `.cache/debug/review-three/fresh*.mjs`):
+  20221211T214130 f2925 and 20250428T184147 f4342 follow the count breaks above; the other five, 20220413T220530 f1376,
+  20220615T232103 f4320, 20221222T144921 f4133, 20220327T010553 f7231 and 20220531T210850 f4177, are one shape, a
+  shield's first freeze restarted by the bounce to a lower count, which the record cannot show as fresh: the bounce's own
+  counts read as recorded, and the first segment's counts are off with the reading and without it (the last three read
+  3 2 1 where the record shows 7 6 5, 6 and 7 6, against 6 5 4, 4 and 8 7 without).
+
+**On answers** (`run.sh` arms `P3-*` and `mP3-*` against `NSK-*` and `mNSK-*`, the build before, each set stripped to
+3.5 and 3.7, as the page answers and blind): no answer moved on any of the eight arms, 0 turned wrong, open, nobody or
+right on either set; against the native arm (`.cache/arms/dec3`) as the page answers 0 on both sets, and blind, as
+before, 2 open on D:/Slippi/2026-10 at either strip and on D:/Slippi/doubles 2 wrong and 5 open at 3.5, 2 and 4 at 3.7.
+Right answers moved between methods on the blind arms, every one right to right (`diff-answers.mjs`, found by the
+merge's review): 85 of 53,157 on D:/Slippi/2026-10 at each strip (82 move timing to exact damage, one each phantom to exact
+damage, signature to item signature and signature-contested to turnip) and 305 of 208,513 on D:/Slippi/doubles (291 move
+timing to exact damage, 5 thrown to thrown-body, 3 signature-contested to turnip, 2 two-hit-launch to exact damage, 2
+signature-contested to sole-freeze, 1 exact damage to sole-freeze, 1 signature-contested to item signature): the freeze
+now right on more frames, the rules that read it answering ahead of move timing (inferred from the transitions, not
+traced hit by hit). The arms as the page answers moved none.
+
+**Next**: needle-hurt-end without the owner (a hurt inside a needle chain's run taken as a restart, the owner unasked, or
+the freeze rebuilt after the owners), which 20220425T165524 f4109 wants; and `damageTaken` into the frame cache, for the
+item damaged (373 at a restart against 52, the section above).
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

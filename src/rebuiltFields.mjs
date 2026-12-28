@@ -108,6 +108,11 @@ const SHEIK_NEEDLE = 79, NEEDLE_LAST_AGE = 29;
 // ran out, at 29, on D:/Slippi/2026-10, .cache/debug/hitlag-rebuild/needle-age2.mjs, needle-age2-2026-10.txt), so one
 // gone sooner met something too. Read by needle-gone below (needle-stuck, needle-fall).
 const NEEDLE_STUCK_LAST = 119, NEEDLE_FALL_LAST = 29;
+// A Young Link's bomb, 59 (the resolver's YOUNG_LINK_BOMB), explodes in its state 5 (BOMB_EXPLODING), its script making
+// a fresh hitbox of 2 three times, three frames apart (the resolver's comment at YOUNG_LINK_BOMB, off the disc); listed,
+// the three passes fall where its expirationTimer reads 79, 76 and 73 (the workflow census of 27 Dec 2026,
+// .cache/debug/hitlag-rebuild/wf/refute-1/census2.mjs). Read by yl-pulse below.
+const YL_BOMB = 59, YL_BOMB_EXPLODING = 5, YL_PULSES = [79, 76, 73];
 const CHARACTER_NAMES = [
   "Mario", "Fox", "Captain Falcon", "Donkey Kong", "Kirby", "Bowser", "Link", "Sheik", "Ness", "Peach", "Popo", "Nana", "Pikachu", "Samus",
   "Yoshi", "Jigglypuff", "Mewtwo", "Luigi", "Marth", "Zelda", "Young Link", "Dr. Mario", "Falco", "Pichu", "Mr. Game & Watch", "Ganondorf", "Roy",
@@ -420,7 +425,131 @@ function markRestarts(frames, keys, slots) {
         let j = k - 1; while (j > k - 1 - cap - 2 && (frames[j - 1]?.items ?? []).some((x) => x.spawnId === b.spawnId && x.state === b.state)) j--;
         return k - 1 - j < cap;
       };
-      const goneAt = (k) => needleGone && (() => { const t = at(k, slot)?.actionStateId; return strikes(t) || (t >= 178 && t <= 182); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && needleLive(b, k) && (!(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) || (process.env.SDS_NO_REBUILD_NEEDLE_KNOCK !== "1" && b.state === 2 && (frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId && x.state === 4))) && (() => { const dist = (o) => Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)); return dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && couldStrike(at(k, o)) && dist(o) < dist(slot)); })());
+      // needle-bounce (27 Dec 2026): a needle need not go when it meets something. One flying (state 0) that meets a shield
+      // turns to its state 4 and stays listed -- standing where it met for the frames of its own freeze, then bouncing up
+      // (velocityY about +2.0 to +2.7) -- and one falling (state 1) that a hitbox meets does the same; the shield or the
+      // striker is frozen as by a needle gone (needle-gone, above). Read as gone by goneAt: part A, a needle flying on the
+      // frame before, live by needleLive's age, listed in state 4 on the frame, the fighter in a guard state (178-182), the
+      // needle at least 1.5 above his feet there (signed: a needle at the floor's height bounced off the floor, 0 restarts
+      // against 13 in the census below); part B, a needle falling on the frame before, live by its 29-frame fall, listed in
+      // state 4 with velocityY above 0, the fighter in strikes() (an attack, a special or a getup attack). Every other goneAt
+      // test stands: within 40 of his middle, he unhurt, nobody else beginning a freeze or hurt, no nearer frozen striker.
+      // Part A is not asked in attack states (3 restarts against 80 in the census). Traced: D:/Slippi/2026-10 20261014T150001
+      // f1547, players 3 in GuardSetOff, a needle gone at f1545 freezing him 3 and the next turning to 4 at 11.6 above his
+      // feet two frames on, recorded 3 afresh; 20261019T194028 f1037 and 20261020T153405 f3830, chains on a shield; part B
+      // 20261001T214812 f23, an up aerial frozen 3 on a Sheik as her dropped needle falls into it, frozen 3 afresh. The census
+      // (.cache/debug/hitlag-rebuild/wf/refute-2/census.mjs, out-*.txt, over every cached game of D:/Slippi/2026-10 against
+      // the recorded count): 28 fires at a restart or a fresh start, 0 where the record shows neither; inside a run 17
+      // against 0; the unsigned height test's one wrong fire 20261019T185301 f438, a floor bounce 23 below a Fox on a
+      // platform. A bounced needle in the chain and first segment below is read as any gone one.
+      // Against the recorded count (.cache/debug/hitlag-rebuild/count3.mjs, c3/; each switch off alone against the build
+      // with yl-pulse, tip-early and needle-bounce all on; fixed against broken, counts/fresh): D:/Slippi/2026-10 43/12
+      // against 0/0, part B alone 1/1; D:/Slippi/doubles 1,238/334 against 14/7, part B alone 197/64 against 0/0,
+      // bounce-end alone 5/2 against 0/0. The doubles breaks, traced: 20221203T004028 f947-949 and 20221211T214130
+      // f2923-2924, the chain's other segments (needle-hurt-end and needle-partner, below, would read them);
+      // 20220501T203557 f6796-6797, a second shield hit at f6796 (another fighter frozen 5 afresh beside the shield, his run
+      // ending at f6800) that neither build finds -- shield-rehit asks his run to end with the segment's, and the bounce at
+      // f6798 restarts the shield inside it -- the counts without the bounce right there by chance (its first segment's
+      // countdown); 20250428T184147 f4339-4341, a bounce credited to the shield (players 3, 13 from the needle) where the
+      // record shows the getup attacker behind it (players 1, 21 away, frozen with the shield at f4339) refrozen 5 and the
+      // shield running on: the nearest test does not read the hitbox's reach; and 20220425T165524 f4100-4103, a Young
+      // Link's shield (players 0, f4095-4112) bounced at f4095, f4098 and f4100 and a needle gone at f4104 and f4107, every
+      // one a recorded restart of 4, then hurt by a needle through the shield at f4109 -- a hurt the undamaged run's search
+      // does not take, so needle-gone's chain reads its last stretch, f4107 to the run's end, 6 frames, as each needle's
+      // freeze, 6 where the record shows 4: the chain's height, not the bounce (needle-gone's own, met here first because
+      // the bounces made the chain); the counts without the bounce right at f4100-4103 by chance (the run's countdown from
+      // its first frame, 9, reaching them). The two fresh freezes 20220413T220530 f1376 and 20220615T232103 f4320 are
+      // restarts to a lower count than the run's countdown, which the fresh test cannot show, their counts off with the
+      // reading and without it. Of the 7 fresh freezes broken (the merge's review, 28 Dec 2026, its scratch copy
+      // .cache/debug/review-three/fresh*.mjs): 20221211T214130 f2925 and 20250428T184147 f4342 follow the count breaks
+      // above; 20220413T220530 f1376 and 20220615T232103 f4320 as said; and 20221222T144921 f4133, 20220327T010553 f7231
+      // and 20220531T210850 f4177 the same shape -- a shield's first freeze of 7, 6 and 7 restarted by the bounce at 3, the
+      // bounce's count right (3 2 1 as recorded) and the first segment read 3 2 1 where the record shows 7 6 5 (6 at f7230),
+      // the counts there off without the reading too (6 5 4, 4, 8 7).
+      // bounce-end: no bounce on the run's last frame, a restart that leaves a freeze of one frame, which no hit gives (plain
+      // 3 or more, crouched 2 or more): D:/Slippi/doubles 20230108T120433 f7996, a Sheik's dropped needle turning to 4 beside
+      // a fighter in a special whose freeze was running out (recorded 1, no restart) (SDS_NO_REBUILD_NEEDLE_BOUNCE_END=1).
+      // Measured and not kept, the workflow's two more (27 Dec 2026; scratchpad results r1 and r3, the review of r1):
+      // needle-hurt-end, a hurt inside the chain's run by a needle of its owner's (b.owner === lastHitBy) pushed among
+      // its restarts -- D:/Slippi/doubles 65/7 against 3/0 and D:/Slippi/2026-10 8/1 against 0/0 on its own, and the
+      // reading 20220425T165524 above wants -- not kept because it asks the needle's owner, and for a replay older than
+      // 3.6 the freeze is rebuilt before the item owners (src/frameReads.mjs, and scripts/lib/strip-fields.mjs the same),
+      // so it could never fire where it is needed, the count harness reading recorded owners; and needle-partner, a chain's
+      // first segment read off a fighter frozen with the shield -- D:/Slippi/doubles 56/11 on its own -- not kept because it
+      // moved runs with no bounce in them and copied the getup attacker's 8-frame run at 20250428T184147 f4339-4341
+      // (above) as 8, 7, 6 where the shield shows 5, 4, 3. The review also found: bounce-end asks the outer run's e, so it
+      // stops no bounce on a nested segment's last frame; and part A's height test rules out only the floor under him, not
+      // a platform or a wall above a shield within 40 (no such case met).
+      // Measured and not kept (near-striker for bounces): no bounce where any fighter frozen in strikes() stands within 40 of
+      // the needle, nearer or not -- 0/0 against 0/0 on D:/Slippi/2026-10, but on D:/Slippi/doubles it drops
+      // 20221222T144921 f4133, a bounce off players 1's shield with the aerial that hit it (players 0) frozen 15 from the
+      // needle, recorded 3 afresh for the shield and the aerial running on: which of the two met the needle is the geometry.
+      // OUTSTANDING.md 7a, "A Young Link's bomb's pulse on a shield, a bounced needle and a tip a frame early, rebuilt —
+      // built"; SDS_NO_REBUILD_NEEDLE_BOUNCE=1 (parts A and B and bounce-end), SDS_NO_REBUILD_NEEDLE_RISE=1 (part B alone).
+      const BOUNCE_ON = process.env.SDS_NO_REBUILD_NEEDLE_BOUNCE !== "1", RISE_ON = process.env.SDS_NO_REBUILD_NEEDLE_RISE !== "1";
+      const bounced = (b, k) => {
+        if (!BOUNCE_ON || (process.env.SDS_NO_REBUILD_NEEDLE_BOUNCE_END !== "1" && k >= e)) return false;
+        const n = (frames[k]?.items ?? []).find((x) => x.spawnId === b.spawnId && x.state === 4), p = at(k, slot);
+        if (!n || !p) return false;
+        const t = p.actionStateId;
+        if (b.state === 0) return t >= 178 && t <= 182 && n.positionY - p.positionY >= 1.5;
+        if (b.state === 1) return RISE_ON && strikes(t) && n.velocityY > 0;
+        return false;
+      };
+      const goneAt = (k) => needleGone && (() => { const t = at(k, slot)?.actionStateId; return strikes(t) || (t >= 178 && t <= 182); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && needleLive(b, k) && (!(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) || (process.env.SDS_NO_REBUILD_NEEDLE_KNOCK !== "1" && b.state === 2 && (frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId && x.state === 4)) || bounced(b, k)) && (() => { const dist = (o) => Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)); return dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && couldStrike(at(k, o)) && dist(o) < dist(slot)); })());
+      // yl-pulse: a Young Link's bomb exploding (59 in its state 5) makes a fresh hitbox of 2 three times, three frames
+      // apart (YL_BOMB above), and each pass that meets a shield freezes it 3 afresh, nobody hurt -- so a shield beside one
+      // reads as one run too long for any freeze, cut every three frames. Read where, at a frame inside his run, he stands
+      // in GuardSetOff (181; a Yoshi's guard, 341-345), not hurt there, his hurtbox not invincible (hurtboxCollisionState
+      // not 1), and a bomb in its state 5 lists its expirationTimer at 79, 76 or 73, changed from the frame before (the
+      // bomb not frozen in its own hitlag), within 10 of his body's middle (x, y + 10). Traced: D:/Slippi/2026-10
+      // 20261014T160203 f879-887 (a Fox's shield, three pulses at f879, f882 and f885, recorded 3, 2, 1 three times, read
+      // 9 down), 20261014T162126 f4657-4665, 20261014T153721 f356-364, 20261014T154009 f48-56. The workflow census of
+      // 27 Dec 2026 (.cache/debug/hitlag-rebuild/wf/refute-1/census2.mjs, census2.txt, fires.json), over every cached
+      // Young Link game of D:/Slippi/2026-10 against the recorded count: within 10, 37 pulses at a recorded restart and 0
+      // without; within 15, 51 against 3 (in GuardSetOff) to 9 (any guard state) -- 10 kept. Every restart in the run is
+      // read (the chain), as needle-gone's: each pulse counting the run's last stretch, 3, or running out at the next where
+      // that stretch is longer, and the counts before the first counting the same, or the plain freeze of a damage
+      // that began the run where that reaches the first pulse.
+      // Narrowed and widened by trace: the workflow's predicate also asked that nobody else begin a fresh freeze at the
+      // pulse (struckAt's test), which passed over real pulses beside a hit far off -- 20261014T152110 f8571, a Fox's
+      // landing on a Mario 21 away, and D:/Slippi/doubles 20260804T203923 f160, a Jigglypuff's on a Falco some 60 away --
+      // and so is not asked: against the build with it, over the Young Link games, D:/Slippi/2026-10 2 counts and 1 fresh
+      // freeze more fixed, D:/Slippi/doubles 5 and 1, none broken either way (asking it only within 40 of him moved
+      // nothing on 2026-10). And the first segment is left to the readings above where the run began with damage whose
+      // plain freeze does not reach the first pulse: the damage is then another fighter's, which says nothing of the
+      // shield's freeze (20261014T151621 f792-796, the bomb's first pass hurting a Mario 2.0, frozen 3, and freezing the
+      // shield beside him 7, recorded 7 down to 3; written as run out at the first pulse, 5 down to 1, 5 counts broken).
+      // Against the recorded count over every game (switch-count-src-on.mjs, fixed against broken, counts/fresh):
+      // D:/Slippi/2026-10 81/28 against 2/1, D:/Slippi/doubles 10/4 against 0/0 (two chains, 20260708T171814 f7053-7061
+      // and 20260804T203923 f154-162). The 2/1 is one run, 20261014T160911 f9590-9592: its first two frames (the partner
+      // case below, unknowable here) and its first pulse, f9592, whose count it now reads right, 3, a restart to a lower
+      // count (10 to 3) that the record cannot show as fresh.
+      // With the three of 27 Dec merged (.cache/debug/hitlag-rebuild/count3.mjs, c3/, each switch off alone against the
+      // build with all three on, over every game): D:/Slippi/2026-10 97/28 against 2/1 (the same run), the chain alone
+      // 44/13 against 0/0; D:/Slippi/doubles 12/4 and 6/2 against 0/0.
+      // The chain alone, against the build without it, over the Young Link games: D:/Slippi/2026-10 43/13 against 0/0,
+      // D:/Slippi/doubles 6/2 against 0/0 (SDS_NO_REBUILD_YL_PULSE_CHAIN=1 writes it not: an undamaged run's first freeze
+      // then running out at the last pulse, ran-out's; a run whose damage is another fighter's fresh freeze beside it, not
+      // undamaged, reading the look-ahead less its marks -- the merge's review, 28 Dec 2026).
+      // Measured and not kept: the first segment read off a partner -- the fighter who began a fresh freeze unhurt beside
+      // him on the run's first frame, as shield-rehit reads it -- moved only 20261014T160911 f9590-9591, from 3, 2 to 5, 4,
+      // the true 11, 10 (a Mario's attack on the shield, frozen 11 with it, his own run restarted by the bomb's pass
+      // at f9592, so its length is nowhere in the frames). And shield-bomb (below), a chain of 3s for any GuardSetOff run
+      // beside an exploding bomb within 30, rejected the day before: this reads each pass by its own timer and the shield's
+      // body, not the run's length. 27 Dec 2026 (OUTSTANDING.md 7a, "A Young Link's bomb's pulse on a shield, a bounced needle
+      // and a tip a frame early, rebuilt — built"; SDS_NO_REBUILD_YL_PULSE=1).
+      const ylPulse = process.env.SDS_NO_REBUILD_YL_PULSE !== "1";
+      const pulseAt = (k) => ylPulse && (() => {
+        const p = at(k, slot), t = p?.actionStateId;
+        if (!(t === GUARD_SET_OFF || (p?.internalCharacterId === YOSHI_INTERNAL && t >= YOSHI_GUARD[0] && t <= YOSHI_GUARD[1]))) return false;
+        if (p.hurtboxCollisionState === 1 || rise(k, slot) > 0.001) return false;
+        return (frames[k]?.items ?? []).some((it) => {
+          if (it.typeId !== YL_BOMB || it.state !== YL_BOMB_EXPLODING || !YL_PULSES.includes(it.expirationTimer)) return false;
+          const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId);
+          return b && b.expirationTimer !== it.expirationTimer && Math.hypot(it.positionX - p.positionX, it.positionY - (p.positionY + 10)) <= 10;
+        });
+      })();
       // inv-own (measured and not kept, 26 Dec 2026): the 20 invincible refreezes at another length than the first freeze
       // (D:/Slippi/2026-10 20261001T213209 f3544, 6 after 8), read as a restart whose rest is the plain freeze of a hitbox he
       // has out there (getMoveDamageWindows at his counter), staled as his first hit was (its damage over a hitbox out on
@@ -503,7 +632,7 @@ function markRestarts(frames, keys, slots) {
       const flyerInRun = process.env.SDS_NO_REBUILD_FLYER_IN_RUN !== "1";
       const endsIn = (k, o, end) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === end;
       const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
-      let j = a, viaHurt = false, landingFirst = -1, goneHit = false;
+      let j = a, viaHurt = false, landingFirst = -1, goneHit = false, pulseHit = false;
       for (let k = e; k > a; k--) {
         if (hurtFit && rise(k, slot) > 0.001 && !noFreeze(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; viaHurt = true; break; }
         if (rise(k, slot) > 0.001 && !noFreeze(k, slot) && tooLong) { j = k; break; }
@@ -516,7 +645,95 @@ function markRestarts(frames, keys, slots) {
         if (invRefreeze && invHere(k)) { j = k; invAt.add(k); break; }
         if (struckAt(k)) { j = k; break; }
         if (goneAt(k)) { j = k; goneHit = true; break; }
+        if (pulseAt(k)) { j = k; pulseHit = true; break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
+      }
+      // tip-early: a tip on the fighter one frame before its whole hit -- on frame k he takes no damage and his lastHitBy
+      // turns to a player P, frozen; on k + 1 P's hit lands on him (his lastHitBy P, a hurt that freezes) and the rest of
+      // the run from k + 1 is exactly that hit's own freeze (plain, electric or crouched) -- reads on k the freeze of the
+      // hit's half, trunc(whole(d) / 2)'s plain freeze, times what the whole hit's run shows (x1.5 where its run is the
+      // electric freeze, x2/3 where it is the crouched one), and restarts the run at k + 1. Where k is the run's first
+      // frame the restart is set only where the search found none later (or found k + 1); inside a run, at the latest
+      // such tip whose k + 1 is no earlier than the search's restart, and where no other restart comes before it, the
+      // counts before the tip read as the run's first freeze: a partner's counts where the run began undamaged beside a
+      // fighter who began a fresh freeze unhurt with him (a shield hit's two), else the look-ahead where it began
+      // undamaged or its whole length is a freeze of its first damage (fitsLen: plain, electric where mayShock allows, or
+      // crouched -- its countdown running to the run's end, the tip and the hit only meeting it), else its first damage's
+      // plain freeze where that reaches the tip. As first built every first freeze ran out on the tip where the run began
+      // undamaged, and was the plain one where it began with damage: on D:/Slippi/doubles that broke 20230114T175028
+      // f2643-2647 (a shield frozen 7 with its attacker, read 5 to 1 for the partner's 7 to 3), 20250420T133327 f6634-6638
+      // (a Falco frozen 8 alone, a Sheik's tip of 3 overwriting his countdown at 5, read 4 to 1), 20220504T180117 f4214 (a
+      // Fox frozen 6 alone, the tip's 5 his own countdown, read 1, so the 5 read fresh) and 20260624T180551 f2463-2467 (a
+      // Sheik's 16.38 frozen 12, read as its plain 8): 13 counts and 3 fresh freezes over part of the collection; since,
+      // each reads as recorded but f4214, back to the look-ahead's 9 for the record's 6 (the build before's), its 5 no
+      // longer fresh. The whole length's fit asked with any multiplier (fitsOwn) broke 20220602T174558 f207 (a Marth's
+      // pummel of 3 on the Jigglypuff he holds, frozen 4, its six-frame run an electric 4's by chance; read 6), so fitsLen.
+      // Two more narrowings off that run's traces: the crouched form asked only where post.crouchedAtHit stands on k or
+      // k + 1 (20220630T003326 f10662, a standing Fox's tip before a 1.0 whose two-frame run is a crouched 3's by chance,
+      // written 2 for the record's 3; every crouched fire of the census reads crouchedAtHit on both frames); and inside a
+      // run, a restart the search found before the tip kept as one (its marks and bound, the nested search from it, no
+      // landing-first after it) and a hurt between the run's first frame and the tip counting down its own plain freeze to
+      // the tip, the earlier counts left to the run's first freeze (20210225T145012 f1359-1360, an 11.28 on f1359 frozen 6
+      // and a tip on f1360 before a 7.28: written 1 and 5 for the record's 6 and 4, both fresh broken); and the damaged
+      // branch's first freeze its electric one where mayShock allows it and it reaches the tip (20220815T211141
+      // f10856-10859, a 4.75 by a fighter in an electric state, 360, recorded 6 to 3, read as the plain 4 to 1). The tip's
+      // and the kept restart's "none" are -Infinity, not -1: frames run from -123, and a run before frame -1 read the -1
+      // as a tip (20250421T204845 f-4 to f-1, written 3 to 1 for the record's 4 to 1).
+      // Why a half-size freeze shows a frame before the whole hit is a guess, not read off the game: a contact at the
+      // half's range on k (ftColl_80076ED8's tip branch freezes its victim) and the hitbox's whole on k + 1. Traced:
+      // D:/Slippi/2026-10 20261001T194910 f752 (a Samus's grapple, 357, its half of 2 recorded 4, the electric 3's, its
+      // 4.0 on f753 frozen 6, the electric 4's; rebuilt 7 as the countdown), 20261014T155826 f8960, 20261007T121053 f7748,
+      // 20261001T193008 f863 (crouched: the half's 5 frozen 4, cut to 2, recorded 2, its 11.04 frozen 4, a crouched 6);
+      // inside a run, 20261009T160553 f1614 (a Fox's aerial run of 3 running out on the tip, its half 4 and the 7.02 on
+      // f1615 frozen 5). Found by a workflow census over every game of D:/Slippi/2026-10 on the recorded
+      // count (.cache/debug/hitlag-rebuild/wf/refute-3/census.mjs, census.txt): 104 such frames, every one restarted on
+      // k + 1. Against the recorded count (switch-count-src-on.mjs, fixed against broken, counts/fresh): D:/Slippi/2026-10
+      // 104/102 against 0/0, the in-run part alone 8/6 against 0/0 (out-oct6.txt, out-oct-in5.txt in the run's worktree);
+      // D:/Slippi/doubles 1,489/1,522 against 0/3 (out-doubles-0..2.txt). The three broken are one shape, a Donkey Kong's
+      // forward aerial (66) as the tipper, the victim's count on the tip's frame recorded 9, 9 and 7 where the half of the
+      // whole hit (6.0, 6.0, 5.88, frozen 5, 5, 4) gives 4: 20230110T203645 f1116 (a Marth in a special, 351),
+      // 20220520T175036 f3285 (a fighter in DamageFall's fly, 86), 20230312T013729 f9201 (a fighter lying, 191 to 193). The
+      // tip's count is wrong with the reading off too (the countdown's 6, 6, 5); the reading's 4 makes the next frame read
+      // fresh where the record's 9 or 7 does not. What freezes 7 or 9 there is not read; not narrowed. 20261025T210251
+      // f5748, broken by the in-run part as first built (an 18 refreezing him at 9 on f5747, rebuilt 1), reads as recorded
+      // since the hurt before the tip counts its own freeze. With the three of 27 Dec merged (count3.mjs, c3/, each switch
+      // off alone against the build with all three on): D:/Slippi/2026-10 108/102 against 0/0, the in-run part 12/6;
+      // D:/Slippi/doubles 1,516/1,522 against 0/3 (the same three), the in-run part 79/33 against 0/0. Left as they were: 20261020T160834 f3899, a Marth in
+      // DamageFall tipped by a Jigglypuff, recorded 5 where the half of the 7.0 gives 4 (not read); 20261020T171111 f34,
+      // two 4s of a Mr. Game & Watch's on f35 and f37 whose six frames fit one electric 4 by chance, written 4 for the
+      // record's 3 (7 before). The electric form is read off the whole hit's run, not mayShock; the crouched one off the
+      // run and post.crouchedAtHit together: the census found the half's freeze scaled as the whole's on every crouched
+      // fire. A Fox's throw laser on k + 1 freezes nobody (fox-shot-none, through noFreeze) and is
+      // passed over. 27 Dec 2026 (OUTSTANDING.md 7a, "A Young Link's bomb's pulse on a shield, a bounced needle and a tip a
+      // frame early, rebuilt — built"; SDS_NO_REBUILD_TIP_EARLY=1, the in-run part SDS_NO_REBUILD_TIP_EARLY_IN=1).
+      const tipHalf = (k) => {
+        if (rise(k, slot) > 0.001) return 0;
+        const by = at(k, slot)?.lastHitBy;
+        if (!(by >= 0 && by < 4) || by === at(k - 1, slot)?.lastHitBy) return 0;
+        const r1 = rise(k + 1, slot);
+        if (!(r1 > 0.001) || at(k + 1, slot)?.lastHitBy !== by || noFreeze(k + 1, slot)) return 0;
+        const H = Math.min(20, Math.trunc(whole(r1) * Math.fround(1 / 3) + 3));
+        const h = Math.min(20, Math.trunc(Math.trunc(whole(r1) / 2) * Math.fround(1 / 3) + 3));
+        const len = e - k;
+        if (len === H) return h;
+        if (len === Math.min(20, Math.trunc(H * 1.5))) return Math.min(20, Math.trunc(h * 1.5));
+        const crouched = at(k, slot)?.crouchedAtHit === true || at(k + 1, slot)?.crouchedAtHit === true;
+        if (crouched && len === Math.trunc(H * Math.fround(2 / 3))) return Math.trunc(h * Math.fround(2 / 3));
+        return 0;
+      };
+      let tipK = -Infinity, tipH = 0, tipPrev = -Infinity; // not -1: frames run from -123
+      if (process.env.SDS_NO_REBUILD_TIP_EARLY !== "1" && e > a) {
+        const h1 = j <= a + 1 ? tipHalf(a) : 0;
+        if (h1) { tipK = a; tipH = h1; j = a + 1; }
+        else if (process.env.SDS_NO_REBUILD_TIP_EARLY_IN !== "1") for (let k = e - 1; k > a; k--) {
+          if (j > k + 1) break;
+          const h2 = tipHalf(k);
+          // viaHurt cleared on every in-run tip, not only where a restart was kept before it (the builders' form): a hurt-fit
+        // the search found at exactly k + 1 must not send landing-first back past the tip. Merged so by hand, 27 Dec 2026;
+        // against the builders' form over every game of D:/Slippi/2026-10, 0 posts differ (the merge's review,
+        // .cache/debug/review-three/via.mjs).
+        if (h2) { tipK = k; tipH = h2; viaHurt = false; if (j > a && j < k + 1) tipPrev = j; j = k + 1; break; }
+        }
       }
       // clank-restart, asked only where the search found no restart at all: the fighter entering ReboundStop inside his run.
       // A clank writes each fighter's own hitbox damage as the damage his freeze is taken from, unless the other's hitbox
@@ -597,8 +814,10 @@ function markRestarts(frames, keys, slots) {
       // turned 2 right, nothing turned wrong (OUTSTANDING.md 7a, "A run restarted twice, read again before its restart —
       // built"; SDS_NO_REBUILD_NESTED=1). An earlier form asking each test of the run's own end (rf-exp.mjs) found 1 and
       // broke 1.
+      // tip-early's in-run tip set a later restart than the search's own: that one stands as a restart before it.
+      if (tipPrev > a) { for (let m = a; m < tipPrev; m++) marks.push(at(m, slot)); bounds.push(tipPrev); }
       if (process.env.SDS_NO_REBUILD_NESTED !== "1") {
-        let J = j;
+        let J = tipPrev > a ? tipPrev : j;
         while (J > a + 1) {
           const E = J - 1;
           if (d > 0 && [hh, Math.trunc(hh * 1.5), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(E - a + 1)) break;
@@ -616,6 +835,7 @@ function markRestarts(frames, keys, slots) {
             if (landingUndamaged && slots.some((o) => landedOn(k, o, E))) { j2 = k; landAt.add(k); break; }
             if (struckAt(k)) { j2 = k; break; }
             if (goneAt(k)) { j2 = k; break; }
+            if (pulseAt(k)) { j2 = k; break; }
             if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
           }
           if (j2 === a) break;
@@ -636,7 +856,10 @@ function markRestarts(frames, keys, slots) {
       // (switch-count-src-on.mjs, ranout-oct.txt): 643 counts made exact and 11 broken, 517 changed and still off.
       // 21 Dec 2026 (OUTSTANDING.md 7a, "A tip's turn, a flyer's damage and a release's body, rebuilt — built";
       // SDS_NO_REBUILD_UNDAMAGED_RANOUT=1).
-      if (undamaged && j > a + 1 && process.env.SDS_NO_REBUILD_UNDAMAGED_RANOUT !== "1") for (let k = a; k < j; k++) if (at(k, slot)) ranOut.push([at(k, slot), j - k]);
+      // ran-out stops at tip-early's restart before the tip where there is one (tipPrev), not at the tip's own frame: the
+      // review of 27 Dec 2026 found the frames before tipPrev otherwise counted to tipK + 1, never met on either set.
+      const jRan = tipPrev > a ? tipPrev : j;
+      if (undamaged && jRan > a + 1 && process.env.SDS_NO_REBUILD_UNDAMAGED_RANOUT !== "1") for (let k = a; k < jRan; k++) if (at(k, slot)) ranOut.push([at(k, slot), jRan - k]);
       if (partner) for (let k = a; k < j; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, partner)]);
       // shield-rehit's first segment, on a run begun in GuardSetOff, to the earliest restart where shield-rehit found it, read
       // off the fighter who began a fresh freeze unhurt with her.
@@ -911,6 +1134,32 @@ function markRestarts(frames, keys, slots) {
         for (let n = 0; n < gs.length; n++) { const g = gs[n], nx = n + 1 < gs.length ? gs[n + 1] : e + 1; for (let k = g; k < nx; k++) if (at(k, slot)) ranOut.push([at(k, slot), h >= nx - g ? h - (k - g) : nx - k]); }
         const h0 = undamaged ? h : Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3));
         if (process.env.SDS_NO_REBUILD_NEEDLE_FIRST !== "1") for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), h0 >= gs[0] - a ? h0 - (k - a) : gs[0] - k]);
+      }
+      // yl-pulse's chain and first, as needle-gone's.
+      if (pulseHit && process.env.SDS_NO_REBUILD_YL_PULSE_CHAIN !== "1") {
+        const gs = []; for (let k = a + 1; k <= e; k++) if (pulseAt(k)) gs.push(k);
+        const h = e - gs[gs.length - 1] + 1;
+        for (let n = 0; n < gs.length; n++) { const g = gs[n], nx = n + 1 < gs.length ? gs[n + 1] : e + 1; for (let k = g; k < nx; k++) if (at(k, slot)) ranOut.push([at(k, slot), h >= nx - g ? h - (k - g) : nx - k]); }
+        const h0 = undamaged ? h : Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3));
+        if (undamaged || h0 >= gs[0] - a) for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), h0 >= gs[0] - a ? h0 - (k - a) : gs[0] - k]);
+      }
+      // tip-early's writes (above): the tip's frame its half's freeze; inside a run, the counts before it as its comment
+      // says (a hurt before the tip its own plain freeze down to the tip; else, no restart before it, the run's first freeze).
+      if (tipK >= a && at(tipK, slot)) {
+        tipWrites.push([at(tipK, slot), tipH]);
+        let hurtBefore = -Infinity;
+        for (let m = a + 1; m < tipK; m++) if (rise(m, slot) > 0.001 && !noFreeze(m, slot)) hurtBefore = m;
+        if (hurtBefore > a) {
+          const hr = Math.min(20, Math.trunc(whole(rise(hurtBefore, slot)) * Math.fround(1 / 3) + 3));
+          if (hr >= tipK - hurtBefore) for (let m = hurtBefore; m < tipK; m++) if (at(m, slot)) ranOut.push([at(m, slot), hr - (m - hurtBefore)]);
+        } else if (tipK > a && Math.min(...bounds) === tipK + 1) {
+          const p = undamaged ? slots.find((o) => o !== slot && freshRun(a, o) && !hurt(a, o) && runEnd(a, o) >= tipK - 1) : undefined;
+          const h0p = Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3)), h0e = Math.min(20, Math.trunc(h0p * 1.5));
+          const h0 = mayShock(a, slot) && h0e >= tipK - a ? h0e : h0p;
+          if (p) { for (let m = a; m < tipK; m++) if (at(m, slot)) ranOut.push([at(m, slot), count(m, p)]); }
+          else if (undamaged || fitsLen) { for (let m = a; m < tipK; m++) if (at(m, slot)) ranOut.push([at(m, slot), count(m, slot)]); }
+          else if (h0 >= tipK - a) for (let m = a; m < tipK; m++) if (at(m, slot)) ranOut.push([at(m, slot), h0 - (m - a)]);
+        }
       }
     }
   }

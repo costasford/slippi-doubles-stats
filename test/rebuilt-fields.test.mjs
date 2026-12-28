@@ -759,3 +759,84 @@ test("a falling needle gone and a stuck one knocked, struck by a getup attack, r
   };
   checkScene(withNeedles, "0", { ...run(10, 4, 3, 2), ...run(13, 4, 3, 2), ...countdown(16, 4) }, [["SDS_NO_REBUILD_NEEDLE_FALL", 10, 6], ["SDS_NO_REBUILD_NEEDLE_STUCK", 13, 7], ["SDS_NO_REBUILD_NEEDLE_KNOCK", 13, 7], ["SDS_NO_REBUILD_GETUP_STRIKE", 10, 10], ["SDS_NO_REBUILD_NEAR_STRIKER", 10, 10]]);
 });
+
+test("a Young Link bomb's pulses on a shield, a needle bounced off it and a tip a frame early restart its freeze", () => {
+  // yl-pulse (as at D:/Slippi/2026-10 20261014T160203 f879-887): fighter 0 shields, 181, beside a Young Link's bomb
+  // (59) exploding in its state 5, whose script makes a hitbox of 2 three times, three frames apart, its timer reading 79,
+  // 76 and 73: each pass freezes the shield 3 afresh, nobody hurt. His bit never clears, so his run reads as one of 9.
+  const pulses = scene(8, 22, {
+    0: { id: 1, st: () => 181, pct: () => 30, by: () => 6, x: () => 0, hl: { ...countdown(11, 3), ...countdown(14, 3), ...countdown(17, 3) } },
+    1: { id: 20, st: () => 14, pct: () => 20, by: () => 6, x: () => -60, hl: {} },
+  });
+  const withBomb = () => {
+    const frames = pulses();
+    for (const f of Object.values(frames)) f.items = f.frame >= 10 ? [{ typeId: 59, spawnId: 1, state: 5, owner: 1, expirationTimer: 90 - f.frame, positionX: 2, positionY: 12 }] : [];
+    return frames;
+  };
+  checkScene(withBomb, "0", { ...countdown(11, 3), ...countdown(14, 3), ...countdown(17, 3) }, [["SDS_NO_REBUILD_YL_PULSE", 11, 9], ["SDS_NO_REBUILD_YL_PULSE_CHAIN", 11, 6]]);
+
+  // needle-bounce (as at 20261014T150001 f1545-1550): fighter 0 shields, a Sheik's needle gone on it freezes him 3, and
+  // a second meets it two frames on, turns to its state 4 above his feet and stays listed, freezing him 3 afresh.
+  const bounce = scene(8, 20, {
+    0: { id: 3, st: () => 181, pct: () => 30, by: () => 6, x: () => 0, hl: { ...countdown(10, 3), ...countdown(13, 3) } },
+    1: { id: 7, st: () => 14, pct: () => 20, by: () => 6, x: () => -60, hl: {} },
+  });
+  const withNeedles = () => {
+    const frames = bounce();
+    for (const f of Object.values(frames)) f.items = [
+      ...(f.frame <= 9 ? [{ typeId: 79, spawnId: 1, state: 0, owner: 1, positionX: -6, positionY: 10 }] : []),
+      { typeId: 79, spawnId: 2, state: f.frame <= 12 ? 0 : 4, owner: 1, positionX: -6, positionY: f.frame <= 12 ? 10 : 11.6 },
+    ];
+    return frames;
+  };
+  checkScene(withNeedles, "0", { ...countdown(10, 3), ...countdown(13, 3) }, [["SDS_NO_REBUILD_NEEDLE_BOUNCE", 10, 6]]);
+
+  // tip-early (as at 20261001T194910 f752-753): fighter 1's lastHitBy turns to fighter 0 with no damage on frame 10,
+  // frozen 4, the half's freeze of the 10 that lands on frame 11 and freezes them both 6 afresh.
+  const tip = scene(7, 20, {
+    0: { id: 2, st: () => 65, pct: () => 40, by: () => 6, x: () => 0, hl: countdown(11, 6) },
+    1: { id: 2, st: (k) => (k >= 11 ? 88 : 14), pct: (k) => (k >= 11 ? 40 : 30), by: (k) => (k >= 10 ? 0 : 6), x: () => 10, hl: { 10: 4, ...countdown(11, 6) } },
+  });
+  checkScene(tip, "1", { 10: 4, ...countdown(11, 6) }, [["SDS_NO_REBUILD_TIP_EARLY", 10, 7]]);
+
+  // needle-bounce's part B (as at 20261001T214812 f23): fighter 0 in an attack (65), a needle gone on him on 10 freezing
+  // him 3, and a falling needle (state 1) meeting his hitbox on 13, turned to 4 and rising, freezing him 3 afresh.
+  const rising = scene(8, 20, {
+    0: { id: 3, st: () => 65, pct: () => 30, by: () => 6, x: () => 0, hl: { ...countdown(10, 3), ...countdown(13, 3) } },
+    1: { id: 7, st: () => 14, pct: () => 20, by: () => 6, x: () => -60, hl: {} },
+  });
+  const withFall = () => {
+    const frames = rising();
+    for (const f of Object.values(frames)) f.items = [
+      ...(f.frame <= 9 ? [{ typeId: 79, spawnId: 1, state: 0, owner: 1, positionX: -6, positionY: 10 }] : []),
+      { typeId: 79, spawnId: 2, state: f.frame <= 12 ? 1 : 4, owner: 1, positionX: -4, positionY: f.frame <= 12 ? 20 - f.frame : 9, velocityY: f.frame <= 12 ? -1 : 2.0 },
+    ];
+    return frames;
+  };
+  checkScene(withFall, "0", { ...countdown(10, 3), ...countdown(13, 3) }, [["SDS_NO_REBUILD_NEEDLE_RISE", 10, 6]]);
+
+  // bounce-end: the same shield frozen 3 by a needle gone on 10, a second needle turning to 4 above his feet on 12, the
+  // run's last frame -- a restart leaving a freeze of one frame, which no hit gives, so no bounce.
+  const lastFrame = scene(8, 18, {
+    0: { id: 3, st: () => 181, pct: () => 30, by: () => 6, x: () => 0, hl: countdown(10, 3) },
+    1: { id: 7, st: () => 14, pct: () => 20, by: () => 6, x: () => -60, hl: {} },
+  });
+  const withLate = () => {
+    const frames = lastFrame();
+    for (const f of Object.values(frames)) f.items = [
+      ...(f.frame <= 9 ? [{ typeId: 79, spawnId: 1, state: 0, owner: 1, positionX: -6, positionY: 10 }] : []),
+      { typeId: 79, spawnId: 2, state: f.frame <= 11 ? 0 : 4, owner: 1, positionX: -6, positionY: f.frame <= 11 ? 10 : 11.6 },
+    ];
+    return frames;
+  };
+  checkScene(withLate, "0", countdown(10, 3), [["SDS_NO_REBUILD_NEEDLE_BOUNCE_END", 10, 2]]);
+
+  // tip-early inside a run (as at 20261009T160553 f1614): fighter 1 hurt 2 by fighter 2 on 10, frozen 3; on 12 his
+  // lastHitBy turns to fighter 0 with no damage, frozen 4, the half of the 7 that lands on 13 and freezes him 5.
+  const tipInRun = scene(7, 22, {
+    0: { id: 9, st: () => 65, pct: () => 40, by: () => 6, x: () => 0, hl: countdown(13, 5) },
+    1: { id: 9, st: (k) => (k >= 10 ? 75 : 14), pct: (k) => (k >= 13 ? 39 : k >= 10 ? 32 : 30), by: (k) => (k >= 12 ? 0 : k >= 10 ? 2 : 6), x: () => 10, hl: { 10: 3, 11: 2, 12: 4, ...countdown(13, 5) } },
+    2: { id: 9, st: () => 65, pct: () => 50, by: () => 6, x: () => 30, hl: countdown(10, 3) },
+  });
+  checkScene(tipInRun, "1", { 10: 3, 11: 2, 12: 4, ...countdown(13, 5) }, [["SDS_NO_REBUILD_TIP_EARLY_IN", 12, 1]]);
+});
