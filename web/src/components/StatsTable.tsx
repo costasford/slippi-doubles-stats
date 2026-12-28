@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { GameReport, PlayerStats } from "../report";
 import { DASH, countWithShare, fixed, ratioPercent, successRate } from "../lib/format";
 import { orderedPlayers, teamColour, teamName } from "../lib/players";
@@ -201,6 +202,8 @@ function bestIn(row: Row, stats: PlayerStats[]): Set<number> {
 }
 
 export function StatsTable({ report }: { report: GameReport }) {
+  // Unique per game: every game is on the one page now, so a fixed id would repeat.
+  const headingId = useId();
   const players = orderedPlayers(report);
   const byIndex = new Map(report.stats.map((s) => [s.index, s]));
   const columns = players.map((p) => ({ player: p, stats: byIndex.get(p.index) })).filter((c): c is { player: typeof c.player; stats: PlayerStats } => c.stats != null);
@@ -233,8 +236,8 @@ export function StatsTable({ report }: { report: GameReport }) {
   };
 
   return (
-    <section className="panel" aria-labelledby="stats-heading">
-      <h2 id="stats-heading">Stats</h2>
+    <section className="panel" aria-labelledby={headingId}>
+      <h2 id={headingId}>Stats</h2>
       <div className="table-scroll">
         <table className="stats-table">
           <thead>

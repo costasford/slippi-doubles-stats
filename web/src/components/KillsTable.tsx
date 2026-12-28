@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { Direction, GameReport, Kill } from "../report";
 import { DASH, truncPercent } from "../lib/format";
 import { playerMap } from "../lib/players";
@@ -47,6 +48,8 @@ function KillMove({ kill, doubles }: { kill: Kill; doubles: boolean }) {
 }
 
 export function KillsTable({ report, onShowPunish }: { report: GameReport; onShowPunish: (key: string) => void }) {
+  // Unique per game: every game is on the one page now, so a fixed id would repeat.
+  const headingId = useId();
   const players = playerMap(report);
   // The killer's teammates' share of the damage in the punish that ended in the KO: the game credits the KO to the last
   // hit alone, and in doubles the player who owned the punish did not land the kill on one kill in three (README.md,
@@ -64,8 +67,8 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
   };
 
   return (
-    <section className="panel" aria-labelledby="kills-heading">
-      <h2 id="kills-heading">Kills</h2>
+    <section className="panel" aria-labelledby={headingId}>
+      <h2 id={headingId}>Kills</h2>
       {report.kills.length === 0 ? (
         <p className="muted">Nobody was KO'd.</p>
       ) : (

@@ -18,15 +18,24 @@ test("a doubles replay is read and its report shown, with no error in the page",
   await page.locator('input[type="file"]:not([webkitdirectory])').setInputFiles([fixture("doubles.slp"), fixture("pummel.slp")]);
 
   await expect(page.getByRole("status")).toContainText("Read 2 replays", { timeout: 90_000 });
-  // The first game read opens by itself; open the doubles one by its tab either way.
-  await page.locator(".game-tab", { hasText: "doubles.slp" }).click();
-  for (const heading of ["Stats", "Who hit whom", "Teamwork", "Kills", "Punishes"]) await expect(page.getByRole("heading", { name: heading, exact: false }).first()).toBeVisible();
-  await expect(page.locator(".section-title", { hasText: "2v1" })).toBeVisible();
-  await expect(page.locator(".game-header .result")).toContainText("won");
+  // Every game is on the one page under a pinned tab bar (the owner's choice of 27 Dec 2026): a tab scrolls to its
+  // game, which comes to rest just under the bar, and lights up.
+  const doublesTab = page.locator(".game-tab", { hasText: "doubles.slp" });
+  await doublesTab.click();
+  const doublesGame = page.locator(".game-slot", { has: page.locator(".game-header", { hasText: "doubles.slp" }) });
+  await expect(doublesTab).toHaveClass(/selected/);
+  await expect(doublesTab).toBeInViewport();
+  await expect.poll(async () => Math.round((await doublesGame.boundingBox())?.y ?? -1), { timeout: 5_000 }).toBeLessThan(150);
+  for (const heading of ["Stats", "Who hit whom", "Teamwork", "Kills", "Punishes"]) await expect(doublesGame.getByRole("heading", { name: heading, exact: false }).first()).toBeVisible();
+  await expect(doublesGame.locator(".section-title", { hasText: "2v1" })).toBeVisible();
+  await expect(doublesGame.locator(".game-header .result")).toContainText("won");
+  // No id repeats now that several games share the page.
+  expect(await page.evaluate(() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.filter((v, i) => ids.indexOf(v) !== i); })).toEqual([]);
 
-  // Two games read make a session.
+  // Two games read make a session, at the top of the page.
   await page.locator(".session-tab").click();
-  await expect(page.getByRole("heading", { name: /Session/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Session/ })).toBeInViewport();
+  await expect(page.locator(".session-tab")).toHaveClass(/selected/);
 
   // Hiding names takes the file names out of the tabs.
   await page.getByLabel("Hide names and codes").check();
@@ -46,6 +55,19 @@ test("the sample games are fetched, read and pooled, under made-up names", async
   await page.getByRole("button", { name: "Try three sample games" }).click();
   await expect(page.getByRole("status")).toContainText("Read 3 replays", { timeout: 90_000 });
   await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(3);
+  // A jump to the last game stays put: a game above it drawn after the scroll would push it down the page.
+  const tabs = page.locator(".game-tab:not(.session-tab)");
+  await tabs.nth(2).click();
+  const slots = page.locator(".game-slot:not(#slot-session)");
+  const top = async (n: number) => Math.round((await slots.nth(n).boundingBox())?.y ?? -99999);
+  await expect.poll(() => top(2), { timeout: 5_000 }).toBeLessThan(150);
+  await page.waitForTimeout(2_000);
+  expect(await top(2)).toBeGreaterThan(0);
+  expect(await top(2)).toBeLessThan(150);
+  await expect(tabs.nth(2)).toHaveClass(/selected/);
+  // Scrolled by hand into the second game, its tab lights up.
+  await page.evaluate(() => { const el = document.querySelectorAll(".game-slot:not(#slot-session)")[1]; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + 400 }); });
+  await expect(tabs.nth(1)).toHaveClass(/selected/);
   await expect(page.getByText("DEMO#1").first()).toBeVisible();
   await page.locator(".session-tab").click();
   await expect(page.getByRole("heading", { name: /Session/ })).toBeVisible();

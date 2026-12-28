@@ -26,6 +26,9 @@ player's name and code replaced with a made-up one ("Demo 1" to "Demo 4", DEMO#1
 cleared by `../scripts/anonymise-replay.mjs`, every stat the same as the original's. `npm run check` reads them as
 fixtures too.
 
+Every game read is on the one page, the session first, under a tab bar pinned at the top: a tab scrolls to its
+game and the tab of the game in view is lit; a game is drawn only as you scroll near it (`src/components/LazySection.tsx`).
+
 In a teams game of two teams of two, the stats table's "2v1" rows give each player's stretches fighting both
 opponents alone while their partner was out -- from the partner's stock loss until they can act again on the
 respawn platform -- with the damage dealt and taken in them and how each ended (`../src/outnumbered.mjs`).

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { GameReport, TeamworkKind } from "../report";
 import { DASH, percentOf } from "../lib/format";
 import { teamColour, teamName } from "../lib/players";
@@ -7,13 +8,15 @@ const average = (k: TeamworkKind) => (k.count > 0 ? `${(k.damage / k.count).toFi
 
 /** src/teamwork.mjs's team rows: each team's punishes on opponents, two-player against solo. */
 export function TeamworkTable({ report }: { report: GameReport }) {
+  // Unique per game: every game is on the one page now, so a fixed id would repeat.
+  const headingId = useId();
   const teamwork = report.teamwork;
   if (!teamwork || teamwork.teams.every((t) => t.punishes === 0)) return null;
   // The team of a player marked "this is me" (web/src/lib/me.ts) first.
   const myTeam = report.players.find((p) => p.isMe)?.teamId;
   return (
-    <section className="panel" aria-labelledby="teamwork-heading">
-      <h2 id="teamwork-heading">
+    <section className="panel" aria-labelledby={headingId}>
+      <h2 id={headingId}>
         Teamwork
         <Hint
           label="Teamwork"

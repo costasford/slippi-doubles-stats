@@ -34,7 +34,7 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
           <p className="scope-notice small" role="note">
             {totals.uncoded.length} player{totals.uncoded.length === 1 ? "" : "s"} in {uncodedGames} game{uncodedGames === 1 ? "" : "s"} had no connect code (an offline game, or a
             replay from before Slippi recorded one), so {totals.uncoded.length === 1 ? "is" : "are"} left out here: a name or tag is anybody&apos;s to type, and a
-            wrong match would be worse than none. Their games are still in their own tabs.
+            wrong match would be worse than none. Their games are still shown below.
           </p>
         )}
       </header>

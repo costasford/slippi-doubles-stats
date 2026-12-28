@@ -260,11 +260,31 @@ button.link {
   vertical-align: middle;
 }
 
+/* The tab bar stays pinned at the top while every game scrolls by below it (the owner's choice of 27 Dec 2026,
+   "Scroll, tabs jump"), in one row that scrolls sideways when the games outrun its width, so it never eats the screen. */
 .games {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 8px;
   margin: 16px 0;
+  padding: 8px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.games .game-tab {
+  flex: none;
+}
+
+/* Each game's place on the page, the next one set apart by a rule. */
+.game-slot + .game-slot {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 2px solid var(--line);
 }
 
 .game-tab {

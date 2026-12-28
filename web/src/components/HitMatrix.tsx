@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { GameReport } from "../report";
 import { DASH } from "../lib/format";
 import { orderedPlayers, teamName } from "../lib/players";
@@ -10,6 +11,8 @@ import { Hint } from "./Hint";
  * src/'s cells: a row's total is the sum of its cells as shown.
  */
 export function HitMatrix({ report }: { report: GameReport }) {
+  // Unique per game: every game is on the one page now, so a fixed id would repeat.
+  const headingId = useId();
   const players = orderedPlayers(report);
   const { cells, glass } = report.hitMatrix;
   if (cells.length === 0) return null;
@@ -39,8 +42,8 @@ export function HitMatrix({ report }: { report: GameReport }) {
   };
 
   return (
-    <section className="panel" aria-labelledby="matrix-heading">
-      <h2 id="matrix-heading">
+    <section className="panel" aria-labelledby={headingId}>
+      <h2 id={headingId}>
         Who hit whom
         <Hint
           label="Who hit whom"

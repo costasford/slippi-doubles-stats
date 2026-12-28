@@ -31624,6 +31624,26 @@ together. *(The shortlist's note to the owner said the third was on Battlefield 
   a labelled hit. The smoke test clicks the button, reads three games and the session, and asks for the made-up names
   (`web/e2e/smoke.spec.ts`, its second test; both passed).
 
+### Every game on one page, under pinned tabs — built
+
+*(27 Dec 2026, at the owner's word: "I really do like the tabs but could we have everything on one page that kind of
+flows?", and of the layouts offered, "Scroll, tabs jump". `web/src/App.tsx`, `web/src/components/LazySection.tsx`,
+`web/src/styles.css`; `web/e2e/smoke.spec.ts`.)*
+
+The page showed one game, or the session, at a time, picked from the tabs. Now the session comes first and every game
+follows it down the one page, each set apart by a rule. The tab bar stays pinned at the top in one row that scrolls
+sideways: a tab scrolls to its game, which comes to rest under the bar, and the tab of the game in view is lit as the
+page scrolls (the last game whose top has passed under the bar).
+
+A night can be thirty games, so a game is drawn only as the visitor scrolls near it (1,500 px ahead), holding a guessed
+1,400 px until then, and stays drawn after. A jump draws every game up to the one it is for: drawn only the target, the
+game above it was drawn as the scroll ended and pushed the target some 7,000 px down (seen on the three samples). Each
+section heading's id is now unique per game (`useId`), and a punish's "show" link finds its row inside its own game.
+
+Checked: the smoke test jumps to a game and checks it rests under the bar and is lit, that no id repeats, that a jump to
+the last of three games stays put two seconds on, and that a hand scroll lights the game scrolled to; the build check and
+both smoke tests pass. Checked in headless Chromium only, not on a phone.
+
 ### A held-out set: the November replays — measured
 
 (5 Dec 2026, at e276058.) Every figure before this was measured on the replays the rules were read off. The owner put

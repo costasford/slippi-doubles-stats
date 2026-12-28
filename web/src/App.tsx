@@ -5,6 +5,7 @@ import { SessionView } from "./components/SessionView";
 import { AnalysisQueue } from "./lib/queue";
 import { DropZone } from "./components/DropZone";
 import { GameView } from "./components/GameView";
+import { LazySection } from "./components/LazySection";
 import { resultText } from "./lib/result";
 import { anonymise } from "./lib/privacy";
 import { MeContext, loadMe, markMe, saveMe } from "./lib/me";
@@ -32,8 +33,12 @@ interface Entry {
 export function App() {
   const nextId = useRef(1);
   const [entries, setEntries] = useState<Entry[]>([]);
-  // A game's entry id, or the session view.
-  const [selected, setSelected] = useState<number | "session" | null>(null);
+  // Every game is on the one page, the session first (the owner's choice of 27 Dec 2026, "Scroll, tabs jump"): the
+  // tabs stay pinned at the top, a click scrolls to that game, and the tab of the game in view is lit. `active` is the
+  // slot in view; `jump` the slot a tab was clicked for, and how many clicks, so a second click on it scrolls again.
+  const [active, setActive] = useState<string | null>(null);
+  const [jump, setJump] = useState<{ slot: string; seq: number } | null>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [skipped, setSkipped] = useState<string[]>([]);
   // Names, codes and file names hidden, for a screenshot or a paste: nothing is stored, so it resets on reload.
   const [hideNames, setHideNames] = useState(false);
@@ -53,7 +58,6 @@ export function App() {
       (id) => setEntries((list) => list.map((e) => (e.id === id ? { ...e, status: "reading" } : e))),
       (reply: AnalyzeResponse) => {
         setEntries((list) => list.map((e) => (e.id !== reply.id ? e : reply.ok ? { ...e, status: "done", report: reply.report } : { ...e, status: "error", error: reply.error })));
-        if (reply.ok) setSelected((current) => current ?? reply.id);
       },
     );
     queue.current = q;
@@ -94,11 +98,11 @@ export function App() {
   const clear = () => {
     queue.current?.clear();
     setEntries([]);
-    setSelected(null);
+    setActive(null);
+    setJump(null);
     setSkipped([]);
   };
 
-  const current = entries.find((e) => e.id === selected && e.report);
   // The report as the page shows it: "this is me" marked, then with names hidden, each game numbered by its place in the list.
   const shown = (e: Entry): GameReport | undefined => {
     if (!e.report) return undefined;
@@ -112,6 +116,59 @@ export function App() {
   const settled = entries.filter((e) => e.status === "done" || e.status === "error").length;
   const busy = settled < entries.length;
   const failed = entries.filter((e) => e.status === "error");
+  const slotOf = (id: number | "session") => (id === "session" ? "slot-session" : `slot-game-${id}`);
+  const doneEntries = entries.filter((e) => e.status === "done" && e.report);
+  const jumpIndex = jump ? doneEntries.findIndex((e) => slotOf(e.id) === jump.slot) : -1;
+  const goTo = (id: number | "session") => setJump((j) => ({ slot: slotOf(id), seq: (j?.seq ?? 0) + 1 }));
+  // The pinned tab bar's height, which a jump scrolls clear of and the scroll spy reads the top of the page below.
+  const navHeight = () => navRef.current?.getBoundingClientRect().height ?? 0;
+
+  // A tab clicked: once its game is drawn (LazySection's force), scroll it to just under the tab bar.
+  useEffect(() => {
+    if (!jump) return;
+    const frame = requestAnimationFrame(() => {
+      const el = document.getElementById(jump.slot);
+      if (!el) return;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navHeight() - 8, behavior: "smooth" });
+      setActive(jump.slot);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [jump]);
+
+  // The scroll spy: the lit tab is the last game whose top has passed under the tab bar, else the first.
+  useEffect(() => {
+    let pending = 0;
+    const spy = () => {
+      pending = 0;
+      const slots = [...document.querySelectorAll<HTMLElement>(".game-slot")];
+      if (!slots.length) return;
+      const line = navHeight() + 24;
+      let current = slots[0].id;
+      for (const s of slots) if (s.getBoundingClientRect().top <= line) current = s.id;
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!pending) pending = requestAnimationFrame(spy);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (pending) cancelAnimationFrame(pending);
+    };
+  }, [entries.length, session != null]);
+
+  // The lit tab kept in sight inside the tab bar, which scrolls sideways when the games outrun its width.
+  useEffect(() => {
+    const nav = navRef.current;
+    const tab = nav?.querySelector<HTMLElement>(".game-tab.selected");
+    if (!nav || !tab) return;
+    const left = tab.offsetLeft - nav.offsetLeft, right = left + tab.offsetWidth;
+    if (left < nav.scrollLeft) nav.scrollTo({ left: left - 8, behavior: "smooth" });
+    else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollTo({ left: right - nav.clientWidth + 8, behavior: "smooth" });
+  }, [active]);
 
   return (
     <MeContext.Provider value={meContext}>
@@ -172,9 +229,9 @@ export function App() {
         </div>
       )}
       {entries.length > 0 && (
-        <nav className="games" aria-label="Games">
+        <nav ref={navRef} className="games" aria-label="Games">
           {session && (
-            <button type="button" className={`game-tab session-tab${selected === "session" ? " selected" : ""}`} onClick={() => setSelected("session")} aria-current={selected === "session" ? "true" : undefined}>
+            <button type="button" className={`game-tab session-tab${active === slotOf("session") ? " selected" : ""}`} onClick={() => goTo("session")} aria-current={active === slotOf("session") ? "true" : undefined}>
               <span className="file">Session</span>
               <span className="status">{session.games} game{session.games === 1 ? "" : "s"} added up</span>
             </button>
@@ -183,12 +240,12 @@ export function App() {
             <button
               key={e.id}
               type="button"
-              className={`game-tab ${e.status}${e.id === selected ? " selected" : ""}`}
+              className={`game-tab ${e.status}${active === slotOf(e.id) ? " selected" : ""}`}
               // Focusable even when it cannot open, so its status (and a failure's reason, below) reaches the keyboard too.
               aria-disabled={e.status !== "done" || undefined}
-              onClick={() => e.status === "done" && setSelected(e.id)}
+              onClick={() => e.status === "done" && goTo(e.id)}
               title={e.error ?? label(e)}
-              aria-current={e.id === selected ? "true" : undefined}
+              aria-current={active === slotOf(e.id) ? "true" : undefined}
             >
               <span className="file">{label(e)}</span>
               <span className="status">
@@ -228,8 +285,19 @@ export function App() {
           </ul>
         </details>
       )}
-      {selected === "session" && session && <SessionView totals={session} reports={doneReports} hideNames={hideNames} me={me} />}
-      {current?.report && <GameView key={current.id} report={shown(current)!} />}
+      {session && (
+        <section id={slotOf("session")} className="game-slot">
+          <SessionView totals={session} reports={doneReports} hideNames={hideNames} me={me} />
+        </section>
+      )}
+      {doneEntries.map((e, i) => (
+          // A jump draws every game up to the one it is for, so that none above it is drawn after the scroll and
+          // pushes it down the page (seen with the samples: the game above drawn as the scroll ended, the target 7,000
+          // px below where the scroll stopped).
+          <LazySection key={e.id} id={slotOf(e.id)} force={i <= jumpIndex}>
+            {() => <GameView report={shown(e)!} />}
+          </LazySection>
+      ))}
       <footer className="app-footer muted small">
         <p>Computed in your browser by slippi-doubles-stats, on top of slippi-js. Replays are read locally and never uploaded.</p>
         <p>

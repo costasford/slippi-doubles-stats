@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { GameReport, Player, Punish } from "../report";
 import { DASH, truncPercent } from "../lib/format";
 import { colourOf, playerMap, teamColour, teamName } from "../lib/players";
@@ -34,7 +34,7 @@ function PunishRow({ punish, players, highlighted, onShow }: { punish: Punish; p
   const damage = punish.endPercent - punish.startPercent;
   const shared = punish.contribution.filter((c) => c.player != null).length > 1;
   return (
-    <tr id={`punish-${punish.key}`} className={highlighted ? "highlight" : undefined} tabIndex={-1}>
+    <tr data-punish={punish.key} className={highlighted ? "highlight" : undefined} tabIndex={-1}>
       <td className="time p-time">
         {punish.startClock}
         <span className="muted"> – {punish.endClock ?? "end"}</span>
@@ -123,6 +123,11 @@ function PunishTable({ punishes, players, highlight, onShow }: { punishes: Punis
 }
 
 export function PunishesList({ report, highlight, showSeq = 0, onShow }: { report: GameReport; highlight: string | null; showSeq?: number; onShow: (key: string) => void }) {
+  // Unique per game: every game is on the one page now, so a fixed id would repeat.
+  const headingId = useId();
+  // The row a "show" link points at is looked for inside this game's list: every game is on the page, and two games'
+  // punishes can share a key.
+  const listRef = useRef<HTMLElement>(null);
   const players = playerMap(report);
   const onOpponents = report.punishes.filter((p) => !p.friendly);
   const friendly = report.punishes.filter((p) => p.friendly);
@@ -131,7 +136,7 @@ export function PunishesList({ report, highlight, showSeq = 0, onShow }: { repor
 
   useEffect(() => {
     if (!highlight) return;
-    const row = document.getElementById(`punish-${highlight}`);
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-punish="${CSS.escape(highlight)}"]`);
     row?.scrollIntoView({ behavior: "smooth", block: "center" });
     // Focus follows the "show" link to the row, so a keyboard or screen-reader user lands on it too.
     row?.focus({ preventScroll: true });
@@ -145,8 +150,8 @@ export function PunishesList({ report, highlight, showSeq = 0, onShow }: { repor
   };
 
   return (
-    <section className="panel" aria-labelledby="punishes-heading">
-      <h2 id="punishes-heading">Punishes</h2>
+    <section ref={listRef} className="panel" aria-labelledby={headingId}>
+      <h2 id={headingId}>Punishes</h2>
       {report.punishes.length === 0 && <p className="muted">No punishes.</p>}
       {sides.map((side) => {
         const { title, colour } = sideTitle(side);
