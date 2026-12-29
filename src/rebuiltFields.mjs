@@ -99,6 +99,17 @@ export function rebuildHitlag(frames) {
 // state 1 is its flight; a hit turns it to 2 or 3 on the frame (measured: every turn met on D:/Slippi/2026-10 at an
 // attacker beside it, .cache/debug/hitlag-rebuild/lone-item-turn-2026-10.txt). Read by item-struck below.
 const SHY_GUY = 210;
+// Fox's and Falco's internal ids (src/knockback.mjs's), and their Blaster's states, 341-346 (the decomp's ftFx/ftFc
+// SpecialN states, as src/staleMoves.mjs reads them): an item's damage rising beside one in them, with no laser listed
+// and no freeze, is read as a shot made and landed inside the frame, a Fox's freezing nobody (a guess, the workflow's
+// refutation of item-damaged, 27 Dec 2026: its census's Blaster test, refine2.txt, 0 right fires dropped against 2
+// wrong). Read by item-damaged below.
+const FOX_INTERNAL = 1, FALCO_INTERNAL = 22, BLASTER_FIRST = 341, BLASTER_LAST = 346;
+// An item standing beside another fighter with a Blaster -- a Fox's, item 74, and a Falco's, 75 (It_Kind_Fox_Blaster and
+// It_Kind_Falco_Blaster, as src/resolveAttacker.mjs's THROW_LASER_TYPES reads them) -- read as his gun lying beside him
+// (a guess, the same refutation's, which named 74 alone; 75 added at the review of 28 Dec 2026, which found it missed,
+// not rejected), and a Shy Guy, never counted as another item beside the one struck. Read by item-damaged below.
+const BLASTER_GUN_ITEMS = [74, 75];
 // A Sheik's needle, 79 (the stale table's SHEIK_NEEDLE_ITEM), flies in its state 0; one that flies out its life is last
 // listed at age 29 (measured: 402 needles on D:/Slippi/2026-10, .cache/debug/hitlag-rebuild/needle-age.mjs), so one
 // gone younger met something. Read by needle-gone below.
@@ -388,6 +399,55 @@ function markRestarts(frames, keys, slots) {
       // SDS_NO_REBUILD_ITEM_STRUCK=1.
       const itemStruck = process.env.SDS_NO_REBUILD_ITEM_STRUCK !== "1";
       const struckAt = (k) => itemStruck && (() => { const t = at(k, slot)?.actionStateId; return strikes(t); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && freshRun(k, o)) && (frames[k]?.items ?? []).some((it) => { if (it.typeId !== SHY_GUY) return false; const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId); const dist = (o) => Math.hypot(it.positionX - at(k, o).positionX, it.positionY - (at(k, o).positionY + 10)); return b && b.state === 1 && (it.state === 2 || it.state === 3) && dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && couldStrike(at(k, o)) && dist(o) < dist(slot)); });
+      // item-damaged: the same hit seen on the item -- its damageTaken (the Item Update's 0x1C, src/replayFlags.mjs,
+      // readItemDamage) rising on the frame -- for any item, not only a Shy Guy's turn: a bomb's, a turnip's, a
+      // boomerang's, an arrow's, a Shy Guy's that does not turn. Read where an item listed on the frame and the one before
+      // takes damage on the frame, within 40 of his body's middle (y + 10), he in strikes(), unhurt, nobody else beginning
+      // a freeze or hurt there, he the nearest of every fighter to the item, no other item within 20 of it on either frame
+      // (a Shy Guy and a Blaster's gun, 74 or 75, not counted; the census below left out 74 alone), and he no Fox or Falco in his Blaster's states. The census
+      // (.cache/debug/hitlag-rebuild/wf/refute-0/census2.mjs, refine2.mjs, over all 329 replays of D:/Slippi/2026-10, the
+      // items cut to the final rollback copy, against the recorded count): the item's damage rising beside a striker,
+      // 353 at a restart against 40 without (refine-total.txt's damage branch; 373 against 52 with the fireball branch
+      // below); nearest of all, nobody else hurt and no other item within 20, 281 against 4;
+      // and with the Blaster left out, 281 against 2 -- 20261014T162126 f4355 (a bomb hit for 9, its plain freeze 6,
+      // exactly the countdown's, so the record cannot show it) and 20261014T154009 f11210 (a Mario's Cape, 344, on a Shy
+      // Guy taking 6, no freeze recorded; not read). The other-item test drops item-on-item hits -- a Fox laser on a
+      // needle, a Falco's Phantasm (57) trailing over Shy Guys -- and costs 25 right fires (bombs beside bombs 11, needles
+      // beside needles 11, a stored needle 1, item 83 2). The workflow's branch for a Mario fireball gone with life left, 20 against 12, is not built.
+      // Asked after needle-gone and yl-pulse, whose chains read those items' restarts: asked before them it took a stuck
+      // needle knocked by a Falco's down aerial (D:/Slippi/2026-10 20261001T214458 f8663, its damage 0 to 12) from
+      // needle-knock, and the run's first segment, read off the chain, went 7 to 14 (7 counts broken, the first count run).
+      // Against the recorded count (count12.mjs, .cache/debug/hitlag-rebuild/c15, each switch off alone against all on,
+      // the build as committed), with its chain and every part of it (below): over every doubles game of D:/Slippi/doubles,
+      // 678 counts and 120 fresh freezes fixed against 2 and 1 broken -- 20230106T162257 f4698-4700, a Fox's reflector
+      // meeting a run of a Sheik's needles, its restarts at f4700 and f4706 found by nothing, not read; over every doubles
+      // game of D:/Slippi/2026-10, 54 and 11 against none. ~~285 and 94 against 2 and 2, and 25 and 9 against none~~ (c4
+      // and c5, as first built: their second fresh freeze broken was 20220608T235514 f4060, read since by the chain's gone
+      // needle, below). Before the chain, 227 and 91 against 11 and 6, and 23 and 9 against 1 and 1. The alone test off (no chain), 8 counts and 8 fresh freezes fixed against 47 and 29 broken on the main
+      // collection, 12 and 4 against 12 and 3 on 2026-10; the Blaster test moved no count on either. OUTSTANDING.md 7a, "An item's damage taken restarts the striker's rebuilt
+      // freeze — built"; SDS_NO_REBUILD_ITEM_DAMAGED=1, the parts SDS_NO_REBUILD_ITEM_DAMAGED_ALONE=1 (no other-item test)
+      // and SDS_NO_REBUILD_ITEM_DAMAGED_BLASTER=1 (a Blaster user read too).
+      const itemDamaged = process.env.SDS_NO_REBUILD_ITEM_DAMAGED !== "1", damagedAlone = process.env.SDS_NO_REBUILD_ITEM_DAMAGED_ALONE !== "1", damagedBlaster = process.env.SDS_NO_REBUILD_ITEM_DAMAGED_BLASTER !== "1";
+      // damagedRise: such damage taken on k (0 where none), whose own hitlag is the striker's freeze there -- of two or
+      // more, the last listed's (item-damaged-last). A fighter's hitbox on an item sets the fighter's dmg.x1914 to the
+      // hit's damage by a plain write (it/itcoll.c at doldecomp/melee 80d9ed0, the hurtbox loop's `fighter->dmg.x1914 =
+      // dmg`), not by the larger as a hit on a fighter keeps it (ft/ftcoll.c's `if (int_dmg.v > fp0->dmg.x1914)`), so of
+      // two items struck on one frame the one the game takes last sets his freeze. Measured
+      // (.cache/debug/hitlag-rebuild/item-freeze2.mjs; c8/item-freeze2-main.txt, c8/item-freeze2-oct.txt): a fighter
+      // beginning a fresh freeze unhurt beside two or more items that took damage, he the nearest to each within 40 --
+      // the last listed item's damage gives his count on 220 of 221 such frames of D:/Slippi/doubles and 12 of 12 of
+      // D:/Slippi/2026-10; the largest on 207 and 11, the smallest on 210 and 12. The one it misses, 20220413T222257 f8264
+      // (two Shy Guys taking 7 each, his count 7, not 5), not read. SDS_NO_REBUILD_ITEM_DAMAGED_LAST=1 takes the largest.
+      const damagedLast = process.env.SDS_NO_REBUILD_ITEM_DAMAGED_LAST !== "1";
+      const damagedRise = (k) => itemDamaged && (() => { const p = at(k, slot); if (!p || !strikes(p.actionStateId)) return false; return !(damagedBlaster && (p.internalCharacterId === FOX_INTERNAL || p.internalCharacterId === FALCO_INTERNAL) && p.actionStateId >= BLASTER_FIRST && p.actionStateId <= BLASTER_LAST); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k]?.items ?? []).reduce((most, it) => ((r) => damagedLast ? (r > 0 ? r : most) : Math.max(most, r))((() => {
+        const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId);
+        if (!b || !(it.damageTaken > b.damageTaken)) return 0;
+        const dist = (o) => Math.hypot(it.positionX - at(k, o).positionX, it.positionY - (at(k, o).positionY + 10));
+        if (!(dist(slot) <= 40) || slots.some((o) => o !== slot && at(k, o) && dist(o) < dist(slot))) return 0;
+        const beside = (list, self) => (list ?? []).some((x) => x.spawnId !== self.spawnId && x.typeId !== SHY_GUY && !BLASTER_GUN_ITEMS.includes(x.typeId) && Math.hypot(x.positionX - self.positionX, x.positionY - self.positionY) <= 20);
+        return damagedAlone && (beside(frames[k - 1]?.items, b) || beside(frames[k]?.items, it)) ? 0 : it.damageTaken - b.damageTaken;
+      })()), 0) || 0;
+      const damagedAt = (k) => damagedRise(k) > 0;
       // needle-gone: a Sheik's needle that meets a shield, a reflector or a hitbox is gone on the frame, and freezes the
       // fighter it met alone, nobody hurt -- a chain of them on a shield restarts his freeze at each, the run one too long
       // for any freeze (traced: 20261029T222050 f7892-7910, a Donkey Kong's shield; 20261012T172602 f2316-2330, a Fox's
@@ -632,7 +692,7 @@ function markRestarts(frames, keys, slots) {
       const flyerInRun = process.env.SDS_NO_REBUILD_FLYER_IN_RUN !== "1";
       const endsIn = (k, o, end) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === end;
       const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
-      let j = a, viaHurt = false, landingFirst = -1, goneHit = false, pulseHit = false;
+      let j = a, viaHurt = false, landingFirst = -1, goneHit = false, pulseHit = false, damagedHit = false;
       for (let k = e; k > a; k--) {
         if (hurtFit && rise(k, slot) > 0.001 && !noFreeze(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; viaHurt = true; break; }
         if (rise(k, slot) > 0.001 && !noFreeze(k, slot) && tooLong) { j = k; break; }
@@ -643,10 +703,22 @@ function markRestarts(frames, keys, slots) {
         if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
         if (landingUndamaged && slots.some((o) => landedOn(k, o, e))) { j = k; landAt.add(k); break; }
         if (invRefreeze && invHere(k)) { j = k; invAt.add(k); break; }
-        if (struckAt(k)) { j = k; break; }
+        // A Shy Guy's turn raises its damage taken too: where item-struck takes the latest restart and the item also took
+        // damage, item-damaged's chain reads the run (the review of 28 Dec 2026, D:/Slippi/doubles 20221121T223404
+        // f3954-3965, its restarts at f3958 and f3962 both struck and damaged).
+        if (struckAt(k)) { j = k; damagedHit = damagedAt(k); break; }
         if (goneAt(k)) { j = k; goneHit = true; break; }
         if (pulseAt(k)) { j = k; pulseHit = true; break; }
+        if (damagedAt(k)) { j = k; damagedHit = true; break; }
         if (flyerBody && flying(k) && slots.some((o) => (flyerInRun && !releaseOnly ? endsIn(k, o, e) : endsWith(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j = k; break; }
+      }
+      // item-damaged-mirror: where the latest restart is a needle gone or a pulse and an item took damage beside him
+      // earlier in the run, item-damaged's chain reads the run (it takes the gone needles and pulses too, below), not
+      // needle-gone's or yl-pulse's, which read only their own and so lose the damaged restarts before (the review of
+      // the gone-in-chain build, 28 Dec 2026: a Shy Guy damaged on 10 and 12 and a needle gone on 14 read 4 3 2 1 3 2 1 for
+      // 3 2 3 2 3 2 1, .cache/debug/review-gone/scenes.mjs, scene A; SDS_NO_REBUILD_ITEM_DAMAGED_MIRROR=1).
+      if ((goneHit || pulseHit) && process.env.SDS_NO_REBUILD_ITEM_DAMAGED_GONE !== "1" && process.env.SDS_NO_REBUILD_ITEM_DAMAGED_MIRROR !== "1") {
+        for (let k = a + 1; k < j; k++) if (damagedAt(k)) { damagedHit = true; goneHit = false; pulseHit = false; break; }
       }
       // tip-early: a tip on the fighter one frame before its whole hit -- on frame k he takes no damage and his lastHitBy
       // turns to a player P, frozen; on k + 1 P's hit lands on him (his lastHitBy P, a hurt that freezes) and the rest of
@@ -836,6 +908,7 @@ function markRestarts(frames, keys, slots) {
             if (struckAt(k)) { j2 = k; break; }
             if (goneAt(k)) { j2 = k; break; }
             if (pulseAt(k)) { j2 = k; break; }
+            if (damagedAt(k)) { j2 = k; break; }
             if (process.env.SDS_NO_REBUILD_FLYER_BODY !== "1" && flying(k) && slots.some((o) => (flyerInRun ? endsIn(k, o, E) : ends2(k, o)) && hurt(k, o) && !noFreeze(k, o) && at(k, o)?.lastHitBy === at(k, slot)?.lastHitBy && at(k, slot)?.lastHitBy < 4)) { j2 = k; break; }
           }
           if (j2 === a) break;
@@ -1142,6 +1215,111 @@ function markRestarts(frames, keys, slots) {
         for (let n = 0; n < gs.length; n++) { const g = gs[n], nx = n + 1 < gs.length ? gs[n + 1] : e + 1; for (let k = g; k < nx; k++) if (at(k, slot)) ranOut.push([at(k, slot), h >= nx - g ? h - (k - g) : nx - k]); }
         const h0 = undamaged ? h : Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3));
         if (undamaged || h0 >= gs[0] - a) for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), h0 >= gs[0] - a ? h0 - (k - a) : gs[0] - k]);
+      }
+      // item-damaged's chain and first, as needle-gone's: a fighter striking items again and again inside one freeze --
+      // a Samus in her special 354 on two Shy Guys at D:/Slippi/doubles 20221216T175243 f8203-8211, restarted at f8206 by a Shy
+      // Guy's turn (item-struck) and at f8209 by both taking damage -- every item-struck or item-damaged frame in the run
+      // a restart, the counts before the first the run's first freeze, where the search's latest restart is item-damaged
+      // (or item-struck on a frame the item also took damage, above). As first built the search's latest restart alone
+      // was read, which broke the counts before it: against the recorded count the chain alone fixed 67 counts and 7 fresh
+      // freezes over D:/Slippi/doubles and 3 and 1 over D:/Slippi/2026-10, none broken (count5.mjs, .cache/debug/
+      // hitlag-rebuild/c5); as built, with every part below, 460 and 34 over D:/Slippi/doubles and 32 and 3 over
+      // D:/Slippi/2026-10, none broken (count12.mjs, c15). Each part off alone against all on, counts/fresh fixed, none
+      // broken: each restart's own freeze (OWN) 284/7 and 19/0; the last listed of two items (LAST) 11/0 and 0/0; the
+      // nearest partner (MATE) 40/0 and 3/1; the shortest first freeze (SHORTEST) 4/0 and 0/0; a landing before the first
+      // restart (LANDED) 46/9 and 15/1, its own freeze (LANDED_OWN) 29/6 and 7/0; a gone needle in the chain (GONE) 4/1
+      // and 0/0; a landing after the first (LANDED_IN) 2/0 and 0/0; the mirror (MIRROR) and the spent needle (GONE_ALONE)
+      // moved no count on either. 28 Dec 2026 (SDS_NO_REBUILD_ITEM_DAMAGED_CHAIN=1).
+      if (damagedHit && process.env.SDS_NO_REBUILD_ITEM_DAMAGED_CHAIN !== "1") {
+        // Each restart's freeze is the hitlag of the damage the item took (the lander's freeze off his hit's damage,
+        // Fighter_procCollResolve's ftCommon_CalcHitlag, fighter.c at decomp 80d9ed0): over every doubles game of
+        // D:/Slippi/2026-10, of 350 fresh freezes beside an item taking damage, the nearest fighter's count equal to
+        // trunc(r / 3 + 3) on 349 and to its crouched two-thirds on 1 (item-freeze.mjs, .cache/debug/hitlag-rebuild/c7/
+        // item-freeze-oct.txt). The last restart's the run's own end; one read off a Shy Guy's turn with no damage taken
+        // the run's last freeze, h (SDS_NO_REBUILD_ITEM_DAMAGED_OWN=1 reads h for every one).
+        // A needle gone or a Young Link bomb's pulse between them is a restart of the chain too, read as the chain
+        // reads a struck item with no damage taken: D:/Slippi/doubles 20220608T235514 f4058-4064, a Pikachu in his 64
+        // frozen 3 by a Shy Guy's damage, then a needle gone at f4060 and another struck into its state 4, taking 2, at
+        // f4062 -- the record 3 2 3 2 3 2 1; read as the damaged frames alone, 4 3 2 1 3 2 1, the f4060 restart lost
+        // (the post-review count, c13/d-3.txt; SDS_NO_REBUILD_ITEM_DAMAGED_GONE=1).
+        // A needle gone beside an item that took damage on the frame is a needle spent on that item, which freezes no
+        // fighter (the alone test's reason, above): not read as a restart here (the review's scene C;
+        // SDS_NO_REBUILD_ITEM_DAMAGED_GONE_ALONE=1).
+        const alsoGone = process.env.SDS_NO_REBUILD_ITEM_DAMAGED_GONE !== "1";
+        const goneAlone = (k) => process.env.SDS_NO_REBUILD_ITEM_DAMAGED_GONE_ALONE === "1" || !(frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE &&
+          (frames[k]?.items ?? []).some((it) => { const was = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId); return it.spawnId !== b.spawnId && was && (it.damageTaken ?? 0) > (was.damageTaken ?? 0) + 0.001 && Math.hypot(it.positionX - b.positionX, it.positionY - b.positionY) <= 20; }));
+        const landsHere = (k, o) => o !== slot && hurt(k, o) && !noFreeze(k, o) && (flagByte(at(k, o).stateFlags, 2) & IN_HITLAG) !== 0 && at(k, o)?.lastHitBy === Number(slot[1]) &&
+          ((flagByte(at(k, o).stateFlags, 5) & 0x04) !== 0) === (slot[0] === "followers");
+        const landFreeze = (k) => { let dl = 0; for (const o of slots) if (landsHere(k, o)) dl = Math.max(dl, rise(k, o)); return Math.min(20, Math.trunc(whole(dl) * Math.fround(1 / 3) + 3)); };
+        const gs = []; for (let k = a + 1; k <= e; k++) if (struckAt(k) || damagedAt(k) || (alsoGone && ((goneAt(k) && goneAlone(k)) || pulseAt(k)))) gs.push(k);
+        // item-damaged-landed-in: a landing of his own after the first restart is a restart of the chain too, its own
+        // plain freeze (the landing branch below reads one before the first alone; the review's scene E, a landing after
+        // a gone needle, its counts written over by the gone needle's; SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_IN=1).
+        const landedIn = new Set();
+        if (process.env.SDS_NO_REBUILD_ITEM_DAMAGED_LANDED !== "1" && process.env.SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_IN !== "1") {
+          for (let k = gs[0] + 1; k <= e; k++) if (!gs.includes(k) && slots.some((o) => landsHere(k, o))) landedIn.add(k);
+          gs.push(...landedIn); gs.sort((x, y) => x - y);
+        }
+        const h = e - gs[gs.length - 1] + 1;
+        const own = (g) => { if (landedIn.has(g)) return landFreeze(g); const r = damagedRise(g); return r > 0 && process.env.SDS_NO_REBUILD_ITEM_DAMAGED_OWN !== "1" ? Math.min(20, Math.trunc(r * Math.fround(1 / 3) + 3)) : h; };
+        for (let n = 0; n < gs.length; n++) { const g = gs[n], nx = n + 1 < gs.length ? gs[n + 1] : e + 1, fg = n + 1 < gs.length ? own(g) : h; for (let k = g; k < nx; k++) if (at(k, slot)) ranOut.push([at(k, slot), fg >= nx - g ? fg - (k - g) : nx - k]); }
+        // The counts before the first: begun on an item's damage, that damage's own freeze where it reaches the first
+        // restart; else, begun undamaged, its first freeze running out on the first restart (as ran-out reads one), not
+        // the last restart's freeze, which a first hit of another figure does not share (D:/Slippi/doubles
+        // 20220620T135402 f7655-7659, a Jigglypuff's aerial frozen 5, then 6 by a Shy Guy: read as the last's, 6 to 2 for
+        // 5 to 1, at the review's first count run); begun damaged, its first hit's plain freeze where that reaches it. Where
+        // a fighter began a fresh freeze unhurt with him (a shield hit's two), his first freeze is hers, her run's length
+        // (D:/Slippi/doubles 20220620T192338 f6826, a Jigglypuff's aerial on a Falco's shield, both frozen 6, then a Shy
+        // Guy struck on f6827: read 1 for 6 at the second count run), where she is hurt nowhere in it, a single freeze
+        // (20220702T210917 f6513, a Falco frozen 5 beside a Jigglypuff's Shy Guy and hit 5 frames on, his run 12 long).
+        const h0 = Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3));
+        const fa = damagedRise(a) > 0 && process.env.SDS_NO_REBUILD_ITEM_DAMAGED_OWN !== "1" ? Math.min(20, Math.trunc(damagedRise(a) * Math.fround(1 / 3) + 3)) : 0;
+        // The partner the nearest such fighter within 40 of him (as the item tests reach), not the first in slot order:
+        // another shield exchange elsewhere on the stage begun on the same frame was taken ahead of his own (the review of
+        // 28 Dec 2026, .cache/debug/review-item-damaged/far-mate.mjs, 5 to 2 for 9 to 6).
+        const apart = (o) => Math.hypot(at(a, o).positionX - at(a, slot).positionX, at(a, o).positionY - at(a, slot).positionY);
+        const mate = [...slots].filter((o) => { if (o === slot || !at(a, o) || !freshRun(a, o) || hurt(a, o) || !(apart(o) <= 40)) return false; for (let k = a + 1; k <= runEnd(a, o); k++) if (hurt(k, o)) return false; return true; }).sort((x, y) => apart(x) - apart(y))[0];
+        const fm = mate && process.env.SDS_NO_REBUILD_ITEM_DAMAGED_MATE !== "1" ? runEnd(a, mate) - a + 1 : 0;
+        // Where he lands on another fighter before the first item restart -- one hurt there by a hit that freezes, her
+        // lastHitBy his, she frozen there by the replay's hitlag bit, inside a freeze of her own or not (landedOn's test,
+        // less its fits; the bit since D:/Slippi/doubles 20221218T135349 f6672, a Captain Falcon off-screen taking the glass's 1
+        // with her lastHitBy still the Ice Climbers', read as Nana's landing: 3 and 2 for 2 and 1, count run c11, d-0.txt) -- his
+        // freeze restarted at that landing too, which the chain does not place, so the counts before the first item restart
+        // are left to the other readings (D:/Slippi/doubles 20220702T210917 f6513-6518, a Jigglypuff frozen 7 by a Shy Guy,
+        // her aerial landing on a Falco at f6518 and two Shy Guys at f6519 and f6520: read as one freeze running out at
+        // f6519, 6 to 2 for 7 to 3, at the count run c9, d-3.txt) -- but for a run begun on an item's damage, whose own
+        // freeze reaches the landing, written up to it (20220602T181722 f3324-3325, a Fox frozen 7 by a Shy Guy taking 12,
+        // his aerial on a Marth at f3326: left alone, 5 and 4 for 7 and 6, at the count run c10, d-3.txt).
+        // SDS_NO_REBUILD_ITEM_DAMAGED_LANDED=1 reads them anyway.
+        // His, not his partner climber's: a players slot and a followers slot share the port lastHitBy names, so the
+        // victim's x221F_b5 (flags byte 5's 0x04, src/replayFlags.mjs's isLastAttackerSubFighter: set where a Nana's hit
+        // was the last) must say which (the review of 28 Dec 2026: a scene of a Nana's item freeze with her Popo landing
+        // beside it, .cache/debug/review-item-damaged/nana-popo-landing.mjs, restarted at his landing, 6 for 5 to 3).
+        let landedAt = -1;
+        if (process.env.SDS_NO_REBUILD_ITEM_DAMAGED_LANDED !== "1") for (let k = a + 1; k < gs[0] && landedAt < 0; k++) if (slots.some((o) => landsHere(k, o))) landedAt = k;
+        // And from the landing to the first item restart, the landing's own plain freeze (the hitlag of the damage the
+        // fighter he landed on took, the largest of them), where it reaches the restart (landed-own; the same two: f3326-3328
+        // and f6518, wrong before the chain and after). SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_OWN=1 leaves them.
+        if (landedAt >= 0) {
+          // The first freeze up to the landing as before it: its item's own, else a shield partner's (20260804T182904
+          // f4153-4156, a Captain Falcon's forward aerial on a Falco's shield and a Shy Guy, both frozen 9, his aerial landing on another fighter
+          // at f4157: the item's alone read nothing, 6 to 3 for 9 to 6, count run c11, d-2.txt).
+          const f1 = fa >= landedAt - a ? fa : fm >= landedAt - a ? fm : 0;
+          if (f1) for (let k = a; k < landedAt; k++) if (at(k, slot)) ranOut.push([at(k, slot), f1 - (k - a)]);
+          const fl = landFreeze(landedAt);
+          if (process.env.SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_OWN !== "1" && fl >= gs[0] - landedAt) for (let k = landedAt; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), fl - (k - landedAt)]);
+        }
+        else if (fa < gs[0] - a && fm >= gs[0] - a) { for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), fm - (k - a)]); }
+        else if (fa >= gs[0] - a) { for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), fa - (k - a)]); }
+        // Ran-out only where the first freeze could be that short: no hit freezes under 2 frames (ftCommon_CalcHitlag's
+        // trunc(d / 3 + 3), 3 at 0, two-thirds of it crouched), so a restart on the run's second frame overwrote the
+        // first freeze, and the counts before it are left to the other readings (D:/Slippi/doubles 20250425T160216 f1611,
+        // a needle gone on a Donkey Kong's ledge attack (257) and another struck a frame on: ran-out read 1 for 5, the chain's one
+        // broken count at the own-freeze count run, .cache/debug/hitlag-rebuild/c8/d-1.txt).
+        // SDS_NO_REBUILD_ITEM_DAMAGED_SHORTEST=1 reads ran-out whatever the gap.
+        else if (undamaged && (gs[0] - a >= 2 || process.env.SDS_NO_REBUILD_ITEM_DAMAGED_SHORTEST === "1")) { for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), gs[0] - k]); }
+        else if (undamaged) {}
+        else if (h0 >= gs[0] - a) for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), h0 - (k - a)]);
       }
       // tip-early's writes (above): the tip's frame its half's freeze; inside a run, the counts before it as its comment
       // says (a hurt before the tip its own plain freeze down to the tip; else, no restart before it, the run's first freeze).

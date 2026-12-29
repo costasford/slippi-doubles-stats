@@ -31470,9 +31470,12 @@ precision against the recorded freeze on all frames, not the reading's net over 
 - **An item damaged by his hitbox** (20 of the 140): an unhurt attacker refreezes on the frame an item beside him takes
   damage -- a bomb's, a boomerang's, a Shy Guy's (item-struck reads only a Shy Guy's turn). As refined (he the nearest
   fighter to the item, nobody else hurt, no other item within 20 of it, the Mario fireball's going dropped): not refuted,
-  the spec 373 at a restart against 52 without (`wf/refute-0/census2.mjs`). It cannot be built yet: **the frame cache
+  the spec 373 at a restart against 52 without (`wf/refute-0/census2.mjs`; the damage branch alone 353 against 40, the
+  fireball's going 20 against 12, `refine-total.txt`). ~~It cannot be built yet: **the frame cache
   drops an item's damage taken**: `ITEM_FIELDS` in `scripts/lib/frame-cache.mjs` picks `damage`, and slippi-js names the
-  field `damageTaken` (read at 0x1c). The cache needs that field first.
+  field `damageTaken` (read at 0x1c). The cache needs that field first.~~ The cache's entries still drop it; read off
+  the file beside them since 28 Dec 2026 and built (the section "An item's damage taken restarts the striker's rebuilt
+  freeze — built", below).
 - **A Young Link's bomb pulsing on a shield** (15): its explosion is three hit lists, at its timer's 79, 76 and 73; a
   shielder in GuardSetOff within 10 of it, not invincible, freezes 3 at each. 37 at a restart against 0 at radius 10
   (`wf/refute-1/census2.mjs`), every one on 14 Oct; at 15, 51 against 3 to 9. The earlier shield-bomb, any bomb within 30,
@@ -31492,8 +31495,8 @@ precision against the recorded freeze on all frames, not the reading's net over 
   31 against 0 by the pooling census), and a Falco laser gone at a shield (5; 141 against 17, a Fox's 31 against 83).
 
 **Next**: ~~build the pulse, the bounced needle and the tip a frame early, each switchable and counted on both sets, and
-take `damageTaken` into the frame cache for the item damaged.~~ The three built (the section below); `damageTaken`
-into the frame cache for the item damaged is still to do.
+take `damageTaken` into the frame cache for the item damaged.~~ The three built (the section below); ~~`damageTaken`
+into the frame cache for the item damaged is still to do.~~ the item damaged built too (two sections below).
 
 ### A Young Link's bomb's pulse on a shield, a bounced needle and a tip a frame early, rebuilt — built
 
@@ -31588,8 +31591,127 @@ now right on more frames, the rules that read it answering ahead of move timing 
 traced hit by hit). The arms as the page answers moved none.
 
 **Next**: needle-hurt-end without the owner (a hurt inside a needle chain's run taken as a restart, the owner unasked, or
-the freeze rebuilt after the owners), which 20220425T165524 f4109 wants; and `damageTaken` into the frame cache, for the
-item damaged (373 at a restart against 52, the section above).
+the freeze rebuilt after the owners), which 20220425T165524 f4109 wants; ~~and `damageTaken` into the frame cache, for the
+item damaged (373 at a restart against 52, the section above).~~ the item damaged built (the section below).
+
+### An item's damage taken restarts the striker's rebuilt freeze — built
+
+*28 Dec 2026. The residue's largest open group (the section "The rebuilt freeze's residue classified by a workflow",
+its item damaged, 373 at a restart against 52) built into the rebuilt freeze, `src/rebuiltFields.mjs`, with a new
+field read off the replay; reviewed by a workflow of three reviewers and their verifiers (`wf_bc641669-632`), every
+finding confirmed and fixed; the thirtieth and thirty-first rebuilt-fields tests.*
+
+- **The field.** An item's damage taken is the Item Update's uint16 at 0x1C (slippi-wiki SPEC.md at 3c3a0b6, since
+  3.0.0), which slippi-js does not parse. `readItemDamage` and `packItemDamage` (`src/replayFlags.mjs`) read it off the
+  file, the last rollback copy of a frame winning, a later copy's 0 kept (as first written a later copy's 0 was passed
+  over, keeping an earlier copy's figure: found by the build's own check); `attachItemDamage` puts it on each item as
+  `damageTaken`, 0 where an item has no entry; the frame cache keeps it beside the frames as `.itemdmg2.v8`
+  (`loadItemDamage`, `scripts/lib/frame-cache.mjs`). `attachFrameReads` (`src/frameReads.mjs`) attaches it before the
+  rebuild, and moves the final-copy cut there too, ahead of the rebuilt freeze, which reads both: the cut had run after
+  the crouch, so the rebuild saw a rolled-back frame's items twice (`SDS_NO_REBUILD_CUT_FIRST=1` puts it back; **its own
+  effect not measured apart**, the counts below taken with it on in both arms).
+- **item-damaged** (`damagedAt`; `SDS_NO_REBUILD_ITEM_DAMAGED=1`). An unhurt striker in `strikes()` is restarted where an
+  item listed on the frame and the one before takes damage on it, within 40 of his body's middle (y + 10), he the
+  nearest fighter to it, nobody else freezing afresh or hurt, no other item within 20 of it (a Shy Guy and a Blaster's
+  gun, 74 or 75, not counted: the census left out 74 alone; `SDS_NO_REBUILD_ITEM_DAMAGED_ALONE=1` drops the test), and
+  no Fox or Falco in his Blaster, 341-346 (`SDS_NO_REBUILD_ITEM_DAMAGED_BLASTER=1`). Asked after needle-gone and yl-pulse,
+  whose chains read those items' restarts (asked before them it took a stuck needle knocked by a Falco's down aerial,
+  20261001T214458 f8663, from needle-knock). The census (`wf/refute-0/census2.mjs`, `refine2.mjs`, over every replay of
+  D:/Slippi/2026-10): the damage rising beside a striker, 353 at a recorded restart against 40 without; nearest of all,
+  nobody else hurt and no other item within 20, 281 against 4; the Blaster left out, 281 against 2 (20261014T162126
+  f4355, a bomb hit whose plain freeze is exactly the countdown's, so the record cannot show it, and 20261014T154009
+  f11210, a Mario's Cape on a Shy Guy taking 6, no freeze recorded, not read). The workflow's branch for a Mario
+  fireball gone with life left, 20 against 12, is not built.
+- **The freeze it restarts at** (`damagedRise`). The striker's freeze is the plain hitlag of the damage the item took,
+  trunc(r / 3 + 3), capped at 20: over every doubles game of D:/Slippi/2026-10, of 350 fresh freezes beside an item
+  taking damage, the nearest fighter's count equal to it on 349 and to its crouched two-thirds on 1
+  (`item-freeze.mjs`, `c7/item-freeze-oct.txt`) -- the lander's freeze off his hit's damage, `Fighter_procCollResolve`'s
+  `ftCommon_CalcHitlag` (fighter.c at decomp 80d9ed0). **Of two items struck on one frame, the last listed's**
+  (item-damaged-last, `SDS_NO_REBUILD_ITEM_DAMAGED_LAST=1` taking the largest): a fighter's hitbox on an item writes the
+  fighter's `dmg.x1914` plainly (`it/itcoll.c` at doldecomp/melee 80d9ed0), where a hit on a fighter keeps the larger
+  (`ft/ftcoll.c`, `if (int_dmg.v > fp0->dmg.x1914)`), so the item the game takes last sets it. Measured
+  (`item-freeze2.mjs`, `c8/`): the last listed's damage gives the count on 220 of 221 such frames of D:/Slippi/doubles
+  and 12 of 12 of D:/Slippi/2026-10; the largest on 207 and 11, the smallest on 210 and 12. The one it misses,
+  20220413T222257 f8264 (two Shy Guys taking 7 each, his count 7, not 5), is not read.
+- **The chain** (`SDS_NO_REBUILD_ITEM_DAMAGED_CHAIN=1`). A fighter striking items again and again inside one freeze --
+  a Samus in her special 354 on two Shy Guys at D:/Slippi/doubles 20221216T175243 f8203-8211 -- every item-struck,
+  item-damaged, needle-gone or yl-pulse frame in the run a restart, where the search's latest restart is item-damaged
+  (or item-struck on a frame the item also took damage: a Shy Guy's turn raises its damage too, 20221121T223404
+  f3954-3965). Each restart's freeze is its item's own (item-damaged-own, `SDS_NO_REBUILD_ITEM_DAMAGED_OWN=1`), the last
+  the run's own end; a restart with no damage taken -- a Shy Guy's turn alone, a needle gone, a pulse -- the last's.
+  The needles and pulses were added after the review's count (item-damaged-gone, `SDS_NO_REBUILD_ITEM_DAMAGED_GONE=1`):
+  20220608T235514 f4058-4064, a Pikachu frozen 3 by a Shy Guy's damage, a needle gone at f4060 and another struck into
+  its state 4, taking 2, at f4062, the record 3 2 3 2 3 2 1, read with the damaged frames alone 4 3 2 1 3 2 1. A second
+  review of that addition (`wf_6c8194b7-8f4`, a reviewer and a verifier; its scenes `.cache/debug/review-gone/scenes.mjs`)
+  found three gaps, each in a constructed scene and none met on real frames (its scan of the 595 Yoshi's Story games
+  with a Sheik or Zelda in D:/Slippi/doubles: the addition 4 counts fixed, 0 broken), all three built: where the latest
+  restart is itself a needle gone or a pulse and an item took damage earlier in the run, the run is this chain's
+  (item-damaged-mirror, `SDS_NO_REBUILD_ITEM_DAMAGED_MIRROR=1`; needle-gone's and yl-pulse's chains read only their own
+  and lost the damaged restarts); a needle gone beside an item that took damage on the frame is a needle spent on that
+  item, which freezes no fighter, and no restart (item-damaged-gone-alone, `SDS_NO_REBUILD_ITEM_DAMAGED_GONE_ALONE=1`);
+  and a landing of his own after the first restart is a restart of the chain, its own plain freeze
+  (item-damaged-landed-in, `SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_IN=1`). **Not read**: what a needle gone or a pulse
+  freezes him for -- the chain takes the latest restart's freeze, right where the items took alike (the case above) and
+  a guess otherwise (the review's scene D).
+- **The counts before the first restart.** Begun on an item's damage, that damage's own freeze where it reaches the
+  first restart; else the nearest fighter within 40 who began a fresh freeze unhurt with him -- a shield hit's two --
+  hurt nowhere in her run, his freeze her run's length (item-damaged-mate, `SDS_NO_REBUILD_ITEM_DAMAGED_MATE=1`;
+  20220620T192338 f6826, a Jigglypuff's aerial on a Falco's shield and a Shy Guy struck a frame on); else, begun
+  undamaged, his first freeze running out on the first restart, as ran-out reads one -- only where that is 2 frames or
+  more, the shortest freeze any hit gives (item-damaged-shortest, `SDS_NO_REBUILD_ITEM_DAMAGED_SHORTEST=1`;
+  20250425T160216 f1611, a Donkey Kong's ledge attack, 257, read 1 there); begun damaged, his first hit's plain freeze
+  where that reaches it.
+- **A landing of his own before the first** (item-damaged-landed, `SDS_NO_REBUILD_ITEM_DAMAGED_LANDED=1`). Where another
+  fighter is hurt and frozen inside the run before the first item restart, her `lastHitBy` his port and her `x221F_b5`
+  (a Nana's mark) his kind, the first segment ends there, its counts its own freeze or the partner's (20220702T210917
+  f6513-6518, a Falco frozen 5 beside a Shy Guy and landing 5 frames on), and the landing's own plain freeze is written
+  from it where it reaches the first item restart (item-damaged-landed-own, `SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_OWN=1`;
+  20220602T181722 f3324-3325). The hitlag bit is asked of her: the off-camera glass's tick is a rise with no freeze
+  (20221218T135349 f6672, a Captain Falcon off screen).
+- **The review** (`wf_bc641669-632`, three reviewers, each finding checked by a verifier, every one confirmed): a partner
+  climber's landing read as the striker's own (both carry the port: fixed by the sub-fighter bit, the review's scene
+  `.cache/debug/review-item-damaged/nana-popo-landing.mjs`); a shield partner taken however far (fixed: the nearest within
+  40, `far-mate.mjs`); and six wrong citations in the code's comments (the census's left-out item, a figure 198 for 207,
+  three characters misnamed), all corrected; the data path clean; and this section missing. The thirty-first test holds
+  the landing, two items on one frame, the nearest partner, the gone needle and a partner climber, each failing with its
+  switch off, and the second review's three scenes each failing with its own.
+
+**Against the recorded count** (`count12.mjs`, outputs in `.cache/debug/hitlag-rebuild/c15/`, the build as committed; each game read
+once with every reading on, then with each switch off alone; "fixed" where the post matches the record with the reading on
+and not off; counts/fresh freezes):
+
+| switch off alone | D:/Slippi/doubles (5,362 games) | D:/Slippi/2026-10 (297) |
+|---|---|---|
+| `SDS_NO_REBUILD_ITEM_DAMAGED` (all of it) | 678 / 120 fixed, 2 / 1 broken | 54 / 11 fixed, none broken |
+| `_CHAIN` | 460 / 34 | 32 / 3 |
+| `_OWN` | 284 / 7 | 19 / 0 |
+| `_LANDED` | 46 / 9 | 15 / 1 |
+| `_MATE` | 40 / 0 | 3 / 1 |
+| `_LANDED_OWN` | 29 / 6 | 7 / 0 |
+| `_LAST` | 11 / 0 | 0 |
+| `_GONE` | 4 / 1 | 0 |
+| `_SHORTEST` | 4 / 0 | 0 |
+| `_LANDED_IN` | 2 / 0 | 0 |
+| `_MIRROR`, `_GONE_ALONE` | 0 | 0 |
+
+Every part broke nothing on either set; the whole reading's 2 counts and 1 fresh freeze broken are the Fox's run below.
+Counts the reading leaves off with or without it ("still off"): 43 on the main collection, none on 2026-10. Before the
+second review (`count11.mjs`, `c13/`), the main collection read 672 and 120 fixed against 2 and 2, its second fresh
+freeze 20220608T235514 f4060, read since by the gone needle; `c14/` was stopped part-way, stale, and is not read.
+
+**Traced and left**: 20230106T162257 f4698-4700, a Fox's reflector meeting a run of a Sheik's needles, frozen 4 at
+f4698, f4700, f4703, f4706 and f4710 by his own landing, another landing of his, a reflected needle (its damage 0 to 4), a needle
+gone and a needle through the reflector: read with item-damaged as one run of 16 from f4698, where without it the first
+two counts are right by chance and the rest as wrong; what restarts it at f4700 and f4706 is read by nothing.
+
+**On answers**: stripped to 3.5.0 and 3.7.0 (`SDS_STRIP_TO`, the record kept and blinded, `.cache/debug/hitlag-rebuild/IG-*` and
+`mIG-*` against the build before, `P3-*` and `mP3-*`), no answer turned wrong, open, to nobody or right on any of the
+eight arms. On D:/Slippi/2026-10 no hit's answer or method changed (0 of 53,157 on both blind arms); on D:/Slippi/doubles
+3 of 208,513 on each blind arm moved from move timing to exact damage, all right before and after. Against the native
+record (`.cache/arms/dec3`) the keep arms stand at 0 and the blind arms where they stood: 2 wrong and 5 open at 3.5.0,
+2 and 4 at 3.7.0 on the main collection, 2 open on 2026-10.
+
+**Next**: needle-hurt-end without the owner (20220425T165524 f4109, the section above); the reflector's run above.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

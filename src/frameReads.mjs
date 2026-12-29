@@ -18,12 +18,14 @@
 // again off the file. computeDoublesStats takes the flags and the cut its caller passes, and slippi-js's own
 // characters and misc bytes.
 //
-// The order is the cache's, and two steps depend on it. The crouch reads each post's character
+// The order is the cache's, and steps depend on it. The rebuilt freeze (a replay older than 3.8) reads the flags, the
+// hurtbox states, each item's damage taken and the items cut to the final copy, so all four go on before it (since 28
+// Dec 2026 the cut stands there, not after the crouch). The crouch reads each post's character
 // (post.internalCharacterId, crouchedOutOfLanding in src/knockback.mjs), so the characters go on first. And a
 // breakout's mark reads a percent rise less the glass's point and a fighter's own move's damage (hitDamage in
 // src/magnifyingGlass.mjs, reading post.glassCharge and post.selfDamage), so the glass's charges and self-damage go on
 // before it. The rest read only what slippi-js parses.
-import { readStateFlags, attachStateFlags, readHurtboxStates, packHurtboxStates, attachHurtboxStates, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc, finalItemsOn, readItemCopies, attachFinalItems } from "./replayFlags.mjs";
+import { readStateFlags, attachStateFlags, readHurtboxStates, packHurtboxStates, attachHurtboxStates, readCharacterBytes, attachCharacters, readStageId, readPreFrames, packPreFrames, readItemMisc, packItemMisc, attachItemMisc, readItemDamage, packItemDamage, attachItemDamage, finalItemsOn, readItemCopies, attachFinalItems } from "./replayFlags.mjs";
 import { attachCrouchAtHit } from "./knockback.mjs";
 import { attachGlassCharges, attachSelfDamage, attachCargoBreakouts } from "./magnifyingGlass.mjs";
 import { attachScriptClock } from "./scriptClock.mjs";
@@ -42,6 +44,7 @@ export function readFrameReads(file) {
     characters: readCharacterBytes(file),
     preFrames: readPreFrames(file),
     itemMisc: readItemMisc(file),
+    itemDamage: readItemDamage(file),
     itemCopies: finalItemsOn() ? readItemCopies(file) : null,
     stageId: readStageId(file),
   };
@@ -52,7 +55,7 @@ export function readFrameReads(file) {
  * frames, the stage off its settings; no flags, no character bytes, and no final-copy cut.
  */
 export function parsedFrameReads(frames, settings) {
-  return { flags: null, hurtbox: packHurtboxStates(frames), characters: null, preFrames: packPreFrames(frames), itemMisc: packItemMisc(frames), itemCopies: null, stageId: settings?.stageId ?? null };
+  return { flags: null, hurtbox: packHurtboxStates(frames), characters: null, preFrames: packPreFrames(frames), itemMisc: packItemMisc(frames), itemDamage: packItemDamage(frames), itemCopies: null, stageId: settings?.stageId ?? null };
 }
 
 const rebuildFields = () => process.env.SDS_NO_REBUILD_FIELDS !== "1";
@@ -65,6 +68,15 @@ export function attachFrameReads(frames, players, reads) {
   attachStateFlags(frames, reads.flags);
   // The hurtbox state, for the rebuilt freeze's inv-refreeze; a parsed post keeps its own.
   attachHurtboxStates(frames, reads.hurtbox);
+  // Each item's damage taken, before the rebuilt freeze, which reads it; a parsed item keeps its own. And the final-copy
+  // cut before it too (since 28 Dec 2026; it stood after the crouch): the rebuilt freeze's item readings were measured on
+  // the cut items (the frame cache's read cuts before any probe rebuilds), so a replay old enough to need the rebuild
+  // reads them as measured. The cut reads nothing put on below. Neither scored set holds a replay old enough to show
+  // the move (every one records the freeze, Slippi 3.9 and later), so it is unmeasured on the path it changes;
+  // SDS_NO_REBUILD_CUT_FIRST=1 cuts after the crouch again, as before.
+  const cutFirst = process.env.SDS_NO_REBUILD_CUT_FIRST !== "1";
+  attachItemDamage(frames, reads.itemDamage);
+  if (cutFirst) attachFinalItems(frames, reads.itemCopies);
   // A replay older than 3.8 records no freeze count: rebuilt off the flags' "in hitlag" bit, before the crouch, which
   // reads it (frozenThrough). A replay that records it is left as it is (src/rebuiltFields.mjs; SDS_NO_REBUILD_FIELDS=1).
   // crouch-start: for a replay that records no freeze, the crouch put on once before the rebuild too, which asks it at a
@@ -76,7 +88,7 @@ export function attachFrameReads(frames, players, reads) {
   // a post with no character (an extract given no file) is read as no landing lag, no landing crouch, as before.
   attachCrouchAtHit(frames, reads.preFrames, reads.stageId);
   attachItemMisc(frames, reads.itemMisc);
-  attachFinalItems(frames, reads.itemCopies);
+  if (!cutFirst) attachFinalItems(frames, reads.itemCopies);
   // And older than 3.6, no item owner: rebuilt off each item's maker, its reflections and its catches, on the final copy.
   if (rebuildFields()) rebuildItemOwners(frames, players);
   // The glass's charges and self-damage before the breakout's mark, which reads both (hitDamage).

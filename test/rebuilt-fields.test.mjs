@@ -840,3 +840,98 @@ test("a Young Link bomb's pulses on a shield, a needle bounced off it and a tip 
   });
   checkScene(tipInRun, "1", { 10: 3, 11: 2, 12: 4, ...countdown(13, 5) }, [["SDS_NO_REBUILD_TIP_EARLY_IN", 12, 1]]);
 });
+
+test("items struck again and again inside one freeze restart it, each by its damage taken", () => {
+  // item-damaged and its chain (as at D:/Slippi/doubles 20221216T175243 f8203-8211, a Samus's special on Shy Guys; the scene's
+  // fighter a Pikachu):
+  // fighter 1, a Pikachu (12) unhurt in his jab (44), strikes a Shy Guy beside him, its damage taken rising, frozen 3; three frames
+  // on and three again he strikes it afresh, each time frozen 3. His bit never clears, so his run reads as one freeze of
+  // 9 counted down. A Fox in his Blaster (342) is not read so (item-damaged's Blaster test), nor a strike with another
+  // item beside the one struck (its alone test). And where the last strike also turns the Shy Guy out of its flight
+  // (item-struck's test, asked first), the chain still reads the run (as at 20221121T223404 f3954-3965).
+  const build = (id, st, beside, turn = false) => () => {
+    const frames = scene(8, 20, {
+      1: { id, st: () => st, pct: () => 20, by: () => 6, x: () => 0, hl: { ...run(10, 3, 2, 1), ...run(13, 3, 2, 1), ...countdown(16, 3) } },
+      2: { id: 2, st: () => 14, pct: () => 30, by: () => 6, x: () => -80, hl: {} },
+    })();
+    for (const f of Object.values(frames)) f.items = [
+      { typeId: 210, spawnId: 4, state: turn && f.frame < 16 ? 1 : 3, owner: -1, positionX: 6, positionY: 10, damageTaken: f.frame >= 16 ? 3 : f.frame >= 13 ? 2 : f.frame >= 10 ? 1 : 0 },
+      ...(beside ? [{ typeId: 43, spawnId: 5, state: 0, owner: -1, positionX: 12, positionY: 10, damageTaken: 0 }] : []),
+    ];
+    return frames;
+  };
+  const chain = { ...run(10, 3, 2, 1), ...run(13, 3, 2, 1), ...countdown(16, 3) };
+  checkScene(build(12, 44, false), "1", chain, [["SDS_NO_REBUILD_ITEM_DAMAGED", 10, 9], ["SDS_NO_REBUILD_ITEM_DAMAGED_CHAIN", 10, 6]]);
+  checkScene(build(1, 342, false), "1", countdown(10, 9), [["SDS_NO_REBUILD_ITEM_DAMAGED_BLASTER", 10, 3]]);
+  checkScene(build(12, 44, false, true), "1", chain, [["SDS_NO_REBUILD_ITEM_DAMAGED_CHAIN", 10, 6]]);
+  // item-damaged-own: each freeze the hitlag of the damage the item took -- 15 on 10, freezing 8, cut on 14 by a
+  // strike of 9, freezing 6 -- read so where the first runs past the second (as at D:/Slippi/2026-10 20261007T185014
+  // f5989-5996, a first freeze of 8 restarted after 4).
+  const twoFigures = () => {
+    const frames = scene(8, 22, {
+      1: { id: 12, st: () => 44, pct: () => 20, by: () => 6, x: () => 0, hl: { ...run(10, 8, 7, 6, 5), ...countdown(14, 6) } },
+      2: { id: 2, st: () => 14, pct: () => 30, by: () => 6, x: () => -80, hl: {} },
+    })();
+    for (const f of Object.values(frames)) f.items = [{ typeId: 210, spawnId: 4, state: 3, owner: -1, positionX: 6, positionY: 10, damageTaken: f.frame >= 14 ? 24 : f.frame >= 10 ? 15 : 0 }];
+    return frames;
+  };
+  checkScene(twoFigures, "1", { ...run(10, 8, 7, 6, 5), ...countdown(14, 6) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_OWN", 10, 4]]);
+  checkScene(build(12, 44, true), "1", countdown(10, 9), [["SDS_NO_REBUILD_ITEM_DAMAGED_ALONE", 10, 3]]);
+});
+
+test("an item strike's chain read past a landing, two items on one frame, a shield partner, a gone needle and a partner climber", () => {
+  const bit = 0x20 * 2 ** 24;
+  const P = (st, frozen, pct, by, id, x, sub = false) => ({ actionStateId: st, percent: pct, lastHitBy: by, internalCharacterId: id, stateFlags: (frozen ? bit : 0) + (sub ? 0x04 : 0), positionX: x, positionY: 0 });
+  const inR = (k, a, b) => k >= a && k <= b;
+  const shy = (spawnId, x, y, dmg) => (k) => ({ typeId: 210, spawnId, state: 3, owner: -1, positionX: x, positionY: y, damageTaken: dmg(k) });
+  const frames = (players, items, followers) => () => { const F = {}; for (let k = 6; k <= 26; k++) F[k] = { frame: k, players: players(k), ...(followers ? { followers: followers(k) } : {}), items: items.map((it) => it(k)) }; return F; };
+  // item-damaged-landed and its own (as at D:/Slippi/doubles 20220602T181722 f3324-3328): fighter 3 strikes a Shy Guy
+  // for 12 on 10 (frozen 7), lands 13 on fighter 1 on 13 (frozen 7), and strikes another for 9 on 16 (frozen 6).
+  const landing = frames((k) => ({ 1: { post: P(inR(k, 13, 40) ? 75 : 14, inR(k, 13, 19), k >= 13 ? 43 : 30, k >= 13 ? 3 : 6, 9, -40) }, 3: { post: P(60, inR(k, 10, 21), 20, 6, 2, 0) } }),
+    [shy(4, 6, 10, (k) => (k >= 10 ? 12 : 0)), shy(5, 6, 30, (k) => (k >= 16 ? 9 : 0))]);
+  checkScene(landing, "3", { ...run(10, 7, 6, 5), ...run(13, 7, 6, 5), ...countdown(16, 6) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_LANDED", 13, 4], ["SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_OWN", 13, 3]]);
+  // item-damaged-last (as at 20221223T151120 f1854): on 13 two Shy Guys take 15 and 9, the one listed last the 9, and
+  // his freeze is its 6, not the 15's 8.
+  const two = frames((k) => ({ 1: { post: P(14, false, 30, 6, 9, -80) }, 3: { post: P(60, inR(k, 10, 21), 20, 6, 2, 0) } }),
+    [shy(4, 6, 10, (k) => (k >= 10 ? 12 : 0) + (k >= 13 ? 15 : 0)), shy(5, 6, 38, (k) => (k >= 13 ? 9 : 0)), shy(6, -6, 30, (k) => (k >= 16 ? 9 : 0))]);
+  checkScene(two, "3", { ...run(10, 7, 6, 5), ...run(13, 6, 5, 4), ...countdown(16, 6) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_LAST", 13, 8]]);
+  // item-damaged-mate, the nearest (as at 20260804T182904 f4153): fighter 3 meets fighter 2's shield on 10, both frozen
+  // 9, and strikes a Shy Guy for 12 on 14; across the stage fighters 0 and 1 trade a shield hit on 10, frozen 5. His first
+  // freeze is his partner's 9, not the far pair's 5 (the review's scene, .cache/debug/review-item-damaged/far-mate.mjs).
+  const mate = frames((k) => ({ 0: { post: P(60, inR(k, 10, 14), 30, 6, 2, -150) }, 1: { post: P(inR(k, 10, 30) ? 181 : 179, inR(k, 10, 14), 40, 6, 9, -140) },
+    2: { post: P(inR(k, 10, 30) ? 181 : 179, inR(k, 10, 18), 50, 6, 22, 10) }, 3: { post: P(60, inR(k, 10, 20), 20, 6, 4, 0) } }),
+    [shy(4, -20, 10, (k) => (k >= 14 ? 12 : 0))]);
+  checkScene(mate, "3", { ...run(10, 9, 8, 7, 6), ...countdown(14, 7) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_MATE", 10, 4]]);
+  // item-damaged-gone (as at 20220608T235514 f4058-4064): fighter 3 strikes a Shy Guy for 2 on 10 (frozen 3), a needle
+  // flying beside him is gone on 12 (frozen 3 again), and another Shy Guy takes 2 on 14 (frozen 3): the gone needle a
+  // restart of the damaged chain.
+  const needle = (k) => (k <= 11 ? [{ typeId: 79, spawnId: 7, state: 0, owner: -1, positionX: -25, positionY: 10, damageTaken: 0 }] : []);
+  const gone = () => { const F = frames((k) => ({ 1: { post: P(14, false, 30, 6, 9, -120) }, 3: { post: P(60, inR(k, 10, 16), 20, 6, 12, 0) } }),
+    [shy(4, 6, 10, (k) => (k >= 10 ? 2 : 0)), shy(5, 6, 40, (k) => (k >= 14 ? 2 : 0))])(); for (const k of Object.keys(F)) F[k].items.push(...needle(Number(k))); return F; };
+  checkScene(gone, "3", { ...run(10, 3, 2), ...run(12, 3, 2), ...countdown(14, 3) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_GONE", 10, 4]]);
+  // The gone-in-chain build's review (.cache/debug/review-gone/scenes.mjs): item-damaged-mirror, a Shy Guy damaged 2 on
+  // 10 and another on 12 and a needle gone on 14, the latest restart, the chain read by item-damaged's (scene A);
+  // item-damaged-gone-alone, a needle spent on a Shy Guy beside him on 12 no restart (scene C); item-damaged-landed-in,
+  // a landing of his own on 14 after a gone needle on 12 a restart of the chain (scene E).
+  const withItems = (players, items) => () => { const F = frames(players, [])(); for (const k of Object.keys(F)) F[k].items = items.flatMap((it) => { const v = it(Number(k)); return v ? [v] : []; }); return F; };
+  const needleTo = (spawnId, x, y, until) => (k) => (k <= until ? { typeId: 79, spawnId, state: 0, owner: 1, positionX: x, positionY: y, damageTaken: 0 } : null);
+  const idle = () => ({ 1: { post: P(14, false, 30, 6, 9, -120) } }); // a fresh post each frame: the rebuild writes on it
+  const mirror = withItems((k) => ({ ...idle(), 3: { post: P(60, inR(k, 10, 16), 20, 6, 12, 0) } }),
+    [shy(4, 6, 10, (k) => (k >= 10 ? 2 : 0)), shy(5, 6, 40, (k) => (k >= 12 ? 2 : 0)), needleTo(7, -25, 10, 13)]);
+  checkScene(mirror, "3", { ...run(10, 3, 2), ...run(12, 3, 2), ...countdown(14, 3) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_MIRROR", 10, 4]]);
+  const spent = withItems((k) => ({ ...idle(), 3: { post: P(60, inR(k, 10, 20), 20, 6, 12, 0) } }),
+    [shy(4, 6, 10, (k) => (k >= 14 ? 24 : k >= 10 ? 12 : 0)), shy(5, -20, 20, (k) => (k >= 12 ? 3 : 0)), needleTo(7, -28, 20, 11)]);
+  checkScene(spent, "3", { ...run(10, 7, 6, 5, 4), ...countdown(14, 7) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_GONE_ALONE", 12, 7]]);
+  const landIn = withItems((k) => ({ 1: { post: P(inR(k, 14, 40) ? 75 : 14, inR(k, 14, 20), k >= 14 ? 43 : 30, k >= 14 ? 3 : 6, 9, -40) }, 3: { post: P(60, inR(k, 10, 23), 20, 6, 12, 0) } }),
+    [shy(4, 6, 10, (k) => (k >= 10 ? 12 : 0)), needleTo(7, -25, 10, 11), shy(5, 6, 40, (k) => (k >= 17 ? 12 : 0))]);
+  checkScene(landIn, "3", { ...run(10, 7, 6), ...run(12, 7, 6), ...run(14, 7, 6, 5), ...countdown(17, 7) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_IN", 14, 5]]);
+  // landsHere's sub-fighter bit: a Nana strikes Shy Guys on 10 (12, frozen 7) and 15 (6, frozen 5); her Popo lands 10 on
+  // fighter 2 on 12 -- his landing, not hers (the victim's x221F_b5 clear), so her counts run on (the review's scene,
+  // .cache/debug/review-item-damaged/nana-popo-landing.mjs).
+  const climbers = frames((k) => ({ 0: { post: P(14, false, 30, 6, 2, 80) }, 1: { post: P(60, inR(k, 12, 17), 20, 6, 10, -30) },
+    2: { post: P(inR(k, 12, 40) ? 75 : 14, inR(k, 12, 17), k >= 12 ? 40 : 30, k >= 12 ? 1 : 6, 2, -50) } }),
+    [shy(4, 20, 10, (k) => (k >= 10 ? 12 : 0)), shy(5, 25, 40, (k) => (k >= 15 ? 6 : 0))], (k) => ({ 1: { post: P(60, inR(k, 10, 19), 25, 6, 11, 0) } }));
+  const read = rebuildHitlag(climbers());
+  const want = { ...countdown(10, 7), ...countdown(15, 5) };
+  for (const k of Object.keys(read)) assert.equal(read[k].followers[1].post.hitlagRemaining, want[k] ?? 0, `Nana on ${k}`);
+});

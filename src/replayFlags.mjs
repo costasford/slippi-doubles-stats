@@ -153,6 +153,54 @@ const NO_GROUND = 0xffff;
 // reader, keeping each frame's last copy as slippi-js does, passes over.
 const HURTBOX_AT = 0x34;
 
+// The Item Update event's damage taken, a uint16 at 0x1C (slippi-wiki SPEC.md at 3c3a0b6, "Item Update", added in
+// 3.0.0, so every replay that lists items carries it): what the item has taken, rising as a hit lands on it. slippi-js
+// parses it as damageTaken; the frame cache keeps only the item fields src/ read before (its ITEM_FIELDS named "damage",
+// which no parsed item carries), so it is read here, for the rebuilt freeze (src/rebuiltFields.mjs), since 28 Dec 2026.
+const ITEM_DAMAGE_AT = 0x1c;
+const ITEM_DAMAGE_END = 0x25; // through the spawn id, 0x22-0x25
+
+/**
+ * Each item update's damage taken in one replay, where it is not 0: { frame: { spawnId: damage } }, the last copy of a
+ * rolled-back frame winning (a later copy's 0 kept over an earlier copy's damage: the review of 28 Dec 2026); null for a
+ * replay that lists no items.
+ */
+export function readItemDamage(file) {
+  const out = {};
+  const read = scanEvents(file, ITEM_UPDATE, ITEM_DAMAGE_END, (buf, pos, view) => {
+    const damage = view.getUint16(pos + ITEM_DAMAGE_AT);
+    const frame = view.getInt32(pos + 0x01), id = view.getUint32(pos + 0x22);
+    if (damage || out[frame]?.[id] !== undefined) (out[frame] ??= {})[id] = damage;
+  });
+  return read ? out : null;
+}
+
+/** The same, from frames slippi-js has parsed, which carry it on each item already; null where no item carries it. */
+export function packItemDamage(frames) {
+  const out = {};
+  let any = false;
+  for (const key of Object.keys(frames ?? {})) {
+    for (const item of frames[key]?.items ?? []) {
+      if (item?.damageTaken == null) continue;
+      any = true;
+      const frame = frames[key].frame ?? Number(key);
+      if (item.damageTaken || out[frame]?.[item.spawnId] !== undefined) (out[frame] ??= {})[item.spawnId] = item.damageTaken;
+    }
+  }
+  return any ? out : null;
+}
+
+/** Puts each item's damage taken on it as item.damageTaken, 0 where the replay lists none, where the item does not carry it already. */
+export function attachItemDamage(frames, damage) {
+  if (!damage || !frames) return frames;
+  for (const key of Object.keys(frames)) {
+    const frame = frames[key];
+    const row = damage[frame?.frame ?? Number(key)];
+    for (const item of frame?.items ?? []) if (item.damageTaken == null) item.damageTaken = row?.[item.spawnId] ?? 0;
+  }
+  return frames;
+}
+
 /**
  * Every post-frame's hurtbox collision state: { players: { frame: [p0, p1, p2, p3] }, followers: { ... } }, or null
  * for a replay too old to carry it.

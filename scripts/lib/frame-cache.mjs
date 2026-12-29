@@ -25,7 +25,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
-import { readStateFlags, readHurtboxStates, readCharacterBytes, readStageId, readPreFrames, readItemMisc, finalItemsOn, readItemCopies } from "../../src/replayFlags.mjs";
+import { readStateFlags, readHurtboxStates, readCharacterBytes, readStageId, readPreFrames, readItemMisc, readItemDamage, finalItemsOn, readItemCopies } from "../../src/replayFlags.mjs";
 import { attachFrameReads, readFrameReads, parsedFrameReads } from "../../src/frameReads.mjs";
 
 // Every field src/*.mjs reads off a post-frame, an item or a player.
@@ -110,6 +110,17 @@ function loadItemMisc(dir, file) {
   return loadBeside(itemMiscPath(dir, file), () => readItemMisc(file));
 }
 
+// Each item's damage taken (src/replayFlags.mjs, readItemDamage) the same way, since 28 Dec 2026, for the rebuilt
+// freeze: ITEM_FIELDS named it "damage", which no parsed item carries, so the entries never kept it. ".itemdmg2": the
+// first files, before a later rollback copy's 0 was kept, are not read.
+function itemDamagePath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".itemdmg2.v8");
+}
+
+function loadItemDamage(dir, file) {
+  return loadBeside(itemDamagePath(dir, file), () => readItemDamage(file));
+}
+
 // Which of a rolled-back frame's items are the final copy's (src/replayFlags.mjs, readItemCopies) the same way:
 // the entries keep every copy's, as slippi-js gives them.
 function itemCopiesPath(dir, file) {
@@ -179,6 +190,7 @@ export function read(dir, file) {
     characters: loadCharacters(dir, file),
     preFrames: loadPreFrames(dir, file),
     itemMisc: loadItemMisc(dir, file),
+    itemDamage: loadItemDamage(dir, file),
     itemCopies: finalItemsOn() ? loadItemCopies(dir, file) : null,
     stageId: readStageId(file),
   });
