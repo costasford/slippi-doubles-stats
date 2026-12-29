@@ -31562,7 +31562,7 @@ differ over 297 and 5,362 games. The breaks, every one traced:
   (needle-hurt-end and needle-partner would read them); 20220501T203557 f6796-6797, a second shield hit neither build
   finds, the counts without the bounce right there by chance; 20250428T184147 f4339-4341, a bounce credited to the
   shield, the nearer fighter, where the record shows the getup attacker behind it refrozen; and 20220425T165524
-  f4100-4103, a Young Link's shield bounced at f4095, f4098 and f4100 and a needle gone at f4104 and f4107, each a
+  f4100-4103, a ~~Young Link's~~ Falco's shield (internal character 22, read 29 Dec 2026) bounced at f4095, f4098 and f4100 and a needle gone at f4104 and f4107, each a
   recorded restart of 4, then hurt by a needle through the shield at f4109. The undamaged run's search does not take
   that hurt, so needle-gone's chain reads its last stretch, f4107 to the run's end, 6 frames, as each needle's freeze: 6
   where the record shows 4. That is the chain's height, needle-gone's own, met here because the bounces made a chain;
@@ -31590,8 +31590,8 @@ signature-contested to sole-freeze, 1 exact damage to sole-freeze, 1 signature-c
 now right on more frames, the rules that read it answering ahead of move timing (inferred from the transitions, not
 traced hit by hit). The arms as the page answers moved none.
 
-**Next**: needle-hurt-end without the owner (a hurt inside a needle chain's run taken as a restart, the owner unasked, or
-the freeze rebuilt after the owners), which 20220425T165524 f4109 wants; ~~and `damageTaken` into the frame cache, for the
+~~**Next**: needle-hurt-end without the owner (a hurt inside a needle chain's run taken as a restart, the owner unasked, or
+the freeze rebuilt after the owners), which 20220425T165524 f4109 wants;~~ built since ("A needle that hurts inside a needle chain restarts the rebuilt freeze — built"); ~~and `damageTaken` into the frame cache, for the
 item damaged (373 at a restart against 52, the section above).~~ the item damaged built (the section below).
 
 ### An item's damage taken restarts the striker's rebuilt freeze — built
@@ -31711,7 +31711,79 @@ eight arms. On D:/Slippi/2026-10 no hit's answer or method changed (0 of 53,157 
 record (`.cache/arms/dec3`) the keep arms stand at 0 and the blind arms where they stood: 2 wrong and 5 open at 3.5.0,
 2 and 4 at 3.7.0 on the main collection, 2 open on 2026-10.
 
-**Next**: needle-hurt-end without the owner (20220425T165524 f4109, the section above); the reflector's run above.
+~~**Next**: needle-hurt-end without the owner (20220425T165524 f4109, the section above);~~ needle-hurt-end built without the owner (the section below); **Next**: the reflector's run above.
+
+### A needle that hurts inside a needle chain restarts the rebuilt freeze — built
+
+*29 Dec 2026. The item-damaged section's **Next**, needle-hurt-end without the owner, built into needle-gone's chain in
+`src/rebuiltFields.mjs` (`needleHurtAt` and the chain block below `goneAt`), with a test (`test/rebuilt-fields.test.mjs`,
+its thirty-second). It reads only a replay too old to record the freeze; nothing that records it moves.*
+
+**What it reads.** Needle-gone's chain (the section "A Sheik's needle on a shield or a reflector restarts the rebuilt
+freeze") restarts a fighter's undamaged run at every needle gone on him, and counts each segment down from the run's last
+stretch. A hurt inside the run was no restart, so where a needle hurt him the last stretch was read as every needle's
+freeze: at D:/Slippi/doubles 20220425T165524 f4095-4112, a Falco's shield (players 0, internal character 22, in 181) restarted
+at 4 by bounces and gone needles and hurt for 3 at f4109 by a needle through the shield, the record shows 4 3 2 1 from f4109
+and the chain read 6 5 4 3. needle-hurt-end (the section "A Young Link's bomb's pulse on a shield, a bounced needle and a tip
+a frame early, rebuilt — built") read it off the needle's owner, which a replay older than 3.6 does not record and the rebuild runs
+ahead of, and was not kept. Built now without the owner:
+
+- **needle-hurt** (`SDS_NO_REBUILD_NEEDLE_HURT=1`, which turns every part below off with it): a hurt whose `lastHitBy` names a
+  players slot whose character is a Sheik (7) on the frame or the one before, a needle flying on the frame before, live by
+  its age, gone on the frame, within 40 of his middle, nobody else beginning a freeze or hurt, is a restart of the chain at
+  its plain freeze.
+- **OTHER** (`_OTHER`): another hurt inside the run, a needle's or not, a restart at its plain freeze (20220712T193314 f7415,
+  a Captain Falcon's special on needles hit for 9 by players 2, the record 6 5 4 from it).
+- **STRUCK** (`_STRUCK`): a needle turned to 4 beside an unhurt striker on the frame (in an attack, a special or a getup
+  attack), its damage taken rising by r, nobody else beginning a freeze or hurt, a restart at trunc(r/3 + 3), and every gone
+  segment of the run read at that struck freeze (20220529T215334 f6535-6556, a Fox's forward smash on needles every 3
+  frames, each taking 15 and freezing him 8; 20220630T005716 f8788-8798, a Ness's shield beside a needle a Marth knocked,
+  the reason for the striker test).
+- **What each segment counts down from** (`_OWN`, `_FIRST`, `_SHIELDS`, `_HOLD`, `_MATE`): a hurt's its plain freeze; a
+  struck needle's its own; a gone one's the run's struck freeze where one stands; on a shield (178-182, or a Fox's or
+  Falco's reflector, 360-369) the run's first needle hurt's plain freeze, a shield's needles freezing alike (20220425T165524
+  shows 4 at every restart); else the old reading's, the stretch from the last gone needle to the run's end (20260629T190233
+  f9554-9564, a Fox's up smash on needles freezing him 6, a needle hurting him for 4 inside the last); and the first
+  segment the same, but a shield begun beside an attacker frozen afresh with it, unhurt, within 40 keeping the old reading's
+  (20260804T210020 f7527-7545, a Jigglypuff's shield and a Falco's down aerial, 6).
+
+**Against the recorded count** (`.cache/debug/hitlag-rebuild/count13b.mjs`, `c20/`; each switch off alone against the
+build, and the build against 0047942's; fixed against broken, counts / fresh freezes):
+
+| | D:/Slippi/doubles | D:/Slippi/2026-10 |
+|---|---|---|
+| the build against 0047942 | 202 / 32 against 0 / 2 | 32 / 7 against 0 / 0 |
+| `_STRUCK` | 117 / 20 against 0 / 2 | 0 |
+| `_FIRST` | 72 / 10 | 18 / 2 |
+| `_OWN` | 62 / 17 against 2 / 6 | 18 / 2 against 6 / 1 |
+| `_OTHER` | 24 / 5 | 0 |
+| `_HOLD` | 9 / 2 against 4 / 8 | 0 against 6 / 1 |
+| `_SHIELDS` | 6 / 1 against 3 / 5 | 0 against 6 / 1 |
+| `_MATE` | 3 / 1 | 0 |
+
+The build's two fresh freezes broken have their counts right (20220506T220010 f1168, 20220529T215334 f6540): a restart to the
+count the countdown reaches, which the record's fresh test reads and the rebuild cannot show. `_SHIELDS` and `_HOLD` off fix
+more than they break over both sets (9 / 6 against 6 / 1, 10 / 9 against 9 / 2) and are kept on: the frames they keep right
+include the old reading's right ones that the build broke without them (`c19/`, the build before them: 9 counts on the main
+collection), and the frames they would gain are right by a freeze the rebuild does not read. A gone needle's freeze on a
+striker is his own, by his own hitbox's damage (inferred from the traced runs, not read off the decomp); off them a gone
+segment reads the hurt's plain freeze, right where the two agree (20220613T184910 f10744-10746, a Samus's up aerial on
+needles freezing her 3 beside a needle that hurt her for 2.7, 3), or, read short of the gap to the next restart, runs out
+at it, right where the needles came as fast as his freeze (20261020T155743 f9670-9681, a Luigi's ledge attack on needles
+every 3 frames, the record 6 5 4, read 15 down with and without the reading). `c19/`'s October 38 / 8 fixed was 6 / 1 above
+this build's by that accident.
+
+**Measured and not kept**: BOUNCE, a needle turned to 4 off him counted gone for needle-hurt as a bounce is: 0 / 0 against
+0 / 0 on every set, deleted, OTHER taking such a hurt (20220613T184910 f10747).
+
+**Not read**: 20250417T210855 f827-832 (players 2), the record 4 3 2 4 3 2, read 6 5 4 3 2 1 (10 down before); 20220712T193314
+f7412-7414, the Captain Falcon's gone segments before the other hurt, read as before.
+
+**On answers**: run.sh's four arms on each set (y-keep5, y-blind5, t-keep7, t-blind7, stripped to Slippi 3.5 and 3.7, with and without the victim's lastHitBy), netted against the item-damaged build's (IG, mIG): on every arm, 0 turned wrong, open or to nobody and 0 turned right; on the blind arms diff-answers finds 0 of 53,157 (October) and 0 of 208,513 (the main collection) changed in answer or method (29 Dec 2026, `.cache/debug/hitlag-rebuild/NH-*`, `mNH-*`). The reading fixes counts and moves no answer.
+
+**Next**: a gone needle's freeze on a striker read off his own hitbox's damage (`getMoveDamageWindows`, his state's window on
+the frame), which would read the Luigi's, the Samus's and the Captain Falcon's segments above; the reflector's run in the
+section above.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

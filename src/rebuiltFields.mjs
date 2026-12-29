@@ -512,8 +512,8 @@ function markRestarts(frames, keys, slots) {
       // f6798 restarts the shield inside it -- the counts without the bounce right there by chance (its first segment's
       // countdown); 20250428T184147 f4339-4341, a bounce credited to the shield (players 3, 13 from the needle) where the
       // record shows the getup attacker behind it (players 1, 21 away, frozen with the shield at f4339) refrozen 5 and the
-      // shield running on: the nearest test does not read the hitbox's reach; and 20220425T165524 f4100-4103, a Young
-      // Link's shield (players 0, f4095-4112) bounced at f4095, f4098 and f4100 and a needle gone at f4104 and f4107, every
+      // shield running on: the nearest test does not read the hitbox's reach; and 20220425T165524 f4100-4103, a ~~Young
+      // Link's~~ Falco's shield (internal character 22, read 29 Dec 2026; players 0, f4095-4112) bounced at f4095, f4098 and f4100 and a needle gone at f4104 and f4107, every
       // one a recorded restart of 4, then hurt by a needle through the shield at f4109 -- a hurt the undamaged run's search
       // does not take, so needle-gone's chain reads its last stretch, f4107 to the run's end, 6 frames, as each needle's
       // freeze, 6 where the record shows 4: the chain's height, not the bounce (needle-gone's own, met here first because
@@ -534,7 +534,8 @@ function markRestarts(frames, keys, slots) {
       // its restarts -- D:/Slippi/doubles 65/7 against 3/0 and D:/Slippi/2026-10 8/1 against 0/0 on its own, and the
       // reading 20220425T165524 above wants -- not kept because it asks the needle's owner, and for a replay older than
       // 3.6 the freeze is rebuilt before the item owners (src/frameReads.mjs, and scripts/lib/strip-fields.mjs the same),
-      // so it could never fire where it is needed, the count harness reading recorded owners; and needle-partner, a chain's
+      // so it could never fire where it is needed, the count harness reading recorded owners (read since without the owner,
+      // needle-hurt below, 29 Dec 2026); and needle-partner, a chain's
       // first segment read off a fighter frozen with the shield -- D:/Slippi/doubles 56/11 on its own -- not kept because it
       // moved runs with no bounce in them and copied the getup attacker's 8-frame run at 20250428T184147 f4339-4341
       // (above) as 8, 7, 6 where the shield shows 5, 4, 3. The review also found: bounce-end asks the outer run's e, so it
@@ -557,6 +558,20 @@ function markRestarts(frames, keys, slots) {
         return false;
       };
       const goneAt = (k) => needleGone && (() => { const t = at(k, slot)?.actionStateId; return strikes(t) || (t >= 178 && t <= 182); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && needleLive(b, k) && (!(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) || (process.env.SDS_NO_REBUILD_NEEDLE_KNOCK !== "1" && b.state === 2 && (frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId && x.state === 4)) || bounced(b, k)) && (() => { const dist = (o) => Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)); return dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && couldStrike(at(k, o)) && dist(o) < dist(slot)); })());
+      // needle-hurt: a needle that hurts him inside a needle chain's run is a restart of the chain, as a gone one is --
+      // D:/Slippi/doubles 20220425T165524 f4095-4112, a Falco's shield (players 0, in 181) restarted at 4 by bounces and
+      // gone needles at f4095, f4098, f4100, f4104 and f4107, then hurt for 3 at f4109 by a needle flying on f4108 and gone
+      // (id 33, 14 from his middle), his lastHitBy the Sheik's port: the record 4 3 2 1 from f4109, read 6 5 4 3 with the
+      // chain's last stretch from f4107 taken as every needle's freeze. Built without the needle's owner, which an older
+      // replay does not record and the rebuild runs ahead of (the reason needle-hurt-end, below, was not kept): the hurt's
+      // lastHitBy naming a players slot whose character is a Sheik (7) on the frame or the one before, a needle flying on
+      // the frame before, live by needleLive's age, gone on the frame, within 40 of his middle, nobody else beginning a
+      // freeze or hurt. Read only in needle-gone's chain (SDS_NO_REBUILD_NEEDLE_HURT=1).
+      const needleHurtAt = (k) => needleGone && process.env.SDS_NO_REBUILD_NEEDLE_HURT !== "1" && hurt(k, slot) && !noFreeze(k, slot) &&
+        !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) &&
+        (() => { const by = at(k, slot)?.lastHitBy; return by >= 0 && by < 4 && [k, k - 1].some((n) => at(n, ["players", String(by)])?.internalCharacterId === 7); })() &&
+        (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && b.state === 0 && needleLive(b, k) && !(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) &&
+          Math.hypot(b.positionX - at(k, slot).positionX, b.positionY - (at(k, slot).positionY + 10)) <= 40);
       // yl-pulse: a Young Link's bomb exploding (59 in its state 5) makes a fresh hitbox of 2 three times, three frames
       // apart (YL_BOMB above), and each pass that meets a shield freezes it 3 afresh, nobody hurt -- so a shield beside one
       // reads as one run too long for any freeze, cut every three frames. Read where, at a frame inside his run, he stands
@@ -1200,12 +1215,64 @@ function markRestarts(frames, keys, slots) {
           }
         }
       }
-      // needle-gone's chain and first, above.
+      // needle-gone's chain and first, above. needle-hurt's parts here (29 Dec 2026), each switch off alone against the
+      // build with all on, and the build against 0047942's (.cache/debug/hitlag-rebuild/count13b.mjs, c20/; fixed against
+      // broken, counts/fresh): the build D:/Slippi/2026-10 32/7 against 0/0, D:/Slippi/doubles 202/32 against 0/2, the two
+      // fresh broken counts right (20220506T220010 f1168 and 20220529T215334 f6540, a restart to the count the countdown
+      // reaches, which the record's fresh test reads and the rebuild cannot show).
+      // OTHER: another fighter's hurt inside the run (not a needle's) a restart at its plain freeze -- 20220712T193314
+      // f7415, a Captain Falcon's special (345) on needles hit for 9 by players 2 (6), the record 6 5 4 from it --
+      // D:/Slippi/doubles 24/5 against 0/0 (SDS_NO_REBUILD_NEEDLE_HURT_OTHER=1).
+      // STRUCK: a needle turned to 4 beside an unhurt striker on the frame, its damage taken rising by r, a restart at
+      // trunc(r/3 + 3), and every gone segment the run's struck freeze -- 20220529T215334 f6535-6556, a Fox's forward smash
+      // (60) on needles every 3 frames, each taking 15 (8) -- D:/Slippi/doubles 117/20 against 0/2 (the two fresh above); nobody else beginning a
+      // freeze or hurt, and the striker in strikes() (20220630T005716 f8788-8798, a Ness's shield beside a needle a Marth's
+      // attack knocked, would otherwise restart) (SDS_NO_REBUILD_NEEDLE_HURT_STRUCK=1).
+      // OWN, FIRST, SHIELDS, HOLD and MATE: what a segment between restarts counts down from. A hurt's (a needle's or
+      // another's) its plain freeze; a struck one's its own; a gone one's the run's struck freeze where one stands; on a
+      // shield (178-182, or a Fox's or Falco's reflector, 360-369), the run's first needle hurt's plain freeze, a shield's
+      // needles freezing alike (20220425T165524, the record 4 at every restart); else the old reading's, the stretch from
+      // the last gone needle to the run's end (HOLD; 20260629T190233 f9554-9564, a Fox's up smash on needles freezing 6 and
+      // a needle hurt of 4 inside the last); and the first segment the same, but a shield begun beside an attacker who froze
+      // afresh with it, unhurt, within 40 keeping the old reading's (MATE; 20260804T210020 f7527-7545, a Jigglypuff's shield
+      // and a Falco's down aerial, 6). Each off alone: OWN 62/17 against 2/6 (D:/Slippi/doubles, counts/fresh, fixed
+      // against broken; D:/Slippi/2026-10 18/2 against 6/1), FIRST 72/10 and 18/2 against 0/0, SHIELDS 6/1 against 3/5 and
+      // 0/0 against 6/1, HOLD 9/2 against 4/8 and 0/0 against 6/1, MATE 3/1 and 0/0 against 0/0. SHIELDS and HOLD off fix
+      // more than they break over both sets (9/6 against 6/1, 10/9 against 9/2), and are kept on: the frames they keep
+      // right include the old reading's right ones the build broke without them (c19/: 9 counts on D:/Slippi/doubles), and
+      // the frames they would gain are right by a freeze the rebuild does not read: a gone needle's on a striker is his own,
+      // by his own hitbox's damage, and off them a gone segment reads the hurt's plain freeze, right where the two agree
+      // (20220613T184910 f10744-10746, a Samus's up aerial, 68, on needles freezing her 3 and a needle that hurt her for
+      // 2.7, 3), or, short of the gap to the next restart, runs out at it (fg below nx - g, nx - k), right where the
+      // needles came as fast as his freeze (20261020T155743 f9670-9681, a Luigi's ledge attack, 256, on needles every 3
+      // frames, the record 6 5 4, read 15 down with and without the reading). The striker's own hitbox's freeze: not built.
+      // Not read: 20250417T210855 f827-832 (players 2), the record 4 3 2 4 3 2, read 6 5 4 3 2 1 (10 down before).
+      // Measured and not kept: BOUNCE, a needle turned to 4 counted gone for needle-hurt as a bounce is -- 0/0 against 0/0
+      // on every set, deleted: OTHER takes such a hurt, its lastHitBy a Sheik's, as FIRST's first hurt (20220613T184910
+      // f10747, needle 90 turned to 4 off a Samus it hurt).
       if (goneHit && process.env.SDS_NO_REBUILD_NEEDLE_CHAIN !== "1") {
-        const gs = []; for (let k = a + 1; k <= e; k++) if (goneAt(k)) gs.push(k);
+        const otherIn = (k) => process.env.SDS_NO_REBUILD_NEEDLE_HURT_OTHER !== "1" && process.env.SDS_NO_REBUILD_NEEDLE_HURT !== "1" && hurt(k, slot) && !noFreeze(k, slot) && !needleHurtAt(k);
+        const struckOn = process.env.SDS_NO_REBUILD_NEEDLE_HURT_STRUCK !== "1" && process.env.SDS_NO_REBUILD_NEEDLE_HURT !== "1";
+        const struckFreeze = (k) => { if (!struckOn || !at(k, slot) || hurt(k, slot) || !strikes(at(k, slot).actionStateId) || slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001))) return 0; for (const it of frames[k]?.items ?? []) {
+          const was = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId);
+          if (it.typeId === SHEIK_NEEDLE && it.state === 4 && was && was.state !== 4 && (it.damageTaken ?? 0) > (was.damageTaken ?? 0) + 0.001 &&
+            Math.hypot(it.positionX - at(k, slot).positionX, it.positionY - (at(k, slot).positionY + 10)) <= 40) return Math.min(20, Math.trunc(whole((it.damageTaken ?? 0) - (was.damageTaken ?? 0)) * Math.fround(1 / 3) + 3));
+        } return 0; };
+        const gs = []; for (let k = a + 1; k <= e; k++) if (goneAt(k) || needleHurtAt(k) || otherIn(k) || struckFreeze(k)) gs.push(k);
         const h = e - gs[gs.length - 1] + 1;
-        for (let n = 0; n < gs.length; n++) { const g = gs[n], nx = n + 1 < gs.length ? gs[n + 1] : e + 1; for (let k = g; k < nx; k++) if (at(k, slot)) ranOut.push([at(k, slot), h >= nx - g ? h - (k - g) : nx - k]); }
-        const h0 = undamaged ? h : Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3));
+        const hurtOwn = process.env.SDS_NO_REBUILD_NEEDLE_HURT_OWN !== "1";
+        const plainAt = (g) => Math.min(20, Math.trunc(whole(rise(g, slot)) * Math.fround(1 / 3) + 3));
+        const shields = (g) => { const t = at(g, slot)?.actionStateId, c = at(g, slot)?.internalCharacterId; return process.env.SDS_NO_REBUILD_NEEDLE_HURT_SHIELDS === "1" || (t >= 178 && t <= 182) || ((c === 1 || c === 22) && t >= 360 && t <= 369); };
+        let struck = 0; for (let k = a; k <= e && !struck; k++) struck = struckFreeze(k);
+        const bySheik = (g) => { const by = at(g, slot)?.lastHitBy; return by >= 0 && by < 4 && [g, g - 1].some((n) => at(n, ["players", String(by)])?.internalCharacterId === 7); };
+        const firstHurt = hurtOwn && process.env.SDS_NO_REBUILD_NEEDLE_HURT_FIRST !== "1" ? gs.find((g) => needleHurtAt(g) || (otherIn(g) && bySheik(g))) : undefined;
+        const goneOnly = gs.filter((g) => goneAt(g)), hOld = process.env.SDS_NO_REBUILD_NEEDLE_HURT_HOLD === "1" || !goneOnly.length ? h : e - goneOnly[goneOnly.length - 1] + 1;
+        const fOf = (g) => !hurtOwn ? h : needleHurtAt(g) || otherIn(g) ? plainAt(g) : struckFreeze(g) ? struckFreeze(g) : struck ? struck : firstHurt !== undefined && shields(g) ? plainAt(firstHurt) : hOld;
+        for (let n = 0; n < gs.length; n++) { const g = gs[n], nx = n + 1 < gs.length ? gs[n + 1] : e + 1, fg = n + 1 < gs.length ? fOf(g) : h; for (let k = g; k < nx; k++) if (at(k, slot)) ranOut.push([at(k, slot), fg >= nx - g ? fg - (k - g) : nx - k]); }
+        const shieldMate = process.env.SDS_NO_REBUILD_NEEDLE_HURT_MATE !== "1" && at(a, slot)?.actionStateId >= 178 && at(a, slot)?.actionStateId <= 182 &&
+          slots.some((o) => o !== slot && at(a, o) && freshRun(a, o) && !hurt(a, o) && strikes(at(a, o).actionStateId) &&
+          Math.hypot(at(a, o).positionX - at(a, slot).positionX, at(a, o).positionY - at(a, slot).positionY) <= 40);
+        const h0 = undamaged ? (struckFreeze(a) ? struckFreeze(a) : firstHurt !== undefined && shields(a) && !shieldMate ? plainAt(firstHurt) : hOld) : Math.min(20, Math.trunc(whole(d) * Math.fround(1 / 3) + 3));
         if (process.env.SDS_NO_REBUILD_NEEDLE_FIRST !== "1") for (let k = a; k < gs[0]; k++) if (at(k, slot)) ranOut.push([at(k, slot), h0 >= gs[0] - a ? h0 - (k - a) : gs[0] - k]);
       }
       // yl-pulse's chain and first, as needle-gone's.

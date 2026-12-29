@@ -935,3 +935,48 @@ test("an item strike's chain read past a landing, two items on one frame, a shie
   const want = { ...countdown(10, 7), ...countdown(15, 5) };
   for (const k of Object.keys(read)) assert.equal(read[k].followers[1].post.hitlagRemaining, want[k] ?? 0, `Nana on ${k}`);
 });
+
+test("a needle that hurts, another fighter's hit and a needle struck inside a needle chain restart its freeze", () => {
+  const needle = (id, last, extra = {}) => (k) => (k <= last ? [{ typeId: 79, spawnId: id, state: 0, owner: 1, positionX: -6, positionY: 10, damageTaken: 0, ...extra }] : []);
+  const withItems = (build, ...fs) => () => { const F = build(); for (const f of Object.values(F)) f.items = fs.flatMap((g) => g(f.frame)); return F; };
+  const sheik = { id: 7, st: () => 14, pct: () => 20, by: () => 6, x: () => -60, hl: {} };
+  // needle-hurt (as at D:/Slippi/doubles 20220425T165524 f4095-4112): fighter 0 shields, 181, needles of the Sheik's
+  // (fighter 1, internal character 7) gone on it on 10 and 13, each freezing him 4, and a third, flying on 15 and gone
+  // on 16, hurts him 3 through the shield, his lastHitBy the Sheik, frozen 4 afresh. Without the hurt as a restart the
+  // chain reads its last stretch, from 13 to the run's end, as every needle's freeze (7). FIRST: the chain's segments
+  // and first take the hurt's plain freeze, a shield's needles freezing alike; OWN: every segment the last stretch.
+  let want = { ...run(10, 4, 3, 2), ...run(13, 4, 3, 2), ...countdown(16, 4) };
+  checkScene(withItems(scene(8, 22, { 0: { id: 22, st: () => 181, pct: at([[0, 30], [16, 33]]), by: at([[0, 6], [16, 1]]), x: () => 0, hl: want }, 1: sheik }),
+    needle(1, 9), needle(2, 12), needle(3, 15)), "0", want,
+  [["SDS_NO_REBUILD_NEEDLE_HURT", 13, 7], ["SDS_NO_REBUILD_NEEDLE_HURT_FIRST", 13, 7], ["SDS_NO_REBUILD_NEEDLE_HURT_OWN", 10, 7]]);
+  // needle-hurt's STRUCK (as at 20220529T215334 f6535-6556): fighter 0 in a forward smash (60) strikes a flying needle
+  // on 10 and another on 16, each turned to 4 and taking 15, freezing him 8, a third needle gone on him on 13 between:
+  // a struck needle's freeze its damage taken's, every gone segment the run's struck freeze.
+  want = { ...run(10, 8, 7, 6), ...run(13, 8, 7, 6), ...countdown(16, 8) };
+  const struck = (id, k0) => (k) => [{ typeId: 79, spawnId: id, state: k >= k0 ? 4 : 0, owner: 1, positionX: -6, positionY: 10, damageTaken: k >= k0 ? 15 : 0 }];
+  checkScene(withItems(scene(8, 26, { 0: { id: 3, st: () => 60, pct: () => 30, by: () => 6, x: () => 0, hl: want }, 1: sheik }),
+    struck(1, 10), needle(2, 12), struck(3, 16)), "0", want, [["SDS_NO_REBUILD_NEEDLE_HURT_STRUCK", 10, 11], ["SDS_NO_REBUILD_NEEDLE_HURT_STRUCK", 13, 11]]);
+  // needle-hurt's OTHER (as at 20220712T193314 f7408-7420): a Captain Falcon in a special (345), needles gone on him on
+  // 10 and 13, fighter 2 hits him 9 on 16 (frozen 6) and a needle hurts him 3 on 22 (frozen 4): the other fighter's hurt
+  // a restart at its plain freeze. The gone segments read the stretch from the last gone needle to the run's end, 13,
+  // where the record would show his own hitbox's freeze (4 here), as they read before: a gone needle's freeze is not read.
+  want = { ...run(10, 4, 3, 2), ...run(13, 4, 3, 2), ...countdown(16, 6), ...countdown(22, 4) };
+  checkScene(withItems(scene(8, 28, { 0: { id: 2, st: () => 345, pct: at([[0, 30], [16, 39], [22, 42]]), by: at([[0, 6], [16, 2], [22, 1]]), x: () => 0, hl: want }, 1: sheik,
+    2: { id: 2, st: () => 60, pct: () => 50, by: () => 6, x: () => 60, hl: {} } }), needle(1, 9), needle(2, 12), needle(3, 21)), "0",
+  { ...want, ...run(10, 13, 12, 11), ...run(13, 13, 12, 11) }, [["SDS_NO_REBUILD_NEEDLE_HURT_OTHER", 16, 10]]);
+  // needle-hurt's MATE and HOLD (as at 20260804T210020 f7527-7545): fighter 0 shields beside fighter 2's aerial (65),
+  // both frozen 6 afresh on 10, fighter 2 unhurt and 12 away; needles gone on the shield on 13 and 16 (4) and one hurts
+  // him 3 on 18 (4): a shield begun with an attacker beside it keeps the old reading's first (the last gone needle's
+  // stretch, 6), not the hurt's freeze.
+  want = { ...run(10, 6, 5, 4), ...run(13, 4, 3, 2), ...run(16, 4, 3), ...countdown(18, 4) };
+  checkScene(withItems(scene(8, 25, { 0: { id: 15, st: () => 181, pct: at([[0, 30], [18, 33]]), by: at([[0, 6], [18, 1]]), x: () => 0, hl: want }, 1: sheik,
+    2: { id: 22, st: () => 65, pct: () => 50, by: () => 6, x: () => 12, hl: countdown(10, 6) } }), needle(1, 12), needle(2, 15), needle(3, 17)), "0", want,
+  [["SDS_NO_REBUILD_NEEDLE_HURT_MATE", 10, 4], ["SDS_NO_REBUILD_NEEDLE_HURT_HOLD", 10, 4], ["SDS_NO_REBUILD_NEEDLE_HURT", 13, 6]]);
+  // needle-hurt's HOLD and SHIELDS (as at 20260629T190233 f9554-9564): a Fox's up smash (63) on needles gone on 10, 13
+  // and 16, his own hitbox freezing him 6 each, and a needle hurting him 3 on 18 inside the last (4): not a shield, so the
+  // gone segments keep the old reading's freeze (the stretch from the last gone needle to the run's end), not the hurt's.
+  want = { ...run(10, 6, 5, 4), ...run(13, 6, 5, 4), ...run(16, 6, 5), ...countdown(18, 4) };
+  checkScene(withItems(scene(8, 25, { 0: { id: 1, st: () => 63, pct: at([[0, 30], [18, 33]]), by: at([[0, 6], [18, 1]]), x: () => 0, hl: want }, 1: sheik }),
+    needle(1, 9), needle(2, 12), needle(3, 15), needle(4, 17)), "0", want,
+  [["SDS_NO_REBUILD_NEEDLE_HURT_HOLD", 10, 4], ["SDS_NO_REBUILD_NEEDLE_HURT_SHIELDS", 10, 4], ["SDS_NO_REBUILD_NEEDLE_HURT_OWN", 13, 4]]);
+});
