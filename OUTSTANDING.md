@@ -31846,7 +31846,7 @@ build against the last commit; counts fixed / fresh freezes fixed, against broke
 
 The count bound-item breaks, 20220719T191927 f3121, is a Marth's up tilt (9 to 13) on needles, recorded 6 and read 5:
 which of his boxes met them, and where the segment starts, is not settled -- not read. The two bound-needle-stale breaks,
-20230311T234646 f9014-9015, are a run the search does not restart at f9014, where a Fox's neutral aerial (65) meets the
+20230311T234646 f9014-9015, are a run the search does not restart at f9014, where a ~~Fox's~~ Mewtwo's (internal character 16; corrected 30 Dec 2026) neutral aerial (65) meets the
 shield beside the needle chain, frozen 3 with it there: the unstaled 4 run on from f9013's needle matched by chance --
 read, not built (a shield-rehit inside a needle chain). Counts left wrong both ways that the readings move: 13 by bound-item
 on the main collection, none on 2026-10.
@@ -31859,6 +31859,74 @@ f4703-4709 read 12 11 10 10 9 8 7).
 **On answers**: run.sh's four arms on each set (y-keep5, y-blind5, t-keep7, t-blind7, stripped to Slippi 3.5 and 3.7, with and without the victim's lastHitBy), netted against the needle-hurt build's (NH, mNH): on every arm, 0 turned wrong, open or to nobody and 0 turned right. On the blind arms diff-answers finds right answers moving between methods alone: 7 of 53,157 on the October set, move timing to exact damage, and 32 of 208,513 on the main collection, 31 move timing to exact damage and 1 the two-hit launch to move timing, the same on the 3.5 and 3.7 arms (29 Dec 2026, `.cache/debug/hitlag-rebuild/LC-*`, `mLC-*`). The readings fix counts and move no answer.
 
 **Next**: the shield-rehit inside a needle chain at 20230311T234646 f9014; 20220719T191927 f3121.
+
+### A shield rehit past its segment and a swing's landed box, rebuilt — built
+
+(30 Dec 2026, the previous section's "Next".) Two readings of the rebuilt freeze (`src/rebuiltFields.mjs`), each on its
+own switch, and a faster way to measure such readings.
+
+**rehit-past** (`SDS_NO_REBUILD_REHIT_PAST=1`). At 20230311T234646 f9014 (players 2, a Link's shield in GuardSetOff) a
+Mewtwo's neutral aerial (65) meets the shield a second time inside the shield's run, frozen 3 with it at f9014-9016,
+while a needle gone on the shield at f9016 restarts the run again: the rehit's own run outlasts the segment it starts
+(f9014-9015). shield-rehit asks a partner's run to end with the segment, and on an undamaged run only; this run took 1.7
+from a hurt beside it. The nested search now reads, beside shield-rehit, a partner fresh on the frame, unhurt, in an
+attack within 40 of a shielder still in GuardSetOff, whose run ends past the segment but inside the whole run, as the
+segment's restart, its count the partner's run. f9014-9015 read 3 2, the record's, and 2 1 with it off.
+
+**bound-striker-landed** (`SDS_NO_REBUILD_BOUND_STRIKER_LANDED=1`). At 20220719T191927 f3121 (players 1) a Marth's up
+tilt (56), which landed 9 on a Sheik at f3115 (both frozen 6), meets two of her needles at counter 7, where its 8, 9 and
+12 are out (freezing 5, 6 and 7); bound-striker took the smallest at or above the segment, 5, and the record has 6. Of
+several boxes out, the freeze of the one that landed on a fighter earlier in the same state is now taken where it is
+one of them and covers the segment: the box that already met somebody is the one read as meeting the item. f3121 reads
+6.
+
+Both are read off one case each and inferred, not read off the decomp: which hitbox met an item is not in the replay,
+and the rehit's shape is the game's overwrite of a frozen fighter's hitlag (`Fighter_procCollResolve`, as shield-rehit
+reads it).
+
+**Counts** (c27, `scripts/count-rebuild.mjs` against 3003cb4, each switch off against on, graded against the record on
+the 3.7-stripped copies; `.cache/debug/hitlag-rebuild/c27/`):
+
+| reading | D:/Slippi/doubles, counts / fresh fixed | D:/Slippi/2026-10 |
+|---|---|---|
+| rehit-past | 60 / 15 | 10 / 2 |
+| bound-striker-landed | 1 / 0 | 0 |
+
+None broken on either set; HEAD against 3003cb4 moved 11 games on the main collection and 2 on the second set, under
+both stripped conditions. The previous section's two bound-needle-stale breaks, f9014-9015, are read by rehit-past (its attacker there, "a Fox", is
+a Mewtwo, internal character 16; struck where it stands), and the count bound-item broke, f3121, by bound-striker-landed.
+
+**A faster measure.** The previous builds' counts reloaded every full cache entry (15-17 MB) and kept their bookkeeping
+in string-keyed maps; the main collection's count was stopped after about 40 minutes with nothing written.
+`scripts/count-rebuild.mjs` reads slim copies of the cache -- only the fields the rebuild reads, about 4 MB a game
+(`scripts/lib/rebuild-slim.mjs`) -- in arrays. As first built, at six workers: 3,875 s on the main collection building
+the copies and 1,104 s warm; 322 s (277 of its 297 copies built; the rest made while the tool was tried) and 146 s on the
+second set. It writes the games whose rebuilt fields differ between two builds under both strips, and the answer arms are
+run on those alone (`SDS_ONLY_WALK`, read by `scripts/validate-instance-truth.mjs`; compared with a whole arm by
+`scripts/diff-answers.mjs --subset`, which says how many replays each arm alone holds). Checked on 3003cb4's own arms:
+every game whose answers moved there (7 on the second set, 30 on the main collection) is in the list `--base f24a118`
+writes (12 and 194 games; that run's grading, 1,380 counts and 212 fresh fixed on the main collection and one broken,
+f3121, is 3003cb4's own).
+
+That check covers one change, confined to the freeze rebuild's restarts. An adversarial review of the method (a
+two-agent workflow, 30 Dec 2026) found the ways a change outside that could move answers the list misses, and the tool
+now refuses or checks each: it compares every item owner the 3.5 strip rebuilds as well as the freeze, and a count left
+unwritten is no longer read as 0 (the readers test `!= null`); it refuses (exit 1, `--force` past it) a base whose
+other `src/` files, or the frame cache's, the strip's or the slim copy's code, differ from the working tree's -- its
+rebuild runs against the working tree's helpers -- and a change to the values `rebuiltFields.mjs` exports beside its
+functions (`ITEM_KIND_MAKER`, `ITEM_MAKING_MOVES`, which the resolver and the KO reading use on every game); the copies
+are keyed by a hash of `src/` that leaves `rebuiltFields.mjs` out, so a new read there would reuse copies without the
+field, and a run now fails as SLIMREAD where the rebuild's source names a field full frames carry and the copies drop, or
+where, watched on one game in 20 of each worker and its first, the rebuild reads one (both guards tried on a read of
+`facingDirection` put in for the purpose and taken out); it takes each replay's version and players off the replay
+index, passing over a singles game and a replay too old to record the freeze, and names any game with no cache entry,
+which the harness would score and the list would miss; and it writes the `SDS_NO_REBUILD_*` switches set when it ran to
+the list, the arms needing the same. Re-run so: both lists the same as before, no owner moved, none without an entry;
+with its checks, at six workers, warm, 181 s on the second set and 1,522 s on the main collection (30 Dec 2026, `.cache/debug/hitlag-rebuild/c27/*-v5.txt`). Watching every game instead took the main collection 2,421 s.
+
+**On answers**: run.sh's four arms (y-keep5, y-blind5, t-keep7, t-blind7, stripped to Slippi 3.5 and 3.7, with and without the victim's lastHitBy) on the games HEAD moved against 3003cb4 (`SDS_ONLY_WALK`, c27's lists), netted against 3003cb4's arms (LC, mLC) with `--subset`: 423 hits on the second set's 2 games and 591 on the 3 of the main collection's 11 that carry the record (these arms score no other; the other 8, older than the record, are not scored by them), 0 changed on every arm, not even a method (30 Dec 2026, `.cache/debug/hitlag-rebuild/PR-*`, `mPR-*`). The eight took 83 s; the same eight on the whole sets took about 2 h 28 min on 29 Dec (`LC-*`, `mLC-*`, by their folders' times). The readings fix counts and move no answer.
+
+**Next**: the counts the rebuild still reads wrong on both sets, listed by count-rebuild and classified.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

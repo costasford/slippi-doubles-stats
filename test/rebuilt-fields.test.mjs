@@ -533,14 +533,15 @@ test("a Peach's pulled item is hers, a landed Mr. Saturn nobody's until it is pi
 // Peach's pulled item owned by her, rebuilt — built"). Made-up cases shaped as the replays named in each reading's
 // comment recorded them, their figures the game's formula; every frame checked, each switch giving its old reading back.
 // A scene: for each slot its internal character id and, by frame, its state, percent, lastHitBy and recorded freeze, and
-// where given whether it holds somebody (the holding bit, flag byte 3's 0x04), its x and its hurtbox state.
+// where given whether it holds somebody (the holding bit, flag byte 3's 0x04), its x (and y) and its hurtbox state, and its
+// state's counter.
 function scene(from, to, slots) {
   const bit = 0x20 * 2 ** 24;
   return () => {
     const frames = {};
     for (let k = from; k <= to; k++) {
       frames[k] = { frame: k, players: {} };
-      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0), ...(s.crouch?.(k) ? { crouchedAtHit: true } : {}), ...(s.x ? { positionX: s.x(k), positionY: 0 } : {}), ...(s.inv ? { hurtboxCollisionState: s.inv(k) } : {}) } };
+      for (const [i, s] of Object.entries(slots)) frames[k].players[i] = { post: { actionStateId: s.st(k), percent: s.pct(k), lastHitBy: s.by(k), internalCharacterId: s.id, stateFlags: (s.hl[k] > 0 ? bit : 0) + (s.hold?.(k) ? 0x04 * 2 ** 16 : 0), ...(s.crouch?.(k) ? { crouchedAtHit: true } : {}), ...(s.x ? { positionX: s.x(k), positionY: s.y ? s.y(k) : 0 } : {}), ...(s.cnt ? { actionStateCounter: s.cnt(k) } : {}), ...(s.inv ? { hurtboxCollisionState: s.inv(k) } : {}) } };
     }
     return frames;
   };
@@ -1040,4 +1041,30 @@ test("a landing inside a nested run, a lander's plain freeze and an item's resta
     2: { id: 1, st: () => 354, pct: () => 0, by: () => 6, x: () => -13, hl: { ...countdown(10, 4), ...countdown(16, 4) } },
     3: { id: 15, st: () => 86, pct: at([[0, 70], [10, 73], [16, 76]]), by: () => 2, x: () => -20, hl: { ...countdown(10, 4), ...countdown(16, 4) } },
   }), needleAt(1, 5, 9, -20), needleAt(2, 5, 12, -6), needleAt(3, 5, 15, -20)), "0", want, [["SDS_NO_REBUILD_BOUND_NEEDLE_GUARD", 13, 4]]);
+});
+
+test("a shield hit landed inside the shield's freeze that outlasts its segment, and a swing's landed box on an item, restart it", () => {
+  const withItems = (build, ...fs) => () => { const F = build(); for (const f of Object.values(F)) f.items = fs.flatMap((g) => g(f.frame)); return F; };
+  const needle = (id, last, x, y, state) => (k) => (k <= last ? [{ typeId: 79, spawnId: id, state, owner: 3, positionX: x, positionY: y, velocityX: 0, velocityY: 0, damageTaken: 0 }] : []);
+  // rehit-past (as at D:/Slippi/doubles 20230311T234646 f9007-9021): a Mewtwo's neutral aerial (65) on a Link's shield (fighter 2,
+  // 181) on 10, both frozen 3, a hurt of 1.7 beside it the Mewtwo's; needles gone on the shield on 13, 16 and 19, each freezing it 3
+  // (staled: the 1.7); and the aerial on the shield again on 17, frozen 17-19, past the needle on 19. The segment 17-18 is
+  // the rehit's 3, not the needle on 16 run on.
+  let want = { ...run(10, 3, 2, 1), ...run(13, 3, 2, 1), 16: 3, 17: 3, 18: 2, ...run(19, 3, 2, 1), ...run(22, 3, 2, 1) };
+  checkScene(withItems(scene(5, 27, {
+    0: { id: 16, st: () => 65, pct: () => 32.64, by: () => 6, x: () => 72, y: () => 15, hl: { ...countdown(10, 3), ...countdown(17, 3), ...countdown(22, 3) } },
+    1: { id: 22, st: () => 86, pct: at([[0, 102.76], [10, 104.46]]), by: () => 0, x: () => 66, y: () => 31, hl: countdown(10, 4) },
+    2: { id: 6, st: at([[0, 179], [10, 181]]), pct: () => 154.84, by: () => 0, x: () => 76, hl: want },
+    3: { id: 7, st: () => 344, pct: () => 168.62, by: () => 6, x: () => -20, hl: {} },
+  }), needle(138, 9, 64, 8, 0), needle(139, 12, 64, 8, 0), needle(140, 15, 64, 8, 0), needle(141, 18, 64, 7, 0)), "2", want,
+  [["SDS_NO_REBUILD_REHIT_PAST", 17, 2]]);
+  // bound-striker-landed (as at 20220719T191927 f3115-3127): a Marth's up tilt (56) lands 9 on a Sheik on 15, both frozen
+  // 6, and meets her two needles on 21, his 8, 9 and 12 out there (5, 6, 7): the 9 that landed earlier in the swing is
+  // the box, 6, not the smallest 5. He lands 9 on fighter 0 on 22.
+  want = { ...countdown(15, 6), 21: 6, ...countdown(22, 6) };
+  checkScene(withItems(scene(10, 30, {
+    0: { id: 2, st: at([[0, 66], [22, 86]]), pct: at([[0, 10], [22, 19]]), by: at([[0, 6], [22, 1]]), x: () => 9, y: () => 28, hl: countdown(22, 6) },
+    1: { id: 18, st: () => 56, cnt: at([[0, 3], [15, 6], [21, 7]]), pct: () => 0, by: () => 6, x: () => 7, hl: want },
+    2: { id: 7, st: at([[0, 346], [15, 89]]), pct: at([[0, 37.46], [15, 46.46]]), by: at([[0, 6], [15, 1]]), x: () => 19, y: () => 16, hl: countdown(15, 6) },
+  }), needle(27, 20, 19, 20, 1), needle(28, 20, 19, 21, 1)), "1", want, [["SDS_NO_REBUILD_BOUND_STRIKER_LANDED", 21, 5]]);
 });

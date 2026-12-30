@@ -318,7 +318,12 @@ function askMore(name, truth, from, c) {
   }
 }
 
-for (const file of walk(root).slice(FROM, LIMIT)) {
+// SDS_ONLY_WALK=<file>: only the replays at the walk indices the file lists (a JSON array, or an object whose `walk`
+// is one), inside --from and --limit as ever -- written by scripts/count-rebuild.mjs, the games whose rebuilt fields a
+// change to src/rebuiltFields.mjs moved, where no other game's answer can move. Unset, every replay in the range.
+const ONLY_WALK = process.env.SDS_ONLY_WALK ? new Set([].concat(JSON.parse(fs.readFileSync(process.env.SDS_ONLY_WALK, "utf8"))?.walk ?? JSON.parse(fs.readFileSync(process.env.SDS_ONLY_WALK, "utf8")))) : null;
+for (const [walkIndex, file] of walk(root).map((f, i) => [i, f]).slice(FROM, LIMIT)) {
+  if (ONLY_WALK && !ONLY_WALK.has(walkIndex)) continue;
   if (RECORDS && !fs.existsSync(records.recordPath(RECORD_DIR, file))) continue;
   let settings, frames;
   // The frame a grafted record stops being trusted at (--records); every frame otherwise.

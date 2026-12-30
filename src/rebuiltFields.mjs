@@ -949,6 +949,14 @@ function markRestarts(frames, keys, slots) {
             if (hurtBeside && slots.some((o) => ends2(k, o) && hurt(k, o) && !noFreeze(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j2 = k; break; }
             if (shieldEntry && k === a + 1 && slots.some((o) => ends2(k, o))) { j2 = k; break; }
             if (shieldRehit && slots.some((o) => rehitBy(k, o, E))) { j2 = k; rehitAt.add(k); break; }
+            // rehit-past: a second shield hit on a shielder still in GuardSetOff, its attacker unhurt and in an attack within 40,
+            // whose run begins on this frame and ends past this segment but inside the whole run -- a shield hit landed inside
+            // his freeze that outlasts it -- read as the segment's restart, its count the partner's run (SDS_NO_REBUILD_REHIT_PAST=1).
+            // Not gated on shield-rehit, which asks an undamaged run: D:/Slippi/doubles 20230311T234646 f9014, a neutral aerial on
+            // the shield beside a needle chain, its run's damage 1.7 taken off a hurt beside it, recorded 3 2 (and 3 at f9016, the needle's restart) and read 2 1
+            // before. Measured (c27, scripts/count-rebuild.mjs against 3003cb4, both stripped conditions): D:/Slippi/doubles 60
+            // counts and 15 fresh freezes fixed, D:/Slippi/2026-10 10 and 2, none broken on either.
+            if (process.env.SDS_NO_REBUILD_REHIT_PAST !== "1" && slots.some((o) => o !== slot && freshRun(k, o) && runEnd(k, o) > E && runEnd(k, o) <= J && rehitBy(k, o, runEnd(k, o)))) { j2 = k; rehitAt.add(k); cutAt.set(k, Math.max(...slots.filter((o) => o !== slot && freshRun(k, o) && runEnd(k, o) > E && runEnd(k, o) <= J && rehitBy(k, o, runEnd(k, o))).map((o) => runEnd(k, o) - k + 1))); break; }
             if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => landedOn(k, o, E))) { j2 = k; break; }
             if (landingUndamaged && slots.some((o) => landedOn(k, o, E))) { j2 = k; landAt.add(k); break; }
             if (landingCut && !(rise(k, slot) > 0.001) && slots.some((o) => landsOn(k, o))) {
@@ -1201,9 +1209,13 @@ function markRestarts(frames, keys, slots) {
             // (SDS_NO_REBUILD_BOUND_STRIKER=1). Which of several out met the item the replay does not say: the smallest freeze at
             // or above the segment's length is taken, a shorter one being overwritten before it ran out
             // (SDS_NO_REBUILD_BOUND_STRIKER_MIN=1 takes the largest) -- D:/Slippi/doubles 20220719T195236 f775, a Marth's back
-            // aerial whose smallest, 6, is under its segment's 7. Not read: 20220719T191927 f3121, a Marth's up tilt (9 to 13)
+            // aerial whose smallest, 6, is under its segment's 7. ~~Not read: 20220719T191927 f3121, a Marth's up tilt (9 to 13)
             // on needles, recorded 6 and read 5 -- which box met them, and where the segment starts, is not settled; the one
-            // count bound-item breaks. bound-needle: a needle gone on a fighter with none out -- a shield, a reflector -- its
+            // count bound-item breaks.~~ Read since (30 Dec 2026), bound-striker-landed: where more than one of his boxes is
+            // out, the freeze of the box that already landed on a fighter earlier in the same state (his hit on the Sheik for
+            // 9 at f3115, freezing 6) is taken where it is one of his windows' and covers the segment
+            // (SDS_NO_REBUILD_BOUND_STRIKER_LANDED=1). Measured (c27 against 3003cb4): D:/Slippi/doubles 1 count fixed, f3121,
+            // D:/Slippi/2026-10 none moved, none broken on either. bound-needle: a needle gone on a fighter with none out -- a shield, a reflector -- its
             // own 3 off the disc, unstaled, 4 (SDS_NO_REBUILD_BOUND_NEEDLE=1); else the freeze runs out on the next restart.
             // bound-rise: a needle or an item struck and still listed, its damage taken rising, freezes him that rise's plain
             // hitlag, the hit's own figure, a smash's charge in it (it/itcoll.c; D:/Slippi/doubles 20220711T145733 f6911, a
@@ -1222,11 +1234,13 @@ function markRestarts(frames, keys, slots) {
             // landing before) (SDS_NO_REBUILD_BOUND_NEEDLE_STALE=1). Measured (c25): D:/Slippi/doubles 10 counts fixed against
             // 2 broken, 20230311T234646 f9014-9015, a run the search does not restart at 9014 -- an aerial on the shield beside
             // the needle chain, its attacker frozen 3 with her there, not read -- where the unstaled 4 run on from 9013 matched
-            // by chance.
+            // by chance. (Read since, 30 Dec 2026: rehit-past restarts the run at 9014, and f9014-9015 match the record.)
             const needleStaled = (k0) => { for (let k = k0 - 1; k > k0 - 600 && k > 0; k--) for (const o of slots) { const dr = rise(k, o); if (dr > 0.001 && dr < 3.001 && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && !(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) && at(k, o) && Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)) <= 40)) return dr < 2.995; } return false; };
             const unwindowedStrike = (k) => [187, 195, 256, 257].includes(at(k, slot)?.actionStateId);
             const sfs = (goneAt(s0) || struckAt(s0)) && process.env.SDS_NO_REBUILD_BOUND_STRIKER !== "1" ? strikerFreezes(s0) : [];
-            const sf = sr > 0 ? Math.min(20, Math.trunc(whole(sr) * Math.fround(1 / 3) + 3)) : !sfs.length ? 0 : process.env.SDS_NO_REBUILD_BOUND_STRIKER_MIN === "1" ? sfs[sfs.length - 1] : (sfs.find((x) => x >= r - s0) ?? sfs[sfs.length - 1]);
+            const swingLanded = (k0) => { if (process.env.SDS_NO_REBUILD_BOUND_STRIKER_LANDED === "1") return 0; const t = at(k0, slot)?.actionStateId; for (let m = k0 - 1; m > k0 - 120 && at(m, slot)?.actionStateId === t; m--) { let dl = 0; for (const o of slots) if (landsOn(m, o)) dl = Math.max(dl, rise(m, o)); if (dl > 0.001) return Math.min(20, Math.trunc(whole(dl) * Math.fround(1 / 3) + 3)); } return 0; };
+            const sl = sfs.length > 1 ? swingLanded(s0) : 0;
+            const sf = sr > 0 ? Math.min(20, Math.trunc(whole(sr) * Math.fround(1 / 3) + 3)) : !sfs.length ? 0 : sl && sfs.includes(sl) && sl >= r - s0 ? sl : process.env.SDS_NO_REBUILD_BOUND_STRIKER_MIN === "1" ? sfs[sfs.length - 1] : (sfs.find((x) => x >= r - s0) ?? sfs[sfs.length - 1]);
             const hb = damagedAt(s0) ? Math.min(20, Math.trunc(damagedRise(s0) * Math.fround(1 / 3) + 3)) : sf > 0 ? sf : goneAt(s0) && process.env.SDS_NO_REBUILD_BOUND_NEEDLE !== "1" && !(process.env.SDS_NO_REBUILD_BOUND_NEEDLE_GUARD !== "1" && unwindowedStrike(s0)) ? (process.env.SDS_NO_REBUILD_BOUND_NEEDLE_STALE !== "1" && needleStaled(s0) ? NEEDLE_PLAIN_FREEZE - 1 : NEEDLE_PLAIN_FREEZE) : (goneAt(s0) || struckAt(s0) || pulseAt(s0)) && !(process.env.SDS_NO_REBUILD_BOUND_NEEDLE_GUARD !== "1" && unwindowedStrike(s0)) ? r - s0 : 0;
             if (hb >= r - s0 && hb > 0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), hb - (k - s0)]);
             continue;

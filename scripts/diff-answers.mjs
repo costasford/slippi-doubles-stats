@@ -12,14 +12,17 @@
 //
 // Replays are named as the harnesses name them (scripts/lib/replay-label.mjs), never by file.
 //
-// Usage: node scripts/diff-answers.mjs <dir a> <dir b> [--show N]
+// Usage: node scripts/diff-answers.mjs <dir a> <dir b> [--show N] [--subset]
 //   --show is how many hits to print under each transition (default 20; 0 prints none).
+//   --subset compares only the replays both arms hold -- an arm run on some games alone (SDS_ONLY_WALK, written by
+//   scripts/count-rebuild.mjs) against a whole one.
 import fs from "node:fs";
 import path from "node:path";
 
 const args = process.argv.slice(2);
 const showAt = args.indexOf("--show");
 const SHOW = showAt !== -1 ? Number(args[showAt + 1]) : 20;
+const SUBSET = args.includes("--subset");
 const [A, B] = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--show");
 if (!A || !B) {
   console.error("usage: node scripts/diff-answers.mjs <dir a> <dir b> [--show N]");
@@ -42,6 +45,15 @@ const said = (h) => (!h ? "-" : h.guess === null ? (h.method ?? "open") : `P${h.
 
 const a = load(A);
 const b = load(B);
+if (SUBSET) {
+  // The replays only one arm holds are said, not dropped unseen: a listed game the subset arm failed to read shows here.
+  const ra = new Set([...a.values()].map((h) => h.replay)), rb = new Set([...b.values()].map((h) => h.replay));
+  const onlyA = [...ra].filter((r) => !rb.has(r)), onlyB = [...rb].filter((r) => !ra.has(r));
+  const both = (m, r) => { for (const [k, h] of m) if (!r.has(h.replay)) m.delete(k); };
+  both(a, rb);
+  both(b, ra);
+  console.log(`--subset: ${[...ra].filter((r) => rb.has(r)).length} replays both arms hold; ${onlyA.length} only in ${A}, ${onlyB.length} only in ${B}${onlyB.length ? " (" + onlyB.slice(0, 10).join(", ") + ")" : ""}`);
+}
 const groups = new Map();
 for (const key of new Set([...a.keys(), ...b.keys()])) {
   const x = a.get(key);
