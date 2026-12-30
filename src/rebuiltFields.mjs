@@ -15,7 +15,8 @@
 import { characters } from "@slippi/slippi-js";
 import { flagByte, selectIdOnFrame } from "./replayFlags.mjs";
 import { moveIdOf, blasterFiresOn, BLASTER_SHOT_FRAMES } from "./staleMoves.mjs";
-import { moveCouldBeElectric, moveOnlyElectric } from "./framedata.mjs";
+import { moveCouldBeElectric, moveOnlyElectric, getMoveDamageWindows, windowFrame } from "./framedata.mjs";
+import { windowCounter } from "./scriptClock.mjs";
 
 const IN_HITLAG = 0x20;
 // The guard states, GuardOn to GuardReflect, GuardSetOff among them, and a Yoshi's own, GuardOn to his second GuardOn,
@@ -114,6 +115,9 @@ const BLASTER_GUN_ITEMS = [74, 75];
 // listed at age 29 (measured: 402 needles on D:/Slippi/2026-10, .cache/debug/hitlag-rebuild/needle-age.mjs), so one
 // gone younger met something. Read by needle-gone below.
 const SHEIK_NEEDLE = 79, NEEDLE_LAST_AGE = 29;
+// A Sheik needle's own freeze unstaled: its hitbox's 3 off the disc (src/resolveAttacker.mjs, the item damages, 79: 3),
+// trunc(3 / 3 + 3).
+const NEEDLE_PLAIN_FREEZE = 4;
 // A needle stuck in the ground (its state 2) stands there 119 frames and is gone on the next; one falling (state 1)
 // stands 29 (measured: 533 stuck needles near a fighter and 114 far, every one at 119, and the one falling needle that
 // ran out, at 29, on D:/Slippi/2026-10, .cache/debug/hitlag-rebuild/needle-age2.mjs, needle-age2-2026-10.txt), so one
@@ -340,6 +344,8 @@ function markRestarts(frames, keys, slots) {
       // either set, as the page answers or blind (arms LUd-*, mLUd-* against SRg-*, mSRg-*).
       const landingUndamaged = undamaged && process.env.SDS_NO_REBUILD_LANDING_UNDAMAGED !== "1";
       const landAt = new Set();
+      // landing-cut's restarts on a run begun with no damage, each with its landing's own plain freeze.
+      const cutAt = new Map();
       // inv-refreeze (26 Dec 2026): a run begun unhurt, the fighter in an attack or a special, whose length is no freeze
       // of the damage it took (that of the fighter he froze with), restarted where a fighter who began a fresh freeze with
       // him, that damage's own plain freeze long, runs out -- the rest of his run that same freeze again -- he still in an
@@ -448,6 +454,26 @@ function markRestarts(frames, keys, slots) {
         return damagedAlone && (beside(frames[k - 1]?.items, b) || beside(frames[k]?.items, it)) ? 0 : it.damageTaken - b.damageTaken;
       })()), 0) || 0;
       const damagedAt = (k) => damagedRise(k) > 0;
+      // landing-cut: his own landing inside a run -- another fighter hurt there and frozen afresh, her lastHitBy and
+      // x221F_b5 his, he unhurt -- sets his freeze to the landing's own (Fighter_procCollResolve), whether or not it runs
+      // to the run's end; asked by the nested search (SDS_NO_REBUILD_LANDING_CUT=1). Measured 29 Dec 2026 against the
+      // recorded freeze, each switch off alone against all on (.cache/debug/hitlag-rebuild/c25/): D:/Slippi/doubles 1,130
+      // counts and 181 fresh freezes fixed, none broken; D:/Slippi/2026-10 50 and 7.
+      const landingCut = process.env.SDS_NO_REBUILD_LANDING_CUT !== "1";
+      const strikerFreezes = (k) => {
+        const p = at(k, slot); if (!p) return [];
+        const name = slot[0] === "followers" ? "Nana" : CHARACTER_NAMES[p.internalCharacterId];
+        const w = name ? getMoveDamageWindows(name, p.actionStateId) : null; if (!w) return [];
+        const fr = windowFrame(name, p.actionStateId, windowCounter(p) ?? 0, w.totalFrames);
+        const out = w.windows.filter((x) => fr >= x.start && fr <= x.end).map((x) => x.damage);
+        return [...new Set(out.map((x) => Math.min(20, Math.trunc(whole(x) * Math.fround(1 / 3) + 3))))].sort((x, y) => x - y);
+      };
+      // The damage an item listed on k and the frame before took on k, within 40 of him: a fighter's hitbox on an item writes
+      // the item's damage taken from the hit's own figure, a smash's charge in it (it/itcoll.c), so where the item is still
+      // listed it says which hitbox met it.
+      const struckRise = (k) => (frames[k]?.items ?? []).reduce((most, it) => { const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId); const p = at(k, slot); return b && p && it.damageTaken > b.damageTaken && Math.hypot(it.positionX - p.positionX, it.positionY - (p.positionY + 10)) <= 40 ? Math.max(most, it.damageTaken - b.damageTaken) : most; }, 0);
+      const landsOn = (k, o) => o !== slot && hurt(k, o) && !noFreeze(k, o) && freshRun(k, o) && at(k, o)?.lastHitBy === Number(slot[1]) &&
+        ((flagByte(at(k, o).stateFlags, 5) & 0x04) !== 0) === (slot[0] === "followers");
       // needle-gone: a Sheik's needle that meets a shield, a reflector or a hitbox is gone on the frame, and freezes the
       // fighter it met alone, nobody hurt -- a chain of them on a shield restarts his freeze at each, the run one too long
       // for any freeze (traced: 20261029T222050 f7892-7910, a Donkey Kong's shield; 20261012T172602 f2316-2330, a Fox's
@@ -907,7 +933,12 @@ function markRestarts(frames, keys, slots) {
         let J = tipPrev > a ? tipPrev : j;
         while (J > a + 1) {
           const E = J - 1;
-          if (d > 0 && [hh, Math.trunc(hh * 1.5), Math.trunc(hh * Math.fround(2 / 3))].map((x) => Math.min(20, x)).includes(E - a + 1)) break;
+          // lander-plain: a run begun on his landing, he unhurt there, is his own freeze, never electric nor crouched
+          // (the lander's freeze takes neither; a Fox's shine on a Fox frozen 4 beside his victim's electric 6, D:/Slippi/
+          // doubles 20220702T211520 f8183) (SDS_NO_REBUILD_LANDER_PLAIN=1). Measured (c25): D:/Slippi/doubles 356 counts and
+          // 60 fresh fixed, none broken; D:/Slippi/2026-10 8 and 3.
+          const landerPlain = !(rise(a, slot) > 0.001) && process.env.SDS_NO_REBUILD_LANDER_PLAIN !== "1";
+          if (d > 0 && (landerPlain ? [hh] : [hh, Math.trunc(hh * 1.5), Math.trunc(hh * Math.fround(2 / 3))]).map((x) => Math.min(20, x)).includes(E - a + 1)) break;
           const segLong = d > 0 && E - a + 1 > most(d);
           const ends2 = (k, o) => o !== slot && freshRun(k, o) && runEnd(k, o) === E;
           let j2 = a;
@@ -920,6 +951,16 @@ function markRestarts(frames, keys, slots) {
             if (shieldRehit && slots.some((o) => rehitBy(k, o, E))) { j2 = k; rehitAt.add(k); break; }
             if (!undamaged && process.env.SDS_NO_REBUILD_LANDING !== "1" && slots.some((o) => landedOn(k, o, E))) { j2 = k; break; }
             if (landingUndamaged && slots.some((o) => landedOn(k, o, E))) { j2 = k; landAt.add(k); break; }
+            if (landingCut && !(rise(k, slot) > 0.001) && slots.some((o) => landsOn(k, o))) {
+              j2 = k;
+              // On a run begun with no damage -- a shield hit's attacker -- the segment before the earliest such restart is
+              // read off the fighter frozen with him, as landing-undamaged reads it (landing-cut-undamaged,
+              // SDS_NO_REBUILD_LANDING_CUT_UNDAMAGED=1): D:/Slippi/doubles 20230114T213915 f344-346, a shield's 5 and his
+              // landing's 5 a frame on. Measured (c25): D:/Slippi/doubles 209 counts and 42 fresh fixed, none broken;
+              // D:/Slippi/2026-10 27 and 3.
+              if (undamaged && process.env.SDS_NO_REBUILD_LANDING_CUT_UNDAMAGED !== "1") { landAt.add(k); cutAt.set(k, Math.max(...slots.filter((o) => landsOn(k, o)).map((o) => Math.min(20, Math.trunc(whole(rise(k, o)) * Math.fround(1 / 3) + 3))))); }
+              break;
+            }
             if (struckAt(k)) { j2 = k; break; }
             if (goneAt(k)) { j2 = k; break; }
             if (pulseAt(k)) { j2 = k; break; }
@@ -963,6 +1004,13 @@ function markRestarts(frames, keys, slots) {
         const first = Math.min(...bounds);
         const p = slots.find((o) => o !== slot && freshRun(a, o) && !hurt(a, o) && runEnd(a, o) >= first - 1);
         if (p) for (let k = a; k < first; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, p)]);
+      }
+      if (cutAt.size) {
+        const bs = [...bounds].sort((x, y) => x - y);
+        for (let i = 0; i < bs.length; i++) {
+          const k = bs[i], r = bs[i + 1] ?? e + 1, h = cutAt.get(k);
+          if (h >= r - k) for (let m = k; m < r; m++) if (at(m, slot)) ranOut.push([at(m, slot), h - (m - k)]);
+        }
       }
       // tip-landing: the same on a run begun with his own landing whose restart a frame on is landing-first's -- a tip on him
       // on the run's first frame, his `lastHitBy` turning there with no damage to him -- the tip's freeze standing over his
@@ -1142,6 +1190,47 @@ function markRestarts(frames, keys, slots) {
           const s0 = bs[n], r = bs[n + 1];
           let dd = rise(s0, slot);
           if (!(dd > 0.001)) { const named = slots.filter((o) => o !== slot && rise(s0, o) > 0.001 && at(s0, o)?.lastHitBy === Number(slot[1])); for (const o of (named.length ? named : slots.filter((o) => o !== slot && count(s0, o) > 0))) if (rise(s0, o) > (dd || 0)) dd = rise(s0, o); }
+          // bound-item: a restart the search found on an item -- its damage taken rising, a needle gone or struck, a pulse --
+          // with nobody hurt there, its freeze the damage's plain hitlag, or for one with no figure running out on the next
+          // restart (as item-damaged's chain reads one) (SDS_NO_REBUILD_BOUND_ITEM=1). Measured (c25), its parts below on:
+          // D:/Slippi/doubles 63 counts and 3 fresh fixed against 1 broken (20220719T191927 f3121, below), 13 frames wrong
+          // both ways; D:/Slippi/2026-10 21 counts, none broken.
+          if (!(dd > 0.001) && process.env.SDS_NO_REBUILD_BOUND_ITEM !== "1") {
+            // bound-striker: a needle gone or an item struck on a fighter with a hitbox out freezes him its own hitbox's
+            // freeze (ftColl_80076ED8 freezes the lander off his own hitbox), read off his state's disc windows at his counter
+            // (SDS_NO_REBUILD_BOUND_STRIKER=1). Which of several out met the item the replay does not say: the smallest freeze at
+            // or above the segment's length is taken, a shorter one being overwritten before it ran out
+            // (SDS_NO_REBUILD_BOUND_STRIKER_MIN=1 takes the largest) -- D:/Slippi/doubles 20220719T195236 f775, a Marth's back
+            // aerial whose smallest, 6, is under its segment's 7. Not read: 20220719T191927 f3121, a Marth's up tilt (9 to 13)
+            // on needles, recorded 6 and read 5 -- which box met them, and where the segment starts, is not settled; the one
+            // count bound-item breaks. bound-needle: a needle gone on a fighter with none out -- a shield, a reflector -- its
+            // own 3 off the disc, unstaled, 4 (SDS_NO_REBUILD_BOUND_NEEDLE=1); else the freeze runs out on the next restart.
+            // bound-rise: a needle or an item struck and still listed, its damage taken rising, freezes him that rise's plain
+            // hitlag, the hit's own figure, a smash's charge in it (it/itcoll.c; D:/Slippi/doubles 20220711T145733 f6911, a
+            // Mario's charged smash on a needle, its rise 18, frozen 9; 20230419T225807 f4974, a Shy Guy's rise 16, frozen 8)
+            // (SDS_NO_REBUILD_BOUND_RISE=1). Measured (c25), each off alone: bound-striker D:/Slippi/doubles 11 counts fixed
+            // and D:/Slippi/2026-10 4, none broken; its smallest-fit 1 fresh; bound-rise 9; bound-needle 2 counts and 1 fresh.
+            const sr = (goneAt(s0) || struckAt(s0)) && process.env.SDS_NO_REBUILD_BOUND_RISE !== "1" ? struckRise(s0) : 0;
+            // bound-needle-guard: a needle gone on a fighter in a getup or ledge attack, whose hitboxes the lookups do not
+            // hold, froze him his own hitbox's freeze, not the needle's: nothing is written (D:/Slippi/doubles
+            // 20220703T154059 f1206, a Falco's ledge attack meeting a run of needles, frozen 5 at each)
+            // (SDS_NO_REBUILD_BOUND_NEEDLE_GUARD=1). Measured (c25): 1 fresh freeze fixed, none broken.
+            // bound-needle-stale: a needle staled at all deals under 3, freezing trunc(d / 3 + 3) = 3, not 4; the queue is
+            // read off the last needle landing on a fighter before -- a hurt under 3.001 beside a needle gone -- within 600
+            // frames, staled where it dealt under 2.995 (D:/Slippi/doubles 20220704T180147 f2371, needles landing on a
+            // fighter at 1.8 to 1.9 beside a shield frozen 3 by one; 20230109T151005 f1083, a shield frozen 4 with no needle
+            // landing before) (SDS_NO_REBUILD_BOUND_NEEDLE_STALE=1). Measured (c25): D:/Slippi/doubles 10 counts fixed against
+            // 2 broken, 20230311T234646 f9014-9015, a run the search does not restart at 9014 -- an aerial on the shield beside
+            // the needle chain, its attacker frozen 3 with her there, not read -- where the unstaled 4 run on from 9013 matched
+            // by chance.
+            const needleStaled = (k0) => { for (let k = k0 - 1; k > k0 - 600 && k > 0; k--) for (const o of slots) { const dr = rise(k, o); if (dr > 0.001 && dr < 3.001 && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && !(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) && at(k, o) && Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)) <= 40)) return dr < 2.995; } return false; };
+            const unwindowedStrike = (k) => [187, 195, 256, 257].includes(at(k, slot)?.actionStateId);
+            const sfs = (goneAt(s0) || struckAt(s0)) && process.env.SDS_NO_REBUILD_BOUND_STRIKER !== "1" ? strikerFreezes(s0) : [];
+            const sf = sr > 0 ? Math.min(20, Math.trunc(whole(sr) * Math.fround(1 / 3) + 3)) : !sfs.length ? 0 : process.env.SDS_NO_REBUILD_BOUND_STRIKER_MIN === "1" ? sfs[sfs.length - 1] : (sfs.find((x) => x >= r - s0) ?? sfs[sfs.length - 1]);
+            const hb = damagedAt(s0) ? Math.min(20, Math.trunc(damagedRise(s0) * Math.fround(1 / 3) + 3)) : sf > 0 ? sf : goneAt(s0) && process.env.SDS_NO_REBUILD_BOUND_NEEDLE !== "1" && !(process.env.SDS_NO_REBUILD_BOUND_NEEDLE_GUARD !== "1" && unwindowedStrike(s0)) ? (process.env.SDS_NO_REBUILD_BOUND_NEEDLE_STALE !== "1" && needleStaled(s0) ? NEEDLE_PLAIN_FREEZE - 1 : NEEDLE_PLAIN_FREEZE) : (goneAt(s0) || struckAt(s0) || pulseAt(s0)) && !(process.env.SDS_NO_REBUILD_BOUND_NEEDLE_GUARD !== "1" && unwindowedStrike(s0)) ? r - s0 : 0;
+            if (hb >= r - s0 && hb > 0) for (let k = s0; k < r; k++) if (at(k, slot)) ranOut.push([at(k, slot), hb - (k - s0)]);
+            continue;
+          }
           const pu = plainUnknown(s0);
           if (!(dd > 0.001) || pu === true) continue;
           let h0 = Math.min(20, Math.trunc(whole(dd) * Math.fround(1 / 3) + 3));

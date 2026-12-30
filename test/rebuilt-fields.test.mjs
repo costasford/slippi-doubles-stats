@@ -887,9 +887,10 @@ test("an item strike's chain read past a landing, two items on one frame, a shie
   const frames = (players, items, followers) => () => { const F = {}; for (let k = 6; k <= 26; k++) F[k] = { frame: k, players: players(k), ...(followers ? { followers: followers(k) } : {}), items: items.map((it) => it(k)) }; return F; };
   // item-damaged-landed and its own (as at D:/Slippi/doubles 20220602T181722 f3324-3328): fighter 3 strikes a Shy Guy
   // for 12 on 10 (frozen 7), lands 13 on fighter 1 on 13 (frozen 7), and strikes another for 9 on 16 (frozen 6).
+  // landing-cut (29 Dec 2026) reads his landing too, so LANDED_OWN is asked off with it.
   const landing = frames((k) => ({ 1: { post: P(inR(k, 13, 40) ? 75 : 14, inR(k, 13, 19), k >= 13 ? 43 : 30, k >= 13 ? 3 : 6, 9, -40) }, 3: { post: P(60, inR(k, 10, 21), 20, 6, 2, 0) } }),
     [shy(4, 6, 10, (k) => (k >= 10 ? 12 : 0)), shy(5, 6, 30, (k) => (k >= 16 ? 9 : 0))]);
-  checkScene(landing, "3", { ...run(10, 7, 6, 5), ...run(13, 7, 6, 5), ...countdown(16, 6) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_LANDED", 13, 4], ["SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_OWN", 13, 3]]);
+  checkScene(landing, "3", { ...run(10, 7, 6, 5), ...run(13, 7, 6, 5), ...countdown(16, 6) }, [["SDS_NO_REBUILD_ITEM_DAMAGED_LANDED", 13, 4], ["SDS_NO_REBUILD_ITEM_DAMAGED_LANDED_OWN,SDS_NO_REBUILD_LANDING_CUT", 13, 3]]);
   // item-damaged-last (as at 20221223T151120 f1854): on 13 two Shy Guys take 15 and 9, the one listed last the 9, and
   // his freeze is its 6, not the 15's 8.
   const two = frames((k) => ({ 1: { post: P(14, false, 30, 6, 9, -80) }, 3: { post: P(60, inR(k, 10, 21), 20, 6, 2, 0) } }),
@@ -979,4 +980,64 @@ test("a needle that hurts, another fighter's hit and a needle struck inside a ne
   checkScene(withItems(scene(8, 25, { 0: { id: 1, st: () => 63, pct: at([[0, 30], [18, 33]]), by: at([[0, 6], [18, 1]]), x: () => 0, hl: want }, 1: sheik }),
     needle(1, 9), needle(2, 12), needle(3, 15), needle(4, 17)), "0", want,
   [["SDS_NO_REBUILD_NEEDLE_HURT_HOLD", 10, 4], ["SDS_NO_REBUILD_NEEDLE_HURT_SHIELDS", 10, 4], ["SDS_NO_REBUILD_NEEDLE_HURT_OWN", 13, 4]]);
+});
+
+test("a landing inside a nested run, a lander's plain freeze and an item's restart in the bounds restart its freeze", () => {
+  const withItems = (build, ...fs) => () => { const F = build(); for (const f of Object.values(F)) f.items = fs.flatMap((g) => g(f.frame)); return F; };
+  const needleAt = (id, first, last, x) => (k) => (k >= first && k <= last ? [{ typeId: 79, spawnId: id, state: 0, owner: 1, positionX: x, positionY: 10, damageTaken: 0 }] : []);
+  const sheik = { id: 7, st: () => 14, pct: () => 20, by: () => 6, x: () => -60, hl: {} };
+  // landing-cut: fighter 1, hurt 3 on 10 (frozen 4), lands 9 on fighter 3 on 12 -- her lastHitBy his, frozen 6 afresh --
+  // and is hurt 12 on 17 (7). His landing sets his freeze to its own 6, though hers does not end with his run; the
+  // nested search finds it, and without it the run before 17 counts down as one freeze.
+  let want = { ...run(10, 4, 3), ...run(12, 6, 5, 4, 3, 2), ...countdown(17, 7) };
+  checkScene(scene(7, 28, {
+    0: { id: 2, st: () => 60, pct: () => 30, by: () => 6, x: () => -10, hl: { ...countdown(10, 4), ...countdown(17, 7) } },
+    1: { id: 2, st: () => 65, pct: at([[0, 20], [10, 23], [17, 35]]), by: at([[0, 6], [10, 0]]), x: () => 0, hl: want },
+    3: { id: 2, st: () => 14, pct: at([[0, 40], [12, 49]]), by: at([[0, 6], [12, 1]]), x: () => 10, hl: countdown(12, 6) },
+  }), "1", want, [["SDS_NO_REBUILD_LANDING_CUT", 12, 11]]);
+  // landing-cut-undamaged (as at D:/Slippi/doubles 20230114T213915 f344-351): a Falco's shine (22, 360) on a shield
+  // (fighter 2) on 10, both frozen 5, lands 8 on fighter 0 on 11 and on fighter 3 on 13, each frozen electric 7, he his
+  // landing's plain 5: the run's first segment is the shield partner's, the landing on 11 a restart at its own 5.
+  want = { 10: 5, ...run(11, 5, 4), ...countdown(13, 5) };
+  checkScene(scene(7, 24, {
+    0: { id: 0, st: () => 90, pct: at([[0, 0], [11, 8]]), by: at([[0, 6], [11, 1]]), x: () => -5, hl: countdown(11, 7) },
+    1: { id: 22, st: () => 360, pct: () => 16, by: () => 6, x: () => 5, hl: want },
+    2: { id: 15, st: () => 181, pct: () => 34, by: () => 1, x: () => 13, hl: countdown(10, 5) },
+    3: { id: 17, st: () => 90, pct: at([[0, 25], [13, 33]]), by: at([[0, 0], [13, 1]]), x: () => -6, hl: countdown(13, 7) },
+  }), "1", want, [["SDS_NO_REBUILD_LANDING_CUT_UNDAMAGED", 10, 3], ["SDS_NO_REBUILD_LANDING_CUT", 11, 4]]);
+  // lander-plain and bound-item (as at 20220702T211520 f8183-8196): a Fox's shine (1, 360) lands 5 on fighter 2 on 10,
+  // frozen electric 6, he his plain 4; needles gone on his reflector on 13 and 16 freeze him 4 (his shine's 5 out) and
+  // one hurts him 3 on 20. The six frames to 16 are the victim's electric freeze, not his: the search goes on inside
+  // them (lander-plain), and each restart found on an item takes its own freeze (bound-item, here bound-striker's).
+  want = { ...run(10, 4, 3, 2), ...run(13, 4, 3, 2), ...run(16, 4, 3, 2, 1), ...countdown(20, 4) };
+  checkScene(withItems(scene(7, 26, {
+    0: { id: 1, st: () => 360, pct: at([[0, 17], [20, 20]]), by: at([[0, 6], [20, 1]]), x: () => 0, hl: want },
+    1: sheik,
+    2: { id: 1, st: () => 88, pct: at([[0, 43], [10, 48]]), by: at([[0, 1], [10, 0]]), x: () => -12, hl: countdown(10, 6) },
+  }), needleAt(1, 7, 12, -6), needleAt(2, 7, 15, -6), needleAt(3, 7, 19, -6)), "0", want,
+  [["SDS_NO_REBUILD_LANDER_PLAIN", 10, 12], ["SDS_NO_REBUILD_BOUND_ITEM", 13, 9]]);
+  // bound-needle and bound-needle-stale (as at 20220704T180147 f2366-2376): a Marth's shield (18, 181) frozen with a Fox
+  // (fighter 2) and his victim on 10 and 16, and a needle gone on the shield between, on 13. The needle's own freeze is
+  // 4 unstaled and 3 staled -- read off the last needle landing on a fighter before, here the victim's on 10: 3.0 (4) in
+  // the first scene, 1.8 (3) in the second.
+  const marth = (seg, pcts) => withItems(scene(5, 24, {
+    0: { id: 18, st: () => 181, pct: () => 10, by: () => 3, x: () => 0, hl: { ...run(10, ...seg), ...run(13, ...seg), ...countdown(16, seg[0]) } },
+    1: sheik,
+    2: { id: 1, st: () => 354, pct: () => 0, by: () => 6, x: () => -13, hl: { ...countdown(10, seg[0]), ...countdown(16, seg[0]) } },
+    3: { id: 15, st: () => 86, pct: at([[0, pcts[0]], [10, pcts[1]], [16, pcts[2]]]), by: () => 2, x: () => -20, hl: { ...countdown(10, seg[0]), ...countdown(16, seg[0]) } },
+  }), needleAt(1, 5, 9, -20), needleAt(2, 5, 12, -6), needleAt(3, 5, 15, -20));
+  want = { ...run(10, 4, 3, 2), ...run(13, 4, 3, 2), ...countdown(16, 4) };
+  checkScene(marth([4, 3, 2], [70, 73, 76]), "0", want, [["SDS_NO_REBUILD_BOUND_NEEDLE", 13, 3]]);
+  want = { ...run(10, 3, 2, 1), ...run(13, 3, 2, 1), ...countdown(16, 3) };
+  checkScene(marth([3, 2, 1], [73.6, 75.4, 77.3]), "0", want, [["SDS_NO_REBUILD_BOUND_NEEDLE_STALE", 13, 4]]);
+  // bound-needle-guard (as at 20220703T154059 f1206): the same run on a fighter in a ledge attack (256), whose hitboxes
+  // the lookups do not hold: his own hitbox met the needle, so nothing is written for its segment, the count the run read
+  // before standing.
+  want = { ...run(10, 4, 3, 2), ...run(13, 6, 5, 4), ...countdown(16, 4) };
+  checkScene(withItems(scene(5, 24, {
+    0: { id: 22, st: () => 256, pct: () => 10, by: () => 3, x: () => 0, hl: want },
+    1: sheik,
+    2: { id: 1, st: () => 354, pct: () => 0, by: () => 6, x: () => -13, hl: { ...countdown(10, 4), ...countdown(16, 4) } },
+    3: { id: 15, st: () => 86, pct: at([[0, 70], [10, 73], [16, 76]]), by: () => 2, x: () => -20, hl: { ...countdown(10, 4), ...countdown(16, 4) } },
+  }), needleAt(1, 5, 9, -20), needleAt(2, 5, 12, -6), needleAt(3, 5, 15, -20)), "0", want, [["SDS_NO_REBUILD_BOUND_NEEDLE_GUARD", 13, 4]]);
 });

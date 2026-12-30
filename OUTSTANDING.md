@@ -31704,6 +31704,8 @@ f4698, f4700, f4703, f4706 and f4710 by his own landing, another landing of his,
 gone and a needle through the reflector: read with item-damaged as one run of 16 from f4698, where without it the first
 two counts are right by chance and the rest as wrong; what restarts it at f4700 and f4706 is read by nothing.
 
+> **Superseded (29 Dec 2026).** The run now matches the record from f4698 to f4712 (players 1): landing-cut reads his landing at f4700 and bound-item the item restart at f4706; with landing-cut off f4698-4702 read 16 15 14 13 12, with bound-item off f4703-4709 read 12 11 10 10 9 8 7 ("His landing and an item's restart inside a nested run, rebuilt — built", below).
+
 **On answers**: stripped to 3.5.0 and 3.7.0 (`SDS_STRIP_TO`, the record kept and blinded, `.cache/debug/hitlag-rebuild/IG-*` and
 `mIG-*` against the build before, `P3-*` and `mP3-*`), no answer turned wrong, open, to nobody or right on any of the
 eight arms. On D:/Slippi/2026-10 no hit's answer or method changed (0 of 53,157 on both blind arms); on D:/Slippi/doubles
@@ -31784,6 +31786,79 @@ f7412-7414, the Captain Falcon's gone segments before the other hurt, read as be
 **Next**: a gone needle's freeze on a striker read off his own hitbox's damage (`getMoveDamageWindows`, his state's window on
 the frame), which would read the Luigi's, the Samus's and the Captain Falcon's segments above; the reflector's run in the
 section above.
+
+### His landing and an item's restart inside a nested run, rebuilt — built
+
+*29 Dec 2026. Ten readings in `src/rebuiltFields.mjs`, the nested search's (`landsOn`, `cutAt`) and the overwrite loop's
+bound-item block (`strikerFreezes`, `struckRise`, `NEEDLE_PLAIN_FREEZE`), with a test (`test/rebuilt-fields.test.mjs`, its
+thirty-third). They read only a replay too old to record the freeze; nothing that records it moves.*
+
+**What they read.** Two gaps the needle-hurt build left, both met in its residue: a restart the nested search did not take,
+and a restart it took and then counted from the wrong freeze.
+
+- **landing-cut** (`SDS_NO_REBUILD_LANDING_CUT=1`): his own landing inside a run -- another fighter hurt there and frozen
+  afresh, her `lastHitBy` and `x221F_b5` his, he unhurt -- sets his freeze to the landing's own (`Fighter_procCollResolve`,
+  CLAUDE.md "two hits on one frame show in the freeze"), whether or not her freeze ends with his run. own-landing asked
+  that it end with his, so an electric or crouched victim, or a third fighter's hit on her, hid it. Taken by the nested
+  search (the run before its last restart).
+- **landing-cut-undamaged** (`_LANDING_CUT_UNDAMAGED`): on a run begun with no damage -- a shield hit's attacker -- the
+  segment before the earliest such landing is read off the fighter frozen with him, as landing-undamaged reads it, and
+  each landing's segment takes its own plain freeze (D:/Slippi/doubles 20230114T213915 f344-351: a Falco's shine on a
+  shield, both 5, landing 8 on two fighters frozen electric 7, he his plain 5 each; read 3 2 1 before, the record 5 5 4).
+- **lander-plain** (`_LANDER_PLAIN`): a run begun on his landing, he unhurt there, is his own freeze, never electric nor
+  crouched (the lander's freeze takes neither), so the nested search no longer stops where the segment is the victim's
+  electric or crouched freeze (20220702T211520 f8183: a Fox's shine of 5, he 4 and his victim electric 6, needles on his
+  reflector restarting him at 4 inside those six frames; read 12 down before).
+- **bound-item** (`_BOUND_ITEM`, its parts below): a restart the search found on an item -- its damage taken rising, a
+  needle gone or struck, a pulse -- with nobody hurt there was counted from a fighter's damage that was not its own. Now:
+  the damage taken's plain freeze where item-damaged reads one; else **bound-rise** (`_BOUND_RISE`), a struck item still
+  listed whose damage taken rose, that rise's plain freeze, the hit's own figure with a smash's charge in it (it/itcoll.c;
+  20220711T145733 f6911, a Mario's charged smash on a needle, its rise 18, frozen 9; 20230419T225807 f4974, a Shy Guy's
+  rise 16, frozen 8); else **bound-striker** (`_BOUND_STRIKER`), his own hitbox's freeze off his state's disc windows at
+  his counter (`ftColl_80076ED8` freezes the lander off his own hitbox), the smallest at or above the segment's length
+  where several are out (**bound-striker-min**, `_BOUND_STRIKER_MIN`, taking the largest when off; 20220719T195236 f775,
+  a Marth's back aerial whose smallest, 6, is under its segment's 7); else **bound-needle** (`_BOUND_NEEDLE`), a needle
+  gone on a fighter with no hitbox out -- a shield, a reflector -- its own 3 off the disc, 4, and 3 by
+  **bound-needle-stale** (`_BOUND_NEEDLE_STALE`) where the last needle landing on a fighter before, within 600 frames,
+  dealt under 2.995 (a needle staled at all deals under 3; 20220704T180147 f2371, needles at 1.8 beside a Marth's shield
+  frozen 3; 20230109T151005 f1083, a shield frozen 4 with no needle landing before); **bound-needle-guard**
+  (`_BOUND_NEEDLE_GUARD`): nothing written for a fighter in a getup or ledge attack (187, 195, 256, 257), whose
+  hitboxes the lookups do not hold (`getMoveDamageWindows` gives none) -- his own hitbox froze him (20220703T154059
+  f1206, a Falco's ledge attack meeting needles, frozen 5 at each); else the freeze runs out on the next restart.
+
+**Against the recorded count** (`.cache/debug/hitlag-rebuild/count14.mjs`, `c25/`; each switch off alone against all on,
+and the three that hold the rest off together, which on both sets reads every frame as f24a118 does (`headDiff` 0): the
+build against the last commit; counts fixed / fresh freezes fixed, against broken):
+
+| | D:/Slippi/doubles | D:/Slippi/2026-10 |
+|---|---|---|
+| the build (landing-cut, bound-item and lander-plain off together) | 1,380 / 212 against 1 / 0 | 75 / 8 |
+| landing-cut | 1,130 / 181 | 50 / 7 |
+| lander-plain | 356 / 60 | 8 / 3 |
+| landing-cut-undamaged | 209 / 42 | 27 / 3 |
+| bound-item | 63 / 3 against 1 / 0 | 21 / 0 |
+| bound-striker | 11 / 0 | 4 / 0 |
+| bound-needle-stale | 10 / 0 against 2 / 0 | 0 |
+| bound-rise | 9 / 0 | 0 |
+| bound-needle | 2 / 1 | 0 |
+| bound-striker-min | 0 / 1 | 0 |
+| bound-needle-guard | 0 / 1 | 0 |
+
+The count bound-item breaks, 20220719T191927 f3121, is a Marth's up tilt (9 to 13) on needles, recorded 6 and read 5:
+which of his boxes met them, and where the segment starts, is not settled -- not read. The two bound-needle-stale breaks,
+20230311T234646 f9014-9015, are a run the search does not restart at f9014, where a Fox's neutral aerial (65) meets the
+shield beside the needle chain, frozen 3 with it there: the unstaled 4 run on from f9013's needle matched by chance --
+read, not built (a shield-rehit inside a needle chain). Counts left wrong both ways that the readings move: 13 by bound-item
+on the main collection, none on 2026-10.
+
+**The reflector's run, read since.** The needle-hurt section's "Traced and left" run, 20230106T162257 f4698-4712 (a Fox's
+reflector, players 1), now matches the record on every frame: landing-cut reads his two landings at f4698 and f4700, and
+bound-item the needles' segments from f4703 (with landing-cut off, f4698-4702 read 16 15 14 13 12; with bound-item off,
+f4703-4709 read 12 11 10 10 9 8 7).
+
+**On answers**: run.sh's four arms on each set (y-keep5, y-blind5, t-keep7, t-blind7, stripped to Slippi 3.5 and 3.7, with and without the victim's lastHitBy), netted against the needle-hurt build's (NH, mNH): on every arm, 0 turned wrong, open or to nobody and 0 turned right. On the blind arms diff-answers finds right answers moving between methods alone: 7 of 53,157 on the October set, move timing to exact damage, and 32 of 208,513 on the main collection, 31 move timing to exact damage and 1 the two-hit launch to move timing, the same on the 3.5 and 3.7 arms (29 Dec 2026, `.cache/debug/hitlag-rebuild/LC-*`, `mLC-*`). The readings fix counts and move no answer.
+
+**Next**: the shield-rehit inside a needle chain at 20230311T234646 f9014; 20220719T191927 f3121.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
