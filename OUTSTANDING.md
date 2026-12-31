@@ -32250,6 +32250,11 @@ the page itself is untested in Firefox. By reading the code: the built bundles n
 `Object.hasOwn`; no class static blocks), the folder walk calls `readEntries` until it returns none, a refused
 IndexedDB shows the page's own note, and the copy is written within the click.
 
+*Firefox in CI, built the same day* at the owner's choice of "separate check": `.github/workflows/firefox.yml` runs the
+same four tests in Firefox on Linux on every push and pull request, a check of its own that holds no deploy back;
+`SMOKE_BROWSER` in `web/playwright.config.ts` picks the engine (chromium by default, the deploy check's). Checked
+locally with chromium and webkit (4 of 4 each) and a wrong name refused; Firefox itself first runs when it is pushed.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

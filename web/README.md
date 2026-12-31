@@ -69,7 +69,8 @@ npm run build          # typecheck, then a static site in web/dist
 npm run check          # the built worker against src/, on every fixture in ../slp and the samples
 npm run preview        # serve web/dist locally
 npm run smoke          # the built page in Chromium: a fixture, then the samples, read and shown (e2e/smoke.spec.ts;
-                       # once, npx playwright install chromium)
+                       # once, npx playwright install chromium; SMOKE_BROWSER=firefox or webkit for another
+                       # engine, after installing it; CI runs firefox apart, .github/workflows/firefox.yml)
 ```
 
 `web/dist` is a static site with relative URLs, so it can be served from any
