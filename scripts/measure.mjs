@@ -13,6 +13,7 @@
 // order of those lists, which nothing depends on.
 //
 // Usage: node scripts/measure.mjs <folder> [--from N] [--limit N] [--workers N] [--no-cache] [--records]
+import "./lib/plain-env.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

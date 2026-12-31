@@ -14,6 +14,10 @@ import { parseArgs } from "node:util";
 import { characters } from "@slippi/slippi-js/node";
 import { statsFromReplay } from "./index.mjs";
 
+// process.env as a plain copy, read faster than Node's own (scripts/lib/plain-env.mjs says why and what it was measured
+// over); written here, not imported, because the package's files leave scripts/ out.
+process.env = { ...process.env };
+
 const USAGE = `usage: node cli.mjs <replay.slp | folder> [--json] [--out file.json]
 
   <replay.slp | folder>  one replay, or a folder searched for .slp files in its subfolders too

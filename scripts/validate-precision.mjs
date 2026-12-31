@@ -152,6 +152,7 @@
 // rows on one container, sorted by frame or in the file's order, and the new rows threaded in among the old would put
 // them in a regime this harness never ran (.cache/debug/hx/attack.md, F2).
 
+import "./lib/plain-env.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

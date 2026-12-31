@@ -32267,6 +32267,22 @@ dark accent at 2.39:1 (`out-3.json`); text on an accent fill is now `--on-accent
 page colour in dark, 7.6:1, and both passes are clean in every state (`out-4.json`, `out-5.json`); nothing wider than
 the screen at 375 px.* Not checked: a screen reader itself -- the pass reads names and contrast, not how the page sounds.
 
+**A speed pass**, the same day (`.cache/debug/speed/`). *The page:* a first visit to the live page took 0.13-0.16 s to
+its load event and 0.19-0.24 s to the drop zone, over three fresh visits, downloading 95 kB (the page, 4 kB of CSS, 90 kB
+of script, gzipped; `live-2.txt`); the worker, 4.3 MB, is fetched only when a replay is first read, so it never slows a
+first visit. A game's read, profiled in Node with the page's two differences from Node copied in (process.env a plain
+object, as Vite's build makes it; semver memoised, as `web/src/shims/semver-memo.js` has it since 8 Nov 2026), took
+0.56-0.66 s warm on the three samples (`game-page.txt`), and its profile is flat: slippi-js's parse is the largest part,
+and no function of `src/` takes more than about 3% (`prof3`). Nothing cheap and safe was left to take there, and the
+page is unchanged. *The harnesses:* the same profile run in plain Node put Node's process.env -- a getter into the
+environment, read 632 times in `src/`, many of them every frame -- at about a third of a game's time (1.25 s a game
+against 0.8 s with a plain copy, `game-1.txt`, `game-plainenv.txt`). The CLI and the three harness scripts now copy it
+to a plain object first (`scripts/lib/plain-env.mjs`, inlined in `cli.mjs`). Every answer is the same: `measure.mjs`
+over walks 1743-1843, 17,716 of 17,716 (by the preload and by the change itself); `validate-precision.mjs` over 0-80,
+11,934 and 388 off its gate, all the same; the CLI's JSON over `slp/` byte for byte. The time saved is less sure, single
+runs on a machine that drifts: the measure slice 38 and 45 s before against 33, 32 and 38 s after, the precision slice
+56 s against 42 s. A full run will say what it saves on the whole collection.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

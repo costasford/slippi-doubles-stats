@@ -61,6 +61,7 @@
 //
 // Usage: node scripts/validate-instance-truth.mjs <folder> [--from N] [--limit N] [--records]
 
+import "./lib/plain-env.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
