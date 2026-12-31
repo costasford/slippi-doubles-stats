@@ -301,3 +301,22 @@ export interface AnalyzeRequest {
 }
 
 export type AnalyzeResponse = { id: number; ok: true; report: GameReport } | { id: number; ok: false; error: string };
+
+/** What the first few kilobytes of a replay give (its Game Start), read to choose games before any is analysed. */
+export interface ReplayHead {
+  i: number;
+  ok: boolean;
+  /** Two teams of two: what this page reads. */
+  teams2v2: boolean;
+  players: { code: string | null; name: string | null; characterId: number | null; teamId: number | null }[];
+}
+
+export interface ScanRequest {
+  scan: true;
+  items: { i: number; bytes: ArrayBuffer }[];
+}
+
+export interface ScanResponse {
+  scan: true;
+  heads: ReplayHead[];
+}

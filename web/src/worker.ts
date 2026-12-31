@@ -5,7 +5,7 @@ import { SlippiGame, type FramesType } from "@slippi/slippi-js";
 import { statsFromReplay } from "@sds/statsFromReplay.mjs";
 import { sessionGame } from "@sds/session.mjs";
 import { buildReport, type RawStats } from "./buildReport";
-import type { AnalyzeRequest, AnalyzeResponse, GameReport } from "./report";
+import type { AnalyzeRequest, AnalyzeResponse, GameReport, ReplayHead, ScanRequest, ScanResponse } from "./report";
 
 const post = (message: AnalyzeResponse) => (self as unknown as { postMessage(message: AnalyzeResponse): void }).postMessage(message);
 
@@ -13,7 +13,28 @@ const post = (message: AnalyzeResponse) => (self as unknown as { postMessage(mes
 // same computation as the CLI's, given the browser build of SlippiGame, which reads bytes.
 const statsOf = statsFromReplay as unknown as (source: Uint8Array, Game: typeof SlippiGame) => { game: SlippiGame; settings: unknown; stats: RawStats } | null;
 
-self.onmessage = (event: MessageEvent<AnalyzeRequest>) => {
+// A folder's replays scanned before any is analysed: the first few kilobytes of each hold its Game Start, which slippi-js
+// reads alone (checked on a 3.19.1 replay, 31 Dec 2026: 2 KB gave its teams, characters and connect codes).
+function headOf(i: number, bytes: ArrayBuffer): ReplayHead {
+  try {
+    const settings = new SlippiGame(new Uint8Array(bytes)).getSettings();
+    if (!settings) return { i, ok: false, teams2v2: false, players: [] };
+    const players = settings.players.map((p) => ({ code: p.connectCode || null, name: p.displayName || null, characterId: p.characterId ?? null, teamId: settings.isTeams ? (p.teamId ?? null) : null }));
+    const teamSizes = new Map<number, number>();
+    for (const p of players) if (p.teamId != null) teamSizes.set(p.teamId, (teamSizes.get(p.teamId) ?? 0) + 1);
+    const teams2v2 = !!settings.isTeams && players.length === 4 && teamSizes.size === 2 && [...teamSizes.values()].every((n) => n === 2);
+    return { i, ok: true, teams2v2, players };
+  } catch {
+    return { i, ok: false, teams2v2: false, players: [] };
+  }
+}
+
+self.onmessage = (event: MessageEvent<AnalyzeRequest | ScanRequest>) => {
+  if ("scan" in event.data) {
+    const reply: ScanResponse = { scan: true, heads: event.data.items.map(({ i, bytes }) => headOf(i, bytes)) };
+    (self as unknown as { postMessage(message: ScanResponse): void }).postMessage(reply);
+    return;
+  }
   const { id, fileName, bytes } = event.data;
   try {
     const started = performance.now();

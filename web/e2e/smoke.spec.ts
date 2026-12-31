@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // The page as a visitor meets it: it loads, reads a replay dropped on it in its worker, and shows the report. The
@@ -73,5 +74,40 @@ test("the sample games are fetched, read and pooled, under made-up names", async
   await expect(page.getByRole("heading", { name: /Session/ })).toBeVisible();
   for (const n of [1, 2, 3, 4]) await expect(page.getByText(`Demo ${n}`).first()).toBeVisible();
 
+  expect(errors).toEqual([]);
+});
+
+// A big drop -- a whole Slippi folder -- is scanned and offered for choosing before any game is read (FolderPicker,
+// 31 Dec 2026, the owner's pick of "whole-folder drop"). Fourteen copies of a sample game under Slippi's own names, seven
+// on each of two nights: the latest night starts chosen, "all" takes both, a code narrows them, and the chosen are read.
+test("a big drop is scanned and its games chosen by night and player before any is read", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const sample = fs.readFileSync(fileURLToPath(new URL("../public/samples/Game_20261019T190110.slp", import.meta.url)));
+  // Written to the test's own output folder: Playwright takes no more than 50 MB of files from memory.
+  const files = [19, 20].flatMap((day) => Array.from({ length: 7 }, (_, i) => {
+    const file = test.info().outputPath(`Game_202610${day}T19${String(i).padStart(2, "0")}00.slp`);
+    fs.writeFileSync(file, sample);
+    return file;
+  }));
+
+  await page.goto("/");
+  await page.locator('input[type="file"]:not([webkitdirectory])').setInputFiles(files);
+  const picker = page.locator(".folder-picker");
+  await expect(picker.getByRole("heading", { name: "Choose games to read" })).toBeVisible({ timeout: 60_000 });
+  await expect(picker).toContainText("Found 14 replays: 14 teams games (2v2)");
+  await expect(picker.locator(".night")).toHaveCount(2);
+  const read = picker.locator(".picker-actions button.primary");
+  await expect(read).toHaveText("Read 7 games");
+  await picker.getByRole("button", { name: "all", exact: true }).click();
+  await expect(read).toHaveText("Read 14 games");
+  await picker.getByRole("button", { name: /DEMO#1/ }).click();
+  await expect(read).toHaveText("Read 14 games");
+  await picker.getByRole("button", { name: "latest", exact: true }).click();
+  await read.click();
+  await expect(picker).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("Read 7 replays", { timeout: 110_000 });
+  await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(7);
   expect(errors).toEqual([]);
 });

@@ -833,3 +833,91 @@ details.more summary {
     inset: -6px;
   }
 }
+
+/* A big drop's games, chosen before any is read (FolderPicker). */
+.folder-picker {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.folder-picker h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.picker-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 10px 0 2px;
+}
+
+.picker-label {
+  flex: 0 0 4.5em;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  padding: 2px 10px;
+  color: var(--text);
+}
+
+.chip.on {
+  border-color: var(--accent);
+  background: var(--best-bg);
+}
+
+.nights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  max-height: 9.5em;
+  overflow-y: auto;
+  margin: 4px 0 10px calc(4.5em + 10px);
+  font-variant-numeric: tabular-nums;
+}
+
+.night {
+  white-space: nowrap;
+}
+
+.picker-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .picker-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nights {
+    margin-left: 0;
+  }
+}
+
+.picker-actions button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.picker-actions button.primary:disabled {
+  opacity: 0.5;
+}

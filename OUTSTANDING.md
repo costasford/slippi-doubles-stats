@@ -32010,6 +32010,38 @@ times.
 
 **Next**: main's 688 broken counts, read by count-rebuild's list and the lanes' dump script, before the residue's rest.
 
+### A whole Slippi folder, scanned and chosen from — built
+
+(31 Dec 2026, the owner's pick of "whole-folder drop" as the first feature, after closing the rebuilt-freeze work.) A
+folder could already be dropped or chosen, and every replay in it was read one at a time; a Slippi folder holds every
+game ever played on the machine, often thousands. Now:
+
+- **A drop of more than twelve replays is scanned first** (`web/src/lib/scan.ts`). The first 4 KB of each replay goes
+  to a worker, which reads its Game Start with slippi-js (`headOf` in `web/src/worker.ts`): checked on a 3.19.1 replay,
+  2 KB gave its teams, characters and connect codes. The date is read off Slippi's file name
+  (`Game_YYYYMMDDTHHMMSS.slp`, the recording machine's local time), else the file's last-modified time; a game before
+  6 am counts with the evening before.
+- **The games are chosen before any is read** (`web/src/components/FolderPicker.tsx`): by night (the latest chosen to
+  start; latest, last 7, all, none), by player (codes by how many games they are in; a game kept only where every chosen
+  code plays; the visitor's own "This is me" code chosen to start where it is in the folder), and 2v2 teams games only
+  unless the visitor includes the rest. Past 300 games it says that reading them takes a while.
+- **Replays are read by a pool of workers** (`AnalysisQueue`, `poolSize` in `web/src/lib/queue.ts`): one per spare core
+  up to four, two on a device reporting under 4 GB; a dead worker marks only its replay failed and is replaced.
+
+**Measured** (scratch scripts `.cache/debug/folder-drop/time.mjs` and `scan.mjs`, Playwright on the dev server, the
+machine running a six-worker `count-rebuild.mjs` throughout, so these are slower than a quiet machine and only their
+ratio is the point): 40 October replays read in 66.7 s with four workers against 119.4 s with one (cores faked to 12
+and 2), 1.8 times faster; a drop of 2,000 main-collection replays scanned in 13.7 s, 3.0 of them Playwright setting the
+files, the picker offering 1,965 teams games over 60 nights; no page error in any run. Not measured: the production
+build on a quiet machine, the memory of reading several hundred games (every report is kept for the page), and a phone
+(which has no folder picker).
+
+A browser test drops fourteen copies of a sample game on two nights and checks the scan, the night and player
+choices and the read (`web/e2e/smoke.spec.ts`); the build check and all three browser tests pass.
+
+**Next**: time the production build on a quiet machine, and read the memory of a 300-game read before raising the
+pool or the picker's warning.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan

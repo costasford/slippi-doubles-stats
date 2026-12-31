@@ -6,10 +6,14 @@ replays are parsed and every stat computed in your browser, in a Web Worker, by
 the repository's own `src/` — nothing is uploaded, and no copy of the stats code
 lives here.
 
-Replays, or whole folders of them, are read one at a time in path order (`src/lib/queue.ts`): a
-file's bytes are read only when its turn comes, so a folder of hundreds holds one in memory. Stop drops
-the replays not yet started; Clear drops everything. A replay that cannot be read is listed with the reason,
-and if the worker dies on one (out of memory on a very long game), a fresh worker takes the rest.
+A drop of more than twelve replays -- a whole Slippi folder, often thousands of games -- is scanned first
+(`src/lib/scan.ts`): the first 4 KB of each gives its Game Start (teams, characters, connect codes), and Slippi's file
+name its date, so the visitor chooses games by night, by player and by kind (`src/components/FolderPicker.tsx`) before
+any is read. The latest night starts chosen, with their own code where "This is me" has one. The chosen replays, or a
+small drop's, are read by a pool of up to four workers (`src/lib/queue.ts`, `poolSize`): a file's bytes are read only
+when a worker takes it, so a folder of hundreds holds a few in memory. Stop drops the replays not yet started; Clear
+drops everything. A replay that cannot be read is listed with the reason, and if a worker dies on one (out of memory on
+a very long game), a fresh worker takes its place.
 
 "Copy as text" puts a game on the clipboard as a fixed-width table (`src/lib/shareText.ts`), and "Hide
 names and codes" shows every player by port and every game by number (`src/lib/privacy.ts`), for a

@@ -9,6 +9,14 @@ import { LazySection } from "./components/LazySection";
 import { resultText } from "./lib/result";
 import { anonymise } from "./lib/privacy";
 import { MeContext, loadMe, markMe, saveMe } from "./lib/me";
+import { scanReplays } from "./lib/scan";
+import { FolderPicker } from "./components/FolderPicker";
+import type { ReplayHead } from "./report";
+
+// A drop of more replays than this is scanned and offered for choosing (FolderPicker) before any is read: a Slippi
+// folder holds every game ever played on the machine, often thousands. Fewer are read straight away, as before.
+const PICK_FROM = 12;
+const makeWorker = () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
 
 // Where the page's source is published -- the owner's account, under this name, chosen 30 Nov 2026 and created
 // 3 Dec 2026 (OUTSTANDING.md 7a, "The repository checked before publication — built", "Published"); package.json's
@@ -54,7 +62,7 @@ export function App() {
 
   useEffect(() => {
     const q = new AnalysisQueue(
-      () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
+      makeWorker,
       (id) => setEntries((list) => list.map((e) => (e.id === id ? { ...e, status: "reading" } : e))),
       (reply: AnalyzeResponse) => {
         setEntries((list) => list.map((e) => (e.id !== reply.id ? e : reply.ok ? { ...e, status: "done", report: reply.report } : { ...e, status: "error", error: reply.error })));
@@ -64,14 +72,33 @@ export function App() {
     return () => q.clear();
   }, []);
 
-  const addFiles = useCallback((files: File[]) => {
-    const replays = files.filter((f) => f.name.toLowerCase().endsWith(".slp"));
-    const others = files.filter((f) => !replays.includes(f)).map((f) => f.webkitRelativePath || f.name);
-    if (others.length) setSkipped((list) => [...list, ...others]);
+  // A big drop being scanned (heads null until done) and then chosen from; scanSeq ends a scan that a new drop or a
+  // Cancel replaced.
+  const [picking, setPicking] = useState<{ files: File[]; heads: ReplayHead[] | null; done: number } | null>(null);
+  const scanSeq = useRef(0);
+  const analyse = useCallback((replays: File[]) => {
     const added = replays.map((file) => ({ id: nextId.current++, file }));
     setEntries((list) => [...list, ...added.map(({ id, file }): Entry => ({ id, fileName: file.name, status: "queued" }))]);
     queue.current?.add(added);
   }, []);
+  const addFiles = useCallback((files: File[]) => {
+    const replays = files.filter((f) => f.name.toLowerCase().endsWith(".slp"));
+    const others = files.filter((f) => !replays.includes(f)).map((f) => f.webkitRelativePath || f.name);
+    if (others.length) setSkipped((list) => [...list, ...others]);
+    if (replays.length <= PICK_FROM) {
+      analyse(replays);
+      return;
+    }
+    const seq = ++scanSeq.current;
+    setPicking({ files: replays, heads: null, done: 0 });
+    void scanReplays(replays, makeWorker, (done) => scanSeq.current === seq && setPicking((p) => (p ? { ...p, done } : p)), () => scanSeq.current !== seq).then(
+      (heads) => scanSeq.current === seq && setPicking({ files: replays, heads, done: replays.length }),
+    );
+  }, [analyse]);
+  const cancelPicking = () => {
+    scanSeq.current++;
+    setPicking(null);
+  };
 
   const [sampleState, setSampleState] = useState<"idle" | "loading" | "error">("idle");
   const trySamples = async () => {
@@ -96,6 +123,7 @@ export function App() {
     setEntries((list) => list.filter((e) => !dropped.has(e.id)));
   };
   const clear = () => {
+    cancelPicking();
     queue.current?.clear();
     setEntries([]);
     setActive(null);
@@ -187,7 +215,7 @@ export function App() {
         )}
       </header>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />
-      {entries.length === 0 && (
+      {entries.length === 0 && !picking && (
         <p className="sample-offer small">
           No replays to hand?{" "}
           <button type="button" onClick={trySamples} disabled={sampleState === "loading"}>
@@ -199,6 +227,27 @@ export function App() {
               : "One evening of teams, about 25 MB, the players' names and codes replaced with made-up ones."}
           </span>
         </p>
+      )}
+      {picking && !picking.heads && (
+        <div className="queue-bar small" role="status" aria-live="polite">
+          <span>Scanning {picking.done} of {picking.files.length} replays…</span>
+          <button type="button" onClick={cancelPicking}>
+            Cancel
+          </button>
+        </div>
+      )}
+      {picking?.heads && (
+        <FolderPicker
+          files={picking.files}
+          heads={picking.heads}
+          me={me}
+          hideNames={hideNames}
+          onRead={(chosen) => {
+            setPicking(null);
+            analyse(chosen);
+          }}
+          onCancel={cancelPicking}
+        />
       )}
       {(entries.length > 0 || skipped.length > 0) && (
         <div className="queue-bar small" role="status" aria-live="polite">
