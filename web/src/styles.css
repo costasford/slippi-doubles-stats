@@ -1041,3 +1041,15 @@ details.more summary {
   min-width: 0;
   overflow-x: auto;
 }
+
+/* The phone pass of 31 Dec 2026 (375 px): a results table ran 10 px past its column on the stats table's row-header
+   minimum and showed a needless scrollbar, and a night's date wrapped onto two lines. */
+.record-table .stats-table tbody th {
+  min-width: 0;
+  max-width: none;
+}
+
+.nights-table tbody th {
+  white-space: nowrap;
+  max-width: none;
+}

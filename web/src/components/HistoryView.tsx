@@ -124,7 +124,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
       <section className="panel" aria-labelledby="history-nights">
         <h2 id="history-nights">Nights</h2>
         <div className="table-scroll">
-          <table className="stats-table session-table">
+          <table className="stats-table session-table nights-table">
             <thead>
               <tr>
                 <th scope="col">Night</th>
