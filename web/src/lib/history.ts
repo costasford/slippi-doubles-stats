@@ -22,6 +22,11 @@ export interface HistoryGame {
   session: SessionGame;
   /** Every player, with no code where the replay records none: a character is wanted for an uncoded opponent too. */
   players: { playerIndex?: number; code: string; name: string; characterShort: string }[];
+  /**
+   * Every KO, by player index, with the killing move's name as the game report gives it (a move, or a label: an item,
+   * "Grab release"), null where it names none. Absent from a game kept before 31 Dec 2026's "How you kill and die".
+   */
+  kills?: { killer: number | null; victim: number; teammate: boolean; move: string | null }[];
 }
 
 const DB = "sds-history";
@@ -118,6 +123,7 @@ export function historyGameOf(report: GameReport, fileName: string, me: Readonly
     stage: report.stage,
     session,
     players: report.players.map((p) => ({ playerIndex: p.index, code: p.code ?? "", name: p.name, characterShort: p.characterShort })),
+    kills: report.kills.map((k) => ({ killer: k.killer, victim: k.victim, teammate: k.teammate, move: k.move })),
   };
 }
 
@@ -149,12 +155,29 @@ export interface RecordRow {
   lastNight: string;
 }
 
+export interface FinishRow {
+  label: string;
+  count: number;
+}
+
+export interface Finishes {
+  /** Games kept with their kills, of `games` kept in all. */
+  counted: number;
+  games: number;
+  /** The visitor's KOs of an opponent, by killing move. */
+  kills: FinishRow[];
+  /** The visitor's deaths, by the killer's character and move; a self-destruct and a teammate's KO by themselves. */
+  deaths: FinishRow[];
+}
+
 export interface YourHistory {
   nights: NightRow[];
   overall: Row | null;
   partners: PartnerRow[];
   /** Results and matchups: an opposing team is its two codes joined by "+", kept only where both have one. */
   results: { stages: RecordRow[]; characters: RecordRow[]; againstTeams: RecordRow[]; againstCharacters: RecordRow[] };
+  /** How the visitor took stocks and lost them, over the games kept with their kills. */
+  finishes: Finishes;
   /** A code's latest name and every character it played, across the games kept. */
   who: Map<string, { name: string; characters: string[] }>;
 }
@@ -220,12 +243,41 @@ export function yourHistory(games: HistoryGame[], me: ReadonlySet<string>): Your
     againstCharacters: recordsBy(mine, me, (g) => opponentsOf(g).flatMap((p) => characterOf(g, p) ?? [])),
   };
   return {
+    finishes: finishesOf(mine, me),
     results,
     nights,
     overall: all.players.find((p) => p.code === YOU) ?? null,
     partners: partnersIn(all).map((p) => ({ code: p.code, games: p.games, wins: p.wins, lastNight: lastNight.get(p.code) ?? "" })),
     who,
   };
+}
+
+/**
+ * How the visitor took and lost stocks: each kept game's KOs as its report listed them (src/doublesKnockouts.mjs's
+ * credit and move), the visitor being the game's first marked code by port, as everywhere here. A KO of a teammate is
+ * in neither column of theirs; a death to one is, as "Your teammate".
+ */
+function finishesOf(mine: HistoryGame[], me: ReadonlySet<string>): Finishes {
+  const kills = new Map<string, number>();
+  const deaths = new Map<string, number>();
+  const add = (m: Map<string, number>, label: string) => m.set(label, (m.get(label) ?? 0) + 1);
+  let counted = 0;
+  for (const g of mine) {
+    if (!g.kills) continue;
+    const you = youIn(g.session, me);
+    if (!you) continue;
+    counted++;
+    const character = (index: number) => g.players.find((p) => p.playerIndex === index)?.characterShort ?? "?";
+    for (const k of g.kills) {
+      if (k.killer === you.playerIndex && !k.teammate) add(kills, k.move ?? "No move named");
+      if (k.victim !== you.playerIndex) continue;
+      if (k.killer == null) add(deaths, "Self-destruct");
+      else if (k.teammate) add(deaths, "Your teammate");
+      else add(deaths, `${character(k.killer)} ${k.move ?? "(no move named)"}`);
+    }
+  }
+  const rows = (m: Map<string, number>) => [...m].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  return { counted, games: mine.length, kills: rows(kills), deaths: rows(deaths) };
 }
 
 /**

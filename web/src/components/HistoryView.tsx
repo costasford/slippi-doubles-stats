@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { DASH, countWithShare, fixed, ratioPercent } from "../lib/format";
-import { nightLabel, type NightRow, type RecordRow, type YourHistory } from "../lib/history";
+import { nightLabel, type FinishRow, type NightRow, type RecordRow, type YourHistory } from "../lib/history";
 import { historyText } from "../lib/shareText";
 import { CopyButton } from "./CopyButton";
 
@@ -53,7 +53,7 @@ function standout<T extends { games: number; wins: number }>(rows: T[], worst = 
 const FIRST_ROWS = 30;
 
 export function HistoryView({ history, hideNames, stored, onForget }: { history: YourHistory; hideNames: boolean; stored: boolean; onForget: () => void }) {
-  const { nights, overall, partners, who, results } = history;
+  const { nights, overall, partners, who, results, finishes } = history;
   const [measureKey, setMeasureKey] = useState("win");
   const [allRows, setAllRows] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -266,12 +266,70 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
           </div>
         </section>
       )}
+      {finishes.counted > 0 && (
+        <section className="panel" aria-labelledby="history-finishes">
+          <h2 id="history-finishes">How you kill and die</h2>
+          <p className="muted small">
+            The moves you took stocks with, and what took yours, by the killer&apos;s character and move.
+            {finishes.counted < finishes.games &&
+              ` Counted over ${finishes.counted} of ${finishes.games} games: kills are kept with games read from 31 Dec 2026 on.`}
+          </p>
+          <div className="records">
+            <FinishTable title="Your kills" rows={finishes.kills} />
+            <FinishTable title="Your deaths" rows={finishes.deaths} />
+          </div>
+        </section>
+      )}
     </article>
   );
 }
 
 /** Rows shown in a results table before "Show all". */
 const FIRST_RECORDS = 8;
+
+/** One column of "How you kill and die": a row a move, its count and share of the column, first rows before "Show all". */
+function FinishTable({ title, rows }: { title: string; rows: FinishRow[] }) {
+  const [all, setAll] = useState(false);
+  const total = rows.reduce((sum, r) => sum + r.count, 0);
+  const shown = all ? rows : rows.slice(0, FIRST_RECORDS);
+  return (
+    <div className="record-table">
+      <table className="stats-table session-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              {title} <span className="muted small">{total}</span>
+            </th>
+            <th scope="col" className="num">KOs</th>
+            <th scope="col" className="num">Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          {total === 0 ? (
+            <tr>
+              <td className="muted" colSpan={3}>
+                None yet
+              </td>
+            </tr>
+          ) : (
+            shown.map((r) => (
+              <tr key={r.label}>
+                <th scope="row">{r.label}</th>
+                <td className="num">{r.count}</td>
+                <td className="num">{pct(r.count / total)}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+      {rows.length > FIRST_RECORDS && (
+        <button type="button" className="link small" onClick={() => setAll((a) => !a)}>
+          {all ? "Show fewer" : `Show all ${rows.length}`}
+        </button>
+      )}
+    </div>
+  );
+}
 
 function RecordTable({ title, rows, label }: { title: string; rows: RecordRow[]; label: (key: string) => ReactNode }) {
   const [all, setAll] = useState(false);

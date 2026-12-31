@@ -32289,6 +32289,16 @@ The stale probe takes it too (`scripts/probe-stale-misses.mjs`, which every-set 
 and 211 s after, its 50 lines the same (`.cache/debug/speed/probe/`). The rebuild count does not: over the second set's
 slim copies it took 90 s and 89 s either way (`.cache/debug/speed/rebuild/`), its time the loading.*
 
+**How you kill and die**, the same day, the owner's pick of three proposed features: the history view counts the moves
+the visitor took stocks with and what took theirs, by the killer's character and move (`finishesOf`,
+`web/src/lib/history.ts`; `HistoryView.tsx`). Each kept game now keeps its KOs as the report gives them -- killer,
+victim, teammate KO, the move's name or label -- so the counts are `src/doublesKnockouts.mjs`'s credit and move, nothing
+read anew; a KO of a teammate is in neither of the visitor's columns, and a death to one counts as "Your teammate". A game
+kept before has no KOs, and the section says it counts so many of so many. Over the samples with DEMO#2 marked: 9 kills
+(back air, down B and neutral air 2 each) and 12 deaths (Fox back air 4, Fox up smash 2, one to the teammate), matching
+the three games' kills tables; with one game's KOs taken off by hand, 6 and 8 over 2 of 3 games, the note shown. The
+history smoke test checks the two totals.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

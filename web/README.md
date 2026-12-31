@@ -22,7 +22,9 @@ partners, and their record by stage, character, opposing character and opposing 
 `src/session.mjs`. "Forget history" clears it; nothing is sent anywhere. "Copy as text" copies the totals, the latest
 ten nights and the five partners played with most as a fixed-width table (`historyText`, `src/lib/shareText.ts`).
 A line under the totals names the best partner and stage and the toughest opposing team and character, among those with
-five games or more (`standout` in `HistoryView.tsx`).
+five games or more (`standout` in `HistoryView.tsx`). "How you kill and die" counts the moves the visitor took stocks
+with and what took theirs, by the killer's character and move, from each kept game's KOs as its report credits them
+(`finishesOf` in `history.ts`); a game kept before 31 Dec 2026 has no KOs kept, and the section says how many it counts.
 
 "Copy as text" puts a game on the clipboard as a fixed-width table (`src/lib/shareText.ts`), and "Hide
 names and codes" shows every player by port and every game by number (`src/lib/privacy.ts`), for a
