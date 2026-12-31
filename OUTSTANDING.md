@@ -31926,7 +31926,89 @@ with its checks, at six workers, warm, 181 s on the second set and 1,522 s on th
 
 **On answers**: run.sh's four arms (y-keep5, y-blind5, t-keep7, t-blind7, stripped to Slippi 3.5 and 3.7, with and without the victim's lastHitBy) on the games HEAD moved against 3003cb4 (`SDS_ONLY_WALK`, c27's lists), netted against 3003cb4's arms (LC, mLC) with `--subset`: 423 hits on the second set's 2 games and 591 on the 3 of the main collection's 11 that carry the record (these arms score no other; the other 8, older than the record, are not scored by them), 0 changed on every arm, not even a method (30 Dec 2026, `.cache/debug/hitlag-rebuild/PR-*`, `mPR-*`). The eight took 83 s; the same eight on the whole sets took about 2 h 28 min on 29 Dec (`LC-*`, `mLC-*`, by their folders' times). The readings fix counts and move no answer.
 
-**Next**: the counts the rebuild still reads wrong on both sets, listed by count-rebuild and classified.
+~~**Next**: the counts the rebuild still reads wrong on both sets, listed by count-rebuild and classified.~~ *Done: the next section.*
+
+### The rebuilt freeze's residue read by workflows: a back-to-back freeze, a hurt over his own contact and the run's first counts — built
+
+(30 Dec 2026, the previous section's "Next".) Fifteen readings of the rebuilt freeze (`src/rebuiltFields.mjs`), each on
+its own switch, found and built by two workflows over the counts the rebuild still read wrong, and two new options of
+`scripts/count-rebuild.mjs` that made the residue listable.
+
+**The residue, listed.** `count-rebuild.mjs --residue <file>` writes every run (a slot's consecutive frames where the
+record or the rebuild reads a freeze) holding a post whose rebuilt count is not the record's, under the 3.7 strip, one
+JSON line each, and tallies posts wrong, fresh freezes misread and runs wrong; `--head-file <file>` grades a copy of
+`rebuiltFields.mjs` kept in `src/` as `.rebuiltFields.<name>.tmp.mjs` in HEAD's place (a copy of HEAD gave the identical
+residue on 20 October games, 42 runs). At HEAD 67b7b5a: D:/Slippi/2026-10 2,682 posts wrong, 581 fresh freezes misread,
+766 runs wrong; D:/Slippi/doubles 46,620, 10,037 and 13,235 (833 s at six workers; `.cache/debug/residue30/oct.jsonl`,
+`main.jsonl`).
+
+**How the readings were found.** A first workflow (wf_3161d612-0a4, five agents; `.cache/debug/residue30/wf/`, its
+`result.json` and `verdicts.txt`) sorted October's runs by shape (`.cache/debug/residue30/shapes.mjs`), traced four
+groups -- a hurt inside the run, an unhurt attacker, an unhurt other, and the counts before the first restart -- and
+gave each proposed cause to a refuter, who censused it over every October game with its own script
+(`wf/refute/census.mjs`, `first.mjs`), counting restarts the cause marks where the record shows one the rebuild missed,
+where the record shows none, and where the rebuild already reads it. Eleven held (among them: a back-to-back freeze,
+74/0/599; a hurt over his own hit on an invincible fighter, 57/1/6; a tip's whole hit later than tip-early reads,
+53/1/1; the fit-length narrowing, 24/0/30 and 19/0/101; the attacker's own second shield hit, 36/1/0; a shield
+partner's first freeze, 76 first frames newly right against 3 broken), four were plausible (n under 25), and twelve were
+refuted -- among them his own hit on an item at the run's first frame, an item at a shield, a throw's hitbox on a
+bystander refreezing the thrower, a holder's shared freeze, a Fox's or Falco's throw lasers on a shield, a thrown body
+striking an item and an electric first hit counted at its plain freeze. These are hypotheses checked against October's
+record only, not read off the decomp unless a comment cites it.
+
+A second workflow (wf_21b56164-870, five builders; `.cache/debug/residue30/build/<lane>/`, each lane's `patch.diff`,
+`count.txt`, test and residue) built them in five lanes against a copy of HEAD each, every reading on a switch and
+graded alone by `--head-file`; the lanes were merged in the order k, tipfit, uaa, hu, first by `git merge-file`
+(`.cache/debug/residue30/merge/`), two conflicts kept both sides.
+
+**The readings** (each `SDS_NO_REBUILD_<NAME>=1`; what each reads, its evidence and its figures are in its comment):
+
+- **back-to-back** (`BACK_TO_BACK`): the hitlag bit standing on k-1 and k, the same state, the counter moving on k --
+  his Anim ran, so his freeze ended on k-1 (recorded 1, 74 of 74) and a new one began on k. Read into the look-ahead.
+  **two-landers-cut** (`TWO_LANDERS_CUT`): a lander hurt inside his own run caps nothing.
+- **hurt-undamaged** (`HURT_UNDAMAGED`), with **-item**, **-first** and **-partner**, and **hurt-clank**
+  (`HURT_CLANK`): an undamaged run of an attacker whose hitboxes give no freeze of its length, restarted at the latest
+  hurt that leaves exactly its freeze -- his own contact (a hit on an invincible fighter, a shield already frozen) froze
+  him alone first.
+- **tip-late** (`TIP_LATE`): tip-early where the victim's lastHitBy already named the tipper, or the whole hit came two
+  or more frames later. **fit-plain** (`FIT_PLAIN`): a run's length read as the plain freeze, electric or crouched only
+  for his own damage where the hit could be.
+- **rehit-attacker** (`REHIT_ATTACKER`), with **-first**: shield-rehit's mirror on the attacker's own run.
+  **yl-pulse-wide** (`YL_PULSE_WIDE`): a Young Link bomb's pulse on a shield out to 16, was 10.
+- **The run's first counts** (`firstCounts`): **first-partner** (`FIRST_PARTNER`), a shield partner's run;
+  **first-item** (`FIRST_ITEM`), an item struck at the run's start; **throw-box** (`THROW_BOX`), a throw's own hitbox
+  landing with its release; **needles-two** (`NEEDLES_TWO`), two needles on one frame; **run-end** (`RUN_END`), a run cut
+  short by the replay's end (not a mechanism).
+
+**Measured and deleted**: **back-to-back-partner**, a shield beside a back-to-back run restarted with it -- October 3
+counts and 1 fresh freeze fixed, none broken; main 10 and 4 fixed, 18 and 7 broken; and **back-to-back-shield**, its
+counts first-partner's -- it moved nothing beside first-partner on either set. Both recorded where the code was.
+
+**Against the recorded count** (count-rebuild, all switches on against HEAD 67b7b5a, the two deleted still in;
+`.cache/debug/residue30/merge/oct-count.txt`, `main-count.txt`):
+
+| set | posts wrong | fresh misread | runs wrong | counts fixed / broken | fresh fixed / broken | games moved |
+|---|---|---|---|---|---|---|
+| D:/Slippi/2026-10 | 2,682 → 1,292 | 581 → 282 | 766 → 386 | 1,400 / 10 | 302 / 3 | 204 |
+| D:/Slippi/doubles | 46,620 → 24,216 | 10,037 → 5,081 | 13,235 → 7,297 | 23,092 / 688 | 5,112 / 156 | 3,659 |
+
+October's breaks were read by the builders (a staled hit whose restart the record cannot show; a census false mark; a
+getup attack on two frozen fighters; windows staled by more than one). Main's 688 were not read: the largest are
+hurt-undamaged's 345, hurt-undamaged-first's 203, hurt-undamaged-partner's 201, back-to-back's 139 and throw-box's 109,
+each against more fixed (per switch in each comment).
+
+**On answers**: run.sh's four arms (y-keep5, y-blind5, t-keep7, t-blind7: stripped to Slippi 3.5 and 3.7, with and
+without the victim's lastHitBy) on the final tree, on the games the merge moved (`SDS_ONLY_WALK`,
+`.cache/debug/residue30/merge/oct-moved.json`, `main-moved.json`), netted against 3003cb4's arms (LC, mLC) with
+`--subset`: the second set 204 replays, 39,552 hits, nothing turned wrong, open or nobody's, 198 right answers moving
+between methods (arms RF); the main collection 841 replays with the record, 156,155 hits, nothing turned wrong, open
+or nobody's, and 2 turned right in each blind arm (20250416T210555 f6812, open to right by item-signature;
+20250425T152332 f3742, wrong to right by the turnip rule), 17 and 935 right answers moving between methods (arms mRZ).
+
+`npm test` 70 (the residue readings' sixteen in `test/rebuilt-fields-residue.test.mjs`), the regression test MATCH three
+times.
+
+**Next**: main's 688 broken counts, read by count-rebuild's list and the lanes' dump script, before the residue's rest.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

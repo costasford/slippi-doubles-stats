@@ -34,6 +34,11 @@
 //   --show   how many BROKEN and STILLOFF lines to print a switch (default 20).
 //   --force  go on past the base and export checks above.
 //   --watch-every  how often a worker watches the rebuild's reads (default 20; 1 for every game).
+//   --head-file <file>  grade that copy of the rebuild (in src/, named .rebuiltFields.<name>.tmp.mjs) as HEAD.
+//   --residue <file>  what HEAD's rebuild still reads wrong, under the 3.7 strip (the owner kept): every run -- a
+//            slot's consecutive frames where the record or the rebuild counts above 0 -- holding a post whose rebuilt
+//            count is not the recorded one, one JSON line each, {walk, label, slot, k0, k1, rec, got}, the counts from
+//            k0 to k1; and a tally of the posts and runs wrong, and of the fresh freezes misread, printed.
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -42,7 +47,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { readSlim, POST, ITEM } from "./lib/rebuild-slim.mjs";
 import { replayIndex } from "./lib/replay-index.mjs";
 import * as fc from "./lib/frame-cache.mjs";
-import * as HEAD from "../src/rebuiltFields.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..");
@@ -63,6 +67,11 @@ const BASE_FILE = opt("--base-file", null);
 const FORCE = args.includes("--force");
 const WATCH_EVERY = Math.max(1, Number(opt("--watch-every", 20)));
 const INDEX_FILE = opt("--index-file", null);
+const RESIDUE = opt("--residue", null);
+// --head-file: grade a copy of the rebuild in place of src/rebuiltFields.mjs (it must sit in src/, as
+// src/.rebuiltFields.<name>.tmp.mjs, to import its neighbours), so that a change can be measured before it is made.
+const HEAD_FILE = opt("--head-file", null);
+const HEAD = await import(pathToFileURL(HEAD_FILE ? path.resolve(HEAD_FILE) : path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "rebuiltFields.mjs")).href);
 const ENV_OFF = Object.keys(process.env).filter((v) => v.startsWith("SDS_NO_REBUILD") && process.env[v] === "1").sort();
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.toLowerCase().endsWith(".slp") ? [path.join(d, e.name)] : []));
@@ -100,7 +109,7 @@ if (!SHARD) {
     const carried = new Set();
     for (const fr of Object.values(first?.frames ?? {})) { for (const grp of ["players", "followers"]) for (const e of Object.values(fr?.[grp] ?? {})) for (const k of Object.keys(e?.post ?? {})) if (!POST.includes(k)) carried.add(k); for (const it of fr?.items ?? []) for (const k of Object.keys(it)) if (!ITEM.includes(k)) carried.add(k); }
     const names = (text) => new Set([...text.matchAll(/\.([A-Za-z_]\w*)/g)].map((m) => m[1]));
-    const used = new Set([...names(fs.readFileSync(path.join(repo, "src", "rebuiltFields.mjs"), "utf8")), ...(baseFile ? names(fs.readFileSync(baseFile, "utf8")) : [])]);
+    const used = new Set([...names(fs.readFileSync(HEAD_FILE ? path.resolve(HEAD_FILE) : path.join(repo, "src", "rebuiltFields.mjs"), "utf8")), ...(baseFile ? names(fs.readFileSync(baseFile, "utf8")) : [])]);
     const hit = [...carried].filter((k) => used.has(k));
     if (hit.length) { console.log(`SLIMREAD: rebuiltFields.mjs names ${hit.join(", ")}, which full frames carry and the slim copies drop -- add them to scripts/lib/rebuild-slim.mjs's lists (or, if the name is another object's, rename it)`); if (baseFile) fs.rmSync(baseFile, { force: true }); process.exit(1); }
   }
@@ -111,14 +120,17 @@ if (!SHARD) {
   const started = Date.now();
   const run = ([from, to], i) => new Promise((resolve, reject) => {
     const out = path.join(tmp, `shard-${i}.json`);
-    const a = [fileURLToPath(import.meta.url), ROOT, "--from", String(from), "--limit", String(to), "--shard-json", out, "--index-file", indexFile, "--watch-every", String(WATCH_EVERY), ...SWITCHES.flatMap((s) => ["--switch", s]), ...(baseFile ? ["--base-file", baseFile] : [])];
+    const a = [fileURLToPath(import.meta.url), ROOT, "--from", String(from), "--limit", String(to), "--shard-json", out, "--index-file", indexFile, "--watch-every", String(WATCH_EVERY), ...(HEAD_FILE ? ["--head-file", path.resolve(HEAD_FILE)] : []), ...SWITCHES.flatMap((s) => ["--switch", s]), ...(baseFile ? ["--base-file", baseFile] : []), ...(RESIDUE ? ["--residue", out + ".residue"] : [])];
     const child = spawn(process.execPath, a, { stdio: ["ignore", "ignore", "pipe"] });
     let err = "";
     child.stderr.on("data", (d) => (err += d));
     child.on("close", (code) => (code === 0 ? resolve(JSON.parse(fs.readFileSync(out, "utf8"))) : reject(new Error(`worker ${i} (${from}-${to}) exited ${code}: ${err.slice(-2000)}`))));
   });
   let shards;
-  try { shards = await Promise.all(slices.map(run)); } finally { if (baseFile) fs.rmSync(baseFile, { force: true }); fs.rmSync(tmp, { recursive: true, force: true }); }
+  try {
+    shards = await Promise.all(slices.map(run));
+    if (RESIDUE) fs.writeFileSync(RESIDUE, slices.map((_, i) => { const p = path.join(tmp, `shard-${i}.json.residue`); return fs.existsSync(p) ? fs.readFileSync(p, "utf8") : ""; }).join(""));
+  } finally { if (baseFile) fs.rmSync(baseFile, { force: true }); fs.rmSync(tmp, { recursive: true, force: true }); }
   const T = {}, lines = {};
   let games = 0, built = 0, slimDiff = [], moved = [], noEntry = [], old = 0;
   const slimRead = new Set();
@@ -130,6 +142,7 @@ if (!SHARD) {
   }
   console.log(`${ROOT}: ${games} games read (${built} slim copies built) in ${Math.round((Date.now() - started) / 1000)} s; HEAD ${execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim()}; switches off in the environment: ${ENV_OFF.join(" ") || "none"}`);
   if (old) console.log(`${old} replays too old to record the freeze skipped`);
+  if (RESIDUE) { const R = {}; for (const s of shards) for (const [k, n] of Object.entries(s.R ?? {})) R[k] = (R[k] ?? 0) + n; console.log(`RESIDUE (3.7 strip, HEAD against the record): ${JSON.stringify(R)}; runs to ${RESIDUE}`); }
   if (noEntry.length) console.log(`NOENTRY: ${noEntry.length} games have no frame cache entry and were not read (the answer harness would extract and score them): walk ${noEntry.slice(0, 20).join(", ")}`);
   for (const m of SWITCHES) {
     console.log(`TALLY ${m} ${JSON.stringify(T[m] ?? {})}`);
@@ -216,6 +229,27 @@ if (!SHARD) {
       }
     }
   };
+  // The residue: each slot's runs (consecutive frames where the record or the rebuild counts above 0) holding a post
+  // whose rebuilt count is not the record's.
+  const R = {}, resLines = [];
+  const residue = (w, label, L, truth, on) => {
+    const runOf = new Int32Array(on.length).fill(-1), runs = [];
+    for (let n = 0; n < on.length; n++) {
+      const t = truth[n], x = on[n];
+      if (x !== t) R["posts wrong"] = (R["posts wrong"] ?? 0) + 1;
+      if (fresh(L, on, n) !== fresh(L, truth, n)) R["fresh misread"] = (R["fresh misread"] ?? 0) + 1;
+      if (!(t > 0 || x > 0)) continue;
+      const p = L.prev[n], r = p >= 0 ? runOf[p] : -1;
+      if (r >= 0) { runOf[n] = r; runs[r].ns.push(n); } else { runOf[n] = runs.length; runs.push({ ns: [n] }); }
+    }
+    for (const r of runs) {
+      if (!r.ns.some((n) => on[n] !== truth[n])) continue;
+      R["runs wrong"] = (R["runs wrong"] ?? 0) + 1;
+      const [k0, slot] = L.keys[r.ns[0]].split(" "), k1 = L.keys[r.ns[r.ns.length - 1]].split(" ")[0];
+      resLines.push(JSON.stringify({ walk: w, label, slot, k0: +k0.slice(1), k1: +k1.slice(1), rec: r.ns.map((n) => truth[n]), got: r.ns.map((n) => on[n]) }));
+    }
+    R.games = (R.games ?? 0) + 1;
+  };
   let games = 0, built = 0, old = 0;
   const slimDiff = [], moved = [], noEntry = [], slimRead = new Set();
   for (let w = FROM; w < end; w++) {
@@ -231,6 +265,7 @@ if (!SHARD) {
     const label = path.basename(file).replace(/^Game_/, "").replace(/\.slp$/i, "");
     const truth = snap(L);
     const on = run(F, L);
+    if (RESIDUE) residue(w, label, L, truth, on);
     // The reads, on a watched copy of the same objects (HEAD's and the base's rebuild under the 3.5 strip, which runs
     // both functions), then the counts and owners themselves on the plain frames.
     if ((w - FROM) % WATCH_EVERY === 0) { const { W, miss } = watched(F); const LW = layout(W); run5(W, LW, players); if (BASEM) run5(W, LW, players, BASEM);
@@ -254,5 +289,6 @@ if (!SHARD) {
       if (at7 || at5) moved.push({ walk: w, label, at7, at5, owners5: !same(on5.o, b5.o) });
     }
   }
-  fs.writeFileSync(SHARD, JSON.stringify({ games, built, old, slimDiff, moved, noEntry, slimRead: [...slimRead], T, lines }));
+  if (RESIDUE) fs.writeFileSync(RESIDUE, resLines.map((l) => l + "\n").join(""));
+  fs.writeFileSync(SHARD, JSON.stringify({ games, built, old, slimDiff, moved, noEntry, slimRead: [...slimRead], T, lines, R }));
 }

@@ -1066,5 +1066,5 @@ test("a shield hit landed inside the shield's freeze that outlasts its segment, 
     0: { id: 2, st: at([[0, 66], [22, 86]]), pct: at([[0, 10], [22, 19]]), by: at([[0, 6], [22, 1]]), x: () => 9, y: () => 28, hl: countdown(22, 6) },
     1: { id: 18, st: () => 56, cnt: at([[0, 3], [15, 6], [21, 7]]), pct: () => 0, by: () => 6, x: () => 7, hl: want },
     2: { id: 7, st: at([[0, 346], [15, 89]]), pct: at([[0, 37.46], [15, 46.46]]), by: at([[0, 6], [15, 1]]), x: () => 19, y: () => 16, hl: countdown(15, 6) },
-  }), needle(27, 20, 19, 20, 1), needle(28, 20, 19, 21, 1)), "1", want, [["SDS_NO_REBUILD_BOUND_STRIKER_LANDED", 21, 5]]);
+  }), needle(27, 20, 19, 20, 1), needle(28, 20, 19, 21, 1)), "1", want, [["SDS_NO_REBUILD_BOUND_STRIKER_LANDED,SDS_NO_REBUILD_BACK_TO_BACK", 21, 5]]);
 });
