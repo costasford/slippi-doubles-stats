@@ -111,3 +111,50 @@ test("a big drop is scanned and its games chosen by night and player before any 
   await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(7);
   expect(errors).toEqual([]);
 });
+
+// History across nights (web/src/lib/history.ts, 31 Dec 2026): nothing is kept until a player is marked "This is me";
+// then the teams games read are kept in this browser, shown again after a reload with no game read, and taken away
+// by "Forget history".
+test("marking yourself keeps your games as history, which a reload shows and Forget history takes away", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try three sample games" }).click();
+  await expect(page.getByRole("status")).toContainText("Read 3 replays", { timeout: 90_000 });
+  await expect(page.locator(".history")).toHaveCount(0);
+  await page.locator(".game-tab:not(.session-tab)").first().click();
+  await page.locator("tr", { hasText: "DEMO#2" }).locator("button.me-toggle").first().click();
+  const history = page.locator(".history");
+  await expect(history.getByRole("heading", { name: /Your history · 1 night · 3 games/ })).toBeVisible();
+  await expect(page.locator(".game-tab", { hasText: "History" })).toBeVisible();
+  // The writes are not awaited by the page: wait for them to land before reloading.
+  const stored = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const open = indexedDB.open("sds-history", 1);
+          open.onsuccess = () => {
+            const count = open.result.transaction("games").objectStore("games").count();
+            count.onsuccess = () => {
+              open.result.close();
+              resolve(count.result);
+            };
+          };
+        }),
+    );
+  await expect.poll(stored).toBe(3);
+
+  await page.reload();
+  await expect(history.getByRole("heading", { name: /Your history · 1 night · 3 games/ })).toBeVisible();
+  await expect(history.locator("#history-partners")).toBeVisible();
+  await history.getByRole("button", { name: "Forget history" }).click();
+  await history.getByRole("button", { name: "Forget history" }).click();
+  await expect(history).toHaveCount(0);
+  await expect.poll(stored).toBe(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Slippi Doubles Stats" })).toBeVisible();
+  await expect(page.locator(".history")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

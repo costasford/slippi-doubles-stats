@@ -32108,7 +32108,55 @@ A browser test drops fourteen copies of a sample game on two nights and checks t
 choices and the read (`web/e2e/smoke.spec.ts`); the build check and all three browser tests pass.
 
 **Next**: ~~time the production build on a quiet machine, and read the memory of a 300-game read before raising the
-pool or the picker's warning~~ *(done, above)*. The next feature the owner listed: history across nights.
+pool or the picker's warning~~ *(done, above)*. ~~The next feature the owner listed: history across nights.~~ *(built
+31 Dec 2026, the next section.)*
+
+### History across nights — built
+
+(31 Dec 2026, the owner's word "push and build history across nights", after being told that the page would keep a
+summary of each night read, in the browser only, with a Forget button.) The page forgot everything but "This is me" on
+reload; a player who reads a night's games every week had no way to see how the weeks compare.
+
+- **What is kept** (`web/src/lib/history.ts`): each teams game read while one of the visitor's codes is marked "This
+  is me", as its session summary (`src/session.mjs`'s `sessionGame`: per player the code, team, win and the counts
+  that pool) with its stage, its night and each player's name and character for display -- never the replay. It is
+  written to this browser's IndexedDB (a summary is about 2 KB, so a folder of 5,000 games would pass localStorage's
+  5 MB), keyed by the session's key, so a game read twice is kept once. Marking yourself after reading keeps the games
+  already read. Nothing is kept for a visitor who marks nobody, and the "This is me" tooltips now say what marking
+  keeps.
+- **What is shown** (`web/src/components/HistoryView.tsx`), on a fresh visit below the drop zone and after the games
+  once some are read, with a "History" tab: the totals over every night, a trend of one measure night by night (win
+  rate, damage per opening, openings per kill, opening conversion or neutral wins; a 2 px line, a dot a night, a
+  crosshair and readout on hover and on the arrow keys), a row a night (newest first, 30 before "Show all") and the
+  partners played with (games, won-lost, last night). The visitor's codes are renamed to one code in a copy of each game
+  and `sessionTotals` pools them, so every figure is `src/`'s pooling, the same as the session view's.
+- **Forget history** asks once, then clears the store; the games on the page are left out until they are read again.
+  If the browser refuses to store (a private window), the view says the history lasts only the visit.
+- The chart's colour is the accent in light mode; in dark mode the accent (`#7aa7ff`, OKLCH L 0.73) is above the dataviz
+  validator's dark band (0.48-0.70), so the chart takes `#6a9af7` there, which passes it and 3:1 on the panel (run
+  31 Dec 2026).
+
+**Checked**: in the browser pane, the three samples read and a player marked, the section appeared with 1 night and 3
+games; 42 copies of those records put in IndexedDB under 14 made-up nights showed the chart, the hover readout, the
+measure switch, the partners table and a 375 px light-mode layout with no sideways scroll; Forget history left 0
+records. A fourth browser test marks a sample player, reloads, checks the history and partners, forgets and reloads
+(`web/e2e/smoke.spec.ts`); the build check, the four browser tests, `npm test` (84) and the regression test (3 MATCH)
+pass. Not measured: how the page loads and draws a history of thousands of games.
+
+**Reviewed** the same day by a fresh agent given the diff, which found two defects, both fixed before the commit: two
+marked codes meeting in one game (a teammate marked too, a browser shared) were both renamed to the visitor's one code,
+so `sessionTotals` counted the game twice under it (won-lost beside a right games count read 6-0 for 3 games) -- now the
+first marked code by port is the visitor and the other stays themselves; and each finished game rebuilt every game's
+record before checking it was kept -- now the key is checked first. Also fixed from it: the browser test waits for
+IndexedDB's write and clear before each reload, a Forget clicked while the history is still loading brings nothing
+back, a replay dropped twice in one go is kept once, a lone night is still drawn past 40 nights, and the readout is
+placed in proportion when the chart is drawn smaller than its own width. Left as they are: a file name with no date
+falls back to the replay's start time here and to the file's date in the picker, and the 6 am night boundary on a
+clock-change day, as `scan.ts` has it.
+
+**Next**: the owner's other listed features, doubles insights (stolen kills, focus fire, saves and trades) and results
+and matchups (by stage, opposing team and character); a record against each opposing team would fit this view.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

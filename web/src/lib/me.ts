@@ -3,8 +3,9 @@ import type { GameReport } from "../report";
 
 // "This is me": the connect codes a visitor has marked as their own, kept in this browser's local storage so that the
 // page puts them first and marks them "You" in every game and in the session view. The owner's word, 5 Dec 2026
-// (OUTSTANDING.md 7a, "This is me — built"). It is the only thing the page stores: written only on a click, read
-// only by this page, never sent anywhere, and taken away by "Forget". A code, not a name, because a session matches
+// (OUTSTANDING.md 7a, "This is me — built"). Written only on a click, read only by this page, never sent anywhere, and
+// taken away by "Forget". Since 31 Dec 2026 the page keeps one thing more, and only once a visitor is marked: the teams
+// games they read, as their history across nights (web/src/lib/history.ts), which "Forget history" takes away. A code, not a name, because a session matches
 // players by code alone (src/session.mjs); a player with no code cannot be marked.
 
 const KEY = "sds.me";

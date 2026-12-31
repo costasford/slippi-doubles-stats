@@ -12,7 +12,7 @@ function MeToggle({ code }: { code: string }) {
   const { me, toggle } = useMe();
   const mine = me.has(code);
   return (
-    <button type="button" className={`me-toggle${mine ? " on" : ""}`} aria-pressed={mine} onClick={() => toggle(code)} title={mine ? "Unmark: not me" : "Mark this player as you, in every game: remembered in this browser"}>
+    <button type="button" className={`me-toggle${mine ? " on" : ""}`} aria-pressed={mine} onClick={() => toggle(code)} title={mine ? "Unmark: not me" : "Mark this player as you, in every game: remembered in this browser, with the teams games you read kept as your history"}>
       {mine ? "✓ Me" : "This is me"}
     </button>
   );

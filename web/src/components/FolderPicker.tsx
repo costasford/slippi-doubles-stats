@@ -1,12 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ReplayHead } from "../report";
 import { nightOf, playedAt } from "../lib/scan";
-
-/** A night (YYYY-MM-DD) as the visitor reads a date, the weekday first. */
-const nightLabel = (n: string) => {
-  const [y, m, d] = n.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-};
+import { nightLabel } from "../lib/history";
 
 /** Past this many games, the picker says that reading them takes a while (each report is kept for the page). */
 const MANY = 300;

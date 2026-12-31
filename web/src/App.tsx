@@ -12,6 +12,8 @@ import { MeContext, loadMe, markMe, saveMe } from "./lib/me";
 import { scanReplays } from "./lib/scan";
 import { FolderPicker } from "./components/FolderPicker";
 import type { ReplayHead } from "./report";
+import { forgetHistory, historyGameOf, loadHistory, saveHistory, yourHistory, type HistoryGame } from "./lib/history";
+import { HistoryView } from "./components/HistoryView";
 
 // A drop of more replays than this is scanned and offered for choosing (FolderPicker) before any is read: a Slippi
 // folder holds every game ever played on the machine, often thousands. Fewer are read straight away, as before.
@@ -58,6 +60,26 @@ export function App() {
     saveMe(codes);
     setMeCodes(codes);
   };
+  // The visitor's history across nights (web/src/lib/history.ts): every teams game read with them marked, kept in
+  // this browser's IndexedDB. `kept` holds the keys written or deliberately not written, so a game is written once.
+  const [historyGames, setHistoryGames] = useState<HistoryGame[]>([]);
+  const kept = useRef(new Set<string>());
+  // Bumped by "Forget history", so that a load still under way when it is clicked brings nothing back.
+  const forgets = useRef(0);
+  // False once a write is refused (a private window, a policy): the view then says the history lasts only this visit.
+  const [historyStored, setHistoryStored] = useState(true);
+  useEffect(() => {
+    let live = true;
+    const at = forgets.current;
+    void loadHistory().then((games) => {
+      if (!live || forgets.current !== at) return;
+      for (const g of games) kept.current.add(g.key);
+      setHistoryGames((now) => [...games.filter((g) => !now.some((n) => n.key === g.key)), ...now]);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   const meContext = useMemo(() => ({ me, toggle: (code: string) => setMe(me.has(code) ? meCodes.filter((c) => c !== code) : [...meCodes, code]) }), [me, meCodes]);
 
   useEffect(() => {
@@ -125,6 +147,7 @@ export function App() {
   const clear = () => {
     cancelPicking();
     queue.current?.clear();
+    kept.current = new Set(historyGames.map((g) => g.key));
     setEntries([]);
     setActive(null);
     setJump(null);
@@ -141,12 +164,39 @@ export function App() {
   // Every game read, in the order of its tab, pooled by src/session.mjs once there are two.
   const doneReports = useMemo(() => entries.filter((e) => e.status === "done" && e.report?.session).map((e) => e.report!), [entries]);
   const session = useMemo(() => (doneReports.length >= 2 ? (sessionTotals(doneReports.map((r) => r.session as SessionGame)) as SessionTotals) : null), [doneReports]);
+  // A game read with the visitor marked is kept in their history; marking them after reading keeps the games read.
+  useEffect(() => {
+    // The key is checked before a record is built, and added as each is, so a replay dropped twice is kept once.
+    const fresh: HistoryGame[] = [];
+    for (const e of entries) {
+      const key = e.status === "done" ? e.report?.session?.key : undefined;
+      if (key == null || kept.current.has(key)) continue;
+      const g = historyGameOf(e.report!, e.fileName, me);
+      if (!g) continue;
+      kept.current.add(key);
+      fresh.push(g);
+    }
+    if (!fresh.length) return;
+    setHistoryGames((now) => [...now, ...fresh]);
+    void saveHistory(fresh).then((ok) => !ok && setHistoryStored(false));
+  }, [entries, me]);
+  const yours = useMemo(() => (me.size && historyGames.length ? yourHistory(historyGames, me) : null), [historyGames, me]);
+  const showHistory = yours != null && yours.nights.length > 0;
+  const forget = () => {
+    // The games on the page are left out, so that forgetting is not undone by the next render; a game read after it
+    // is kept, and so is one of these read again after "Clear".
+    forgets.current++;
+    void forgetHistory();
+    kept.current = new Set(entries.flatMap((e) => (e.report?.session ? [e.report.session.key] : [])));
+    setHistoryGames([]);
+  };
   const settled = entries.filter((e) => e.status === "done" || e.status === "error").length;
   const busy = settled < entries.length;
   const failed = entries.filter((e) => e.status === "error");
   const slotOf = (id: number | "session") => (id === "session" ? "slot-session" : `slot-game-${id}`);
   const doneEntries = entries.filter((e) => e.status === "done" && e.report);
-  const jumpIndex = jump ? doneEntries.findIndex((e) => slotOf(e.id) === jump.slot) : -1;
+  // History comes after every game, so a jump to it draws them all first, as a jump to the last game does.
+  const jumpIndex = !jump ? -1 : jump.slot === "slot-history" ? doneEntries.length - 1 : doneEntries.findIndex((e) => slotOf(e.id) === jump.slot);
   const goTo = (id: number | "session") => setJump((j) => ({ slot: slotOf(id), seq: (j?.seq ?? 0) + 1 }));
   // The pinned tab bar's height, which a jump scrolls clear of and the scroll spy reads the top of the page below.
   const navHeight = () => navRef.current?.getBoundingClientRect().height ?? 0;
@@ -186,7 +236,7 @@ export function App() {
       window.removeEventListener("resize", onScroll);
       if (pending) cancelAnimationFrame(pending);
     };
-  }, [entries.length, session != null]);
+  }, [entries.length, session != null, showHistory]);
 
   // The lit tab kept in sight inside the tab bar, which scrolls sideways when the games outrun its width.
   useEffect(() => {
@@ -262,7 +312,7 @@ export function App() {
             </button>
           )}
           {meCodes.length > 0 && (
-            <span className="me-note" title="Remembered in this browser only, so that you come first in every game. Nothing is sent anywhere.">
+            <span className="me-note" title="Remembered in this browser only, so that you come first in every game and your teams games are kept as your history. Nothing is sent anywhere.">
               You: {hideNames ? `${meCodes.length} code${meCodes.length === 1 ? "" : "s"}` : meCodes.join(", ")}{" "}
               <button type="button" className="linkish" onClick={() => setMe([])}>
                 Forget
@@ -302,6 +352,14 @@ export function App() {
               </span>
             </button>
           ))}
+          {showHistory && (
+            <button type="button" className={`game-tab session-tab${active === "slot-history" ? " selected" : ""}`} onClick={() => setJump((j) => ({ slot: "slot-history", seq: (j?.seq ?? 0) + 1 }))} aria-current={active === "slot-history" ? "true" : undefined}>
+              <span className="file">History</span>
+              <span className="status">
+                {yours.nights.length} night{yours.nights.length === 1 ? "" : "s"}
+              </span>
+            </button>
+          )}
         </nav>
       )}
       {failed.length > 0 && (
@@ -347,6 +405,11 @@ export function App() {
             {() => <GameView report={shown(e)!} />}
           </LazySection>
       ))}
+      {showHistory && (
+        <section id="slot-history" className="game-slot">
+          <HistoryView history={yours} hideNames={hideNames} stored={historyStored} onForget={forget} />
+        </section>
+      )}
       <footer className="app-footer muted small">
         <p>Computed in your browser by slippi-doubles-stats, on top of slippi-js. Replays are read locally and never uploaded.</p>
         <p>

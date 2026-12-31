@@ -1,0 +1,194 @@
+import { sessionTotals } from "@sds/session.mjs";
+import type { GameReport, SessionGame, SessionTotals } from "../report";
+
+// History across nights: the owner's pick of 31 Dec 2026 ("push and build history across nights"), after being told
+// the page would keep a summary of each night read, in this browser only, with a Forget button (OUTSTANDING.md 7a,
+// "History across nights — built").
+//
+// What is kept is each game's session summary (src/session.mjs's sessionGame: per player the code, team, win and the
+// counts that pool), with the stage, the night and each player's name and character for display -- never the replay.
+// Only a teams game with a player marked "this is me" (web/src/lib/me.ts) is kept: history is the visitor's own, it
+// starts when they mark themselves, and it is written nowhere but this browser's IndexedDB. A game is keyed by the
+// session's key (start time, seed and codes), so a replay read twice is kept once.
+//
+// IndexedDB, not localStorage: a summary is about 2 KB, and a folder of 5,000 games would pass localStorage's 5 MB.
+
+export interface HistoryGame {
+  v: 1;
+  key: string;
+  /** The night it was played, YYYY-MM-DD, the 6 a.m. boundary of web/src/lib/scan.ts's nightOf. */
+  night: string;
+  stage: string;
+  session: SessionGame;
+  players: { code: string; name: string; characterShort: string }[];
+}
+
+const DB = "sds-history";
+const STORE = "games";
+
+function open(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: "key" });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function run<T>(mode: IDBTransactionMode, body: (store: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
+  return open().then(
+    (db) =>
+      new Promise<T | undefined>((resolve, reject) => {
+        const tx = db.transaction(STORE, mode);
+        const request = body(tx.objectStore(STORE));
+        tx.oncomplete = () => {
+          db.close();
+          resolve(request ? request.result : undefined);
+        };
+        tx.onerror = tx.onabort = () => {
+          db.close();
+          reject(tx.error);
+        };
+      }),
+  );
+}
+
+/** Every game kept; none where storage is blocked (a private window, a policy). */
+export async function loadHistory(): Promise<HistoryGame[]> {
+  try {
+    const all = (await run<HistoryGame[]>("readonly", (s) => s.getAll() as IDBRequest<HistoryGame[]>)) ?? [];
+    return all.filter((g) => g?.v === 1 && g.session && typeof g.night === "string");
+  } catch {
+    return [];
+  }
+}
+
+/** Kept, or overwritten where kept already; false where storage is blocked. */
+export async function saveHistory(games: HistoryGame[]): Promise<boolean> {
+  if (!games.length) return true;
+  try {
+    await run("readwrite", (s) => {
+      for (const g of games) s.put(g);
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function forgetHistory(): Promise<void> {
+  try {
+    await run("readwrite", (s) => s.clear());
+  } catch {
+    // Blocked storage keeps nothing to forget.
+  }
+}
+
+/** The night a game was played: off its file name (Slippi's Game_YYYYMMDDTHHMMSS, local time) or its start time. */
+export function nightOfGame(fileName: string, startAt: string | null): string | null {
+  const m = /(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(fileName);
+  let date: Date | null = null;
+  if (m) {
+    const [y, mo, d, h, mi, s] = m.slice(1).map(Number);
+    date = new Date(y, mo - 1, d, h, mi, s);
+  } else if (startAt) date = new Date(startAt);
+  if (!date || Number.isNaN(date.getTime())) return null;
+  const shifted = new Date(date.getTime() - 6 * 3600 * 1000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${shifted.getFullYear()}-${p(shifted.getMonth() + 1)}-${p(shifted.getDate())}`;
+}
+
+/** A night, YYYY-MM-DD, in words: "Tue, 19 Oct 2026" in the visitor's locale. */
+export const nightLabel = (n: string): string => {
+  const [y, m, d] = n.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+};
+
+/** What history keeps of a game read, or null: not a teams game, nobody in it marked "this is me", or no night. */
+export function historyGameOf(report: GameReport, fileName: string, me: ReadonlySet<string>): HistoryGame | null {
+  const session = report.session;
+  if (!session?.isTeams || !session.players.some((p) => p.code && me.has(p.code))) return null;
+  const night = nightOfGame(fileName, report.startAt);
+  if (!night) return null;
+  return {
+    v: 1,
+    key: session.key,
+    night,
+    stage: report.stage,
+    session,
+    players: report.players.filter((p) => p.code).map((p) => ({ code: p.code, name: p.name, characterShort: p.characterShort })),
+  };
+}
+
+// The visitor's codes, however many, pooled as one player: each game's copy has them under this code, and
+// src/session.mjs's sessionTotals pools it as it pools anybody, so every figure stays that code's.
+const YOU = "\u0001you";
+
+type Row = SessionTotals["players"][number];
+
+export interface NightRow {
+  night: string;
+  games: number;
+  you: Row;
+  partners: string[];
+}
+
+export interface PartnerRow {
+  code: string;
+  games: number;
+  wins: number;
+  lastNight: string;
+}
+
+export interface YourHistory {
+  nights: NightRow[];
+  overall: Row | null;
+  partners: PartnerRow[];
+  /** A code's latest name and every character it played, across the games kept. */
+  who: Map<string, { name: string; characters: string[] }>;
+}
+
+// One marked code a game is the visitor: where two meet (a teammate marked too, a browser shared), the first by port
+// is, and the other stays themselves, or sessionTotals would count the game twice under one code (found by review,
+// 31 Dec 2026).
+function asYou(game: SessionGame, me: ReadonlySet<string>): SessionGame {
+  const you = game.players.find((p) => p.code && me.has(p.code));
+  return { ...game, players: game.players.map((p) => (p === you ? { ...p, code: YOU } : p)) };
+}
+
+const partnersIn = (totals: SessionTotals) =>
+  totals.pairings.filter((pair) => pair.codes.includes(YOU) && pair.codes.some((c) => c !== YOU)).map((pair) => ({ ...pair, code: pair.codes.find((c) => c !== YOU)! }));
+
+/** The visitor's nights, oldest first, their totals and their partners, from the games kept. */
+export function yourHistory(games: HistoryGame[], me: ReadonlySet<string>): YourHistory {
+  const mine = games.filter((g) => g.session.players.some((p) => p.code && me.has(p.code))).sort((a, b) => a.night.localeCompare(b.night) || (a.session.startAt ?? "").localeCompare(b.session.startAt ?? ""));
+  const who = new Map<string, { name: string; characters: string[] }>();
+  for (const g of mine)
+    for (const p of g.players) {
+      const seen = who.get(p.code);
+      who.set(p.code, { name: p.name || p.code, characters: [...new Set([...(seen?.characters ?? []), p.characterShort])] });
+    }
+  const byNight = new Map<string, HistoryGame[]>();
+  for (const g of mine) {
+    const list = byNight.get(g.night);
+    if (list) list.push(g);
+    else byNight.set(g.night, [g]);
+  }
+  const nights: NightRow[] = [];
+  const lastNight = new Map<string, string>();
+  for (const [night, list] of byNight) {
+    const totals = sessionTotals(list.map((g) => asYou(g.session, me))) as SessionTotals;
+    const you = totals.players.find((p) => p.code === YOU);
+    if (!you) continue;
+    const partners = partnersIn(totals).map((p) => p.code);
+    for (const code of partners) lastNight.set(code, night);
+    nights.push({ night, games: totals.games, you, partners });
+  }
+  const all = sessionTotals(mine.map((g) => asYou(g.session, me))) as SessionTotals;
+  return {
+    nights,
+    overall: all.players.find((p) => p.code === YOU) ?? null,
+    partners: partnersIn(all).map((p) => ({ code: p.code, games: p.games, wins: p.wins, lastNight: lastNight.get(p.code) ?? "" })),
+    who,
+  };
+}

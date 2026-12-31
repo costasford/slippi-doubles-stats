@@ -15,6 +15,8 @@
   --kill: #b42318;
   --warn: #9a6700;
   --win: #1f7a45;
+  /* The history trend's one series: the accent, checked by the dataviz validator (31 Dec 2026) in the light band and 3:1 on --panel. */
+  --chart: #2f6fdb;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.45;
@@ -33,6 +35,8 @@
     --kill: #ff8a80;
     --warn: #e3b341;
     --win: #5fd08f;
+    /* --accent #7aa7ff sits above the validator's dark lightness band (L 0.73 against 0.48-0.70); this step passes it and 3:1 on --panel. */
+    --chart: #6a9af7;
   }
 }
 
@@ -230,6 +234,11 @@ button.link {
 
 .sample-offer {
   margin: 10px 0 0;
+}
+
+/* History on a page with no games read: below the sample offer, set off as a game is from the one above it. */
+.sample-offer + .game-slot {
+  margin-top: 40px;
 }
 
 .matrix td.friendly {
@@ -920,4 +929,103 @@ details.more summary {
 
 .picker-actions button.primary:disabled {
   opacity: 0.5;
+}
+
+/* History across nights (HistoryView.tsx). */
+.history-overall .tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0;
+}
+
+.tile dt {
+  margin-bottom: 2px;
+}
+
+.tile dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.trend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trend {
+  position: relative;
+  margin-top: 8px;
+}
+
+.trend svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.trend svg:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.trend .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.trend .tick {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend .end-label {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trend .trend-line {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trend .trend-dot {
+  fill: var(--chart);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.trend .crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.trend .hit {
+  fill: transparent;
+}
+
+.trend-tip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+.history .confirm button {
+  margin-left: 4px;
 }
