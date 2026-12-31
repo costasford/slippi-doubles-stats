@@ -91,6 +91,20 @@ export function rebuildHitlag(frames) {
   // and 671 (.cache/debug/residue30/build/k/count.txt); merged with the day's other readings, each off against all on (counts/fresh freezes; .cache/debug/residue30/merge/
   // oct-count.txt, main-count.txt, back-to-back-partner still in): back-to-back October 389/81 fixed, 0/0 broken, main 6,162/1,075 fixed, 139/72 broken; the main breaks not read. 30 Dec 2026 (SDS_NO_REBUILD_BACK_TO_BACK=1).
   const backToBack = process.env.SDS_NO_REBUILD_RESTART !== "1" && process.env.SDS_NO_REBUILD_BACK_TO_BACK !== "1";
+  // b2b-yoshi-guard: no back-to-back split for a Yoshi (14) in his guard states, 341-345 (YOSHI_GUARD). Read off the
+  // frames of D:/Slippi/doubles 20220606T182656 f7686 (walk 4321): a Yoshi in 344 posted frozen from f7686, his
+  // actionStateCounter 4 on f7686-7687 and 5 from f7688 with the bit standing, the record counting 7 down unbroken -- his
+  // counter moved without his freeze ending, against back-to-back's premise; why it moves is not read (a guess: his
+  // shield's frame is not driven by the Anim the freeze gates). Back-to-back split him at f7688 (rebuilt 2 1 5 4 3 2 1),
+  // and rehit-attacker then restarted the Jigglypuff who hit him off his split-born run. Found by the workflow's trace
+  // of back-to-back's breaks (.cache/debug/residue30/broken, lane b0's cause, B2B_YOSHI; verified by verify-b0: no fix
+  // lost over October 386, 431 out-of-sample main and 129 batch posts, the one game's 4 breaks removed, n = 1 game).
+  // Measured against the recorded count, the switch off against all on (scripts/count-rebuild.mjs,
+  // .cache/debug/residue30/broken/Lb2b/oct-count.txt; the main collection's 184 batch games, Lb2b/census.mjs,
+  // batch-census.txt):
+  // D:/Slippi/2026-10 nothing moved; the batch 4 counts fixed, both runs of walk 4321, none broken. 31 Dec 2026
+  // (SDS_NO_REBUILD_B2B_YOSHI_GUARD=1).
+  const b2bYoshiGuard = process.env.SDS_NO_REBUILD_B2B_YOSHI_GUARD !== "1";
   for (const slot of slots) {
     const [grp, i] = slot.split(":");
     let next = 0;
@@ -105,7 +119,8 @@ export function rebuildHitlag(frames) {
       next = count;
       const was = keys[n - 1] === keys[n] - 1 ? frames[keys[n - 1]]?.[grp]?.[i]?.post : undefined;
       if (backToBack && count > 0 && was?.stateFlags != null && (flagByte(was.stateFlags, 2) & IN_HITLAG) !== 0 &&
-        was.actionStateId === post.actionStateId && post.actionStateCounter > was.actionStateCounter + 0.001) next = 0;
+        was.actionStateId === post.actionStateId && post.actionStateCounter > was.actionStateCounter + 0.001 &&
+        !(b2bYoshiGuard && post.internalCharacterId === YOSHI_INTERNAL && post.actionStateId >= YOSHI_GUARD[0] && post.actionStateId <= YOSHI_GUARD[1])) next = 0;
     }
   }
   if (process.env.SDS_NO_REBUILD_RESTART !== "1") markRestarts(frames, keys, [...slots].map((s) => s.split(":")));
@@ -282,6 +297,30 @@ function markRestarts(frames, keys, slots) {
   for (const slot of slots) for (const k of keys) if (count(k, slot) > 0 && (count(k - 1, slot) === 0 || count(k - 1, slot) !== count(k, slot) + 1)) ends.get(slot).set(k, k + count(k, slot) - 1);
   const freshRun = (k, slot) => ends.get(slot).has(k);
   const runEnd = (k, slot) => ends.get(slot).get(k);
+  // A run back-to-back began (rebuildHitlag, above): a fresh run on k whose fighter was frozen on k - 1 too, his counter
+  // moved under the standing bit -- his second freeze, begun as his first ran out, not a freeze begun beside this one.
+  const b2bBorn = (k, o) => freshRun(k, o) && count(k - 1, o) > 0;
+  // gone-b2b: the item readings' "nobody else begins a freeze" tests -- item-damaged's, needle-gone's, needle-hurt's and
+  // the needle chain's struck freeze -- pass over another fighter's back-to-back-born run. Those tests stand aside
+  // where another fighter's fresh freeze could be the hit that froze this one; a back-to-back-born run is that
+  // fighter's own second freeze, which before back-to-back the look-ahead merged into his first and the tests never saw.
+  // Read off the frames (the workflow's trace of back-to-back's breaks, .cache/debug/residue30/broken): D:/Slippi/doubles
+  // 20220510T004843 f2276 (walk 3839, lane b0's cause), a Jigglypuff's down aerial split at f2282 beside a Fox's shield
+  // where a Sheik's needle turns to 4 on the same frame, the chain losing that restart and its first segment written 8
+  // down for the record's 6 5 4 3 2 1; and 20260804T210020 f7528 (lane b3's cause, with rehit-item-b2b below), a
+  // Falco's back-to-back-born run beside a shield whose restarts are needles. Two lanes built it: verify-b0 measured the
+  // needle-gone test alone (B2B_GONE: no fix lost over October 386, 431 out-of-sample main and 129 batch posts, walk 3839
+  // righted, nothing else moved); verify-b3 the four tests together with rehit-item-b2b (GONE_B2B: 1,814 of 1,814 fixes
+  // kept, the run's 9 posts righted, no break removed outside that run; the lane's census moved nothing else). The four-test form is built: it holds the one-test form and
+  // the second run. Struck-at (the Shy Guy's turn) is not touched, as neither lane touched it. b2bBorn reads count(k - 1)
+  // as the walk stands, a slot already rewritten read at its rebuilt count, as lane b3 measured it. Measured
+  // against the recorded count, the switch off against all on (scripts/count-rebuild.mjs,
+  // .cache/debug/residue30/broken/Lb2b/oct-count.txt; the main collection's 184 batch games, Lb2b/census.mjs,
+  // batch-census.txt):
+  // D:/Slippi/2026-10 nothing moved; the batch 17 counts fixed, the two runs (walk 3839's 8, f7528's 9 with
+  // rehit-item-b2b), none broken. 31 Dec 2026 (SDS_NO_REBUILD_GONE_B2B=1).
+  const goneB2b = process.env.SDS_NO_REBUILD_GONE_B2B !== "1";
+  const newFreeze = (k, o) => freshRun(k, o) && !(goneB2b && b2bBorn(k, o));
   const marks = [];
   const ranOut = [];
   // tip-landing's first frame, written after every overwrite loop's (below).
@@ -388,12 +427,93 @@ function markRestarts(frames, keys, slots) {
       // oct-count.txt, main-count.txt, back-to-back-partner still in): rehit-attacker October 41/13 fixed, 0/0 broken, main 806/293 fixed, 25/15 broken; the main breaks not read (SDS_NO_REBUILD_REHIT_ATTACKER=1).
       // Measured and not kept: the same asked in the nested search, at a segment's end before a later restart, moved
       // nothing on D:/Slippi/2026-10.
+      // rehit-b2b-landing, measured and rejected (31 Dec 2026): rehit-attacker, and its first segment, asked too of a run
+      // whatever its damage or length where the fighter's bit stood on the frame before its first -- a run back-to-back
+      // cut, begun with his landing on a fighter (lane b2's BB_RAD, the workflow's trace of back-to-back's breaks,
+      // .cache/debug/residue30/broken; D:/Slippi/doubles 20250413T184933 f1955 and 20220423T152528 f4766). Both runs are
+      // righted by rehit-damaged (below) as well: each off alone leaves them right, both off breaks them
+      // (.cache/debug/residue30/broken/Lb2b/one.mjs). With rehit-damaged on it moved no post: D:/Slippi/2026-10 nothing
+      // (scripts/count-rebuild.mjs, .cache/debug/residue30/broken/Lb2b/oct-count-first.txt, the switch's tally
+      // empty), the 184 batch games of the main collection nothing (Lb2b/census.mjs, batch-census-first.txt). Deleted,
+      // with SDS_NO_REBUILD_REHIT_B2B_LANDING.
       const rehitAttacker = undamaged && process.env.SDS_NO_REBUILD_REHIT_ATTACKER !== "1";
       const rehitAttAt = new Set();
       const shielding = (k, o) => { const q = at(k, o), t = q?.actionStateId; return (t >= GUARD[0] && t <= GUARD[1]) || (q?.internalCharacterId === YOSHI_INTERNAL && t >= YOSHI_GUARD[0] && t <= YOSHI_GUARD[1]); };
-      const rehitOn = (k, o, end) => rehitAttacker && o !== slot && freshRun(k, o) && runEnd(k, o) === end && !hurt(k, o) && shielding(k, o) && !hurt(k, slot) &&
+      // rehit-nearest and rehit-clank (31 Dec 2026), two refusals of rehit-attacker read off the 201 runs on
+      // D:/Slippi/doubles that 2b33690's readings broke (.cache/debug/residue30/broken/result.json, its trace and verify
+      // lanes). rehit-nearest: the shielder's fresh freeze is not this fighter's second hit where another fighter, frozen
+      // afresh and unhurt on that frame, stands nearer the shielder than he does -- the shield hit is that fighter's, his
+      // own fresh freeze its lander's (ftColl_80076ED8 freezes the lander and the shield alike; which of two attackers
+      // landed is inferred from nearness, not read off the game). Found on f5688 (20230110T163113 p3: a Jigglypuff 38 from
+      // a shield refrozen 3 beside a Fox's down aerial 16 from it, her record 6..1 unbroken) and f2668 (20230108T103705 p3:
+      // a Jigglypuff frozen 7 alone, a Sheik's hit on a Fox's shield a frame on, the Sheik the nearer). rehit-clank: not
+      // asked of a run begun in ReboundStop (237) -- a clank's freeze is no attack landing on a shield, and the shield's
+      // fresh freeze beside it is another fighter's (f1888, 20220517T201449 p0: a Fox clanked, frozen 9, a Jigglypuff's
+      // aerial on a Sheik's shield four frames on (f1892), read as his second hit with the clank partner's 7 before it). Of the two
+      // versions of rehit-clank the lanes built, 237 on the run's first frame (verify RA3) and 237 at the restart (RA3K),
+      // the census gave identical results on every set; the first is built, as the cause states it. Of the nearest test,
+      // b1's RA and b2's RA1 are one expression; verify-b1's census kept 200 of 200 fixes and removed 17 of 17 breaks,
+      // verify-b2's lost 2 posts on its 152-game var set (below). Measured (.cache/debug/residue30/broken/Lrehit/census.mjs,
+      // per post against the recorded count; each alone, the other off, against rehit-attacker off and HEAD): the 185
+      // batch games and 4 more the lanes named (cb-*.json) -- rehit-nearest 36 of rehit-attacker's 38 fixes kept, 14 of
+      // its 17 breaks removed, 0 new; rehit-clank 38 of 38 kept, 6 of 17 removed (all also removed by rehit-nearest, so
+      // with it on rehit-clank moves nothing there), 0 new; 6 batch runs right that HEAD reads wrong, none the other way;
+      // the other 134 games of verify-b2's var set (first3/cv-*.json, measured with rehit-late still in the copy) -- 43 of 43 fixes kept, nothing moved; D:/Slippi/2026-10
+      // (scripts/count-rebuild.mjs, oct-count.txt) -- no count moved by either. rehit-nearest's 2 lost posts are
+      // 20260625T195137 p3 f10254-10255, read off the dump (dump.mjs): a Sheik's down smash on a Dr. Mario's shield, both
+      // frozen 7; two frames on a Captain Falcon's jab lands on a Samus's shield (both 3, the Falcon about 22.84 from it, the
+      // Sheik 22.9: a margin of about 0.06), and three frames later the down smash refreezes that shield 7 -- the record's restart, which the rebuild
+      // cannot see, the shielder's own run merged over it. HEAD restarts the Sheik on the jab's frame, wrong, and writes
+      // the 7 6 before it right off the first partner; refused, the run reads as one count, 12 11. Two posts right by a
+      // wrong restart, against 14 broken ones mended. SDS_NO_REBUILD_REHIT_NEAREST=1, SDS_NO_REBUILD_REHIT_CLANK=1.
+      // rehit-late, measured and rejected the same day: rehit-attacker refused one frame into his run where the shielder
+      // was in no guard state on the run's first frame and nobody else began a fresh freeze there -- the first shield hit's
+      // partner posted a frame late, as shield-entry's (verify-b3, RA_ALONE: 254 of 254 fixes kept, 2 of 5 breaks
+      // removed; 20260716T184053 p2 f3635, a Jigglypuff's forward aerial frozen 6 alone, a Sheik entering GuardSetOff a
+      // frame on frozen 5, the record 6..1 unbroken). On the batch games it removed those 2 (f3635, 20220425T164747 f3066)
+      // and broke 1 post HEAD reads right, 20250420T144831 p3 f7712, a Fox's up aerial frozen 4 alone and the shield entering
+      // GuardSetOff a frame on frozen 4, where the record shows the restart (4 4 3 2 1) ~~: the same shape with a real second
+      // hit, the run's length the shield's run plus one either way~~ (superseded by the lane's review, 31 Dec 2026: a Shy
+      // Guy beside the Fox turns 1 to 3 there and its damage taken rises 0 to 5, his fresh freeze of 4 the plain hitlag of
+      // 5 -- his first freeze an item strike, which the two mended runs do not show; read again as rehit-late-item,
+      // above); October nothing moved. Not built (it adds a broken
+      // count), with SDS_NO_REBUILD_REHIT_LATE.
+      const rehitApart = (k, x, y) => Math.hypot(at(k, x).positionX - at(k, y).positionX, at(k, x).positionY - at(k, y).positionY);
+      const rehitNearest = process.env.SDS_NO_REBUILD_REHIT_NEAREST !== "1";
+      const rehitClank = process.env.SDS_NO_REBUILD_REHIT_CLANK !== "1" && at(a, slot)?.actionStateId === REBOUND_STOP;
+      // rehit-damaged: rehit-attacker asked too of a run begun with damage beside him -- he unhurt on its first frame, its
+      // d any d the run takes while he is unhurt: a fighter frozen afresh there, or named-d's or flyer-D's -- whose length is no freeze of that damage (!fitsLen). Such a run's d
+      // is his victim's, which says nothing of his own freeze (a lander's is his hit's, Fighter_procCollResolve), so the
+      // too-long test that would have found the second shield hit cannot. Read off the frames: D:/Slippi/doubles
+      // 20220823T201709 f5550 (walk 5135, lane b0's cause), a Ganondorf's forward aerial split rightly by back-to-back at
+      // f5561, his new run landing on a Jigglypuff (25.63, her freeze 11, the largest 25.63 gives 16, over his 12 frames)
+      // and at f5562 on a Captain Falcon's shield frozen 11 afresh, ending with his run: before the split the merged run's
+      // earlier damage made it too long and the shield's run was taken. Three lanes proposed it: b0 as here (RA_DAMAGED;
+      // verify-b0 confirmed, 0 posts wrong on every set, 115 newly right over 666 games -- October 38, 64 in 28 main games
+      // out of sample, 13 batch -- no back-to-back fix lost); b3 for a back-to-back-born run alone (B3_RA_DAMAGED; verify-b3
+      // 4 of 46 breaks removed, 0 lost), which b0's holds; b2 for any run whose fighter's bit stood on the frame before,
+      // whatever its damage or length (BB_RAD, rehit-b2b-landing above, deleted: b0's rights its two runs too). b0's kept
+      // the most fixes with none newly wrong and is built. Against the recorded count, the switch off against all on
+      // (scripts/count-rebuild.mjs, .cache/debug/residue30/broken/Lb2b/oct-count.txt): D:/Slippi/2026-10 38 counts and 19
+      // fresh freezes fixed, none broken; the main collection's 184 batch games (Lb2b/census.mjs, batch-census.txt) 48 counts
+      // fixed, four runs righted (f5550, BB_RAD's two, B3_RA_DAMAGED's 20221123T151528 f745), none broken. 31 Dec 2026
+      // (SDS_NO_REBUILD_REHIT_DAMAGED=1; with SDS_NO_REBUILD_REHIT_ATTACKER=1 off as well).
+      const rehitDamaged = process.env.SDS_NO_REBUILD_REHIT_DAMAGED !== "1" && process.env.SDS_NO_REBUILD_REHIT_ATTACKER !== "1" && !undamaged && !(rise(a, slot) > 0.001);
+      // rehit-late-item (31 Dec 2026): rehit-late below, refused where the run's first frame shows an item struck -- an
+      // item beside him (within 40 of his body's middle, he the nearest fighter) whose damage taken rises on that frame, or
+      // a Yoshi's Story Shy Guy turning out of its flight (1 into 2 or 3). The lane's review found the case that made
+      // rehit-late break a count, 20250420T144831 p3 f7712, to be no second shield hit of the same shape: a Shy Guy beside
+      // the Fox turns 1 to 3 there and its damage taken rises 0 to 5, his fresh freeze of 4 the plain hitlag of 5, so his
+      // first freeze is an item strike; the two runs rehit-late mends, 20260716T184053 f3635 and 20220425T164747 f3066,
+      // list no item (.cache/debug/residue30/broken/Lrehit/review/). Measured and deleted the same day (scripts/count-rebuild.mjs, every switch off against on,
+      // .cache/debug/residue30/merge2/): D:/Slippi/2026-10 nothing moved; D:/Slippi/doubles 2 counts and 2 fresh freezes
+      // fixed against 2 counts and 3 fresh freezes broken (20221221T180610 f5253, 20260720T172937 f6118) -- no better than
+      // rehit-attacker unrefused. With SDS_NO_REBUILD_REHIT_LATE_ITEM.
+      const rehitOn = (k, o, end) => (rehitAttacker || (rehitDamaged && !fitsLen)) && !rehitClank && o !== slot &&
+        freshRun(k, o) && runEnd(k, o) === end && !hurt(k, o) && shielding(k, o) && !hurt(k, slot) &&
         (attacking(k, slot) || at(k, slot)?.actionStateId === REBOUND_STOP) &&
-        Math.hypot(at(k, o).positionX - at(k, slot).positionX, at(k, o).positionY - at(k, slot).positionY) <= 40;
+        Math.hypot(at(k, o).positionX - at(k, slot).positionX, at(k, o).positionY - at(k, slot).positionY) <= 40 &&
+        !(rehitNearest && slots.some((q) => q !== slot && q !== o && at(k, q) && freshRun(k, q) && !hurt(k, q) && rehitApart(k, q, o) < rehitApart(k, slot, o)));
       // own-landing: a run begun with damage whose length is no freeze that damage gives -- plain, electric or crouched,
       // to the cap -- restarted where another fighter is hurt, his posted freeze ending with this one and his lastHitBy
       // naming this fighter: a landing of his own inside his freeze, which sets the lander's freeze to the landing's own
@@ -540,7 +660,7 @@ function markRestarts(frames, keys, slots) {
       // D:/Slippi/2026-10; the largest on 207 and 11, the smallest on 210 and 12. The one it misses, 20220413T222257 f8264
       // (two Shy Guys taking 7 each, his count 7, not 5), not read. SDS_NO_REBUILD_ITEM_DAMAGED_LAST=1 takes the largest.
       const damagedLast = process.env.SDS_NO_REBUILD_ITEM_DAMAGED_LAST !== "1";
-      const damagedRise = (k) => itemDamaged && (() => { const p = at(k, slot); if (!p || !strikes(p.actionStateId)) return false; return !(damagedBlaster && (p.internalCharacterId === FOX_INTERNAL || p.internalCharacterId === FALCO_INTERNAL) && p.actionStateId >= BLASTER_FIRST && p.actionStateId <= BLASTER_LAST); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k]?.items ?? []).reduce((most, it) => ((r) => damagedLast ? (r > 0 ? r : most) : Math.max(most, r))((() => {
+      const damagedRise = (k) => itemDamaged && (() => { const p = at(k, slot); if (!p || !strikes(p.actionStateId)) return false; return !(damagedBlaster && (p.internalCharacterId === FOX_INTERNAL || p.internalCharacterId === FALCO_INTERNAL) && p.actionStateId >= BLASTER_FIRST && p.actionStateId <= BLASTER_LAST); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (newFreeze(k, o) || rise(k, o) > 0.001)) && (frames[k]?.items ?? []).reduce((most, it) => ((r) => damagedLast ? (r > 0 ? r : most) : Math.max(most, r))((() => {
         const b = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId);
         if (!b || !(it.damageTaken > b.damageTaken)) return 0;
         const dist = (o) => Math.hypot(it.positionX - at(k, o).positionX, it.positionY - (at(k, o).positionY + 10));
@@ -671,7 +791,7 @@ function markRestarts(frames, keys, slots) {
         if (b.state === 1) return RISE_ON && strikes(t) && n.velocityY > 0;
         return false;
       };
-      const goneAt = (k) => needleGone && (() => { const t = at(k, slot)?.actionStateId; return strikes(t) || (t >= 178 && t <= 182); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && needleLive(b, k) && (!(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) || (process.env.SDS_NO_REBUILD_NEEDLE_KNOCK !== "1" && b.state === 2 && (frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId && x.state === 4)) || bounced(b, k)) && (() => { const dist = (o) => Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)); return dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && couldStrike(at(k, o)) && dist(o) < dist(slot)); })());
+      const goneAt = (k) => needleGone && (() => { const t = at(k, slot)?.actionStateId; return strikes(t) || (t >= 178 && t <= 182); })() && !(rise(k, slot) > 0.001) && !slots.some((o) => o !== slot && (newFreeze(k, o) || rise(k, o) > 0.001)) && (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && needleLive(b, k) && (!(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) || (process.env.SDS_NO_REBUILD_NEEDLE_KNOCK !== "1" && b.state === 2 && (frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId && x.state === 4)) || bounced(b, k)) && (() => { const dist = (o) => Math.hypot(b.positionX - at(k, o).positionX, b.positionY - (at(k, o).positionY + 10)); return dist(slot) <= 40 && !slots.some((o) => o !== slot && at(k, o) && flagByte(at(k, o).stateFlags, 2) & IN_HITLAG && couldStrike(at(k, o)) && dist(o) < dist(slot)); })());
       // needle-hurt: a needle that hurts him inside a needle chain's run is a restart of the chain, as a gone one is --
       // D:/Slippi/doubles 20220425T165524 f4095-4112, a Falco's shield (players 0, in 181) restarted at 4 by bounces and
       // gone needles at f4095, f4098, f4100, f4104 and f4107, then hurt for 3 at f4109 by a needle flying on f4108 and gone
@@ -682,7 +802,7 @@ function markRestarts(frames, keys, slots) {
       // the frame before, live by needleLive's age, gone on the frame, within 40 of his middle, nobody else beginning a
       // freeze or hurt. Read only in needle-gone's chain (SDS_NO_REBUILD_NEEDLE_HURT=1).
       const needleHurtAt = (k) => needleGone && process.env.SDS_NO_REBUILD_NEEDLE_HURT !== "1" && hurt(k, slot) && !noFreeze(k, slot) &&
-        !slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001)) &&
+        !slots.some((o) => o !== slot && (newFreeze(k, o) || rise(k, o) > 0.001)) &&
         (() => { const by = at(k, slot)?.lastHitBy; return by >= 0 && by < 4 && [k, k - 1].some((n) => at(n, ["players", String(by)])?.internalCharacterId === 7); })() &&
         (frames[k - 1]?.items ?? []).some((b) => b.typeId === SHEIK_NEEDLE && b.state === 0 && needleLive(b, k) && !(frames[k]?.items ?? []).some((x) => x.spawnId === b.spawnId) &&
           Math.hypot(b.positionX - at(k, slot).positionX, b.positionY - (at(k, slot).positionY + 10)) <= 40);
@@ -830,7 +950,40 @@ function markRestarts(frames, keys, slots) {
       const huState = at(a, slot)?.actionStateId;
       const huFz = undamaged && ((huState >= 44 && huState <= 69) || huState >= 341 || (huState >= THROWS[0] && huState <= THROWS[1])) ? strikerFreezes(a) : [];
       const huGate = undamaged && process.env.SDS_NO_REBUILD_HURT_UNDAMAGED !== "1" && huFz.length > 0 && !huFz.includes(e - a + 1);
-      const huClank = undamaged && process.env.SDS_NO_REBUILD_HURT_CLANK !== "1" && huState === REBOUND_STOP;
+      // hurt-clank-above: hurt-clank asked only where the run is longer than every plain freeze of the hitboxes the clanked
+      // state had out on the frame before (its disc windows at a - 1, at his counter and one on, the clank resolving before
+      // or after that frame's Anim): a clank freezes him at his own hitbox's damage (ftColl_8007699C, clank-restart's
+      // reading), so a run no longer than that freeze is the clank's own run out, and a hurt whose freeze is exactly what is
+      // left shows nothing in the record (hurt-fit's blindness). Found by the broken-runs workflow's lane b3 on
+      // D:/Slippi/doubles 20260720T172259 p1 f1579, a Fox in ReboundStop whose run of 5 is recorded straight down,
+      // restarted at a hurt of 4 at a + 1 (cause "Hurt-clank restarts a run its clank's own freeze already explains", .cache/debug/residue30/broken/result.json; census
+      // .cache/debug/residue30/broken/b3/census.mjs: batch 1 break removed, none lost; October 6 of 6 fixes kept).
+      // verify-b3 kept 101 of the switch's 102 fixes (batch 7/7, October 6/6, main fire sample 60/60, rare 28/29) and
+      // removed 2 of 4 breaks, no post broken elsewhere (.cache/debug/residue30/broken/verify-b3/census.mjs,
+      // census-rare.mjs). Its one lost fix, D:/Slippi/doubles 20260712T171527 p1 f9057, is a clank with an item: a Falco's
+      // up tilt (plain 6) meeting a Samus bomb as it turns from 1 to 3, recorded frozen 4 -- the bomb's 4's plain freeze, not
+      // his window's 6 -- and restarted by the bomb's hurt a frame on; so a clank with an item is not frozen at his own
+      // hitbox's figure, which this reading's premise is (a guess from that one run, not read off itcoll's clank code).
+      // The other hurt-clank refinements the workflow tried were refuted by its verify lanes and are not built: verify-b0's
+      // CLANK_PARTNER (asked only beside a fresh unhurt partner; 31 of 81 out-of-sample main fixes lost), verify-b1's K2
+      // (the partner whatever its length where huFz is empty; 8 of 101 lost) and verify-b2's HC1 (8 lost on two games).
+      // Measured in lane hu (.cache/debug/residue30/broken/Lhu/): D:/Slippi/2026-10 by count-rebuild.mjs, nothing moved
+      // (oct-count.txt); the main collection's broken-runs batch games and the games the causes named, 185 of 186 read
+      // (census.mjs, main.jsonl), 5 posts fixed in 5 runs -- 20260720T172259 f1579, 20260712T171214 f6698, 20220630T002834
+      // f13910, 20221210T165042 f9283, 20260625T201524 f804 -- and the one loss above broken, f9057, read off dump-run.mjs
+      // (the Falco frozen 4 at the clank, a Samus bomb's 4, SAMUS_BOMB_TOUCH, its state 1 to 3 beside him; then hurt for
+      // 3.40, freeze 4; recorded 4 4 3 2 1; his up tilt a 9). Kept: the loss explained, and smaller than the gain
+      // (SDS_NO_REBUILD_HURT_CLANK_ABOVE=1).
+      const clankFz = () => {
+        const q = at(a - 1, slot); if (!q) return [];
+        const name = slot[0] === "followers" ? "Nana" : CHARACTER_NAMES[q.internalCharacterId];
+        const w = name ? getMoveDamageWindows(name, q.actionStateId) : null; if (!w) return [];
+        const c = windowCounter(q) ?? 0, out = [];
+        for (const cc of [c, c + 1]) { const fr = windowFrame(name, q.actionStateId, cc, w.totalFrames); for (const x of w.windows) if (fr >= x.start && fr <= x.end) out.push(Math.min(20, Math.trunc(whole(x.damage) * Math.fround(1 / 3) + 3))); }
+        return out;
+      };
+      const clankExplains = () => { if (process.env.SDS_NO_REBUILD_HURT_CLANK_ABOVE === "1") return false; const z = clankFz(); return z.length > 0 && e - a + 1 <= Math.max(...z); };
+      const huClank = undamaged && process.env.SDS_NO_REBUILD_HURT_CLANK !== "1" && huState === REBOUND_STOP && !clankExplains();
       const huFits = (k, end) => { const h = Math.min(20, Math.trunc(whole(rise(k, slot)) * Math.fround(1 / 3) + 3)); return [h, Math.min(20, Math.trunc(h * 1.5)), ...(at(k, slot)?.crouchedAtHit === true ? [Math.trunc(h * Math.fround(2 / 3))] : [])].includes(end - k + 1); };
       const huAt = new Set();
       let huItem;
@@ -874,14 +1027,51 @@ function markRestarts(frames, keys, slots) {
       const flyerInRun = process.env.SDS_NO_REBUILD_FLYER_IN_RUN !== "1";
       const endsIn = (k, o, end) => o !== slot && count(k, o) > 0 && k + count(k, o) - 1 === end;
       const flying = (k) => at(k, slot)?.actionStateId >= DAMAGE_FLY[0] && at(k, slot)?.actionStateId <= DAMAGE_FLY[1];
+      // shared-end-hurt: the shared-end restart (too long, another fighter's fresh freeze ending with this run) not taken
+      // at k where an own hurt earlier in the run, at m in (a, k), freezes (!noFreeze) and its own freeze -- plain,
+      // electric or crouched (fitsOwn) -- is exactly the rest of the run from m: a hit sets its victim's freeze afresh
+      // (CLAUDE.md, "two hits on one frame show in the freeze"), so a run whose tail is exactly a hurt's own freeze was
+      // restarted there, and the other fighter's run ending with it at k is beside it, not inside it. The search walks down
+      // from e and took the later k first. Read off the frames (the workflow's trace of back-to-back's breaks,
+      // .cache/debug/residue30/broken, lane b3's cause, trace1.mjs): D:/Slippi/doubles 20230107T210328 f353,
+      // 20260627T142128 f3882 and 20220609T162017 f2092, each another fighter's back-to-back-born run ending with this one,
+      // the scan stopping on it before the fighter's own hurt. verify-b3 confirmed it: 1,814 of 1,814 fixes kept (batch
+      // 67, October 386, 1,361 main posts), 6 of 46 back-to-back breaks removed, and 20 posts righted that back-to-back had
+      // not broken (October 5, main 15), 0 newly wrong -- it reads the shared-end rule's fault more widely than back-to-back
+      // alone. It also rights the runs three other lanes named for refinements verified as losing fixes -- another
+      // fighter's back-to-back-born run taken as this one's restart (b0's B2B_ELSE, b1's and b2's endsWith passing over a
+      // back-to-back-born run: 20250421T211602 f537, 20220424T213312 f2540, 20221219T234952 f10640, 20260722T103627 f121)
+      // -- which this reads without them. Measured against the recorded count, the switch off against all on
+      // (scripts/count-rebuild.mjs, .cache/debug/residue30/broken/Lb2b/oct-count.txt; the main collection's 184 batch
+      // games, Lb2b/census.mjs, batch-census.txt):
+      // D:/Slippi/2026-10 5 counts and 3 fresh freezes fixed, none broken; the batch 13 counts fixed, seven runs righted,
+      // none broken. 31 Dec 2026 (SDS_NO_REBUILD_SHARED_END_HURT=1).
+      const sharedEndHurt = process.env.SDS_NO_REBUILD_SHARED_END_HURT !== "1";
+      const hurtFitsBefore = (k) => { for (let m = a + 1; m < k; m++) if (rise(m, slot) > 0.001 && !noFreeze(m, slot) && fitsOwn(rise(m, slot), e - m + 1)) return true; return false; };
+      // rehit-item-b2b: shield-rehit not taken at k where the rehitter's fresh run there is back-to-back-born (b2bBorn) and
+      // k is an item restart -- item-struck, needle-gone, yl-pulse or item-damaged: the item, not his second freeze, is
+      // what restarted her, and the item readings below read it (their nobody-else tests passing over his run, gone-b2b).
+      // Read off the frames: D:/Slippi/doubles 20260804T210020 f7528 (lane b3's cause, trace1.mjs), a Falco's run born
+      // back-to-back at f7537 read by shield-rehit as a second shield hit at f7534 and f7537, where the record's restarts
+      // (6 down, then 3 2 1 three times) are a Sheik's needles on the shield. verify-b3: with gone-b2b, 1,814 of 1,814 fixes
+      // kept, the run's two segments (9 posts) righted, no break removed outside that run (n = 1 run; the lane's census moved
+      // nothing else). Measured and rejected by lane b3:
+      // no shield-rehit on any back-to-back-born or back-to-back-ending rehitter (SR_B2B), 21 main and 57 October posts
+      // lost; no shield-rehit on a back-to-back-ending one (SR_END), 16 main and 6 batch. Measured
+      // against the recorded count, the switch off against all on (scripts/count-rebuild.mjs,
+      // .cache/debug/residue30/broken/Lb2b/oct-count.txt; the main collection's 184 batch games, Lb2b/census.mjs,
+      // batch-census.txt):
+      // D:/Slippi/2026-10 nothing moved; the batch 9 counts fixed, the one run, none broken. 31 Dec 2026
+      // (SDS_NO_REBUILD_REHIT_ITEM_B2B=1).
+      const rehitItemB2b = process.env.SDS_NO_REBUILD_REHIT_ITEM_B2B !== "1";
       let j = a, viaHurt = false, landingFirst = -1, goneHit = false, pulseHit = false, damagedHit = false;
       for (let k = e; k > a; k--) {
         if (hurtFit && rise(k, slot) > 0.001 && !noFreeze(k, slot) && fitsOwn(rise(k, slot), e - k + 1)) { j = k; viaHurt = true; break; }
         if (rise(k, slot) > 0.001 && !noFreeze(k, slot) && tooLong) { j = k; break; }
-        if (tooLong && slots.some((o) => endsWith(k, o))) { j = k; break; }
+        if (tooLong && slots.some((o) => endsWith(k, o)) && !(sharedEndHurt && hurtFitsBefore(k))) { j = k; break; }
         if (hurtBeside && slots.some((o) => endsWith(k, o) && hurt(k, o) && !noFreeze(k, o) && (at(k, o)?.lastHitBy === Number(slot[1]) || thrown(k)))) { j = k; break; }
         if (shieldEntry && k === a + 1 && slots.some((o) => endsWith(k, o))) { j = k; break; }
-        if (shieldRehit && slots.some((o) => rehitBy(k, o, e))) { j = k; rehitAt.add(k); break; }
+        if (shieldRehit && slots.some((o) => rehitBy(k, o, e)) && !(rehitItemB2b && slots.some((o) => rehitBy(k, o, e) && b2bBorn(k, o)) && (struckAt(k) || goneAt(k) || pulseAt(k) || damagedAt(k)))) { j = k; rehitAt.add(k); break; }
         if (slots.some((o) => rehitOn(k, o, e))) { j = k; rehitAttAt.add(k); break; }
         if (ownLanding && slots.some((o) => landedOn(k, o, e))) { j = k; break; }
         if (landingUndamaged && slots.some((o) => landedOn(k, o, e))) { j = k; landAt.add(k); break; }
@@ -1235,7 +1425,43 @@ function markRestarts(frames, keys, slots) {
       if (huAt.size && bounds.length && huAt.has(Math.min(...bounds))) {
         const first = Math.min(...bounds);
         const ph = slots.find((o) => o !== slot && freshRun(a, o) && !hurt(a, o) && runEnd(a, o) >= first && runEnd(a, o) < e);
-        if (ph && (process.env.SDS_NO_REBUILD_HURT_UNDAMAGED_PARTNER === "1" || huFz.includes(runEnd(a, ph) - a + 1))) { for (let k = a; k < first; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, ph)]); }
+        // hurt-undamaged-partner-stale: the partner read too where his run's length is one under one of the windows' plain
+        // freezes: the lander's freeze is his hit's damage dealt (ftColl_80076ED8's dmg.x1914), the shield's the same hit's,
+        // so his hit staled below its window's whole number freezes them both one less (inferred from the run lengths, not
+        // read off the stale queue). Found by all four of the broken-runs workflow's trace lanes, on 49 runs of
+        // D:/Slippi/doubles (result.json's run lists hold 51 -- b0 14, b2 15, b3 12, b1 10 -- two of them the Counter's,
+        // below) -- e.g. 20221215T165535 p2 f7452, a Fox's
+        // neutral aerial (window freeze 7), the shield beside him run 6,
+        // recorded 6 5 4 3 and rebuilt 7 6 5 4 off the window -- 13 of b0's 14 runs a shielder in GuardSetOff (181) one under
+        // (.cache/debug/residue30/broken/result.json, the HURT_UNDAMAGED_PARTNER causes). Lanes b0, b2 and b3 proposed the
+        // same test (huFz holding L + 1; b3's "L in [x - 1, x]" with huFz's own L already taken); b1's wider form, L no more
+        // than the largest window freeze (HPS2), lost 4 fixes in one game (verify-b1). Built as verify-b2's HUP1, whose census
+        // kept every fix with none broken: the switch's fixes October 47/47, main sample 106/106, hurt-undamaged's batch
+        // 85/85, October 281/281, main 601/601; the partner switch's breaks removed batch 48/57, October 9/9, main 22/22
+        // (.cache/debug/residue30/broken/verify-b2/census.mjs). verify-b3 the same, 168/168 kept, 71/71 removed; verify-b0
+        // the same but 4 posts lost in D:/Slippi/doubles 20220530T180804 f1366-1369. Read since (lane hu, dump-run.mjs):
+        // a Marth's forward aerial (66, counter 6, its windows 10, 9, 9 and 13, plain 6, 6, 6 and 7) on a shield in GuardSetOff,
+        // he frozen 6 and the shield 5, a Jigglypuff hitting him as the shield runs out -- his record 6 5 4 3, which 2b33690
+        // wrote and this writes 5 4 3 2. So a shield one under its attacker is not always his hit staled: there the shield
+        // froze one less than he did, why not read (the shield's own freeze not read off the decomp).
+        // Measured in lane hu: D:/Slippi/2026-10 by count-rebuild.mjs, 9 counts fixed and none broken (oct-count.txt); the
+        // main batch games (census.mjs, main.jsonl), 165 posts fixed in 48 games, broken only the 4 posts above. Kept: the
+        // loss read, and far smaller than the gain (SDS_NO_REBUILD_HURT_UNDAMAGED_PARTNER_STALE=1).
+        // hurt-undamaged-partner-counter: and where the partner is a Marth or a Roy in Counter's catch (370, 372;
+        // staleMoves.mjs's SHIELD_CATCHES): a hit caught by a Counter freezes the attacker and the catcher alike, at no
+        // window of the attacker's -- read off the runs, the Counter's own freeze not read off the decomp. Found on two runs,
+        // D:/Slippi/doubles 20220614T170529 p0 f8510, a Fox's jab (window freeze 4) caught by a Marth in 370, both frozen
+        // 11 (b0's trace), and 20220817T203700 p3 f5953, a Marth in 372 (b2's); verify-b2's HUP3, plausible, n = 1 run where
+        // it fires: every fix kept (hurt-undamaged batch 85/85, October 281/281, main 601/601), batch 9 posts removed, no
+        // post broken. Measured in lane hu, this test, a Marth or a Roy alone: D:/Slippi/2026-10 nothing moved (oct-count.txt);
+        // the main batch games 23 posts fixed in three runs, none broken (census.mjs, main.jsonl) -- both runs above (verify-b2's
+        // census counted f5953 alone; why it did not count f8510 not read) and 20220510T144820 p0 f8074, a Zelda's forward
+        // aerial, rebuilt 9 where the record has 11. A Peach's Toad catch (366, 368), in HUP3 too, was never met and is left out
+        // (SDS_NO_REBUILD_HURT_UNDAMAGED_PARTNER_COUNTER=1).
+        const phLen = ph ? runEnd(a, ph) - a + 1 : 0, phAt = ph ? at(a, ph) : null;
+        const phStale = process.env.SDS_NO_REBUILD_HURT_UNDAMAGED_PARTNER_STALE !== "1" && huFz.includes(phLen + 1);
+        const phCounter = process.env.SDS_NO_REBUILD_HURT_UNDAMAGED_PARTNER_COUNTER !== "1" && !!phAt && (phAt.internalCharacterId === 18 || phAt.internalCharacterId === 26) && (phAt.actionStateId === 370 || phAt.actionStateId === 372);
+        if (ph && (process.env.SDS_NO_REBUILD_HURT_UNDAMAGED_PARTNER === "1" || huFz.includes(phLen) || phStale || phCounter)) { for (let k = a; k < first; k++) if (at(k, slot)) ranOut.push([at(k, slot), count(k, ph)]); }
         else if (process.env.SDS_NO_REBUILD_HURT_UNDAMAGED_FIRST !== "1") {
           const hf = huFz.find((x) => x >= first - a + 2);
           if (hf !== undefined) for (let k = a; k < first; k++) if (at(k, slot)) ranOut.push([at(k, slot), hf - (k - a)]);
@@ -1600,7 +1826,7 @@ function markRestarts(frames, keys, slots) {
       if (goneHit && process.env.SDS_NO_REBUILD_NEEDLE_CHAIN !== "1") {
         const otherIn = (k) => process.env.SDS_NO_REBUILD_NEEDLE_HURT_OTHER !== "1" && process.env.SDS_NO_REBUILD_NEEDLE_HURT !== "1" && hurt(k, slot) && !noFreeze(k, slot) && !needleHurtAt(k);
         const struckOn = process.env.SDS_NO_REBUILD_NEEDLE_HURT_STRUCK !== "1" && process.env.SDS_NO_REBUILD_NEEDLE_HURT !== "1";
-        const struckFreeze = (k) => { if (!struckOn || !at(k, slot) || hurt(k, slot) || !strikes(at(k, slot).actionStateId) || slots.some((o) => o !== slot && (freshRun(k, o) || rise(k, o) > 0.001))) return 0; for (const it of frames[k]?.items ?? []) {
+        const struckFreeze = (k) => { if (!struckOn || !at(k, slot) || hurt(k, slot) || !strikes(at(k, slot).actionStateId) || slots.some((o) => o !== slot && (newFreeze(k, o) || rise(k, o) > 0.001))) return 0; for (const it of frames[k]?.items ?? []) {
           const was = (frames[k - 1]?.items ?? []).find((x) => x.spawnId === it.spawnId);
           if (it.typeId === SHEIK_NEEDLE && it.state === 4 && was && was.state !== 4 && (it.damageTaken ?? 0) > (was.damageTaken ?? 0) + 0.001 &&
             Math.hypot(it.positionX - at(k, slot).positionX, it.positionY - (at(k, slot).positionY + 10)) <= 40) return Math.min(20, Math.trunc(whole((it.damageTaken ?? 0) - (was.damageTaken ?? 0)) * Math.fround(1 / 3) + 3));
@@ -1826,7 +2052,45 @@ function firstCounts(frames, keys, slots, { at, count, rise, hurt, whole, freshR
       if (!thrower && inThrow(p.actionStateId) && slots.some((v) => v !== slot && inThrown(at(a - 1, v)?.actionStateId) && at(a, v) && !inThrown(at(a, v).actionStateId) && hurt(a, v) && at(a, v).lastHitBy === port(slot))) thrower = slot;
       if (thrower && at(a, thrower) && inThrow(at(a, thrower).actionStateId)) {
         const z = freezesOut(a, thrower);
-        if (z.length === 1 && covers(z[0])) L = z[0];
+        // throw-box-run and throw-box-rise: two tests that the box struck her, found where throw-box broke what
+        // 2b33690's look-ahead had right, every such run a Jigglypuff's forward throw (219, counter 10), its one window
+        // a 7 (a plain 5) beside a release of 5 (a plain 4; getMoveDamageWindows, getThrowReleaseDamage), the record 4
+        // 3 2 1, throw-box writing 5 4 3 2 (the traced runs: 20221220T195427 f8756, 20221228T175757 f5971,
+        // 20230107T213315 f9273, 20220422T223815 f5774, 20220424T220930 f1775 and f1912, 20220504T181113 f93,
+        // 20221207T194746 f471, 20221223T155529 f7115, 20230112T012159 f5541, 20220413T232542 f1960, 20220529T212128
+        // f5455, 20220602T180259 f5442, 20221216T182512 f828, 20210302T193949 f2476, 20220413T231627 f4576,
+        // 20220425T003445 f109, 20220601T181416 f3109, 20230114T180642 f6068, 20260805T201905 f1964, 20220809T225848
+        // f8174; result.json, .cache/debug/residue30/broken/). throw-box-run: on a run with no restart the count it
+        // writes must run out on the run's last frame -- the rebuild's own premise, the bit standing while the freeze
+        // counts down and clearing as it runs out, so a first freeze longer than a run nothing restarts is no freeze of
+        // it; at 20220424T220930 f1912 a bystander the same box landed on took 5.39 (7 x 0.77, staled) and froze 4, and
+        // the thrower's run is 4 3 2 1 with no restart, so the box landed staled and the disc's unstaled 7 is the wrong
+        // figure (the stale figure itself not read). Where the run has a restart it asks nothing (the look-ahead stops
+        // at the restart, and the write is the only reading of the segment). throw-box-rise: the box landed on her only
+        // if the plain freeze of her own rise on the frame reaches the box's -- a frame's freeze is its largest single
+        // hit's (ftColl_80076640's x183C_applied, CLAUDE.md, "two hits on one frame show in the freeze"), and a box
+        // that struck her whole is part of her rise -- which reads the runs whose rise is the release's 5 alone
+        // (4.55-5.00, a plain 4; the 7 arriving some frames later or halved, inferred off the dumps, not off the
+        // decomp). Of the three forms the lanes proposed, this pair: the verify censuses kept every fix for
+        // throw-box-run (verify-b1, 169 of 169, 104 of 109 breaks removed, none new) and throw-box-rise (verify-b3's
+        // TB_RISE, 135 of 135, 36 of 65 removed, none new), where verify-b2's TB4 (the rise above the release and half
+        // the window) kept 36 of 36 and removed 32 of 32 on a smaller sample, and verify-b3's TB_ELSE2 (a third fighter
+        // the box landed on) lost 2 fixes at 20260714T211158 f7733 with a margin tuned to its sample, and verify-b0's
+        // TB_FRESH lost 20261023T214212 f4085. On the 185 games of the 201 runs 2b33690 broke on the main collection
+        // (Lfirst/census.mjs, cb-agg.txt), throw-box's 21 fixed posts were all kept under each, and of its 108 broken
+        // posts throw-box-run alone removes 104, throw-box-rise alone 48, TB4 alone 68, and the pair all 108, as
+        // throw-box-run with TB4 does; the pair is built for its rise test's reading being the game's own freeze rule,
+        // with no release figure read. 29 of the 201 runs come out right under it, 2 at 2b33690. The built copy, each
+        // switch off against all on (counts): D:/Slippi/2026-10 (scripts/count-rebuild.mjs --head-file, 31 Dec 2026,
+        // Lfirst/oct-count.txt) nothing moved by either, throw-box's 14 October fixes kept; the 185 batch games
+        // (Lfirst/census-final.mjs, fb-agg.txt) throw-box-run 60 fixed, throw-box-rise 4 (the 44 they share counted
+        // under neither), none broken; 234 main games outside the batch, every 15th of the 3,659 the 2b33690 rebuild
+        // moved (oos-games.txt, fo-agg.txt), nothing moved; with all four of lane first's switches off, every post of
+        // those 419 main games as 2b33690 reads it. SDS_NO_REBUILD_THROW_BOX_RUN=1, SDS_NO_REBUILD_THROW_BOX_RISE=1.
+        const vic = thrower === slot ? slots.find((v) => v !== slot && inThrown(at(a - 1, v)?.actionStateId) && at(a, v) && !inThrown(at(a, v).actionStateId) && hurt(a, v) && at(a, v).lastHitBy === port(slot)) : slot;
+        const runOk = process.env.SDS_NO_REBUILD_THROW_BOX_RUN === "1" || j != null || z[0] === segEnd - a + 1;
+        const riseOk = process.env.SDS_NO_REBUILD_THROW_BOX_RISE === "1" || (vic != null && plainOf(rise(a, vic)) >= z[0]);
+        if (z.length === 1 && covers(z[0]) && runOk && riseOk) L = z[0];
       }
     }
     // needles-two: two or more of a Sheik's needles landing on one fighter on one frame -- flying (state 0) on the frame
@@ -1839,7 +2103,33 @@ function firstCounts(frames, keys, slots, { at, count, rise, hurt, whole, freshR
     if (!L && process.env.SDS_NO_REBUILD_NEEDLES_TWO !== "1" && hurt(a, slot)) {
       const n = (frames[a - 1]?.items ?? []).filter((b) => b.typeId === SHEIK_NEEDLE && b.state === 0 && Math.hypot(b.positionX - p.positionX, b.positionY - (p.positionY + 10)) <= 40 &&
         (() => { const it = (frames[a]?.items ?? []).find((x) => x.spawnId === b.spawnId); return !it || it.state === 4; })()).length;
-      if (n >= 2 && covers(plainOf(rise(a, slot) / n))) L = plainOf(rise(a, slot) / n);
+      // needles-range: needles-two only where the share of the rise each needle is given lies between 1.65 and 3.001 --
+      // a needle's 3 (off the disc, NEEDLE_PLAIN_FREEZE above) staled at most to 0.55, the stale queue's floor (1 less
+      // src/staleMoves.mjs SLOT_VALUES' 0.45, its STALE_FLOOR), and at most unstaled -- found where needles-two counted
+      // a needle that landed elsewhere: two fighters each hurt 3 by one needle each and each counting both
+      // (20221203T012551 f183, 20260805T215753 f7891, 20220413T211542 f8991), a needle gone beside a shield frozen
+      // afresh or a fighter hurt beside her (20221219T230329 f8109, 20221220T194259 f8829, 20260730T142323 f4896,
+      // 20260804T200458 f8301, 20220815T213323 f5693), a needle at the floor (20220327T012202 f631, y 0 about 37 away),
+      // one gone at its life's end (20220602T192232 f1585): her rise 3.00, the record 4, plain(1.5) 3 written; and
+      // above the range, a Link hurt 17 by another fighter's aerial as the needles struck that fighter (20221220T193558
+      // f4469, plain(8.5) 5 for the record's 8) and a rise of three staled needles with two listed (20220413T210225
+      // f3413, 7.74, inferred from 7.74/2.58, not counted) (result.json). The upper bound says the rise holds more than
+      // the listed needles, the lower that it holds fewer. Of the forms proposed, verify-b3's N2_RANGE kept 141 of 141
+      // fixes and removed 21 of 21 breaks, none new; verify-b1's N2MIN (the lower bound alone) 117 of 117 and 30 of 37;
+      // verify-b0's N2_FLOOR (fewer needles counted to the floor) 68 of 68; verify-b2's NT_R20 (a needle within 20 of
+      // her a frame on) 63 of 63 and 10 of 24; verify-b2's NT_STRUCK (a needle whose damage taken rose) refuted, a
+      // struck needle still landing on its striker (20261019T191503 f2692, 20230107T202536 f144); verify-b3's
+      // N2_NEAREST refuted, an item hitbox landing on several fighters (20230103T195043 f2268). On the 185 batch games
+      // (Lfirst/census.mjs, cb-agg.txt) needles-two's 28 fixed posts were kept under every form, and of its 46 broken
+      // posts N2_RANGE removes all 46 (as N2_FLOOR with the upper bound does, and NT_R20 with N2_RANGE), N2MIN and
+      // N2_FLOOR 42, NT_R20 24; 24 of the 201 runs come out right under it, 2 at 2b33690. The built copy, each switch
+      // off against all on (counts): D:/Slippi/2026-10 (scripts/count-rebuild.mjs --head-file, 31 Dec 2026,
+      // Lfirst/oct-count.txt) nothing moved, needles-two's 7 October fixes kept; the 185 batch games (census-final.mjs,
+      // fb-agg.txt) 46 fixed, none broken; the 234 out-of-sample games (fo-agg.txt) nothing moved.
+      // SDS_NO_REBUILD_NEEDLES_RANGE=1.
+      const share = rise(a, slot) / n;
+      const inRange = process.env.SDS_NO_REBUILD_NEEDLES_RANGE === "1" || (share >= 1.65 && share <= 3.001);
+      if (n >= 2 && inRange && covers(plainOf(share))) L = plainOf(share);
     }
     // first-item: a run begun unhurt, with nobody hurt there naming him and a restart later, whose first frame an item
     // listed on it and the frame before takes damage on within 40 of his body's middle (y + 10): his hitbox met the item,
@@ -1882,7 +2172,23 @@ function firstCounts(frames, keys, slots, { at, count, rise, hurt, whole, freshR
     // Measured and not kept: the partner also hurt nowhere in his run after the first frame (as item-damaged's mate asks)
     // -- it reads that case 2 1 again, 1 fresh freeze fixed, but drops 20261025T213217 f8920-8924, 5 counts the partner
     // gave right (count-unhurt.txt beside count.txt). SDS_NO_REBUILD_FIRST_PARTNER=1.
-    if (!L && j != null && process.env.SDS_NO_REBUILD_FIRST_PARTNER !== "1" && !hurt(a, slot) && !slots.some((o) => o !== slot && hurt(a, o) && (freshRun(a, o) || at(a, o)?.lastHitBy === port(slot)))) {
+    // first-partner-tip: first-partner not asked where his lastHitBy turns on the run's first frame to a players slot,
+    // he unhurt there -- a tip (a hit whose half lands as the freeze runs out) begun his run, so the first freeze is
+    // the tip's (tip-early's and the tip readings', above), not a shield's he was never part of: found at
+    // 20230107T203602 f8035, the guard partner a Fox's shield on its last frame, count 1, written for the record's 3,
+    // and 20260730T163901 f10882, where tip-early's right write was overwritten from an unrelated guard (result.json).
+    // verify-b2's FP1 and verify-b3's FP_TIP are this test: every first-partner fix kept (271 of 271 October, 1,263 of
+    // 1,263 over verify-b3's sets, 768 over verify-b2's), 9 broken posts removed by verify-b3's FP_TIP (6 by verify-b2's FP1), none new; the lanes' other forms lost
+    // fixes (FP_END 10, FP_GUARDATK 5, FP3 37, FP2 7, FP_GUARD_FZ 4). On the 185 batch games (Lfirst/census.mjs,
+    // cb-agg.txt) first-partner's 212 fixed posts were all kept and 3 of its 29 broken posts removed; 5 of the 201 runs
+    // come out right under it, 2 at 2b33690. The built copy, each switch off against all on (counts): D:/Slippi/2026-10
+    // (scripts/count-rebuild.mjs --head-file, 31 Dec 2026, Lfirst/oct-count.txt) 5 counts fixed, none broken
+    // (verify-b2's FP1 read October's 5 at 20261001T215420 f3750-3754; the tool lists no fixed post); the 185 batch
+    // games (census-final.mjs, fb-agg.txt) 3 fixed, none broken; the 234 out-of-sample games (fo-agg.txt) nothing
+    // moved. Together the lane's four switches right 54 of the 201 batch runs, 2 at 2b33690.
+    // SDS_NO_REBUILD_FIRST_PARTNER_TIP=1.
+    const tipFirst = process.env.SDS_NO_REBUILD_FIRST_PARTNER_TIP !== "1" && p.lastHitBy >= 0 && p.lastHitBy < 4 && at(a - 1, slot)?.lastHitBy !== p.lastHitBy;
+    if (!L && j != null && process.env.SDS_NO_REBUILD_FIRST_PARTNER !== "1" && !tipFirst && !hurt(a, slot) && !slots.some((o) => o !== slot && hurt(a, o) && (freshRun(a, o) || at(a, o)?.lastHitBy === port(slot)))) {
       const near = (list) => list.sort((x, y) => apart(at(a, x), p) - apart(at(a, y), p))[0];
       const fresh = near(slots.filter((o) => o !== slot && at(a, o) && freshRun(a, o) && !hurt(a, o) && clean(a, o)));
       const guard = fresh ? undefined : near(slots.filter((o) => {

@@ -32008,7 +32008,67 @@ or nobody's, and 2 turned right in each blind arm (20250416T210555 f6812, open t
 `npm test` 70 (the residue readings' sixteen in `test/rebuilt-fields-residue.test.mjs`), the regression test MATCH three
 times.
 
-**Next**: main's 688 broken counts, read by count-rebuild's list and the lanes' dump script, before the residue's rest.
+**Next**: ~~main's 688 broken counts, read by count-rebuild's list and the lanes' dump script, before the residue's rest.~~ *Done: the next section, "The rebuilt freeze's break fixes, built in four lanes".*
+
+### The rebuilt freeze's break fixes, built in four lanes — and the rebuilt-freeze work closed
+
+(31 Dec 2026, the previous section's "Next".) The 201 runs on D:/Slippi/doubles that 2b33690's readings broke
+(`.cache/debug/residue30/merge/main-new-wrong.jsonl`) were traced by a workflow (wf_c5963070-31f: four trace lanes, four
+verifiers, `.cache/debug/residue30/broken/result.json`), and the refinements its verifiers kept were built by a second
+(wf_1de71519-9dc, run again after a restart cut off its first run before any lane reported): four builder lanes, each
+reviewed by an adversarial agent that re-ran its measurements (`.cache/debug/residue30/broken/L{hu,first,rehit,b2b}/`,
+each lane's `review/`). Thirteen readings, each on its own switch (`SDS_NO_REBUILD_<NAME>=1`; what each reads, its
+evidence and its lane's figures are in its comment in `src/rebuiltFields.mjs`):
+
+- lane hu: **hurt-undamaged-partner-stale** (a shield partner one under his window's freeze, his hit staled),
+  **hurt-undamaged-partner-counter** (a Marth's or Roy's Counter catch as the partner), **hurt-clank-above** (hurt-clank
+  asked only past the clanked hitbox's own freeze);
+- lane first: **throw-box-run**, **throw-box-rise** (throw-box not read where the throw's box cannot have landed),
+  **needles-range** (needles-two's rise only where one needle cannot hold it), **first-partner-tip** (no first-partner
+  count on a run begun by a tip);
+- lane rehit: **rehit-nearest** (a shield's fresh freeze beside a nearer attacker frozen with it is his),
+  **rehit-clank** (no rehit on a run begun in ReboundStop);
+- lane b2b: **b2b-yoshi-guard**, **gone-b2b**, **rehit-item-b2b** (back-to-back's knock-ons beside a Yoshi's shield and
+  a needle's restarts), **rehit-damaged** (rehit-attacker asked of a damaged run whose length no freeze of its damage
+  gives), **shared-end-hurt** (a hurt whose freeze is the rest of a too-long run restarts it ahead of a shared end).
+
+The reviewers' corrections were made where they stood (provenance miscounts, a distance of 22.84 not 22.7, a clank four
+frames before its shield hit not three, rehit-damaged's d wider than its comment said). One was more than a wording: the
+rehit lane had rejected **rehit-late** because the case it broke, 20250420T144831 f7712, was "the same shape with a real
+second hit"; its reviewer found a Shy Guy struck there (its damage taken 0 to 5, the Fox's freeze of 4 its plain hitlag),
+so that comment is struck in place. A narrower form, **rehit-late-item** (not where the run's first frame shows an item
+struck), was built and measured: October nothing moved, the main collection 2 counts and 2 fresh freezes fixed against 2
+and 3 broken -- deleted, its numbers where the code was.
+
+**Against the recorded count** (count-rebuild, every switch off against on, against HEAD 2b33690, rehit-late-item still in;
+`.cache/debug/residue30/merge2/oct-count.txt`, `main-count.txt`, the residues `oct-residue.jsonl`, `main-residue.jsonl`):
+
+| set | posts wrong | fresh misread | runs wrong | counts fixed / broken | fresh fixed / broken | games moved |
+|---|---|---|---|---|---|---|
+| D:/Slippi/2026-10 | 1,292 → 1,238 | 282 → 261 | 386 → 361 | 57 / 0 | 22 / 0 | 25 |
+| D:/Slippi/doubles | 24,216 → 22,743 | 5,081 → 4,504 | 7,297 → 6,632 | 1,476 / 11 | 581 / 7 | 635 |
+
+Of main's counts, rehit-damaged fixed 1,005 (and 508 fresh freezes), hurt-undamaged-partner-stale 169 against 8 broken,
+shared-end-hurt 61, throw-box-run 60, needles-range 49. The breaks, by switch (each off against all on, so they
+overlap and do not sum to the 11): rehit-late-item 2 (deleted); rehit-nearest 3 (20260625T195137 f10254-10255, read by
+its lane: a wrong restart that had made two posts right; 20220602T184451 f235, not read); hurt-undamaged-partner-stale 8
+(20220530T180804 f1366-1369, read by its lane: a shield that froze one under its attacker with no staled hit; three
+more not read); hurt-clank-above 1 (20260712T171527 f9057, a clank with a Samus bomb, read by its lane). rehit-clank moved nothing beside rehit-nearest, as its lane found.
+
+**On answers**: run.sh's four arms (stripped to Slippi 3.5 and 3.7, with and without the victim's lastHitBy) on the
+games the merge moved (`SDS_ONLY_WALK`, `merge2/oct-moved.json`, `main-moved.json`), on the final tree, netted against
+3003cb4's arms with `--subset`: the second set 25 replays, 4,943 hits an arm (RG), the main collection 150 replays with
+the record, 28,276 hits in the blind 3.5 arm (mRG) -- nothing turned wrong, open or nobody's, nothing turned right; 0-10
+and 2-144 right answers moving between methods.
+
+**The rebuilt-freeze work closed.** At the owner's word of 31 Dec 2026 ("Features + slim docs"): since 17 Dec 2026 the
+page as it answers has lost no hit on a replay stripped of the freeze and the owner, every replay the owner has is
+Slippi 3.9 or later, and the last twenty-odd commits on the rebuild moved no answer the page shows. The rebuild stays;
+the residue above (22,743 posts on the main collection, `merge2/main-residue.jsonl`) is left unread unless a replay older
+than 3.8 shows a hit it costs. The work goes to the page's features (the next section).
+
+`npm test` 84 (the break fixes' fourteen in `test/rebuilt-fields-breaks.test.mjs`, each failing with its own switch set),
+the regression test MATCH three times.
 
 ### A whole Slippi folder, scanned and chosen from — built
 
