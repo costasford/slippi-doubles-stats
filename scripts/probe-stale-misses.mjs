@@ -34,6 +34,7 @@
 // Reads the frame cache. Names replays by Slippi's timestamp or a hash (scripts/lib/replay-label.mjs).
 //
 // Usage: node scripts/probe-stale-misses.mjs [--from N --limit N] [--list [--only <character>]] [folder]
+import "./lib/plain-env.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

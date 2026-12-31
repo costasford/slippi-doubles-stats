@@ -32284,7 +32284,10 @@ runs on a machine that drifts: the measure slice 38 and 45 s before against 33, 
 56 s against 42 s. ~~A full run will say what it saves on the whole collection.~~ *It did, the same day
 (`.cache/debug/speed/full/`, one tree, `SDS_NO_PLAIN_ENV=1` for the arm without): `measure.mjs` over the whole main
 collection at six workers took 1,847 s with Node's own process.env and 1,191 s with the copy, 36% less, the copy's arm
-run second on a machine that slows as it heats; all 208,513 answers the same and the seven output files byte for byte.*
+run second on a machine that slows as it heats; all 208,513 answers the same and the seven output files byte for byte.
+The stale probe takes it too (`scripts/probe-stale-misses.mjs`, which every-set runs): over the second set 375 s before
+and 211 s after, its 50 lines the same (`.cache/debug/speed/probe/`). The rebuild count does not: over the second set's
+slim copies it took 90 s and 89 s either way (`.cache/debug/speed/rebuild/`), its time the loading.*
 
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
