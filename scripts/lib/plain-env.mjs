@@ -7,5 +7,5 @@
 // measure.mjs over walks 1743-1843 at six workers took 38 s and 45 s as it was and 33 s and 32 s with the copy (ABBA),
 // every one of the 17,716 answers the same; one game in Node took about 1.25 s and 0.8 s. A child a harness spawns gets
 // the copy as its environment. Unlike Node's own, the copy's names are case-sensitive on Windows: nothing that imports
-// it reads a variable but SDS_* and DEBUG, each in one spelling.
-process.env = { ...process.env };
+// it reads a variable but SDS_* and DEBUG, each in one spelling. SDS_NO_PLAIN_ENV=1 leaves Node's own, to time the two.
+if (process.env.SDS_NO_PLAIN_ENV !== "1") process.env = { ...process.env };

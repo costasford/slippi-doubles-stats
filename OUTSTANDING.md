@@ -32281,7 +32281,10 @@ to a plain object first (`scripts/lib/plain-env.mjs`, inlined in `cli.mjs`). Eve
 over walks 1743-1843, 17,716 of 17,716 (by the preload and by the change itself); `validate-precision.mjs` over 0-80,
 11,934 and 388 off its gate, all the same; the CLI's JSON over `slp/` byte for byte. The time saved is less sure, single
 runs on a machine that drifts: the measure slice 38 and 45 s before against 33, 32 and 38 s after, the precision slice
-56 s against 42 s. A full run will say what it saves on the whole collection.
+56 s against 42 s. ~~A full run will say what it saves on the whole collection.~~ *It did, the same day
+(`.cache/debug/speed/full/`, one tree, `SDS_NO_PLAIN_ENV=1` for the arm without): `measure.mjs` over the whole main
+collection at six workers took 1,847 s with Node's own process.env and 1,191 s with the copy, 36% less, the copy's arm
+run second on a machine that slows as it heats; all 208,513 answers the same and the seven output files byte for byte.*
 
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built

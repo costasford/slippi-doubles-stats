@@ -103,7 +103,9 @@ written up in). Read the row there before describing or changing a mechanic, and
 - `node scripts/measure.mjs D:/Slippi/doubles --workers 6` — the whole collection,
   **~11-13 minutes**, sharded, frame-cache backed. This is the harness. Use it. (About 16 minutes at 4a439d9,
   22 Oct 2026, the resolver having grown. About 19 minutes at four workers on 21 Nov 2026, 1,116 s
-  (`.cache/cw-on-main.txt`), not timed at six since; six took 989 s on 13 Nov 2026, `.cache/full-e1d.txt`.)
+  (`.cache/cw-on-main.txt`), not timed at six since; six took 989 s on 13 Nov 2026, `.cache/full-e1d.txt`.
+  On 31 Dec 2026 at six workers: 1,847 s with Node's own process.env and 1,191 s, about 20 minutes, with the plain copy
+  the harnesses now make, `scripts/lib/plain-env.mjs`, every answer the same; `.cache/debug/speed/full/`.)
 - `node scripts/validate-precision.mjs D:/Slippi/doubles --from A --limit B --workers 6` — the older replays,
   scored against `lastHitBy`. `--workers` shards it as `measure.mjs` shards its harness and writes the same files and
   lines one process writes (checked byte for byte over replays 0-600, 22 Oct 2026); six workers take 0-600 from 283 s
