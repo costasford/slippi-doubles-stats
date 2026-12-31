@@ -32154,8 +32154,29 @@ placed in proportion when the chart is drawn smaller than its own width. Left as
 falls back to the replay's start time here and to the file's date in the picker, and the 6 am night boundary on a
 clock-change day, as `scan.ts` has it.
 
-**Next**: the owner's other listed features, doubles insights (stolen kills, focus fire, saves and trades) and results
-and matchups (by stage, opposing team and character); a record against each opposing team would fit this view.
+**Next**: the owner's other listed features, doubles insights (stolen kills, focus fire, saves and trades) and ~~results
+and matchups (by stage, opposing team and character); a record against each opposing team would fit this view~~
+*(results and matchups built the same day, the next section)*.
+
+### Results and matchups — built
+
+(31 Dec 2026, the next of the owner's listed features, built under their word of the same day: "If you know what needs
+to be worked on next and it's only positive you don't need to stop and ask".) The history view now ends with the
+visitor's record over every night kept, in four tables: by stage, by the character they played, against each opposing
+character (a game against a Fox and a Marth counts under each) and against each opposing team (both codes, kept only
+where both opponents have one). The page only sorts the kept games into groups (`recordsBy` in
+`web/src/lib/history.ts`); each group is pooled by `sessionTotals` as a night is, so every won-lost is `src/`'s. A
+kept game now carries every player, with `playerIndex` and no code where the replay has none, so an uncoded opponent's
+character still counts. With names hidden an opposing player is "Opponent N" (a past partner stays "Partner N"), no code
+shown -- checked in the browser pane on the samples: no name and no code in the history's text.
+
+**Checked** on the three samples with DEMO#2 marked, against their games: Battlefield 1-1 and Pokémon Stadium 0-1, Puff
+1-2, against Fox 1-2 (Demo 1 played Fox in all three), Falco 1-0 and Marth 0-1, against Demo 1 & Demo 3 0-2 and Demo 1
+& Demo 4 1-0, which agree with the partners table (Demo 4 0-2, Demo 3 1-0). The history browser test checks the stage
+rows and the four tables; the build check, the four browser tests, `npm test` (84) and the regression test (3 MATCH)
+pass.
+
+**Next**: doubles insights, the last feature the owner listed (stolen kills, focus fire, saves and trades).
 
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built

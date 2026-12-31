@@ -149,6 +149,11 @@ test("marking yourself keeps your games as history, which a reload shows and For
   await page.reload();
   await expect(history.getByRole("heading", { name: /Your history · 1 night · 3 games/ })).toBeVisible();
   await expect(history.locator("#history-partners")).toBeVisible();
+  // Results and matchups over the samples, DEMO#2 marked: Battlefield twice, won once; Pokémon Stadium once, lost.
+  const stages = history.locator(".record-table").first();
+  await expect(stages.locator("tr", { hasText: "Battlefield" })).toContainText("1–1");
+  await expect(stages.locator("tr", { hasText: "Pokémon Stadium" })).toContainText("0–1");
+  await expect(history.locator(".record-table")).toHaveCount(4);
   await history.getByRole("button", { name: "Forget history" }).click();
   await history.getByRole("button", { name: "Forget history" }).click();
   await expect(history).toHaveCount(0);

@@ -18,7 +18,8 @@ a very long game), a fresh worker takes its place.
 Once a visitor marks a code "This is me", every teams game they read is kept in this browser's IndexedDB as its session
 summary, with its night, stage, names and characters, never the replay (`src/lib/history.ts`), and the page shows their
 history across nights (`src/components/HistoryView.tsx`): totals, a trend of one measure, a row a night and their
-partners, each figure pooled by `src/session.mjs`. "Forget history" clears it; nothing is sent anywhere.
+partners, and their record by stage, character, opposing character and opposing team, each figure pooled by
+`src/session.mjs`. "Forget history" clears it; nothing is sent anywhere.
 
 "Copy as text" puts a game on the clipboard as a fixed-width table (`src/lib/shareText.ts`), and "Hide
 names and codes" shows every player by port and every game by number (`src/lib/privacy.ts`), for a

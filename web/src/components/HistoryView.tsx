@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { DASH, countWithShare, fixed, ratioPercent } from "../lib/format";
-import { nightLabel, type NightRow, type YourHistory } from "../lib/history";
+import { nightLabel, type NightRow, type RecordRow, type YourHistory } from "../lib/history";
 
 // The visitor's nights (web/src/lib/history.ts): a trend of one measure, a row a night and the partners they played
 // with. Every figure is src/session.mjs's pooling of the games kept; nothing here adds up a stat of its own.
@@ -29,13 +29,19 @@ const MEASURES: Measure[] = [
 const FIRST_ROWS = 30;
 
 export function HistoryView({ history, hideNames, stored, onForget }: { history: YourHistory; hideNames: boolean; stored: boolean; onForget: () => void }) {
-  const { nights, overall, partners, who } = history;
+  const { nights, overall, partners, who, results } = history;
   const [measureKey, setMeasureKey] = useState("win");
   const [allRows, setAllRows] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const measure = MEASURES.find((m) => m.key === measureKey) ?? MEASURES[0];
-  // With names hidden a partner is their place in the partners table, their code not shown.
-  const nameOf = (code: string) => (hideNames ? `Partner ${partners.findIndex((p) => p.code === code) + 1}` : (who.get(code)?.name ?? code));
+  // With names hidden a partner is their place in the partners table and an opponent theirs in the order the opposing
+  // teams are listed, no code shown.
+  const opponents = useMemo(() => [...new Set(results.againstTeams.flatMap((r) => r.key.split("+")))].filter((c) => !partners.some((p) => p.code === c)), [results, partners]);
+  const nameOf = (code: string) => {
+    if (!hideNames) return who.get(code)?.name ?? code;
+    const partner = partners.findIndex((p) => p.code === code);
+    return partner >= 0 ? `Partner ${partner + 1}` : `Opponent ${opponents.indexOf(code) + 1}`;
+  };
   const newestFirst = [...nights].reverse();
   const rows = allRows ? newestFirst : newestFirst.slice(0, FIRST_ROWS);
   const totalGames = nights.reduce((sum, n) => sum + n.games, 0);
@@ -187,7 +193,68 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
           </div>
         </section>
       )}
+      {(results.stages.length > 0 || results.againstTeams.length > 0) && (
+        <section className="panel" aria-labelledby="history-results">
+          <h2 id="history-results">Results and matchups</h2>
+          <p className="muted small">Your record over every night, by what the games had in common. A game against two characters counts under each.</p>
+          <div className="records">
+            <RecordTable title="By stage" rows={results.stages} label={(k) => k} />
+            <RecordTable title="Playing" rows={results.characters} label={(k) => k} />
+            <RecordTable title="Against" rows={results.againstCharacters} label={(k) => k} />
+            <RecordTable
+              title="Against team"
+              rows={results.againstTeams}
+              label={(k) => (
+                <>
+                  {k.split("+").map(nameOf).join(" & ")}
+                  {!hideNames && <div className="muted small">{k.split("+").join(" & ")}</div>}
+                </>
+              )}
+            />
+          </div>
+        </section>
+      )}
     </article>
+  );
+}
+
+/** Rows shown in a results table before "Show all". */
+const FIRST_RECORDS = 8;
+
+function RecordTable({ title, rows, label }: { title: string; rows: RecordRow[]; label: (key: string) => ReactNode }) {
+  const [all, setAll] = useState(false);
+  if (!rows.length) return null;
+  const shown = all ? rows : rows.slice(0, FIRST_RECORDS);
+  return (
+    <div className="record-table">
+      <table className="stats-table session-table">
+        <thead>
+          <tr>
+            <th scope="col">{title}</th>
+            <th scope="col" className="num">Games</th>
+            <th scope="col" className="num">Won–lost</th>
+            <th scope="col" className="num">Win rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shown.map((r) => (
+            <tr key={r.key}>
+              <th scope="row">{label(r.key)}</th>
+              <td className="num">{r.games}</td>
+              <td className="num">
+                {r.wins}–{r.games - r.wins}
+              </td>
+              <td className="num">{pct(r.wins / r.games)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!all && rows.length > FIRST_RECORDS && (
+        <button type="button" className="link small" onClick={() => setAll(true)}>
+          Show all {rows.length}
+        </button>
+      )}
+    </div>
   );
 }
 

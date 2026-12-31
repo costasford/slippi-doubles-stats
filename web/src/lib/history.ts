@@ -20,7 +20,8 @@ export interface HistoryGame {
   night: string;
   stage: string;
   session: SessionGame;
-  players: { code: string; name: string; characterShort: string }[];
+  /** Every player, with no code where the replay records none: a character is wanted for an uncoded opponent too. */
+  players: { playerIndex?: number; code: string; name: string; characterShort: string }[];
 }
 
 const DB = "sds-history";
@@ -116,7 +117,7 @@ export function historyGameOf(report: GameReport, fileName: string, me: Readonly
     night,
     stage: report.stage,
     session,
-    players: report.players.filter((p) => p.code).map((p) => ({ code: p.code, name: p.name, characterShort: p.characterShort })),
+    players: report.players.map((p) => ({ playerIndex: p.index, code: p.code ?? "", name: p.name, characterShort: p.characterShort })),
   };
 }
 
@@ -140,10 +141,20 @@ export interface PartnerRow {
   lastNight: string;
 }
 
+/** The visitor's record over the games that share one thing: a stage, their character, an opposing team or character. */
+export interface RecordRow {
+  key: string;
+  games: number;
+  wins: number;
+  lastNight: string;
+}
+
 export interface YourHistory {
   nights: NightRow[];
   overall: Row | null;
   partners: PartnerRow[];
+  /** Results and matchups: an opposing team is its two codes joined by "+", kept only where both have one. */
+  results: { stages: RecordRow[]; characters: RecordRow[]; againstTeams: RecordRow[]; againstCharacters: RecordRow[] };
   /** A code's latest name and every character it played, across the games kept. */
   who: Map<string, { name: string; characters: string[] }>;
 }
@@ -151,8 +162,10 @@ export interface YourHistory {
 // One marked code a game is the visitor: where two meet (a teammate marked too, a browser shared), the first by port
 // is, and the other stays themselves, or sessionTotals would count the game twice under one code (found by review,
 // 31 Dec 2026).
+const youIn = (game: SessionGame, me: ReadonlySet<string>) => game.players.find((p) => p.code && me.has(p.code));
+
 function asYou(game: SessionGame, me: ReadonlySet<string>): SessionGame {
-  const you = game.players.find((p) => p.code && me.has(p.code));
+  const you = youIn(game, me);
   return { ...game, players: game.players.map((p) => (p === you ? { ...p, code: YOU } : p)) };
 }
 
@@ -165,6 +178,7 @@ export function yourHistory(games: HistoryGame[], me: ReadonlySet<string>): Your
   const who = new Map<string, { name: string; characters: string[] }>();
   for (const g of mine)
     for (const p of g.players) {
+      if (!p.code) continue;
       const seen = who.get(p.code);
       who.set(p.code, { name: p.name || p.code, characters: [...new Set([...(seen?.characters ?? []), p.characterShort])] });
     }
@@ -185,10 +199,52 @@ export function yourHistory(games: HistoryGame[], me: ReadonlySet<string>): Your
     nights.push({ night, games: totals.games, you, partners });
   }
   const all = sessionTotals(mine.map((g) => asYou(g.session, me))) as SessionTotals;
+  const characterOf = (g: HistoryGame, p: SessionGame["players"][number]) =>
+    (g.players.find((q) => q.playerIndex === p.playerIndex) ?? (p.code ? g.players.find((q) => q.code === p.code) : undefined))?.characterShort;
+  const opponentsOf = (g: HistoryGame) => {
+    const you = youIn(g.session, me);
+    return you && you.teamId != null ? g.session.players.filter((p) => p.teamId != null && p.teamId !== you.teamId) : [];
+  };
+  const results = {
+    stages: recordsBy(mine, me, (g) => [g.stage]),
+    characters: recordsBy(mine, me, (g) => {
+      const you = youIn(g.session, me);
+      const c = you && characterOf(g, you);
+      return c ? [c] : [];
+    }),
+    againstTeams: recordsBy(mine, me, (g) => {
+      const them = opponentsOf(g);
+      return them.length === 2 && them.every((p) => p.code) ? [them.map((p) => p.code!).sort().join("+")] : [];
+    }),
+    // A game against a Fox and a Marth counts under each.
+    againstCharacters: recordsBy(mine, me, (g) => opponentsOf(g).flatMap((p) => characterOf(g, p) ?? [])),
+  };
   return {
+    results,
     nights,
     overall: all.players.find((p) => p.code === YOU) ?? null,
     partners: partnersIn(all).map((p) => ({ code: p.code, games: p.games, wins: p.wins, lastNight: lastNight.get(p.code) ?? "" })),
     who,
   };
+}
+
+/**
+ * The visitor's record over each group of games: the page only sorts the games into groups (a game may sit in several,
+ * or none), and sessionTotals pools each group as it pools a night. `mine` is oldest first, so a group's last game is
+ * its latest night.
+ */
+function recordsBy(mine: HistoryGame[], me: ReadonlySet<string>, keysOf: (g: HistoryGame) => string[]): RecordRow[] {
+  const groups = new Map<string, HistoryGame[]>();
+  for (const g of mine)
+    for (const key of new Set(keysOf(g))) {
+      const list = groups.get(key);
+      if (list) list.push(g);
+      else groups.set(key, [g]);
+    }
+  const rows: RecordRow[] = [];
+  for (const [key, list] of groups) {
+    const you = (sessionTotals(list.map((g) => asYou(g.session, me))) as SessionTotals).players.find((p) => p.code === YOU);
+    if (you) rows.push({ key, games: you.games, wins: you.wins, lastNight: list[list.length - 1].night });
+  }
+  return rows.sort((a, b) => b.games - a.games || a.key.localeCompare(b.key));
 }
