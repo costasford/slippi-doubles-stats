@@ -32239,6 +32239,17 @@ games or more, more games breaking a tie, each named only when two or more quali
 the samples alone show none, and seven nights of their copies "Best partner: Demo 3, 7–0 (100%) · ... · Toughest
 character: Marth, 0–7 (0%)", which the tables below agree with. The five is a judgement, not a measurement.
 
+**The smoke test in other engines** (31 Dec 2026, at the owner's word; Playwright 1.65.2's builds, installed beside its
+Chromium, the deploy check left Chromium-only): on f2e2523's build, **WebKit 27.2 passed all four tests**
+(`.cache/debug/xbrowser-run1.txt`) -- Playwright's WebKit on Windows, Safari's engine but not Safari itself.
+**Firefox 159.0 did not start**: Windows refused the program ("side-by-side configuration is incorrect"; the Application
+log: dependent assembly mozglue 1.0.0.0 not found), though firefox.exe asks for exactly what its mozglue.dll declares,
+a `mozglue.manifest` beside it changed nothing, and the installed Firefox 162.0.2, asking for the same assembly, starts
+from the same shell -- so a fault of that build on this machine's preview Windows (26H2 build 26300), not of the page;
+the page itself is untested in Firefox. By reading the code: the built bundles need Firefox 92 or Safari 15.4 (`.at()`,
+`Object.hasOwn`; no class static blocks), the folder walk calls `readEntries` until it returns none, a refused
+IndexedDB shows the page's own note, and the copy is written within the click.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
