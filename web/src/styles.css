@@ -5,7 +5,9 @@
   --text: #1c1f24;
   --muted: #69707d;
   --line: #e1e4e9;
-  --accent: #2f6fdb;
+  /* Links and the "You" tag are text in it: #2f6fdb was 4.43:1 on --bg, under WCAG's 4.5 (the accessibility pass of
+     31 Dec 2026, .cache/debug/a11y/); this step is 4.91:1 on --bg and 5.26:1 on --panel. */
+  --accent: #2b68d0;
   --best-bg: #e8f1ff;
   --highlight: #fff4cc;
   --team-red: #e04848;
