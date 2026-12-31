@@ -43,13 +43,15 @@ export function HitMatrix({ report }: { report: GameReport }) {
 
   return (
     <section className="panel" aria-labelledby={headingId}>
-      <h2 id={headingId}>
-        Who hit whom
+      <div className="heading-row">
+        <h3 id={headingId} className="section-heading">
+          Who hit whom
+        </h3>
         <Hint
           label="Who hit whom"
           text="Damage each player dealt to each other player, and the KOs the game credited. Rows are who hit, columns who was hit. A shaded cell is friendly fire, a teammate's hit or a player's own item's, and is not counted in On opponents. Nobody's row is damage no player could be credited with, and KOs the game credited to nobody, self-destructs among them."
         />
-      </h2>
+      </div>
       <div className="table-scroll">
         <table className="stats-table matrix">
           <thead>
@@ -96,7 +98,7 @@ export function HitMatrix({ report }: { report: GameReport }) {
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row">
+              <th scope="row" aria-label="Taken from players">
                 Taken from players
                 <Hint label="Taken from players" text="The damage each player took from players, a teammate's included. Damage nobody could be credited with, and the off-camera points below, are left out." />
               </th>

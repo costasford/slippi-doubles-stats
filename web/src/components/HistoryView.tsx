@@ -84,9 +84,9 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
   const totalGames = nights.reduce((sum, n) => sum + n.games, 0);
 
   return (
-    <article className="game history">
+    <article className="game history" aria-labelledby="history-title">
       <header className="game-header">
-        <h2>
+        <h2 id="history-title">
           Your history{" "}
           <span className="muted">
             · {nights.length} night{nights.length === 1 ? "" : "s"} · {totalGames} game{totalGames === 1 ? "" : "s"}
@@ -144,7 +144,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
       {nights.length >= 2 && (
         <section className="panel" aria-labelledby="history-trend">
           <div className="trend-head">
-            <h2 id="history-trend">{measure.label}, night by night</h2>
+            <h3 id="history-trend" className="section-heading">{measure.label}, night by night</h3>
             <label className="small">
               Show{" "}
               <select value={measureKey} onChange={(e) => setMeasureKey(e.target.value)}>
@@ -162,7 +162,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
       )}
 
       <section className="panel" aria-labelledby="history-nights">
-        <h2 id="history-nights">Nights</h2>
+        <h3 id="history-nights" className="section-heading">Nights</h3>
         <div className="table-scroll">
           <table className="stats-table session-table nights-table">
             <thead>
@@ -226,7 +226,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
 
       {partners.length > 0 && (
         <section className="panel" aria-labelledby="history-partners">
-          <h2 id="history-partners">Partners</h2>
+          <h3 id="history-partners" className="section-heading">Partners</h3>
           <p className="muted small">Teammates with a connect code, by games played together.</p>
           <div className="table-scroll">
             <table className="stats-table session-table">
@@ -261,7 +261,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
       )}
       {(results.stages.length > 0 || results.againstTeams.length > 0) && (
         <section className="panel" aria-labelledby="history-results">
-          <h2 id="history-results">Results and matchups</h2>
+          <h3 id="history-results" className="section-heading">Results and matchups</h3>
           <p className="muted small">
             Your record over every night, by what the games had in common. A game against two characters counts under each. Open a row for
             your figures over just those games.
@@ -286,7 +286,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
       )}
       {finishes.counted > 0 && (
         <section className="panel" aria-labelledby="history-finishes">
-          <h2 id="history-finishes">How you kill and die</h2>
+          <h3 id="history-finishes" className="section-heading">How you kill and die</h3>
           <p className="muted small">
             The moves you took stocks with, and what took yours, by the killer&apos;s character and move.
             {finishes.counted < finishes.games &&
@@ -561,8 +561,13 @@ function TrendChart({ nights, measure }: { nights: NightRow[]; measure: Measure 
         )}
         <rect className="hit" x={PAD.left - 12} y={0} width={plotW + 24} height={HEIGHT} onPointerMove={onMove} onPointerLeave={() => setAt(null)} />
       </svg>
+      <p className="visually-hidden" role="status">
+        {shown
+          ? `${nightLabel(shown.night)}: ${shownValue != null ? measure.format(shownValue) : "no value"} ${measure.label.toLowerCase()}, ${shown.you.wins}–${shown.you.games - shown.you.wins} in ${shown.games} game${shown.games === 1 ? "" : "s"}`
+          : ""}
+      </p>
       {shown && (
-        <div className="trend-tip small" role="status" style={{ left: `${(Math.min(Math.max(x(at!), 90), width - 90) / width) * 100}%` }}>
+        <div className="trend-tip small" aria-hidden="true" style={{ left: `${(Math.min(Math.max(x(at!), 90), width - 90) / width) * 100}%` }}>
           <strong>{shownValue != null ? measure.format(shownValue) : DASH}</strong> <span className="muted">{measure.label.toLowerCase()}</span>
           <div className="muted">
             {nightLabel(shown.night)} · {shown.you.wins}–{shown.you.games - shown.you.wins} in {shown.games} game{shown.games === 1 ? "" : "s"}

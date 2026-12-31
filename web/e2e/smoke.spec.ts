@@ -56,6 +56,13 @@ test("the sample games are fetched, read and pooled, under made-up names", async
   await page.getByRole("button", { name: "Try three sample games" }).click();
   await expect(page.getByRole("status")).toContainText("Read 3 replays", { timeout: 90_000 });
   await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(3);
+  // What a screen reader gets (31 Dec 2026): the status holds the message alone, focus is not left on the page's top once
+  // the button that started the read is gone, one main landmark, and each game named by its heading.
+  await expect(page.getByRole("status")).toHaveText("Read 3 replays");
+  await expect(page.locator(".queue-bar")).toBeFocused();
+  await expect(page.getByRole("main")).toHaveCount(1);
+  await expect(page.getByRole("article", { name: /^Battlefield · 4:14/ })).toHaveCount(1);
+  await expect(page.getByRole("columnheader", { name: "Openings / kill", exact: true })).toHaveCount(1);
   // A jump to the last game stays put: a game above it drawn after the scroll would push it down the page.
   const tabs = page.locator(".game-tab:not(.session-tab)");
   await tabs.nth(2).click();

@@ -105,7 +105,7 @@ function PunishTable({ punishes, players, highlight, onShow }: { punishes: Punis
             <th scope="col" className="num">
               Damage
             </th>
-            <th scope="col">
+            <th scope="col" aria-label="Opening">
               Opening
               <Hint label="the opening types" text={(Object.keys(OPENING_LABELS) as Punish["openingType"][]).map((k) => `${OPENING_LABELS[k]}: ${OPENING_HINTS[k]}`).join(" ")} />
             </th>
@@ -151,16 +151,16 @@ export function PunishesList({ report, highlight, showSeq = 0, onShow }: { repor
 
   return (
     <section ref={listRef} className="panel" aria-labelledby={headingId}>
-      <h2 id={headingId}>Punishes</h2>
+      <h3 id={headingId} className="section-heading">Punishes</h3>
       {report.punishes.length === 0 && <p className="muted">No punishes.</p>}
       {sides.map((side) => {
         const { title, colour } = sideTitle(side);
         const list = onOpponents.filter((p) => p.side === side);
         return (
           <div key={side ?? "none"} className="side">
-            <h3 style={{ borderLeftColor: colour }}>
+            <h4 className="team-heading" style={{ borderLeftColor: colour }}>
               {title} <span className="muted">({list.length})</span>
-            </h3>
+            </h4>
             <PunishTable punishes={list} players={players} highlight={highlight} onShow={onShow} />
           </div>
         );

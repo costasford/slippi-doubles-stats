@@ -32265,7 +32265,8 @@ replays), phone width,~~ *checked the same day (`audit2.mjs`: the picker for a d
 the page with the history at 375 px, light and dark): one failure, the picker's "Read" button in dark mode, white on the
 dark accent at 2.39:1 (`out-3.json`); text on an accent fill is now `--on-accent`, white in light mode and the dark
 page colour in dark, 7.6:1, and both passes are clean in every state (`out-4.json`, `out-5.json`); nothing wider than
-the screen at 375 px.* Not checked: a screen reader itself -- the pass reads names and contrast, not how the page sounds.
+the screen at 375 px.* ~~Not checked: a screen reader itself -- the pass reads names and contrast, not how the page sounds.~~
+*Read the same day, below, "A screen-reader pass".*
 
 **A speed pass**, the same day (`.cache/debug/speed/`). *The page:* a first visit to the live page took 0.13-0.16 s to
 its load event and 0.19-0.24 s to the drop zone, over three fresh visits, downloading 95 kB (the page, 4 kB of CSS, 90 kB
@@ -32324,6 +32325,27 @@ kept game with no KOs is stale (`isStale`, `web/src/lib/history.ts`): reading it
 the store and the list, and games read before the store had loaded are looked at again once it has. The history smoke
 test takes the KOs off every stored game, reloads and reads the samples again: 3 of 3 rebuilt, "Your kills 9" -- and 0 of
 3 run against the unfixed `App.tsx`.
+
+**A screen-reader pass**, the same day. No screen reader was run and listened to; what one reads was read instead: the
+page's accessibility tree (Playwright's ARIA snapshot) at each state, every change to a live region while the samples
+were read, and where focus went after each action (`.cache/debug/sr/snap.mjs`, its `*.yml` and `log.txt`). Found and
+fixed:
+- the status bar was the live region and held its buttons, so each update read "Read 3 replays, Hide names and codes,
+  Clear", and it appeared with its text in it, which a screen reader may not announce; now a live region always there
+  holds the message alone, and says a read's start and end, not every game ("Fetching the samples…", "Reading 3
+  replays…", "Read 3 replays");
+- "Try three sample games" goes once the read starts, and focus fell back to the page's top; it now goes to the reading's
+  bar;
+- no `main` landmark; now one;
+- each game, the session and the history were unnamed articles; each is named by its heading;
+- a section's heading sat at its game's level (h2 under h2); sections are h3, a punish side's heading h4, styled as before;
+- a "?" inside a heading or a header cell was read as part of its name ("Openings / kill What Openings / kill means", on
+  every cell of the column); a heading's hint now sits beside it, and a header cell with one is named by its own text;
+- the trend chart's readout appeared with its text, so the first arrow press might say nothing; a live region always
+  there now says each night stepped to.
+The accessibility audit of the earlier pass stays clean in light and dark (34 headings, no skip), and the samples smoke
+test checks the status's text, the focus, the landmark, a game's name and a header cell's name, in Chromium and WebKit.
+Still not done: listening to it in NVDA, Narrator or VoiceOver.
 
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built

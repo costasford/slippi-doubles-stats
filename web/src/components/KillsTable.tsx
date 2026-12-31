@@ -68,7 +68,7 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
 
   return (
     <section className="panel" aria-labelledby={headingId}>
-      <h2 id={headingId}>Kills</h2>
+      <h3 id={headingId} className="section-heading">Kills</h3>
       {report.kills.length === 0 ? (
         <p className="muted">Nobody was KO'd.</p>
       ) : (
@@ -85,7 +85,7 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
                 </th>
                 <th scope="col">Direction</th>
                 {doubles && (
-                  <th scope="col">
+                  <th scope="col" aria-label="Set up by">
                     Set up by
                     <Hint label="Set up by" text="The killer's teammate's share of the damage in the punish that ended in the KO. The game credits a KO to the last hit alone." />
                   </th>

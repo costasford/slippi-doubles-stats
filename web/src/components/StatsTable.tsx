@@ -231,7 +231,7 @@ export function StatsTable({ report }: { report: GameReport }) {
     const best = bestIn(row, stats);
     return (
       <tr key={key}>
-        <th scope="row">
+        <th scope="row" aria-label={row.hint ? row.label : undefined}>
           {row.label}
           {row.label === "Kills" && killsDiffer && <sup>*</sup>}
           {row.hint && <Hint text={row.hint} label={row.label} />}
@@ -253,7 +253,7 @@ export function StatsTable({ report }: { report: GameReport }) {
 
   return (
     <section className="panel" aria-labelledby={headingId}>
-      <h2 id={headingId}>Stats</h2>
+      <h3 id={headingId} className="section-heading">Stats</h3>
       <div className="table-scroll">
         <table className="stats-table">
           <thead>

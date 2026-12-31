@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { GameReport } from "../report";
 import { formatDate } from "../lib/format";
 import { orderedPlayers, teamColour, teamName } from "../lib/players";
@@ -50,11 +50,12 @@ export function GameView({ report }: { report: GameReport }) {
   const { resolved, open } = report.attribution;
   const outcome = resultText(report);
   const won = new Set(report.result.winners);
+  const titleId = useId();
 
   return (
-    <article className="game">
+    <article className="game" aria-labelledby={titleId}>
       <header className="game-header">
-        <h2>
+        <h2 id={titleId}>
           {report.stage}
           <span className="muted">
             {" "}

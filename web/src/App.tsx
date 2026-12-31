@@ -205,6 +205,25 @@ export function App() {
   const yours = useMemo(() => (me.size && historyView.length ? yourHistory(historyView, me) : null), [historyView, me]);
   const showHistory = yours != null && yours.nights.length > 0;
   const failed = entries.filter((e) => e.status === "error");
+  const statusBar = useRef<HTMLDivElement>(null);
+  const reading = entries.length > 0;
+  // The control that started a read can go with it ("Try three sample games" does): focus would fall back to the top of
+  // the page, and a screen-reader user would lose their place, so it goes to the reading's bar instead.
+  useEffect(() => {
+    if (reading && (document.activeElement == null || document.activeElement === document.body)) statusBar.current?.focus();
+  }, [reading]);
+  const readCount = settled - failed.length;
+  const announcement = picking && !picking.heads
+    ? `Scanning ${picking.files.length} replays…`
+    : picking
+      ? ""
+      : entries.length > 0
+        ? busy
+          ? `Reading ${entries.length} replay${entries.length === 1 ? "" : "s"}…`
+          : `Read ${readCount} replay${readCount === 1 ? "" : "s"}${failed.length ? `, ${failed.length} couldn't be read` : ""}`
+        : sampleState === "loading"
+          ? "Fetching the samples…"
+          : "";
   const slotOf = (id: number | "session") => (id === "session" ? "slot-session" : `slot-game-${id}`);
   const doneEntries = entries.filter((e) => e.status === "done" && e.report);
   // History comes after every game, so a jump to it draws them all first, as a jump to the last game does.
@@ -276,6 +295,13 @@ export function App() {
           </p>
         )}
       </header>
+      <main>
+      {/* What a screen reader announces: a read's start and its end, not every game of it. A live region that is always
+          there, holding the message alone -- the bars below hold buttons, which a status region would read out each time,
+          and appear with their text already in them, which a screen reader may not announce at all (31 Dec 2026). */}
+      <p className="visually-hidden" role="status">
+        {announcement}
+      </p>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />
       {entries.length === 0 && !picking && (
         <p className="sample-offer small">
@@ -291,7 +317,7 @@ export function App() {
         </p>
       )}
       {picking && !picking.heads && (
-        <div className="queue-bar small" role="status" aria-live="polite">
+        <div className="queue-bar small">
           <span>Scanning {picking.done} of {picking.files.length} replays…</span>
           <button type="button" onClick={cancelPicking}>
             Cancel
@@ -312,7 +338,7 @@ export function App() {
         />
       )}
       {(entries.length > 0 || skipped.length > 0) && (
-        <div className="queue-bar small" role="status" aria-live="polite">
+        <div className="queue-bar small" ref={statusBar} tabIndex={-1}>
           <span>
             {busy ? `Reading ${settled + 1} of ${entries.length}…` : `Read ${settled - failed.length} replay${settled - failed.length === 1 ? "" : "s"}`}
             {failed.length > 0 && ` · ${failed.length} couldn't be read`}
@@ -422,6 +448,7 @@ export function App() {
           <HistoryView history={yours} hideNames={hideNames} stored={historyStored} onForget={forget} />
         </section>
       )}
+      </main>
       <footer className="app-footer muted small">
         <p>Computed in your browser by slippi-doubles-stats, on top of slippi-js. Replays are read locally and never uploaded.</p>
         <p>

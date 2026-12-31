@@ -16,13 +16,15 @@ export function TeamworkTable({ report }: { report: GameReport }) {
   const myTeam = report.players.find((p) => p.isMe)?.teamId;
   return (
     <section className="panel" aria-labelledby={headingId}>
-      <h2 id={headingId}>
-        Teamwork
+      <div className="heading-row">
+        <h3 id={headingId} className="section-heading">
+          Teamwork
+        </h3>
         <Hint
           label="Teamwork"
           text="Each team's punishes on an opponent, by its opener's team. A two-player punish is one both teammates landed a hit in. Damage is the team's own hits in the punish."
         />
-      </h2>
+      </div>
       <div className="table-scroll">
         <table className="data-table">
           <thead>

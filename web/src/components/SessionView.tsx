@@ -22,9 +22,9 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
   const uncodedGames = new Set(totals.uncoded.map((u) => u.gameIndex)).size;
 
   return (
-    <article className="game session">
+    <article className="game session" aria-labelledby="session-title">
       <header className="game-header">
-        <h2>
+        <h2 id="session-title">
           Session <span className="muted">· {totals.games} game{totals.games === 1 ? "" : "s"}</span>
         </h2>
         <p className="muted small">
@@ -42,7 +42,7 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
 
       {totals.players.length > 0 ? (
         <section className="panel" aria-labelledby="session-players">
-          <h2 id="session-players">Players</h2>
+          <h3 id="session-players" className="section-heading">Players</h3>
           <div className="table-scroll">
             <table className="stats-table session-table">
               <thead>
@@ -53,28 +53,28 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
                   <th scope="col" className="num">Kills</th>
                   <th scope="col" className="num">Deaths</th>
                   <th scope="col" className="num">Damage</th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="num" aria-label="Openings / kill">
                     Openings / kill <Hint label="Openings / kill" text="All this player's openings over all the kills that ended a punish they finished, across the games: pooled, not an average of each game's figure." />
                   </th>
                   <th scope="col" className="num">Damage / opening</th>
                   <th scope="col" className="num">Opening conversion</th>
                   <th scope="col" className="num">Neutral wins</th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="num" aria-label="L-cancel">
                     L-cancel <Hint label="L-cancel" text="Over the games whose replays record it (Slippi 2.0 and later)." />
                   </th>
                   {anyTeamplay && (
                     <>
-                      <th scope="col" className="num">
+                      <th scope="col" className="num" aria-label="Doubled">
                         Doubled <Hint label="Doubled" text="Punishes on this player opened by an opponent, and how many of them both opponents landed a hit in, over the teams games." />
                       </th>
-                      <th scope="col" className="num">
+                      <th scope="col" className="num" aria-label="Kills finished / set up">
                         Kills finished / set up{" "}
                         <Hint label="Kills finished / set up" text="Finished: this player's kills on a stock their partner had done more of the damage to. Set up: their partner's kills on a stock this player had done more to. Over the teams games." />
                       </th>
                     </>
                   )}
                   {anyTwoVOne && (
-                    <th scope="col" className="num">
+                    <th scope="col" className="num" aria-label="2v1: took / back / lost">
                       2v1: took / back / lost{" "}
                       <Hint
                         label="2v1"
@@ -121,7 +121,7 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
 
       {totals.pairings.length > 0 && (
         <section className="panel" aria-labelledby="session-pairings">
-          <h2 id="session-pairings">Teams</h2>
+          <h3 id="session-pairings" className="section-heading">Teams</h3>
           <div className="table-scroll">
             <table className="stats-table session-table">
               <thead>
