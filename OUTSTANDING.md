@@ -32219,6 +32219,12 @@ none on 0 (the killing hit is the killer's). Of 20,417 punishes on an opponent, 
 0 / 3), and the session table pools them. The build check, the four browser tests, `npm test` (85, the new
 teamwork test and the session test's pooling of `teamplay`) and the regression test (3 MATCH) pass.
 
+**Reviewed** the same day by a fresh agent given 6983d35..da7bc8b: no defect. Of its three notes, one was changed --
+on a team of three a kill's "partner" was the first teammate, so a kill there is now in neither count -- and two left:
+a night mixing games kept before these commits with later ones counts the insights over the later games alone, and a
+game kept before 6983d35 has no character for an uncoded opponent; history and both changes went out in one push
+(da7bc8b), so no visitor's browser holds such a game.
+
 **Next**: every feature the owner listed is built. ~~The history view could carry the two new counts night by night.~~
 *(Done the same day: two columns in its Nights table and "Punishes doubled" among its trend's measures, a share,
 lower better; a night of games kept before them shows a dash.)*

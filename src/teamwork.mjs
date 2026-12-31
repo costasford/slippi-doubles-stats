@@ -29,7 +29,8 @@ import { openerIndexOf } from "./doublesOverall.mjs";
  * - `killsOnPartnerDamage`: this player's kills on a stock their partner had dealt more of its damage to than they had,
  *   counted from the victim's last stock loss (or the game's start) to the kill, every attributed hit (a punish's moves
  *   and the hits that caused no hitstun); `killsSetUp` the same seen from the partner: the partner's kills on a stock
- *   this player had dealt more to. A kill credited to nobody, or on a stock neither had damaged, is in neither.
+ *   this player had dealt more to. A kill credited to nobody or a teammate, on a stock neither had damaged, or by a
+ *   player with more than one teammate, is in neither.
  */
 export function teamwork(conversions, settings, knockouts = [], flinchlessHits = []) {
   if (!settings.isTeams) return null;
@@ -82,8 +83,10 @@ function killsOnDamage(settings, teamOf, players, conversions, knockouts, flinch
     stockStart.set(ko.victimIndex, ko.frame);
     const killer = ko.killerIndex;
     if (killer == null || !teamOf.has(killer) || teamOf.get(killer) === teamOf.get(ko.victimIndex)) continue;
-    const partner = settings.players.find((p) => p.teamId === teamOf.get(killer) && p.playerIndex !== killer)?.playerIndex;
-    if (partner == null) continue;
+    // A partner is the one teammate: on a team of three there is no one partner, and the kill is in neither count.
+    const mates = settings.players.filter((p) => p.teamId === teamOf.get(killer) && p.playerIndex !== killer);
+    if (mates.length !== 1) continue;
+    const partner = mates[0].playerIndex;
     let own = 0;
     let partners = 0;
     for (const h of hits) {
