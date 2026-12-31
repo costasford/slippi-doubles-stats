@@ -1,7 +1,7 @@
 # How a replay becomes stats
 
-A one-page map for a newcomer. The detail lives elsewhere: `CLAUDE.md`'s table "Which file owns which mechanic" says
-where every reading of the game is, and `OUTSTANDING.md` says what each was measured on. Line counts are as of
+A one-page map for a newcomer. The detail lives elsewhere: `docs/mechanics.md` (until 31 Dec 2026 `CLAUDE.md`'s table "Which file
+owns which mechanic") says where every reading of the game is, and `OUTSTANDING.md` says what each was measured on. Line counts are as of
 4 Dec 2026.
 
 ```
