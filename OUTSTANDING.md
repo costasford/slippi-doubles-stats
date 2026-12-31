@@ -32141,7 +32141,14 @@ games; 42 copies of those records put in IndexedDB under 14 made-up nights showe
 measure switch, the partners table and a 375 px light-mode layout with no sideways scroll; Forget history left 0
 records. A fourth browser test marks a sample player, reloads, checks the history and partners, forgets and reloads
 (`web/e2e/smoke.spec.ts`); the build check, the four browser tests, `npm test` (84) and the regression test (3 MATCH)
-pass. Not measured: how the page loads and draws a history of thousands of games.
+pass. ~~Not measured: how the page loads and draws a history of thousands of games.~~ *Measured the same day
+(`.cache/debug/history-perf/perf.mjs`, the production build under `vite preview`, headless Chromium, the samples' three
+records copied to 5,000 games over 201 nights): the page showed the history 1.0-1.1 s after a reload (four runs,
+`out-5000.txt`) against 0.04-0.2 s with the three games alone (`out-0.txt`), 45 MB of heap against 13; reading the
+5,000 records out of IndexedDB alone took about 0.6 s (`getall.mjs`, 5,000 made-up records), so pooling them took
+about 0.35 s. That pooling ran again after every game read, which a 300-game read would pay 300 times, so the view is now
+redrawn only when a read settles (`historyView` in `App.tsx`); retimed, 1.0-1.4 s after a reload, 28 MB
+(`out-5000-settled.txt`), switching the trend's measure 13-33 ms.*
 
 **Reviewed** the same day by a fresh agent given the diff, which found two defects, both fixed before the commit: two
 marked codes meeting in one game (a teammate marked too, a browser shared) were both renamed to the visitor's one code,

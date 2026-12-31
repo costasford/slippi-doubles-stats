@@ -180,8 +180,6 @@ export function App() {
     setHistoryGames((now) => [...now, ...fresh]);
     void saveHistory(fresh).then((ok) => !ok && setHistoryStored(false));
   }, [entries, me]);
-  const yours = useMemo(() => (me.size && historyGames.length ? yourHistory(historyGames, me) : null), [historyGames, me]);
-  const showHistory = yours != null && yours.nights.length > 0;
   const forget = () => {
     // The games on the page are left out, so that forgetting is not undone by the next render; a game read after it
     // is kept, and so is one of these read again after "Clear".
@@ -189,9 +187,18 @@ export function App() {
     void forgetHistory();
     kept.current = new Set(entries.flatMap((e) => (e.report?.session ? [e.report.session.key] : [])));
     setHistoryGames([]);
+    setHistoryView([]);
   };
   const settled = entries.filter((e) => e.status === "done" || e.status === "error").length;
   const busy = settled < entries.length;
+  // The history view is redrawn when a read settles, not after every game: pooling 5,000 kept games over 201 nights
+  // took about 0.35 s (on 31 Dec 2026, .cache/debug/history-perf/), which a 300-game read would otherwise pay 300 times.
+  const [historyView, setHistoryView] = useState<HistoryGame[]>([]);
+  useEffect(() => {
+    if (!busy) setHistoryView(historyGames);
+  }, [historyGames, busy]);
+  const yours = useMemo(() => (me.size && historyView.length ? yourHistory(historyView, me) : null), [historyView, me]);
+  const showHistory = yours != null && yours.nights.length > 0;
   const failed = entries.filter((e) => e.status === "error");
   const slotOf = (id: number | "session") => (id === "session" ? "slot-session" : `slot-game-${id}`);
   const doneEntries = entries.filter((e) => e.status === "done" && e.report);
