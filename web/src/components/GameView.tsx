@@ -10,6 +10,7 @@ import { KillsTable } from "./KillsTable";
 import { PunishesList } from "./PunishesList";
 import { resultText, stocksLeft } from "../lib/result";
 import { shareText } from "../lib/shareText";
+import { CopyButton } from "./CopyButton";
 
 /** Stocks left as pips, the count beside them for screen readers. */
 function Stocks({ count }: { count: number | null }) {
@@ -36,25 +37,6 @@ function provenanceText(report: GameReport): string | null {
     [p.open, "attacker not found"],
   ].filter(([n]) => (n as number) > 0).map(([n, what]) => `${n} ${what}`);
   return `${total} hits: ${parts.join(", ")}`;
-}
-
-/** Copies the game as a fixed-width table; says so for a moment, or says it could not. */
-function CopyButton({ text }: { text: () => string }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text());
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
-    setTimeout(() => setState("idle"), 2000);
-  };
-  return (
-    <button type="button" className="copy" onClick={copy} aria-live="polite">
-      {state === "copied" ? "Copied" : state === "failed" ? "Couldn't copy" : "Copy as text"}
-    </button>
-  );
 }
 
 export function GameView({ report }: { report: GameReport }) {

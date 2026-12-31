@@ -32229,6 +32229,12 @@ game kept before 6983d35 has no character for an uncoded opponent; history and b
 *(Done the same day: two columns in its Nights table and "Punishes doubled" among its trend's measures, a share,
 lower better; a night of games kept before them shows a dash.)*
 
+*Since, the same day:* the history at phone width (0ee2431: at 375 px the results tables ran 10 px past their column on
+the stats table's row-header minimum, and a night's date wrapped), and "Copy as text" for the history, as each game
+has: the totals, the latest ten nights and the five partners played with most, cut there because Discord takes 2,000
+characters a message (fifteen nights of the samples' copies came to 874), names through the view's own `nameOf`, so
+with names hidden it carries none (checked in the browser both ways).
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

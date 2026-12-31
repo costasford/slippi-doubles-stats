@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { DASH, countWithShare, fixed, ratioPercent } from "../lib/format";
 import { nightLabel, type NightRow, type RecordRow, type YourHistory } from "../lib/history";
+import { historyText } from "../lib/shareText";
+import { CopyButton } from "./CopyButton";
 
 // The visitor's nights (web/src/lib/history.ts): a trend of one measure, a row a night and the partners they played
 // with. Every figure is src/session.mjs's pooling of the games kept; nothing here adds up a stat of its own.
@@ -81,6 +83,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
               Forget history
             </button>
           )}
+          <CopyButton text={() => historyText(history, nameOf)} />
         </p>
         {!stored && (
           <p className="scope-notice small" role="note">
