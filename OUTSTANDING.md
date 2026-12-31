@@ -32176,7 +32176,43 @@ shown -- checked in the browser pane on the samples: no name and no code in the 
 rows and the four tables; the build check, the four browser tests, `npm test` (84) and the regression test (3 MATCH)
 pass.
 
-**Next**: doubles insights, the last feature the owner listed (stolen kills, focus fire, saves and trades).
+**Next**: ~~doubles insights, the last feature the owner listed (stolen kills, focus fire, saves and trades)~~ *(two of
+them built the same day, the next section)*.
+
+### Doubled, and kills on a partner's damage — built
+
+(31 Dec 2026, the last of the owner's listed features, "doubles insights", which the offer named as stolen kills, focus
+fire, saves and trades; built under their word of the same day, "If you know what needs to be worked on next and it's
+only positive you don't need to stop and ask".) Nothing had defined any of them. Two are plain counts of what the
+replay shows and were built; the other two were not:
+
+- **Doubled** (`doubled` of `punishedOn`, `src/teamwork.mjs`): the punishes on a player opened by an opponent, and how
+  many of them both opponents landed a hit in -- the team rows' two-player punish (7a, "Teamwork in the punishes") seen
+  from its victim, so a team's two-player punishes are its victims' doubled, which a unit test holds.
+- **Kills finished / set up** (`killsOnPartnerDamage`, `killsSetUp`): a player's kills on a stock their partner had dealt
+  more of its damage to than they had, from the victim's last stock loss (or the game's start) to the kill, every
+  attributed hit counted (a punish's moves and the hits that caused no hitstun); "set up" is the same seen from the
+  partner, so a team's two sums agree. A kill credited to nobody or a teammate, or on a stock neither damaged, is in
+  neither. It is named for what it counts, not "stolen": who dealt more of a stock's damage says nothing of who earned
+  the kill.
+- **Not built**: a save is the peel, censused and dropped at the owner's word on 5 Dec 2026 (the section "Peels,
+  censused"); "trades between teammates" was never defined and is left.
+
+Both show in a game's stats table, under Teamwork, and in the session table, pooled by `sessionGame` and
+`sessionTotals` (`teamplay`, null outside a teams game; absent from a history game kept before them).
+
+**Censused** before building (`.cache/debug/insights/census.mjs`, `out-2026-10.txt`, the second set's 297 teams games,
+the rules as the page runs them): of 3,697 kills, 204 credited to nobody; of the 3,493 on a stock someone damaged, the
+partner had dealt more than the killer on 989 (28.3%), more than half of all its damage on 756, and the killer had dealt
+none on 0 (the killing hit is the killer's). Of 20,417 punishes on an opponent, both opponents of the victim hit in 4,459
+(21.8%), with 40.0% of all punish damage. The partner's share of the pair's damage to a killed stock, by tenths:
+570 266 432 622 612 492 298 153 46 2 0.
+
+**Checked** on the samples in the browser pane: game 1's kills finished and set up mirror across each team (3 / 0 beside
+0 / 3), and the session table pools them. The build check, the four browser tests, `npm test` (85, the new
+teamwork test and the session test's pooling of `teamplay`) and the regression test (3 MATCH) pass.
+
+**Next**: every feature the owner listed is built. The history view could carry the two new counts night by night.
 
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built

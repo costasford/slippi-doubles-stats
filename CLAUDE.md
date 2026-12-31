@@ -285,7 +285,7 @@ tried twice.
 
 ## Before committing
 
-`npm test` (84 tests since 31 Dec 2026, the rebuilt freeze's break fixes fourteen in `test/rebuilt-fields-breaks.test.mjs`;
+`npm test` (85 tests since 31 Dec 2026, the last the teamwork test of a player's doubled punishes and kills on a partner's damage;
 the count's history is in `git log -p CLAUDE.md`) and `node scripts/regression-test.mjs` (514 comparisons against
 upstream singles behaviour since 9 Nov 2026, every conversion's and combo's move entry's `moveId` among them; 225
 before). Both must pass. A change to the page: `cd web && npm run build && node scripts/check-build.mjs && npm run smoke`.

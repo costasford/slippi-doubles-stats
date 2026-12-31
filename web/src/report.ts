@@ -212,7 +212,18 @@ export interface TeamworkKind {
 export interface Teamwork {
   teams: { teamId: number; punishes: number; shared: TeamworkKind; solo: TeamworkKind }[];
   unopened: number;
-  players: { playerIndex: number; partnerOpenings: number; partnerOpeningsJoined: number; damageOnPartnerOpenings: number }[];
+  players: {
+    playerIndex: number;
+    partnerOpenings: number;
+    partnerOpeningsJoined: number;
+    damageOnPartnerOpenings: number;
+    /** Punishes on this player opened by an opponent, and how many of them both opponents landed a hit in. */
+    doubled: number;
+    punishedOn: number;
+    /** This player's kills on a stock their partner had done more of its damage to; and the partner's on one this player had. */
+    killsOnPartnerDamage: number;
+    killsSetUp: number;
+  }[];
 }
 
 export interface OutnumberedRow {
@@ -258,7 +269,17 @@ export interface SessionGame {
     ratios: Record<SessionRatioKey, SessionRatio>;
     lCancel: { success: number; fail: number } | null;
     twoVOne: SessionTwoVOne | null;
+    /** Absent from a history game kept before 31 Dec 2026's insights. */
+    teamplay?: SessionTeamplay | null;
   }[];
+}
+/** A player's doubled punishes and kills on a partner's damage (src/teamwork.mjs), in one game or pooled (with `games`). */
+export interface SessionTeamplay {
+  doubled: number;
+  punishedOn: number;
+  killsOnPartnerDamage: number;
+  killsSetUp: number;
+  games?: number;
 }
 /** A player's 2v1s in one game, or pooled (with `games`): src/outnumbered.mjs's row, the counts that add up. */
 export interface SessionTwoVOne {
@@ -288,6 +309,7 @@ export interface SessionTotals {
     ratios: Record<SessionRatioKey, SessionRatio & { ratio: number | null }>;
     lCancel: { success: number; fail: number; games: number; ratio: number | null } | null;
     twoVOne: SessionTwoVOne | null;
+    teamplay: SessionTeamplay | null;
     appearances: { gameIndex: number; playerIndex: number }[];
   }[];
   pairings: { codes: string[]; games: number; wins: number }[];

@@ -65,12 +65,21 @@ export function sessionGame(stats, settings, metadata) {
         lCancel: lCancelRecorded && actions ? { success: actions.lCancelCount.success, fail: actions.lCancelCount.fail } : null,
         // The player's 2v1s (src/outnumbered.mjs), null outside a teams game of two teams of two.
         twoVOne: twoVOneOf(stats, p.playerIndex),
+        // Punishes on them both opponents hit in, and kills finished on and set up for a partner (src/teamwork.mjs), null outside a teams game.
+        teamplay: teamplayOf(stats, p.playerIndex),
       };
     }),
   };
 }
 
 const TWO_V_ONE_KEYS = ["count", "frames", "damageDealt", "damageTaken", "tookStock", "partnerBack", "lostStock"];
+
+const TEAMPLAY_KEYS = ["doubled", "punishedOn", "killsOnPartnerDamage", "killsSetUp"];
+
+function teamplayOf(stats, playerIndex) {
+  const row = stats.teamwork?.players.find((t) => t.playerIndex === playerIndex);
+  return row ? Object.fromEntries(TEAMPLAY_KEYS.map((k) => [k, row[k] ?? 0])) : null;
+}
 
 function twoVOneOf(stats, playerIndex) {
   const row = stats.outnumbered?.players.find((o) => o.playerIndex === playerIndex);
@@ -105,7 +114,7 @@ export function sessionTotals(games) {
       }
       let row = byCode.get(p.code);
       if (!row) {
-        row = { code: p.code, games: 0, wins: 0, kos: 0, deaths: 0, damage: 0, openings: 0, ratios: {}, lCancel: { success: 0, fail: 0, games: 0 }, twoVOne: null, appearances: [] };
+        row = { code: p.code, games: 0, wins: 0, kos: 0, deaths: 0, damage: 0, openings: 0, ratios: {}, lCancel: { success: 0, fail: 0, games: 0 }, twoVOne: null, teamplay: null, appearances: [] };
         for (const key of Object.keys(RATIO_KEYS)) row.ratios[key] = { count: 0, total: 0 };
         byCode.set(p.code, row);
       }
@@ -128,6 +137,11 @@ export function sessionTotals(games) {
         row.twoVOne ??= { ...Object.fromEntries(TWO_V_ONE_KEYS.map((k) => [k, 0])), games: 0 };
         for (const k of TWO_V_ONE_KEYS) row.twoVOne[k] += p.twoVOne[k];
         row.twoVOne.games++;
+      }
+      if (p.teamplay) {
+        row.teamplay ??= { ...Object.fromEntries(TEAMPLAY_KEYS.map((k) => [k, 0])), games: 0 };
+        for (const k of TEAMPLAY_KEYS) row.teamplay[k] += p.teamplay[k];
+        row.teamplay.games++;
       }
       row.appearances.push({ gameIndex, playerIndex: p.playerIndex });
     }

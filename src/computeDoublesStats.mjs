@@ -144,7 +144,7 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
     // Damage, hits and KOs by attacker and victim (src/hitMatrix.mjs).
     hitMatrix: hitMatrix({ conversions, flinchlessHits, knockouts, resolution: { magnifyingGlass } }),
     // Two-player punishes and each player's part in their partner's, in a teams game (src/teamwork.mjs); null outside one.
-    teamwork: teamwork(conversions, settings),
+    teamwork: teamwork(conversions, settings, knockouts, flinchlessHits),
     // Each player's stretches fighting both opponents while their partner is out, in a teams game of two teams of two (src/outnumbered.mjs); null otherwise.
     outnumbered: outnumbered({ frames, frameKeys, settings, conversions, flinchlessHits }),
     resolution: {

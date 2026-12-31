@@ -18,6 +18,7 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
   // The players marked "this is me" (web/src/lib/me.ts) first; the rest as sessionTotals ordered them.
   const rows = [...totals.players].sort((a, b) => Number(me.has(b.code)) - Number(me.has(a.code)));
   const anyTwoVOne = totals.players.some((p) => (p.twoVOne?.count ?? 0) > 0);
+  const anyTeamplay = totals.players.some((p) => p.teamplay);
   const uncodedGames = new Set(totals.uncoded.map((u) => u.gameIndex)).size;
 
   return (
@@ -61,6 +62,17 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
                   <th scope="col" className="num">
                     L-cancel <Hint label="L-cancel" text="Over the games whose replays record it (Slippi 2.0 and later)." />
                   </th>
+                  {anyTeamplay && (
+                    <>
+                      <th scope="col" className="num">
+                        Doubled <Hint label="Doubled" text="Punishes on this player opened by an opponent, and how many of them both opponents landed a hit in, over the teams games." />
+                      </th>
+                      <th scope="col" className="num">
+                        Kills finished / set up{" "}
+                        <Hint label="Kills finished / set up" text="Finished: this player's kills on a stock their partner had done more of the damage to. Set up: their partner's kills on a stock this player had done more to. Over the teams games." />
+                      </th>
+                    </>
+                  )}
                   {anyTwoVOne && (
                     <th scope="col" className="num">
                       2v1: took / back / lost{" "}
@@ -90,6 +102,12 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
                     <td className="num">{ratioPercent(p.ratios.openingConversion)}</td>
                     <td className="num">{countWithShare(p.ratios.neutralWins)}</td>
                     <td className="num">{p.lCancel?.ratio != null ? `${Math.round(p.lCancel.ratio * 100)}% (${p.lCancel.success} / ${p.lCancel.success + p.lCancel.fail})` : DASH}</td>
+                    {anyTeamplay && (
+                      <>
+                        <td className="num">{p.teamplay ? `${p.teamplay.doubled} / ${p.teamplay.punishedOn}` : DASH}</td>
+                        <td className="num">{p.teamplay ? `${p.teamplay.killsOnPartnerDamage} / ${p.teamplay.killsSetUp}` : DASH}</td>
+                      </>
+                    )}
                     {anyTwoVOne && <td className="num">{p.twoVOne ? `${p.twoVOne.tookStock} / ${p.twoVOne.partnerBack} / ${p.twoVOne.lostStock}` : DASH}</td>}
                   </tr>
                 ))}

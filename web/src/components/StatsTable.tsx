@@ -112,6 +112,22 @@ const SECTIONS: { title: string; rows: Row[]; teamsOnly?: boolean; when?: (repor
           return t ? `${t.damageOnPartnerOpenings.toFixed(1)}%` : DASH;
         },
       },
+      {
+        label: "Doubled",
+        hint: "The punishes on this player opened by an opponent, and how many of them both opponents landed a hit in.",
+        value: (s, report) => {
+          const t = teamworkOf(s, report);
+          return t ? `${t.doubled} / ${t.punishedOn}` : DASH;
+        },
+      },
+      {
+        label: "Kills finished / set up",
+        hint: "Finished: this player's kills on a stock their partner had done more of the damage to. Set up: their partner's kills on a stock this player had done more to. Counted from the victim's last stock loss; a kill on a stock neither damaged is in neither.",
+        value: (s, report) => {
+          const t = teamworkOf(s, report);
+          return t ? slash(t.killsOnPartnerDamage, t.killsSetUp) : DASH;
+        },
+      },
     ],
   },
   {
