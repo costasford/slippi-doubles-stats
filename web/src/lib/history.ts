@@ -29,6 +29,13 @@ export interface HistoryGame {
   kills?: { killer: number | null; victim: number; teammate: boolean; move: string | null }[];
 }
 
+/**
+ * A kept game saved before 31 Dec 2026's "How you kill and die" has no KOs (and one saved before that day's insights no
+ * teamplay): reading it again rebuilds it and replaces it, so re-reading a folder fills the old games in (found by
+ * review, 31 Dec 2026: before, a kept game was never saved again, and the section could never count it).
+ */
+export const isStale = (g: HistoryGame): boolean => !g.kills;
+
 const DB = "sds-history";
 const STORE = "games";
 

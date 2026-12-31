@@ -32315,6 +32315,16 @@ names hidden the card says "Partner 1, Partner 2", as the table does; it names t
 card read 9 / 12, 13.7, 5.6, 54%, 22%, 32%, matching the Nights row, in 93 kB at 1280 by 676. The history smoke test saves
 it and checks the file is a PNG named for its night, in Chromium and in WebKit.
 
+**The three reviewed**, the same day, by a fresh reviewer given the code and not this reading: one defect, the rest
+checked (the KO credit's player indices, self-destructs, teammate KOs, a visitor marked twice, the drill-down's state
+and markup, the canvas's colours and the card's privacy). ~~A game kept before its KOs were gets them when read again
+from 31 Dec 2026 on~~ -- the section's note said so, and it was not so: the page never saved a kept game again, so an old
+game read again stayed without its KOs, and "How you kill and die" could not count it short of "Forget history". Now a
+kept game with no KOs is stale (`isStale`, `web/src/lib/history.ts`): reading it again rebuilds it and replaces it, in
+the store and the list, and games read before the store had loaded are looked at again once it has. The history smoke
+test takes the KOs off every stored game, reloads and reads the samples again: 3 of 3 rebuilt, "Your kills 9" -- and 0 of
+3 run against the unfixed `App.tsx`.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

@@ -12,7 +12,7 @@ import { MeContext, loadMe, markMe, saveMe } from "./lib/me";
 import { scanReplays } from "./lib/scan";
 import { FolderPicker } from "./components/FolderPicker";
 import type { ReplayHead } from "./report";
-import { forgetHistory, historyGameOf, loadHistory, saveHistory, yourHistory, type HistoryGame } from "./lib/history";
+import { forgetHistory, historyGameOf, isStale, loadHistory, saveHistory, yourHistory, type HistoryGame } from "./lib/history";
 import { HistoryView } from "./components/HistoryView";
 
 // A drop of more replays than this is scanned and offered for choosing (FolderPicker) before any is read: a Slippi
@@ -68,13 +68,15 @@ export function App() {
   const forgets = useRef(0);
   // False once a write is refused (a private window, a policy): the view then says the history lasts only this visit.
   const [historyStored, setHistoryStored] = useState(true);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   useEffect(() => {
     let live = true;
     const at = forgets.current;
     void loadHistory().then((games) => {
       if (!live || forgets.current !== at) return;
-      for (const g of games) kept.current.add(g.key);
+      for (const g of games) if (!isStale(g)) kept.current.add(g.key);
       setHistoryGames((now) => [...games.filter((g) => !now.some((n) => n.key === g.key)), ...now]);
+      setHistoryLoaded(true);
     });
     return () => {
       live = false;
@@ -147,7 +149,7 @@ export function App() {
   const clear = () => {
     cancelPicking();
     queue.current?.clear();
-    kept.current = new Set(historyGames.map((g) => g.key));
+    kept.current = new Set(historyGames.filter((g) => !isStale(g)).map((g) => g.key));
     setEntries([]);
     setActive(null);
     setJump(null);
@@ -177,9 +179,12 @@ export function App() {
       fresh.push(g);
     }
     if (!fresh.length) return;
-    setHistoryGames((now) => [...now, ...fresh]);
+    // A stale kept game read again is replaced, in the list as in the store (saveHistory puts by key).
+    const keys = new Set(fresh.map((g) => g.key));
+    setHistoryGames((now) => [...now.filter((g) => !keys.has(g.key)), ...fresh]);
     void saveHistory(fresh).then((ok) => !ok && setHistoryStored(false));
-  }, [entries, me]);
+    // historyLoaded: games read before the store had loaded are looked at again once it has, a stale one among them rebuilt.
+  }, [entries, me, historyLoaded]);
   const forget = () => {
     // The games on the page are left out, so that forgetting is not undone by the next render; a game read after it
     // is kept, and so is one of these read again after "Clear".

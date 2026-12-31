@@ -171,6 +171,51 @@ test("marking yourself keeps your games as history, which a reload shows and For
   const finishes = history.locator("section", { has: page.locator("#history-finishes") });
   await expect(finishes.locator("thead th").first()).toContainText("Your kills 9");
   await expect(finishes.locator(".record-table").nth(1).locator("thead th").first()).toContainText("Your deaths 12");
+  // Games kept before their KOs were (31 Dec 2026): take the KOs off every stored game, as an older page saved them, and
+  // reading the samples again rebuilds them -- before the review's fix a kept game was never saved again.
+  const withKills = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const open = indexedDB.open("sds-history", 1);
+          open.onsuccess = () => {
+            const all = open.result.transaction("games").objectStore("games").getAll();
+            all.onsuccess = () => {
+              open.result.close();
+              resolve(all.result.filter((g: { kills?: unknown }) => g.kills).length);
+            };
+          };
+        }),
+    );
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const open = indexedDB.open("sds-history", 1);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("games", "readwrite");
+          const store = tx.objectStore("games");
+          const all = store.getAll();
+          all.onsuccess = () => {
+            for (const g of all.result) {
+              delete g.kills;
+              store.put(g);
+            }
+          };
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await expect(history.getByRole("heading", { name: /Your history · 1 night · 3 games/ })).toBeVisible();
+  await expect(history.locator("#history-finishes")).toHaveCount(0);
+  await page.getByRole("button", { name: "Try three sample games" }).click();
+  await expect(page.getByRole("status")).toContainText("Read 3 replays", { timeout: 90_000 });
+  await expect.poll(withKills).toBe(3);
+  await expect(finishes.locator("thead th").first()).toContainText("Your kills 9");
+  await expect(history.getByRole("heading", { name: /Your history · 1 night · 3 games/ })).toBeVisible();
   await history.getByRole("button", { name: "Forget history" }).click();
   await history.getByRole("button", { name: "Forget history" }).click();
   await expect(history).toHaveCount(0);

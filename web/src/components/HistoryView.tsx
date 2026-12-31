@@ -290,7 +290,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
           <p className="muted small">
             The moves you took stocks with, and what took yours, by the killer&apos;s character and move.
             {finishes.counted < finishes.games &&
-              ` Counted over ${finishes.counted} of ${finishes.games} games: kills are kept with games read from 31 Dec 2026 on.`}
+              ` Counted over ${finishes.counted} of ${finishes.games} games: a game kept before 31 Dec 2026 has no kills kept until it is read again.`}
           </p>
           <div className="records">
             <FinishTable title="Your kills" rows={finishes.kills} />
