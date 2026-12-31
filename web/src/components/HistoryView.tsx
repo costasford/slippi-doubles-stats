@@ -248,18 +248,22 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
       {(results.stages.length > 0 || results.againstTeams.length > 0) && (
         <section className="panel" aria-labelledby="history-results">
           <h2 id="history-results">Results and matchups</h2>
-          <p className="muted small">Your record over every night, by what the games had in common. A game against two characters counts under each.</p>
+          <p className="muted small">
+            Your record over every night, by what the games had in common. A game against two characters counts under each. Open a row for
+            your figures over just those games.
+          </p>
           <div className="records">
-            <RecordTable title="By stage" rows={results.stages} label={(k) => k} />
-            <RecordTable title="Playing" rows={results.characters} label={(k) => k} />
-            <RecordTable title="Against" rows={results.againstCharacters} label={(k) => k} />
+            <RecordTable title="By stage" rows={results.stages} overall={overall} label={(k) => k} />
+            <RecordTable title="Playing" rows={results.characters} overall={overall} label={(k) => k} />
+            <RecordTable title="Against" rows={results.againstCharacters} overall={overall} label={(k) => k} />
             <RecordTable
               title="Against team"
               rows={results.againstTeams}
+              overall={overall}
               label={(k) => (
                 <>
                   {k.split("+").map(nameOf).join(" & ")}
-                  {!hideNames && <div className="muted small">{k.split("+").join(" & ")}</div>}
+                  {!hideNames && <span className="muted small block">{k.split("+").join(" & ")}</span>}
                 </>
               )}
             />
@@ -331,8 +335,21 @@ function FinishTable({ title, rows }: { title: string; rows: FinishRow[] }) {
   );
 }
 
-function RecordTable({ title, rows, label }: { title: string; rows: RecordRow[]; label: (key: string) => ReactNode }) {
+type YouRow = RecordRow["you"];
+
+/**
+ * One table of Results and matchups. A row's name opens its drill-down beneath it: the visitor's figures over just those
+ * games, each beside the same over every game kept.
+ */
+function RecordTable({ title, rows, label, overall }: { title: string; rows: RecordRow[]; label: (key: string) => ReactNode; overall: YouRow | null }) {
   const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (key: string) =>
+    setOpen((was) => {
+      const next = new Set(was);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   if (!rows.length) return null;
   const shown = all ? rows : rows.slice(0, FIRST_RECORDS);
   return (
@@ -348,14 +365,7 @@ function RecordTable({ title, rows, label }: { title: string; rows: RecordRow[];
         </thead>
         <tbody>
           {shown.map((r) => (
-            <tr key={r.key}>
-              <th scope="row">{label(r.key)}</th>
-              <td className="num">{r.games}</td>
-              <td className="num">
-                {r.wins}–{r.games - r.wins}
-              </td>
-              <td className="num">{pct(r.wins / r.games)}</td>
-            </tr>
+            <RecordRows key={r.key} row={r} label={label(r.key)} overall={overall} open={open.has(r.key)} onToggle={() => toggle(r.key)} />
           ))}
         </tbody>
       </table>
@@ -365,6 +375,59 @@ function RecordTable({ title, rows, label }: { title: string; rows: RecordRow[];
         </button>
       )}
     </div>
+  );
+}
+
+function RecordRows({ row, label, overall, open, onToggle }: { row: RecordRow; label: ReactNode; overall: YouRow | null; open: boolean; onToggle: () => void }) {
+  const r = row;
+  return (
+    <>
+      <tr>
+        <th scope="row">
+          <button type="button" className="link record-open" aria-expanded={open} onClick={onToggle}>
+            {label}
+          </button>
+        </th>
+        <td className="num">{r.games}</td>
+        <td className="num">
+          {r.wins}–{r.games - r.wins}
+        </td>
+        <td className="num">{pct(r.wins / r.games)}</td>
+      </tr>
+      {open && (
+        <tr className="record-detail">
+          <td colSpan={4}>
+            <Drill you={r.you} overall={overall} />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+/** A drill-down's figures, each with the same over every game kept beside it where it differs in kind from a count. */
+function Drill({ you, overall }: { you: YouRow; overall: YouRow | null }) {
+  const share = (r: { ratio: number | null; total: number }) => (r.ratio == null || !r.total ? DASH : pct(r.ratio));
+  const doubled = (p: YouRow) => (p.teamplay?.punishedOn ? pct(p.teamplay.doubled / p.teamplay.punishedOn) : DASH);
+  const lines: [string, string, string | null][] = [
+    ["Kills / deaths", `${you.kos} / ${you.deaths}`, null],
+    ["Damage per opening", fixed(you.ratios.damagePerOpening.ratio), overall && fixed(overall.ratios.damagePerOpening.ratio)],
+    ["Openings per kill", fixed(you.ratios.openingsPerKill.ratio), overall && fixed(overall.ratios.openingsPerKill.ratio)],
+    ["Opening conversion", share(you.ratios.openingConversion), overall && share(overall.ratios.openingConversion)],
+    ["Neutral wins", share(you.ratios.neutralWins), overall && share(overall.ratios.neutralWins)],
+    ["Punishes doubled", doubled(you), overall && doubled(overall)],
+  ];
+  return (
+    <dl className="drill">
+      {lines.map(([name, value, all]) => (
+        <div key={name}>
+          <dt className="muted small">{name}</dt>
+          <dd>
+            {value} {all != null && <span className="muted small">all games {all}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

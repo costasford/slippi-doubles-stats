@@ -32299,6 +32299,13 @@ kept before has no KOs, and the section says it counts so many of so many. Over 
 the three games' kills tables; with one game's KOs taken off by hand, 6 and 8 over 2 of 3 games, the note shown. The
 history smoke test checks the two totals.
 
+**A matchup's drill-down**, the same day, the second of the three: a row of Results and matchups opens the visitor's
+kills and deaths, damage per opening, openings per kill, opening conversion, neutral wins and punishes doubled over just
+those games, each ratio beside the same over every game (`RecordRows`, `Drill`, `HistoryView.tsx`). Nothing new is
+computed: each row already pooled its games through `sessionTotals` for its record, and now keeps the whole row. Over
+the samples, Battlefield (two games): 5 / 8, 13.9 damage per opening against 13.7 overall, 6.6 openings per kill against
+5.6. No table ran past the screen at 375 px. The history smoke test opens and closes that row.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

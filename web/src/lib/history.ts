@@ -153,6 +153,8 @@ export interface RecordRow {
   games: number;
   wins: number;
   lastNight: string;
+  /** The visitor's whole row over these games, pooled as a night's is: the drill-down's figures. */
+  you: Row;
 }
 
 export interface FinishRow {
@@ -296,7 +298,7 @@ function recordsBy(mine: HistoryGame[], me: ReadonlySet<string>, keysOf: (g: His
   const rows: RecordRow[] = [];
   for (const [key, list] of groups) {
     const you = (sessionTotals(list.map((g) => asYou(g.session, me))) as SessionTotals).players.find((p) => p.code === YOU);
-    if (you) rows.push({ key, games: you.games, wins: you.wins, lastNight: list[list.length - 1].night });
+    if (you) rows.push({ key, games: you.games, wins: you.wins, lastNight: list[list.length - 1].night, you });
   }
   return rows.sort((a, b) => b.games - a.games || a.key.localeCompare(b.key));
 }

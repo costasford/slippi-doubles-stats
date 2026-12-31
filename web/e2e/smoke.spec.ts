@@ -153,6 +153,13 @@ test("marking yourself keeps your games as history, which a reload shows and For
   const stages = history.locator(".record-table").first();
   await expect(stages.locator("tr", { hasText: "Battlefield" })).toContainText("1–1");
   await expect(stages.locator("tr", { hasText: "Pokémon Stadium" })).toContainText("0–1");
+  // A row opens its drill-down: DEMO#2 over the two Battlefield games, 5 kills and 8 deaths.
+  const battlefield = stages.getByRole("button", { name: "Battlefield" });
+  await battlefield.click();
+  await expect(battlefield).toHaveAttribute("aria-expanded", "true");
+  await expect(stages.locator(".record-detail")).toContainText("5 / 8");
+  await battlefield.click();
+  await expect(stages.locator(".record-detail")).toHaveCount(0);
   // Results and matchups' four tables, then How you kill and die's two: over the samples DEMO#2 took 9 stocks and lost 12.
   await expect(history.locator(".record-table")).toHaveCount(6);
   const finishes = history.locator("section", { has: page.locator("#history-finishes") });

@@ -1060,6 +1060,31 @@ details.more summary {
   max-width: none;
 }
 
+/* Results and matchups' drill-down (31 Dec 2026): a row's name opens the visitor's figures over its games. */
+.record-open {
+  text-align: left;
+  font: inherit;
+}
+
+.block {
+  display: block;
+}
+
+.record-detail td {
+  padding-top: 0;
+}
+
+.drill {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px 16px;
+  margin: 0 0 6px;
+}
+
+.drill dd {
+  margin: 0;
+}
+
 .nights-table tbody th {
   white-space: nowrap;
   max-width: none;
