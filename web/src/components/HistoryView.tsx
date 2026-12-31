@@ -35,6 +35,20 @@ const MEASURES: Measure[] = [
   },
 ];
 
+/** Games a partner, stage or opponent needs before the highlights name it: below that a record is mostly luck. */
+const HIGHLIGHT_GAMES = 5;
+
+/**
+ * The best (or worst) record among rows with HIGHLIGHT_GAMES games or more, more games breaking a tie, or null when
+ * fewer than two rows qualify: a best of one is no comparison.
+ */
+function standout<T extends { games: number; wins: number }>(rows: T[], worst = false): T | null {
+  const fair = rows.filter((r) => r.games >= HIGHLIGHT_GAMES);
+  if (fair.length < 2) return null;
+  const rate = (r: T) => r.wins / r.games;
+  return [...fair].sort((a, b) => (worst ? rate(a) - rate(b) : rate(b) - rate(a)) || b.games - a.games)[0];
+}
+
 /** Nights shown in the table before "Show all". */
 const FIRST_ROWS = 30;
 
@@ -52,6 +66,18 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
     const partner = partners.findIndex((p) => p.code === code);
     return partner >= 0 ? `Partner ${partner + 1}` : `Opponent ${opponents.indexOf(code) + 1}`;
   };
+  const highlight = (label: string, row: { games: number; wins: number } | null, name: string) =>
+    row ? [{ label, text: `${name}, ${row.wins}–${row.games - row.wins} (${pct(row.wins / row.games)})` }] : [];
+  const bestPartner = standout(partners);
+  const bestStage = standout(results.stages);
+  const toughTeam = standout(results.againstTeams, true);
+  const toughCharacter = standout(results.againstCharacters, true);
+  const highlights = [
+    ...highlight("Best partner", bestPartner, bestPartner ? nameOf(bestPartner.code) : ""),
+    ...highlight("Best stage", bestStage, bestStage?.key ?? ""),
+    ...highlight("Toughest team", toughTeam, toughTeam ? toughTeam.key.split("+").map(nameOf).join(" & ") : ""),
+    ...highlight("Toughest character", toughCharacter, toughCharacter?.key ?? ""),
+  ];
   const newestFirst = [...nights].reverse();
   const rows = allRows ? newestFirst : newestFirst.slice(0, FIRST_ROWS);
   const totalGames = nights.reduce((sum, n) => sum + n.games, 0);
@@ -101,6 +127,16 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
             <Tile label="Damage per opening" value={fixed(overall.ratios.damagePerOpening.ratio)} />
             <Tile label="Openings per kill" value={fixed(overall.ratios.openingsPerKill.ratio)} />
           </dl>
+          {highlights.length > 0 && (
+            <p className="highlights small" title={`Counted among those with ${HIGHLIGHT_GAMES} games or more.`}>
+              {highlights.map((h, i) => (
+                <span key={h.label}>
+                  {i > 0 && <span className="muted"> · </span>}
+                  <span className="muted">{h.label}:</span> {h.text}
+                </span>
+              ))}
+            </p>
+          )}
         </section>
       )}
 

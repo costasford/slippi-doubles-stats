@@ -21,6 +21,8 @@ history across nights (`src/components/HistoryView.tsx`): totals, a trend of one
 partners, and their record by stage, character, opposing character and opposing team, each figure pooled by
 `src/session.mjs`. "Forget history" clears it; nothing is sent anywhere. "Copy as text" copies the totals, the latest
 ten nights and the five partners played with most as a fixed-width table (`historyText`, `src/lib/shareText.ts`).
+A line under the totals names the best partner and stage and the toughest opposing team and character, among those with
+five games or more (`standout` in `HistoryView.tsx`).
 
 "Copy as text" puts a game on the clipboard as a fixed-width table (`src/lib/shareText.ts`), and "Hide
 names and codes" shows every player by port and every game by number (`src/lib/privacy.ts`), for a

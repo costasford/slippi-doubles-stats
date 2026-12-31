@@ -32233,7 +32233,11 @@ lower better; a night of games kept before them shows a dash.)*
 the stats table's row-header minimum, and a night's date wrapped), and "Copy as text" for the history, as each game
 has: the totals, the latest ten nights and the five partners played with most, cut there because Discord takes 2,000
 characters a message (fifteen nights of the samples' copies came to 874), names through the view's own `nameOf`, so
-with names hidden it carries none (checked in the browser both ways).
+with names hidden it carries none (checked in the browser both ways). And a line of highlights under the history's
+totals: the best partner and stage and the toughest opposing team and character, by win rate among those with five
+games or more, more games breaking a tie, each named only when two or more qualify (a best of one compares nothing);
+the samples alone show none, and seven nights of their copies "Best partner: Demo 3, 7–0 (100%) · ... · Toughest
+character: Marth, 0–7 (0%)", which the tables below agree with. The five is a judgement, not a measurement.
 
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
