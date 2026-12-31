@@ -23,7 +23,9 @@ partners, and their record by stage, character, opposing character and opposing 
 ten nights and the five partners played with most as a fixed-width table (`historyText`, `src/lib/shareText.ts`).
 A line under the totals names the best partner and stage and the toughest opposing team and character, among those with
 five games or more (`standout` in `HistoryView.tsx`). A results row opens the visitor's figures over just its games,
-each beside the same over every game (`RecordRows` and `Drill` in `HistoryView.tsx`). "How you kill and die" counts the moves the visitor took stocks
+each beside the same over every game (`RecordRows` and `Drill` in `HistoryView.tsx`). Each night's "Image" button
+draws its record and figures as a PNG card in the page's colours and downloads it (`src/lib/nightImage.ts`); partners
+are named as the page names them, so "Hide names and codes" hides them on the card too. Nothing is sent anywhere. "How you kill and die" counts the moves the visitor took stocks
 with and what took theirs, by the killer's character and move, from each kept game's KOs as its report credits them
 (`finishesOf` in `history.ts`); a game kept before 31 Dec 2026 has no KOs kept, and the section says how many it counts.
 

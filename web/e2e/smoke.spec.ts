@@ -160,6 +160,12 @@ test("marking yourself keeps your games as history, which a reload shows and For
   await expect(stages.locator(".record-detail")).toContainText("5 / 8");
   await battlefield.click();
   await expect(stages.locator(".record-detail")).toHaveCount(0);
+  // A night saved as an image: a PNG named for its night.
+  const [download] = await Promise.all([page.waitForEvent("download"), history.locator("button.save-image").first().click()]);
+  expect(download.suggestedFilename()).toBe("night-2026-10-19.png");
+  const png = fs.readFileSync((await download.path())!);
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  expect(png.length).toBeGreaterThan(10_000);
   // Results and matchups' four tables, then How you kill and die's two: over the samples DEMO#2 took 9 stocks and lost 12.
   await expect(history.locator(".record-table")).toHaveCount(6);
   const finishes = history.locator("section", { has: page.locator("#history-finishes") });

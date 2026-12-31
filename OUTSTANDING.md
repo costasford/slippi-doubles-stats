@@ -32306,6 +32306,15 @@ computed: each row already pooled its games through `sessionTotals` for its reco
 the samples, Battlefield (two games): 5 / 8, 13.9 damage per opening against 13.7 overall, 6.6 openings per kill against
 5.6. No table ran past the screen at 375 px. The history smoke test opens and closes that row.
 
+**A night saved as an image**, the same day, the last of the three: each row of the Nights table has an "Image" button
+that draws the night as a PNG card -- its date, games and record, the visitor's kills and deaths, damage per opening,
+openings per kill, opening conversion, neutral wins and punishes doubled, and the partners -- on a canvas in the page's
+own colours and font, read off its CSS, at twice the screen's density or more, and downloads it as
+`night-YYYY-MM-DD.png` (`web/src/lib/nightImage.ts`). The partners are named by the history view's `nameOf`, so with
+names hidden the card says "Partner 1, Partner 2", as the table does; it names the visitor nowhere. Over the samples the
+card read 9 / 12, 13.7, 5.6, 54%, 22%, 32%, matching the Nights row, in 93 kB at 1280 by 676. The history smoke test saves
+it and checks the file is a PNG named for its night, in Chromium and in WebKit.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

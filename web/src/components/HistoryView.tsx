@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { DASH, countWithShare, fixed, ratioPercent } from "../lib/format";
 import { nightLabel, type FinishRow, type NightRow, type RecordRow, type YourHistory } from "../lib/history";
+import { saveNightImage } from "../lib/nightImage";
 import { historyText } from "../lib/shareText";
 import { CopyButton } from "./CopyButton";
 
@@ -178,6 +179,9 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
                 <th scope="col" className="num">Doubled</th>
                 <th scope="col" className="num">Kills finished / set up</th>
                 <th scope="col">With</th>
+                <th scope="col">
+                  <span className="visually-hidden">Image</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -198,6 +202,16 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
                   <td className="num">{n.you.teamplay ? `${n.you.teamplay.doubled} / ${n.you.teamplay.punishedOn}` : DASH}</td>
                   <td className="num">{n.you.teamplay ? `${n.you.teamplay.killsOnPartnerDamage} / ${n.you.teamplay.killsSetUp}` : DASH}</td>
                   <td className="small">{n.partners.length ? n.partners.map(nameOf).join(", ") : <span className="muted">{DASH}</span>}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="link small save-image"
+                      aria-label={`Save ${nightLabel(n.night)} as an image`}
+                      onClick={() => saveNightImage(n, nameOf).catch((e: unknown) => alert(e instanceof Error ? e.message : String(e)))}
+                    >
+                      Image
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
