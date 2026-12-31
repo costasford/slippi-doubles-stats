@@ -8,6 +8,9 @@
   /* Links and the "You" tag are text in it: #2f6fdb was 4.43:1 on --bg, under WCAG's 4.5 (the accessibility pass of
      31 Dec 2026, .cache/debug/a11y/); this step is 4.91:1 on --bg and 5.26:1 on --panel. */
   --accent: #2b68d0;
+  /* Text on a fill of the accent: white is 5.26:1 on the light accent, 2.39:1 on the dark one (the folder picker's
+     "Read" button, the accessibility pass of 31 Dec 2026), so dark mode sets the dark page colour, 7.6:1. */
+  --on-accent: #ffffff;
   --best-bg: #e8f1ff;
   --highlight: #fff4cc;
   --team-red: #e04848;
@@ -32,6 +35,7 @@
     --muted: #9aa1ad;
     --line: #2d3138;
     --accent: #7aa7ff;
+    --on-accent: #14161a;
     --best-bg: #1f2d45;
     --highlight: #3a3216;
     --kill: #ff8a80;
@@ -927,7 +931,7 @@ details.more summary {
 .picker-actions button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .picker-actions button.primary:disabled {

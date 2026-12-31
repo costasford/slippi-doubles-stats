@@ -32260,8 +32260,12 @@ the samples read, every game drawn and DEMO#2 marked so the history shows, light
 no heading level skips (33 headings), and each of the first 60 tab stops draws a focus ring. One failure, light mode
 only: the accent, the colour of links and the "You" tag, was #2f6fdb, 4.43:1 on the page's background against WCAG 2's
 4.5:1 for text (`out-1.json`); it is now #2b68d0, 4.91:1 there and 5.26:1 on a panel, and the pass is clean in both modes
-(`out-2.json`). Dark mode passed as it was. Not checked: the folder picker (it shows for a drop of more than 12
-replays), phone width, and a screen reader itself -- the pass reads names and contrast, not how the page sounds.
+(`out-2.json`). Dark mode passed as it was. ~~Not checked: the folder picker (it shows for a drop of more than 12
+replays), phone width,~~ *checked the same day (`audit2.mjs`: the picker for a drop of 14 copies of a sample at 1280 px,
+the page with the history at 375 px, light and dark): one failure, the picker's "Read" button in dark mode, white on the
+dark accent at 2.39:1 (`out-3.json`); text on an accent fill is now `--on-accent`, white in light mode and the dark
+page colour in dark, 7.6:1, and both passes are clean in every state (`out-4.json`, `out-5.json`); nothing wider than
+the screen at 375 px.* Not checked: a screen reader itself -- the pass reads names and contrast, not how the page sounds.
 
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
