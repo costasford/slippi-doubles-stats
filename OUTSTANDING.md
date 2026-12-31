@@ -32212,7 +32212,9 @@ none on 0 (the killing hit is the killer's). Of 20,417 punishes on an opponent, 
 0 / 3), and the session table pools them. The build check, the four browser tests, `npm test` (85, the new
 teamwork test and the session test's pooling of `teamplay`) and the regression test (3 MATCH) pass.
 
-**Next**: every feature the owner listed is built. The history view could carry the two new counts night by night.
+**Next**: every feature the owner listed is built. ~~The history view could carry the two new counts night by night.~~
+*(Done the same day: two columns in its Nights table and "Punishes doubled" among its trend's measures, a share,
+lower better; a night of games kept before them shows a dash.)*
 
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built

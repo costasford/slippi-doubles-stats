@@ -23,6 +23,14 @@ const MEASURES: Measure[] = [
   { key: "opk", label: "Openings per kill", value: (n) => n.you.ratios.openingsPerKill.ratio, format: (v) => v.toFixed(1), share: false, note: "Lower is better." },
   { key: "conv", label: "Opening conversion", value: (n) => n.you.ratios.openingConversion.ratio, format: pct, share: true },
   { key: "neutral", label: "Neutral wins", value: (n) => n.you.ratios.neutralWins.ratio, format: pct, share: true },
+  {
+    key: "doubled",
+    label: "Punishes doubled",
+    value: (n) => (n.you.teamplay?.punishedOn ? n.you.teamplay.doubled / n.you.teamplay.punishedOn : null),
+    format: pct,
+    share: true,
+    note: "The share of the punishes on you that both opponents landed a hit in. Lower is better.",
+  },
 ];
 
 /** Nights shown in the table before "Show all". */
@@ -128,6 +136,8 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
                 <th scope="col" className="num">Openings / kill</th>
                 <th scope="col" className="num">Opening conversion</th>
                 <th scope="col" className="num">Neutral wins</th>
+                <th scope="col" className="num">Doubled</th>
+                <th scope="col" className="num">Kills finished / set up</th>
                 <th scope="col">With</th>
               </tr>
             </thead>
@@ -145,6 +155,9 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
                   <td className="num">{fixed(n.you.ratios.openingsPerKill.ratio)}</td>
                   <td className="num">{ratioPercent(n.you.ratios.openingConversion)}</td>
                   <td className="num">{countWithShare(n.you.ratios.neutralWins)}</td>
+                  {/* A game kept before 31 Dec 2026's insights carries no teamplay; a night of only those shows a dash. */}
+                  <td className="num">{n.you.teamplay ? `${n.you.teamplay.doubled} / ${n.you.teamplay.punishedOn}` : DASH}</td>
+                  <td className="num">{n.you.teamplay ? `${n.you.teamplay.killsOnPartnerDamage} / ${n.you.teamplay.killsSetUp}` : DASH}</td>
                   <td className="small">{n.partners.length ? n.partners.map(nameOf).join(", ") : <span className="muted">{DASH}</span>}</td>
                 </tr>
               ))}
