@@ -4,9 +4,13 @@
 
 The web page (https://costasford.github.io/slippi-doubles-stats/) is a static site with no server of its own. A
 replay you drop is read and parsed in your browser, in a Web Worker, by this repository's `src/`; nothing is uploaded,
-and the page stores nothing but one thing you choose: a connect code you mark "This is me", kept in this browser's
-local storage (key `sds.me`) so that you come first in every game, and removed by "Forget" (`web/src/lib/me.ts`, since
-5 Dec 2026). No cookies, no history, no replay and no stats are kept. Its source, `web/src`, makes no network
+and the page stores only what follows from one thing you choose: a connect code you mark "This is me", kept in this
+browser's local storage (key `sds.me`) so that you come first in every game, and removed by "Forget"
+(`web/src/lib/me.ts`, since 5 Dec 2026). Since 31 Dec 2026, once a code is marked, each teams game you read with it is
+kept as your history across nights, in this browser's IndexedDB (database `sds-history`): the game's summary -- every
+player's name, connect code, character and team, the stage, the night, and the counts the session adds up -- never
+the replay itself; "Forget history" removes it (`web/src/lib/history.ts`). Nothing is kept for a visitor who marks
+nobody. No cookies, and no replay, are kept. Its source, `web/src`, makes no network
 request of its own: the only requests are the browser loading the page's own files from GitHub Pages. GitHub, which
 hosts the page, sees those requests as it sees any visit.
 

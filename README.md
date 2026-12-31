@@ -774,10 +774,15 @@ and how many of those found an attacker.
 
 `web/` is a client-side page over the same code, served at
 <https://costasford.github.io/slippi-doubles-stats/>: drop one or more `.slp`
-files and read each game's stats table, kills and punishes. Everything runs in
-the browser, in a Web Worker that imports this repository's `src/` unchanged;
-replays are never uploaded, which matters because they carry players' names and
-connect codes. See [`web/README.md`](web/README.md) to run or build it.
+files and read each game's stats table, kills and punishes, and the night's
+games added up per player. A whole Slippi folder can be dropped: its games are
+scanned and chosen by night and player before any is read. Mark yourself "This
+is me" and the page keeps your teams games in your browser as a history across
+nights, with your partners and your record by stage, character and opposing
+team ("Forget history" clears it). Everything runs in the browser, in a Web
+Worker that imports this repository's `src/` unchanged; replays are never
+uploaded, which matters because they carry players' names and connect codes.
+See [`web/README.md`](web/README.md) to run or build it.
 
 ## Two kill figures, and why
 
