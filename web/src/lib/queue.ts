@@ -91,9 +91,12 @@ export class AnalysisQueue {
 }
 
 /**
- * How many replays to read at once: one per spare core, kept to four -- a worker's parse holds 30-45 MB, and past four
- * the page's own thread, which draws each report as it arrives, is the bottleneck (a guess, to be timed) -- and to two
- * on a device that reports under 4 GB of memory (navigator.deviceMemory, Chromium only; elsewhere the cores decide).
+ * How many replays to read at once: one per spare core, kept to four, and to two on a device that reports under 4 GB of
+ * memory (navigator.deviceMemory, Chromium only; elsewhere the cores decide). Timed on the production build, headless
+ * Chromium on a quiet 12-core machine, 31 Dec 2026 (.cache/debug/folder-drop/prod.mjs): 300 October replays in 154 s
+ * with one worker, 108 s with two and 97 s with four. The page's own thread was idle 73% of a four-worker read
+ * (prof.mjs), so it is not the limit; the workers slow each other -- a game analysed alone took 421 ms on average,
+ * four at once 1,107 ms each (100 replays) -- most likely contending for memory, which is not measured.
  */
 export function poolSize(): number {
   const nav = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { deviceMemory?: number });

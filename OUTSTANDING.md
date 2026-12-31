@@ -32092,15 +32092,23 @@ game ever played on the machine, often thousands. Now:
 machine running a six-worker `count-rebuild.mjs` throughout, so these are slower than a quiet machine and only their
 ratio is the point): 40 October replays read in 66.7 s with four workers against 119.4 s with one (cores faked to 12
 and 2), 1.8 times faster; a drop of 2,000 main-collection replays scanned in 13.7 s, 3.0 of them Playwright setting the
-files, the picker offering 1,965 teams games over 60 nights; no page error in any run. Not measured: the production
-build on a quiet machine, the memory of reading several hundred games (every report is kept for the page), and a phone
-(which has no folder picker).
+files, the picker offering 1,965 teams games over 60 nights; no page error in any run. ~~Not measured: the production
+build on a quiet machine, the memory of reading several hundred games (every report is kept for the page)~~ *(measured
+the same day, below)*, and a phone (which has no folder picker), not measured.
+
+**On the production build** (`.cache/debug/folder-drop/prod.mjs`, `vite preview`, headless Chromium, the machine quiet):
+40 October replays read in 17.0 s with four workers against 23.5 s with one; 300 in 154 s with one, 108 s with two and
+97 s with four (322 ms a game, no slowing as the list grows), the 300 scanned in about 1.2 s. The page's JS heap after
+reading 300 was 26-38 MB, so keeping every report costs little. Four workers buy only 1.6 times: the page's own thread
+was idle 73% of a four-worker read (`prof.mjs`, a CPU profile), while a game analysed alone took 421 ms on average and
+four at once 1,107 ms each (100 replays) -- the workers slow each other, most likely contending for memory, which was
+not measured. Four kept: the page thread is free and the memory small.
 
 A browser test drops fourteen copies of a sample game on two nights and checks the scan, the night and player
 choices and the read (`web/e2e/smoke.spec.ts`); the build check and all three browser tests pass.
 
-**Next**: time the production build on a quiet machine, and read the memory of a 300-game read before raising the
-pool or the picker's warning.
+**Next**: ~~time the production build on a quiet machine, and read the memory of a 300-game read before raising the
+pool or the picker's warning~~ *(done, above)*. The next feature the owner listed: history across nights.
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
