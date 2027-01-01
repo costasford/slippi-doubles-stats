@@ -7,22 +7,29 @@
 //   node cli.mjs path/to/replay.slp
 //   node cli.mjs path/to/folder --json
 //   node cli.mjs path/to/replay.slp --out stats.json
+//   node cli.mjs path/to/folder --dolphin highlights.json
 
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { characters } from "@slippi/slippi-js/node";
 import { statsFromReplay } from "./index.mjs";
+import { gameTimeline } from "./src/timeline.mjs";
+import { gameHighlights, nightHighlights } from "./src/highlights.mjs";
+import { playbackQueue } from "./src/dolphinPlayback.mjs";
 
 // process.env as a plain copy, read faster than Node's own (scripts/lib/plain-env.mjs says why and what it was measured
 // over); written here, not imported, because the package's files leave scripts/ out.
 process.env = { ...process.env };
 
-const USAGE = `usage: node cli.mjs <replay.slp | folder> [--json] [--out file.json]
+const USAGE = `usage: node cli.mjs <replay.slp | folder> [--json] [--out file.json] [--dolphin file.json]
 
   <replay.slp | folder>  one replay, or a folder searched for .slp files in its subfolders too
   --json                 every game's stats as JSON on stdout, in place of the summary
   --out, -o <file>       the same JSON written to a file
+  --dolphin <file>       the games' highlights (src/highlights.mjs: the night's biggest punish, fastest stock, team
+                         punish, 1v2 stock and every comeback) written as a Slippi playback Dolphin queue, the replays
+                         by their full paths; open it with the playback Dolphin's -i <file> (README.md, "CLI")
   --help, -h             this help
 
 The JSON is a list, one entry per replay: { file, settings, stats } or { file, error }.
@@ -37,6 +44,7 @@ try {
     options: {
       json: { type: "boolean", default: false },
       out: { type: "string", short: "o" },
+      dolphin: { type: "string" },
       help: { type: "boolean", short: "h", default: false },
     },
   });
@@ -52,6 +60,7 @@ if (parsed.positionals.length !== 1) fail("Provide exactly one replay or folder 
 const [target] = parsed.positionals;
 const asJson = parsed.values.json;
 const outFile = parsed.values.out ?? null;
+const dolphinFile = parsed.values.dolphin ?? null;
 
 let stat;
 try {
@@ -62,6 +71,7 @@ try {
 
 if (!stat.isDirectory() && path.extname(target).toLowerCase() !== ".slp") fail(`Expected a .slp replay or folder, received ${target}`);
 if (outFile && path.resolve(outFile) === path.resolve(target)) fail("The output path must not overwrite the input replay.");
+if (dolphinFile && path.resolve(dolphinFile) === path.resolve(target)) fail("The Dolphin file must not overwrite the input replay.");
 // Recursively, because replay collections are kept in dated subfolders and a
 // flat readdirSync quietly answered for a fraction of one: over the collection
 // this project is developed against it found 2,416 of 5,362 replays -- the rest
@@ -81,6 +91,8 @@ if (files.length === 0) {
 }
 
 const results = [];
+// Each game's highlights, worked while its frames are at hand (only with --dolphin): the same rules as the page's.
+const highlighted = [];
 for (const file of files) {
   try {
     // The same computation as the web page's (src/statsFromReplay.mjs), the flag bytes and the final item copies read off the file.
@@ -90,10 +102,24 @@ for (const file of files) {
       continue;
     }
     results.push({ file, settings: read.settings, stats: read.stats });
+    if (dolphinFile) {
+      const frames = read.game.getFrames();
+      const timeline = gameTimeline(frames, read.settings, read.stats);
+      highlighted.push({ gameKey: file, gameIndex: highlighted.length, highlights: gameHighlights(frames, read.settings, read.stats, timeline) });
+    }
   } catch (err) {
     results.push({ file, error: err.message });
     if (process.env.DEBUG) console.error(err.stack);
   }
+}
+
+if (dolphinFile) {
+  // The night's picks in play order, each clip by the replay's full path: the CLI knows it, where the page must ask.
+  const picks = nightHighlights(highlighted);
+  const queue = playbackQueue(picks.flatMap((h) => h.clips.map(([startFrame, endFrame]) => ({ path: path.resolve(h.gameKey), startFrame, endFrame }))));
+  fs.writeFileSync(dolphinFile, JSON.stringify(queue, null, 2), "utf8");
+  console.error(`wrote ${dolphinFile}: ${picks.length} highlight${picks.length === 1 ? "" : "s"}, ${queue.queue.length} clip${queue.queue.length === 1 ? "" : "s"}`);
+  for (const h of picks) console.error(`  ${path.basename(h.gameKey)}  ${h.kinds.join(" + ")}  frames ${h.clips.map(([a, b]) => `${a}-${b}`).join(", ")}`);
 }
 
 if (asJson || outFile) {
@@ -104,7 +130,7 @@ if (asJson || outFile) {
   } else {
     console.log(json);
   }
-} else {
+} else if (!dolphinFile) {
   results.forEach((r) => printSummary(r));
 }
 if (results.some((result) => result.error)) process.exitCode = 1;

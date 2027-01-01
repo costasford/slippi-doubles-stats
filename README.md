@@ -737,7 +737,16 @@ node cli.mjs path/to/replay.slp               # human-readable summary
 node cli.mjs path/to/folder                    # batch, one summary per file
 node cli.mjs path/to/replay.slp --json         # full stats as JSON to stdout
 node cli.mjs path/to/replay.slp --out out.json
+node cli.mjs path/to/folder --dolphin clips.json  # the night's highlights as a Slippi playback Dolphin queue
 node cli.mjs --help
+```
+
+`--dolphin` picks the games' highlights (the biggest punish, the fastest stock, the best team punish, a 1v2 stock and
+every comeback; `src/highlights.mjs`) and writes them as a queue file for Slippi's playback Dolphin, each replay by its
+full path. Slippi Launcher cannot open such a file; run the playback Dolphin that Slippi Launcher installed with it:
+
+```
+"%APPDATA%\Slippi Launcher\playback\Slippi Dolphin.exe" -i clips.json -b -e "<your Melee ISO>"
 ```
 
 The JSON is a list with one entry per replay, `{ file, settings, stats }` (or

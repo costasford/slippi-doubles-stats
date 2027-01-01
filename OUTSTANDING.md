@@ -32,7 +32,7 @@
 > | Built and never met: a Kirby's copy of the Shadow Ball charge; the laser beam's first clause in the phantom branch | no game holds either case | -- | a game that does (7a, "The Shadow Ball's charge loops read by their own clock — built"; "An item's half in the phantom branch pushes the item's own — built") |
 > | GitHub's private vulnerability reporting | on since 5 Dec 2026, `SECURITY.md` pointing there | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | A browser smoke test in CI (Playwright) | `web/e2e/smoke.spec.ts`, run before every deploy since 5 Dec 2026 | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
-> | ~~Set highlights in the session view~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | "this is me" built 5 Dec 2026, the page storing the marked codes alone (7a, "The owner's yeses of 5 Dec 2026 — built") | the 5 Dec review called it a maybe; the owner's word took the definite yeses | the owner's word (7a, "The session view — built") |
+> | ~~Set highlights in the session view~~ *> **Superseded.** Highlights were built on 1 Jan 2027 at the owner's pick, in another shape (the night's standout moments, each a Dolphin clip): 7a, "Highlights and Dolphin clips — built".* *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | "this is me" built 5 Dec 2026, the page storing the marked codes alone (7a, "The owner's yeses of 5 Dec 2026 — built") | the 5 Dec review called it a maybe; the owner's word took the definite yeses | the owner's word (7a, "The session view — built") |
 > | ~~Whole-stock assists and a per-player Assists row~~ *dropped 5 Dec 2026 at the owner's word: "If the decisions are a no or maybe we will not pursue them since we have other valuable work we can do"* | -- | new definitions | the owner's definitions (7a, "A KO's set-up share — built") |
 > | A player fighting two alone while the partner respawns (2v1 situations) | `src/outnumbered.mjs` since 5 Dec 2026, the owner's definition | done | -- (7a, "The owner's yeses of 5 Dec 2026 — built") |
 > | ~~A held-out set, a modern public fixture, a sample replay on the page~~ *a sample replay and a modern public fixture built 5 Dec 2026: three of the owner's games, names and codes made up (7a, "Three sample replays on the page — built")* | every figure is in-sample | ~~each needs games recorded with players who agree to it~~ the samples carry no real name or code | -- |
@@ -29816,7 +29816,8 @@ compares it with `src/`; `test/session.test.mjs` checks the pooling (a game coun
 each figure, each ratio by count and total) and the matching (a repeat skipped, a code-less player never merged).
 Checked in the dev server on four teams games of the second set (one dropped twice) and `slp/doubles.slp`: four players
 in four games each, wins summing to eight, four team pairings, the repeat counted once, the fixture's four code-less
-players noted apart. **Not built:** the plan's set highlights (most common kill move, earliest kill, highest punish)
+players noted apart. **Not built:** the plan's set highlights (most common kill move, earliest kill, highest punish) *(highlights
+of another shape built 1 Jan 2027: "Highlights and Dolphin clips — built")*
 and a "this is me" choice, which the plan ties to the owner's storage decision.
 
 ### Who hit whom — built
@@ -32527,6 +32528,66 @@ whole card, so swapping the two sides would have passed (each value is now read 
 among them "175% added" read as a share: Melee's damage is percent, and the stats table shows the same field so. In
 WebKit one run in three of the browser tests had one failure, the next two passing in full; which test was not captured.
 
+### Highlights and Dolphin clips — built
+
+*1 Jan 2027, the owner's pick after the duo card ("start with duo card and add highlights + dolphin to work on next"),
+and their answers of that day: the page may ask once for the replay folder's full path, kept in the browser with a
+Forget link; a copy-ready command, no `.bat`; the fastest stock timed from when the victim can act; the team punish
+ranked kill first, then the team's damage; no highlights in the history yet; and a go-ahead to run the playback Dolphin
+once on three of their games.* Designed by a workflow (wf_2d9f5047-76f: three researchers -- Dolphin's playback file, the
+report's fields, the path problem --, two designs and a judge; `.cache/debug/highlights/plan.txt`), built by a second
+(wf_e0f9813f-9b6) whose verifiers tried to break each half (`.cache/debug/highlights/core-verify.txt`).
+
+**The rules** (`src/highlights.mjs`, `gameHighlights` and `nightHighlights`; numbers and player indices only, the page's
+own punish and kill keys): the **biggest punish** (the most damage from the opener's side, the victim's partner's hits
+left out); the **fastest stock** (an opponent's KO soonest after its victim could act: frame -39 on the first stock, else
+the life's first RebirthWait frame); the **team punish** (both partners hit; a kill taken by their side first, then
+damage); the **1v2 stock** (a 2v1 that ended with the lone player credited with the KO); and the **comeback** (the winners
+were two or more stocks behind; its clips are the losers' KOs after the low point). Self-destructs and teammate KOs make
+no fastest stock or 1v2 stock, and a punish ended by one is no kill. Highlights of one moment (the same kill or punish)
+merge into one card. The night takes each kind's best across the games and every comeback, at most eight. Each
+constant says whether it was measured (the KO tail, 60 frames or 180 through the top, `src/outnumbered.mjs`'s header;
+frames -123 and -39) or is a judgement (the 90-frame lead, 60 after a last hit, the 600-frame cap before a 1v2's punish,
+240 before a KO with no punish, comeback at 2, a trade window of 60).
+
+**The review's findings, all fixed before commit.** The rules' verifier ran the census and synthetic games against the
+first draft:
+- in singles a KO's frame is the frame the stock count falls (`lostStock`), some 95-131 frames into a star KO's death, so
+  no star KO of the 32 singles games of `D:/Slippi/2026-10` joined its life and 8 of 32 fastest stocks were wrong --
+  the death frame is now the life's end + 1 there;
+- merging by overlapping clips chained different kills into one card (42 of 115 merged cards over every second replay
+  of the set) -- now merged by moment;
+- 2 of 23 comebacks rested on a deficit of 2 held 30 and 32 frames, a trade whose deaths fell apart -- KOs within 60
+  frames now count together;
+- a punish ended by the victim's partner read as a kill with that partner as killer and finisher -- now `ko: "teammate"`.
+  The Dolphin half's verifier found the header's "nlohmann's value() throws on a type mismatch" wrong (the parser Dolphin
+  bundles casts a float to int and throws on null, string, array or object: `json.hpp` 3.4.0 at accd20faa0, lines
+  1467-1495), frames unbounded above INT_MAX, a lone surrogate (which fails the whole file's parse), a stray quote, an
+  escaped UNC prefix, an empty relative path and a case-sensitive folder match on a Mac all taken as exact paths -- each
+  fixed and tested.
+
+**The census, fixed rules** (`scripts/census-highlights.mjs`, 1 Jan 2027, `.cache/debug/highlights/census-fixed.txt`): over
+`D:/Slippi/2026-10` (329 replays) and every 50th of `D:/Slippi/doubles` (108), read off the replays as the page reads
+them: 0 threw, 0 clips out of bounds or keys not the page's. 2026-10: a biggest punish in 326 games, fastest stock 321,
+team punish 283, 1v2 stock 163, comeback 40 (44 before the trade window); 959 highlights, 2.91 a game, 158 merged, every
+merge one moment; a clip's median 678 frames, p90 1,286, longest 2,405 (3,294 before the singles fix). Games with no
+highlight are no-contests of 11-131 frames.
+
+**The Dolphin file** (`src/dolphinPlayback.mjs`): a queue of `{path, startFrame, endFrame}`, read off Dolphin's source
+(project-slippi/dolphin accd20faa0, `SlippiReplayComm.cpp` loadFile and the rest cited in its header), whole frames within
+[-123, INT_MAX], clips of one replay merged within 60 frames; the replay's full path rebuilt from the folder the visitor
+gives and the path the page was handed (`replayPath`, exact or marked assumed). `node cli.mjs <folder> --dolphin
+<file>` writes the night's picks with real paths.
+
+**Run in Dolphin** (1 Jan 2027, at the owner's go-ahead; `.cache/debug/highlights/dolphin-check/RESULT.txt`): the
+installed playback build ("Faster Melee - Slippi (3.5.2) - Playback") on a three-clip queue from three of the owner's
+October games, watched with window screenshots. The queue advanced game to game; each clip played inside its span (the
+timer and percents between the replay's values at its two ends); each stopped on its end frame (the seekbar, which counts
+from frame -123, stopped at 1:44 = (6118 + 123) / 60 s and 3:06 = (11065 + 123) / 60 s); the fast-forward to frame
+10212, nearly three minutes in, took under a minute with the machine loaded, the picture hidden meanwhile; after the last
+clip Dolphin shows "Waiting for game..." and stays open; a missing path shows the same, no error. Not seen: a clip's
+exact first frame (each start had passed before a screenshot caught it).
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan
@@ -32613,7 +32674,7 @@ on the click and removed by "Forget" beside "You:" in the queue bar -- the one t
 `SECURITY.md` and `web/README.md` say so where they said it stores nothing. Marked before names are hidden, so
 "You" survives a screenshot without the code. A player with no code cannot be marked, a session matching by code
 alone. Set highlights, the row's other half, the review of 5 Dec 2026 called a maybe and the owner's word took the definite
-yeses only: not built. Checked in the dev page (5 Dec
+yeses only: not built *(highlights of another shape built 1 Jan 2027: "Highlights and Dolphin clips — built")*. Checked in the dev page (5 Dec
 2026): a marked player first, the session row first, the mark surviving a reload, "Forget" clearing storage and tags,
 no console error.
 
