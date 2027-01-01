@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
+import { folderSource, setSource } from "../lib/replayPaths";
 
 // A dropped folder arrives as a directory entry, not as files: walk it (readEntries hands a directory over in batches,
 // so it is called until it returns none). A browser without entries falls back to the files the drop lists.
@@ -13,6 +14,8 @@ async function filesOfDrop(data: DataTransfer): Promise<File[]> {
       const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
       files.push(file);
       pathOf.set(file, entry.fullPath);
+      // Its path inside the folder dropped, for a Dolphin clip file (lib/replayPaths.ts).
+      setSource(file, folderSource("drop-folder", entry.fullPath));
     } else if (entry.isDirectory) {
       const reader = (entry as FileSystemDirectoryEntry).createReader();
       for (;;) {
@@ -48,7 +51,10 @@ export function DropZone({ onFiles, compact }: { onFiles: (files: File[]) => voi
   // A folder's replays in path order, which for Slippi's own names (Game_YYYYMMDDTHHMMSS.slp) is the order they were played.
   const take = (list: FileList | null) => {
     const pathOf = (f: File) => f.webkitRelativePath || f.name;
-    if (list && list.length) onFiles([...list].sort((a, b) => pathOf(a).localeCompare(pathOf(b))));
+    if (!list || !list.length) return;
+    // Each file's path inside the folder chosen, or its name alone (lib/replayPaths.ts).
+    for (const f of list) setSource(f, f.webkitRelativePath ? folderSource("folder", f.webkitRelativePath) : { kind: "file", rel: f.name, root: null });
+    onFiles([...list].sort((a, b) => pathOf(a).localeCompare(pathOf(b))));
   };
   const onDrop = (event: DragEvent) => {
     event.preventDefault();

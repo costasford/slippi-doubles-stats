@@ -67,6 +67,45 @@ The history's Partners table opens each partner's duo card (`src/lib/duoCard.ts`
 the kills each finished on a stock the other had done more of the damage to, and each one's 2v1s -- with the card to save
 as a PNG, names hidden when the page hides them.
 
+Highlights (`src/components/Highlights.tsx`, from `../src/highlights.mjs`, 1 Jan 2027): each game has a strip of cards
+under its header, one per highlight the rules pick -- the biggest punish, the fastest stock, the best team punish, a 1v2
+stock and a comeback, one moment's kinds joined on one card -- and the session view opens with the night's picks over the
+games read (`nightHighlights`, a game read twice counted once, by the key `sessionTotals` skips repeats by), in play
+order, each marked with its game and clock. A card says what happened with the players as the page shows them (so "Hide
+names and codes" covers it), where the clip starts on the game's clock (`highlightClocks` in `src/buildReport.ts`, as
+the worker cannot hand the page the game's timer) and how long it is; a biggest punish's percents are the punish row's,
+with "(N% from others)" where the victim's percent rose at least 1 more than the side's damage (their partner's hits, or
+damage nobody dealt). "Show" scrolls to and lights the punish or KO row it is about; each card's buttons are named with
+its kinds, and on the night's cards its game ("Save the biggest punish, game 2, for Dolphin"). The worker reads the
+highlights in a try of their own, so a throw there costs the game its highlights, not its stats. No highlight is kept in
+the history.
+
+"Save for Dolphin", on a card, and "Save all" on the night's panel save a JSON file Slippi's playback Dolphin plays as a
+queue of clips (`src/components/DolphinDialog.tsx`, from `../src/dolphinPlayback.mjs`'s `replayPath` and
+`playbackQueue`): `sds-clip-<game start YYYYMMDD-HHMMSS>-<kind>.json` for a card, `sds-highlights-<night>.json` for the
+night (`sds-highlights-<first>-to-<last>.json` where the games whose clips it holds span several nights), named from the
+games' own start times, never the replay's file name; saved again on the same visit, a name gets "-2", "-3" before
+`.json`, so the command shown names the new file. Dolphin opens a replay only by its full path,
+which a page is never told, so the first save asks for the replay folder's full path and keeps it in this browser's
+local storage under `sds-dolphin` (`src/lib/dolphinSetup.ts`, with the Melee ISO's path if given, typed before the first
+save or after), until "Forget" (which forgets both); where storage is refused the dialog says the folder is kept only
+until the page is closed. The dialog warns that the path goes into every file saved and often holds the computer's user
+name, and with names hidden shows each path and the ISO with the visitor's folders as "…" (the file keeps them whole). The replay's path
+below that folder is what the browser gave the page (`src/lib/replayPaths.ts`: a watched or chosen folder's path, a
+dropped folder's, or a file's name alone), so the dialog lists every full path it will write, live as the folder is
+typed, each marked exact or assumed -- exact only where nothing was assumed: a file read alone is assumed to sit directly
+in the folder, and a chosen, dropped or watched folder whose name is not the given folder's last part (the folder kept
+from one month's pick, under the next month's) is assumed to be inside it -- and says so before saving where any is a
+guess, the warning tied to the field and the Save button and the list's counts read out politely. With a folder kept and
+every path exact, a save downloads at once and shows the paths, with "Change folder". The file holds only `mode` and, per clip, `path`, `startFrame` and `endFrame`. "How to open it" gives a
+command to copy (Slippi Launcher cannot open the file) -- `"%APPDATA%\Slippi Launcher\playback\Slippi Dolphin.exe" -i
+"%USERPROFILE%\Downloads\<file>" -b -e "<Melee ISO>"` -- tried once on Windows, in Slippi's playback Dolphin 3.5.2, with a
+file made the same way by the command-line tool (`OUTSTANDING.md`, "Highlights and Dolphin clips — built"); a file saved
+from the page has not been played yet, and a Mac or Linux not tried. No program is offered for download. The sample
+games keep their cards, but their save does nothing (`aria-disabled`, so Tab still reaches it and its note): they are
+not on the visitor's computer, and "Save all" counts only the clips the file will hold, saying how many sample games it
+leaves out.
+
 In a teams game of two teams of two, the stats table's "2v1" rows give each player's stretches fighting both
 opponents alone while their partner was out -- from the partner's stock loss until they can act again on the
 respawn platform -- with the damage dealt and taken in them and how each ended (`../src/outnumbered.mjs`).
@@ -93,7 +132,9 @@ npm run dev            # http://localhost:5173
 npm run build          # typecheck, then a static site in web/dist
 npm run check          # the built worker against src/, on every fixture in ../slp and the samples
 npm run preview        # serve web/dist locally
-npm run smoke          # the built page in Chromium: a fixture, then the samples, read and shown (e2e/smoke.spec.ts;
+npm run smoke          # the built page in Chromium: a fixture, then the samples, read and shown, a clip saved for
+                       # Dolphin from a file and from a chosen folder, a folder named otherwise asked about,
+                       # the ISO typed first kept, the samples' saves reachable and inert (e2e/smoke.spec.ts;
                        # once, npx playwright install chromium; SMOKE_BROWSER=firefox or webkit for another
                        # engine, after installing it; CI runs firefox apart, .github/workflows/firefox.yml)
 ```

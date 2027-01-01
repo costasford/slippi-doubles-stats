@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { cleanBase, isFullPath, mergeClips, playbackQueue, replayPath } from "../src/dolphinPlayback.mjs";
 
-// The playback Dolphin's file (src/dolphinPlayback.mjs, 1 Jan 2027). Its format was read off Dolphin's source, not run
-// in Dolphin; these tests pin what this project writes, not what Dolphin does with it.
+// The playback Dolphin's file (src/dolphinPlayback.mjs, 1 Jan 2027). Its format was read off Dolphin's source (since
+// played once in Dolphin, .cache/debug/highlights/dolphin-check/RESULT.txt); these tests pin what this project writes,
+// not what Dolphin does with it.
 
 test("cleanBase: quotes, trailing separators, roots, forward and mixed separators", () => {
   assert.equal(cleanBase('  "C:\\Users\\you\\Documents\\Slippi\\"  '), "C:\\Users\\you\\Documents\\Slippi");
@@ -58,26 +59,63 @@ test("replayPath: a repeated root is dropped, without regard to case under a Win
   assert.deepEqual(r, { path: "C:\\Users\\you\\Documents\\slippi\\2026-12\\Game.slp", exact: true, note: null });
 });
 
-test("replayPath: the parent folder given, so the root is kept, with its note", () => {
+test("replayPath: the parent folder given, so the root is kept, with its note, and the path is a guess", () => {
   const r = replayPath("C:\\Users\\you\\Documents", { kind: "drop-folder", rel: "Slippi/2026-12/Game.slp", root: "Slippi" });
   assert.equal(r.path, "C:\\Users\\you\\Documents\\Slippi\\2026-12\\Game.slp");
-  assert.equal(r.exact, true);
+  // Not exact (the review of 1 Jan 2027): that the folder given holds the picked one is assumed, not known.
+  assert.equal(r.exact, false);
   assert.equal(r.note, "assumed the folder you gave contains 'Slippi'");
 });
 
 test("replayPath: a drive root as the base", () => {
   const kept = replayPath("C:\\", { kind: "folder", rel: "Slippi/Game.slp", root: "Slippi" });
   assert.equal(kept.path, "C:\\Slippi\\Game.slp");
+  assert.equal(kept.exact, false);
   assert.equal(kept.note, "assumed the folder you gave contains 'Slippi'");
+  // A watched folder with no name to check the base against: assumed to be the base (the page always names it).
   const watched = replayPath("C:\\", { kind: "watch", rel: "Game.slp", root: null });
-  assert.deepEqual(watched, { path: "C:\\Game.slp", exact: true, note: null });
+  assert.deepEqual(watched, { path: "C:\\Game.slp", exact: false, note: "assumed the folder you gave is the one being watched" });
 });
 
-test("replayPath: a watched folder whose root does not match the base keeps base + rel, exact, with a note", () => {
+test("replayPath: a watched folder whose root does not match the base keeps base + rel, a guess, with a note", () => {
   const r = replayPath("C:\\Users\\you\\Documents\\Replays", { kind: "watch", rel: "2026-12/Game.slp", root: "Slippi" });
   assert.equal(r.path, "C:\\Users\\you\\Documents\\Replays\\2026-12\\Game.slp");
-  assert.equal(r.exact, true);
-  assert.equal(r.note, "the folder you gave does not end in 'Slippi'");
+  assert.equal(r.exact, false);
+  assert.equal(r.note, "the folder you gave does not end in 'Slippi', the folder being watched: assumed it is that folder");
+});
+
+test("replayPath: a folder kept from one month's pick is not exact for a file picked from the next month's folder", () => {
+  // The review of 1 Jan 2027 (pw-twofolders.txt): Slippi files replays by month, so the folder kept from picking 2026-12
+  // under a pick of 2027-01 gave ...\2026-12\2027-01\Game.slp, a path that does not exist, marked exact and saved with
+  // nothing asked.
+  const base = "C:\\Users\\you\\Documents\\Slippi\\2026-12";
+  const r = replayPath(base, { kind: "folder", rel: "2027-01/Game_20270101T200000.slp", root: "2027-01" });
+  assert.equal(r.path, "C:\\Users\\you\\Documents\\Slippi\\2026-12\\2027-01\\Game_20270101T200000.slp");
+  assert.equal(r.exact, false);
+  assert.equal(r.note, "assumed the folder you gave contains '2027-01'");
+  // The same month's pick is exact.
+  assert.deepEqual(replayPath(base, { kind: "folder", rel: "2026-12/Game.slp", root: "2026-12" }), { path: base + "\\Game.slp", exact: true, note: null });
+  // And a watched folder of the next month under the kept one.
+  assert.equal(replayPath(base, { kind: "watch", rel: "Game.slp", root: "2027-01" }).exact, false);
+});
+
+test("replayPath: exact only where no note assumes anything", () => {
+  const sources = [
+    { kind: "watch", rel: "2026-12/Game.slp", root: "Slippi" },
+    { kind: "watch", rel: "Game.slp", root: null },
+    { kind: "folder", rel: "Slippi/2026-12/Game.slp", root: "Slippi" },
+    { kind: "drop-folder", rel: "Slippi/Game.slp", root: "Slippi" },
+    { kind: "folder", rel: "Game.slp", root: null },
+    { kind: "file", rel: "Game.slp", root: null },
+  ];
+  for (const base of ["C:\\Users\\you\\Slippi", "C:\\Users\\you", "C:\\", "/Users/you/Slippi", "Slippi", ""]) {
+    for (const src of sources) {
+      const r = replayPath(base, src);
+      if (r.exact) assert.ok(r.note === null || !/assum|guess|not a full path|does not end/.test(r.note), `${base} ${JSON.stringify(src)}: ${r.note}`);
+    }
+  }
+  const loose = replayPath("C:\\Slippi", { kind: "folder", rel: "Game.slp", root: null });
+  assert.deepEqual(loose, { path: "C:\\Slippi\\Game.slp", exact: false, note: "assumed directly in that folder" });
 });
 
 test("replayPath: a loose file is assumed directly in the folder (exact: false)", () => {
@@ -208,7 +246,7 @@ test("replayPath: degenerate bases and sources are not taken as exact", () => {
 
 test("replayPath: a folder source whose rel leaves off its root still names the file inside it", () => {
   const r = replayPath("C:\\Users\\you", { kind: "folder", rel: "2026-12/Game.slp", root: "Slippi" });
-  assert.deepEqual(r, { path: "C:\\Users\\you\\Slippi\\2026-12\\Game.slp", exact: true, note: "assumed the folder you gave contains 'Slippi'" });
+  assert.deepEqual(r, { path: "C:\\Users\\you\\Slippi\\2026-12\\Game.slp", exact: false, note: "assumed the folder you gave contains 'Slippi'" });
   const inRoot = replayPath("C:\\Users\\you\\Slippi", { kind: "folder", rel: "2026-12/Game.slp", root: "Slippi" });
   assert.deepEqual(inRoot, { path: "C:\\Users\\you\\Slippi\\2026-12\\Game.slp", exact: true, note: null });
 });

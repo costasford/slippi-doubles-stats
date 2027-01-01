@@ -333,3 +333,206 @@ test("a watched folder's games of tonight are read, a game still being written o
   await expect(page.getByRole("button", { name: "Watch “Slippi” again" })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// Highlights (src/highlights.mjs, 1 Jan 2027): the samples show their cards in each game and the night's picks first in
+// the session; a card's "Show" lights its punish or KO row; their Dolphin saves are unavailable with the samples' note (the
+// owner's decision of 1 Jan 2027), the samples not being on the visitor's computer -- aria-disabled, so that Tab reaches
+// the button and its note and a click saves nothing (the review of 1 Jan 2027).
+test("the samples show highlight cards, whose Show lights a row and whose Dolphin save is unavailable with its note", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  let downloads = 0;
+  page.on("download", () => downloads++);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try three sample games" }).click();
+  await expect(page.locator("#announcement")).toContainText("Read 3 replays", { timeout: 90_000 });
+  const night = page.locator("#slot-session section.hl-panel");
+  await expect(night.getByRole("heading", { name: "Highlights" })).toBeVisible();
+  // The night's picks, in play order: the best of each of the four kinds over the three games (a comeback in none), game
+  // 2's fastest stock and team punish one moment, the f447 kill, so merged into one card (src/highlights.mjs's test).
+  await expect(night.locator(".hl-card")).toHaveCount(3);
+  await expect(night.locator(".hl-card").nth(1)).toContainText("Fastest stock · Team punish");
+  await expect(night.locator(".hl-card").first()).toContainText("Game 1");
+  // Each button's name carries its card's kinds, joined with "and", and on the night's cards its game.
+  await expect(night.locator(".hl-card").nth(1).getByRole("button", { name: /^Show/ })).toHaveAccessibleName("Show the fastest stock and team punish, game 2");
+  await expect(night.locator(".hl-card").nth(1).locator(".hl-save")).toHaveAccessibleName("Save for Dolphin: the fastest stock and team punish, game 2");
+  // The words shown are unchanged: the button's text outside its screen-reader span.
+  const shownText = await night.locator(".hl-card").nth(1).locator(".hl-save").evaluate((b) => [...b.childNodes].filter((n) => !(n instanceof Element && n.classList.contains("visually-hidden"))).map((n) => n.textContent).join(""));
+  expect(shownText).toBe("Save for Dolphin");
+  // Nothing on the visitor's computer: the file would hold no clip, and no sample game is counted as one.
+  const saveAll = night.getByRole("button", { name: /^Save all \(\d+ clips?\)$/ });
+  await expect(saveAll).toHaveText("Save all (0 clips)");
+  await expect(saveAll).toHaveAttribute("aria-disabled", "true");
+  await expect(saveAll).toHaveAccessibleDescription("The sample games are not on your computer, so Dolphin cannot open them.");
+  // A night card's Show draws its game and lights the row it is about.
+  await night.locator(".hl-card").first().getByRole("button", { name: /^Show/ }).click();
+  await expect(page.locator("tr.highlight")).toHaveCount(1);
+  await expect(page.locator("tr.highlight")).toBeInViewport();
+  // The first game's own strip: a card per highlight, each save disabled with the note.
+  const first = page.getByRole("article", { name: /^Battlefield · 4:14/ });
+  const strip = first.locator("section.hl-panel");
+  await expect(strip.locator(".hl-card")).toHaveCount(4);
+  await expect(strip.locator(".hl-card").first()).toContainText("Biggest punish");
+  // The percents as the punish row shows them, and the rise the side's damage leaves out said, so the figures add up.
+  await expect(strip.locator(".hl-card").first()).toContainText(/82\.5% in 7 hits \(53% → 149%\) \(1\d\.\d% from others\)/);
+  await expect(strip.locator(".hl-card").first().locator(".hl-save")).toHaveAccessibleName(/^Save for Dolphin: the biggest punish, game \d+$/);
+  for (const button of await strip.locator(".hl-save").all()) {
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).not.toHaveAttribute("disabled");
+    await expect(button).toHaveAccessibleDescription("The sample games are not on your computer, so Dolphin cannot open them.");
+  }
+  // Reached by Tab from its card's Show, and neither Enter nor a click opens the dialog or saves anything.
+  const firstCard = strip.locator(".hl-card").first();
+  await firstCard.getByRole("button", { name: /^Show/ }).focus();
+  await page.keyboard.press("Tab");
+  await expect(firstCard.locator(".hl-save")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await firstCard.locator(".hl-save").click({ force: true });
+  await saveAll.click({ force: true });
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(downloads).toBe(0);
+  // Hiding names takes them out of the cards too: a card's player is their port.
+  await page.getByLabel("Hide names and codes").check();
+  await expect(night.locator(".hl-card").first()).not.toContainText("Demo");
+  expect(errors).toEqual([]);
+});
+
+// A Dolphin clip file (DolphinDialog.tsx, src/dolphinPlayback.mjs): a replay read through the file picker gives the page
+// its name alone, so the page asks for the folder once, shows the full path it will write marked assumed, and saves a
+// queue Slippi's playback Dolphin reads. After a reload the folder is kept: a replay read from a chosen folder, whose path
+// is exact, saves with nothing asked; one read alone still says its path is a guess before saving.
+test("a clip saved for Dolphin asks for the folder once, writes the replay's full path and asks nothing after", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const readQueue = async (download: import("@playwright/test").Download) => JSON.parse(fs.readFileSync((await download.path())!, "utf8"));
+
+  await page.goto("/");
+  await page.locator('input[type="file"]:not([webkitdirectory])').setInputFiles([fixture("doubles.slp")]);
+  await expect(page.locator("#announcement")).toContainText("Read 1 replay", { timeout: 90_000 });
+  let downloads = 0;
+  page.on("download", () => downloads++);
+  const strip = page.locator("section.hl-panel");
+  const save = strip.locator(".hl-card").first().locator(".hl-save");
+  await expect(save).toHaveAccessibleName(/^Save for Dolphin: the biggest punish, game \d+$/);
+  await save.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "Save this clip for Dolphin" })).toBeVisible();
+  const folder = dialog.getByLabel("Replay folder");
+  await expect(folder).toBeFocused();
+  await expect(dialog).toContainText("a folder path often contains your computer's user name");
+  await folder.fill("C:\\fake\\Slippi");
+  // The path it will write, live as it is typed, marked assumed: a file read alone gives the page its name only.
+  const row = dialog.locator(".path-list li");
+  await expect(row).toHaveCount(1);
+  await expect(row.locator("code")).toHaveText("C:\\fake\\Slippi\\doubles.slp");
+  await expect(row.locator(".tag")).toHaveText("assumed");
+  await expect(dialog.locator(".scope-notice")).toContainText("This path is a guess");
+  // The guess is tied to the button and the field, and the list's counts are in a polite status line.
+  await expect(dialog.getByRole("button", { name: "Save file" })).toHaveAccessibleDescription(/^This path is a guess/);
+  await expect(folder).toHaveAccessibleDescription(/Copy as path.*user name.*This path is a guess/);
+  await expect(dialog.getByRole("status").filter({ hasText: "1 path: a guess" })).toHaveCount(1);
+  // An ISO typed before the first save is kept, and Enter in its field is not a save (the review of 1 Jan 2027: it was
+  // inside the form, so Enter downloaded the file, and the ISO was dropped).
+  await dialog.locator("details.howto summary").click();
+  await dialog.getByLabel(/Melee ISO/).fill('"D:\\Games\\Melee.iso"');
+  await expect(dialog.locator("pre.command")).toContainText('-e "D:\\Games\\Melee.iso"');
+  await dialog.getByLabel(/Melee ISO/).press("Enter");
+  await page.waitForTimeout(700);
+  expect(downloads).toBe(0);
+  await expect(dialog.getByRole("heading", { name: "Save this clip for Dolphin" })).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Save file" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^sds-clip-\d{8}-\d{6}-biggest-punish\.json$/);
+  const queue = await readQueue(download);
+  expect(Object.keys(queue)).toEqual(["mode", "queue"]);
+  expect(queue.mode).toBe("queue");
+  expect(queue.queue.length).toBe(1);
+  for (const item of queue.queue) {
+    expect(Object.keys(item)).toEqual(["path", "startFrame", "endFrame"]);
+    expect(item.path).toBe("C:\\fake\\Slippi\\doubles.slp");
+    expect(Number.isInteger(item.startFrame) && Number.isInteger(item.endFrame) && item.endFrame > item.startFrame).toBe(true);
+  }
+  await expect(dialog.getByRole("heading", { name: "Saved for Dolphin" })).toBeFocused();
+  await expect(dialog.locator("pre.command")).toContainText(`-i "%USERPROFILE%\\Downloads\\${download.suggestedFilename()}" -b -e "D:\\Games\\Melee.iso"`);
+  await expect(dialog.getByLabel(/Melee ISO/)).toHaveValue('"D:\\Games\\Melee.iso"');
+  // Escape closes it, and focus goes back to the button that opened it.
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(save).toBeFocused();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("sds-dolphin") ?? "null"))).toEqual({ folder: "C:\\fake\\Slippi", iso: "D:\\Games\\Melee.iso" });
+
+  await page.reload();
+  // A folder chosen, its name first in each path the browser gives ("Slippi/doubles.slp"): the path is exact, so the save
+  // asks nothing. Playwright sets a directory on a webkitdirectory input since 1.45.
+  const dir = test.info().outputPath("Slippi");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(fixture("doubles.slp"), `${dir}/doubles.slp`);
+  await page.locator("input[webkitdirectory]").setInputFiles(dir);
+  await expect(page.locator("#announcement")).toContainText("Read 1 replay", { timeout: 90_000 });
+  const [again] = await Promise.all([page.waitForEvent("download"), strip.locator(".hl-card").first().locator(".hl-save").click()]);
+  await expect(dialog.getByRole("heading", { name: "Saved for Dolphin" })).toBeVisible();
+  await expect(dialog.getByLabel("Replay folder")).toHaveCount(0);
+  await expect(dialog.locator(".path-list code")).toHaveText("C:\\fake\\Slippi\\doubles.slp");
+  await expect(dialog.locator(".path-list .tag")).toHaveText("exact");
+  await expect(dialog.getByRole("button", { name: "Change folder" })).toBeVisible();
+  expect((await readQueue(again)).queue[0].path).toBe("C:\\fake\\Slippi\\doubles.slp");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+  // The same card saved again on this visit gets "-2", and the command names that file, not the first.
+  const [third] = await Promise.all([page.waitForEvent("download"), strip.locator(".hl-card").first().locator(".hl-save").click()]);
+  expect(third.suggestedFilename()).toBe(again.suggestedFilename().replace(/\.json$/, "-2.json"));
+  await expect(dialog.locator(".file-name")).toHaveText(third.suggestedFilename());
+  await expect(dialog.locator("pre.command")).toContainText(`\\Downloads\\${third.suggestedFilename()}"`);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // The same replay read alone: its path is a guess, so the kept folder is filled in and the guess said before saving.
+  await page.locator('input[type="file"]:not([webkitdirectory])').setInputFiles([fixture("pummel.slp")]);
+  await expect(page.locator("#announcement")).toContainText("Read 2 replays", { timeout: 90_000 });
+  await page.locator(".game-tab", { hasText: "pummel.slp" }).click();
+  const pummel = page.locator(".game-slot", { has: page.locator(".game-header", { hasText: "pummel.slp" }) });
+  await pummel.locator(".hl-save").first().click();
+  await expect(dialog.getByLabel("Replay folder")).toHaveValue("C:\\fake\\Slippi");
+  await expect(dialog.locator(".path-list .tag")).toHaveText("assumed");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // A replay picked from a folder named otherwise than the kept folder's last part (Slippi files replays by month: the
+  // folder kept from one month's pick under the next month's) is a guess, so the dialog asks, the guess shown, rather
+  // than the wrong path being written with nothing asked (the review of 1 Jan 2027).
+  const month = test.info().outputPath("2027-01");
+  fs.mkdirSync(month, { recursive: true });
+  fs.copyFileSync(fixture("doubles.slp"), `${month}/month.slp`);
+  await page.locator("input[webkitdirectory]").setInputFiles(month);
+  await expect(page.locator("#announcement")).toContainText("Read 3 replays", { timeout: 90_000 });
+  await page.locator(".game-tab", { hasText: "month.slp" }).click();
+  const monthGame = page.locator(".game-slot", { has: page.locator(".game-header", { hasText: "month.slp" }) });
+  const before = downloads;
+  await monthGame.locator(".hl-save").first().click();
+  await expect(dialog.getByRole("heading", { name: "Save this clip for Dolphin" })).toBeVisible();
+  await expect(dialog.getByLabel("Replay folder")).toHaveValue("C:\\fake\\Slippi");
+  await expect(dialog.locator(".path-list code")).toHaveText("C:\\fake\\Slippi\\2027-01\\month.slp");
+  await expect(dialog.locator(".path-list .tag")).toHaveText("assumed");
+  await expect(dialog.locator(".path-list")).toContainText("assumed the folder you gave contains '2027-01'");
+  await expect(dialog.locator(".scope-notice")).toContainText("This path is a guess");
+  await expect(dialog.getByRole("button", { name: "Save file" })).toHaveAccessibleDescription(/^This path is a guess/);
+  expect(downloads).toBe(before);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // Forget, in the saved view: focus stays in the dialog, on its heading, and the status line says what was done.
+  // The Slippi folder's copy of doubles.slp, whose path is exact, saves at once.
+  await page.locator(".game-tab", { hasText: "doubles.slp" }).click();
+  const slippiGame = page.locator(".game-slot", { has: page.locator(".game-header", { hasText: "doubles.slp" }) });
+  await Promise.all([page.waitForEvent("download"), slippiGame.locator(".hl-save").first().click()]);
+  await dialog.getByRole("button", { name: "Forget this folder" }).click();
+  await expect(dialog.getByRole("heading", { name: "Saved for Dolphin" })).toBeFocused();
+  await expect(dialog.getByRole("status").filter({ hasText: "The folder is forgotten" })).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem("sds-dolphin"))).toBeNull();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

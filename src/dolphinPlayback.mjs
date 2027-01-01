@@ -5,10 +5,15 @@
 // computer, rebuilt from the folder they give and the path the page was handed, and a queue of
 // {path, startFrame, endFrame} entries. Pure: no file is read or written here, and nothing checks that a path exists.
 //
-// What the format was read off -- read off source, NOT run in Dolphin. Nothing here has been played yet: whether the
+// What the format was read off -- read off source, ~~NOT run in Dolphin. Nothing here has been played yet: whether the
 // clips start and end where the frames say, whether the queue advances, how long a late startFrame's fast-forward
 // takes, and what a wrong path looks like are all unchecked until the manual check (.cache/debug/highlights/plan.txt,
-// section 5). Every source below was read and is cited; none of its code is copied.
+// section 5).~~ > **Superseded** (1 Jan 2027): the manual check ran that day, once, on Windows, in Slippi's playback
+// Dolphin 3.5.2, on a queue of three clips written by this file through `cli.mjs --dolphin`: the queue advanced, each
+// entry stopped on its endFrame, a late startFrame's fast-forward took under a minute with the picture hidden, and a
+// missing path showed only "Waiting for game..." (.cache/debug/highlights/dolphin-check/RESULT.txt; OUTSTANDING.md 7a,
+// "Highlights and Dolphin clips — built"). Not seen there: a clip's exact first frame, a file saved by the page, a Mac or
+// Linux. Every source below was read and is cited; none of its code is copied.
 //   - project-slippi/dolphin @ accd20faa0 (read 1 Jan 2027):
 //       Source/Core/Core/Slippi/SlippiReplayComm.cpp, loadFile: the top level's "mode" (default "normal"); in "queue"
 //         mode each element of "queue" read as value("path", ""), value("startFrame", Slippi::GAME_FIRST_FRAME) and
@@ -133,8 +138,12 @@ function join(base, parts) {
 
 /**
  * A replay's full path, rebuilt from the folder the visitor gave and the way the page was handed the file.
- * `exact` is false where the path is a guess: a loose file (the browser gives only its name) or a base that is not a
- * full path. `note` says what was assumed, or warns, in words the page shows beside the path; null when nothing was.
+ * `exact` is true only where nothing was assumed: it is false for a loose file (the browser gives only its name), a base
+ * that is not a full path, and a base whose last part is not the picked, dropped or watched folder's own name (the
+ * folder kept from one month's pick, say, under the next month's folder: the review of 1 Jan 2027 found those written
+ * as exact, so saved with nothing asked). `note` says what was assumed, or warns, in words the page shows beside the
+ * path; null when nothing was. A warning that assumes nothing (a character outside the Basic Multilingual Plane) leaves
+ * `exact` as it was.
  * @param {string} base the folder the visitor gave, cleaned or not
  * @param {{ kind: "watch" | "folder" | "drop-folder" | "file" | "sample", rel: string, root: string | null }} source
  *   rel: for "watch", the path below the watched folder; for "folder" and "drop-folder", the path from the picked or
@@ -155,7 +164,12 @@ export function replayPath(base, source) {
   if (source.kind === "watch") {
     path = join(b, parts);
     if (source.root && b !== "" && !sameName(basename(b), source.root)) {
-      notes.push(`the folder you gave does not end in '${source.root}'`);
+      exact = false;
+      notes.push(`the folder you gave does not end in '${source.root}', the folder being watched: assumed it is that folder`);
+    } else if (!source.root && b !== "") {
+      // The page always names the watched folder (lib/live.ts); without its name nothing checks the base is that folder.
+      exact = false;
+      notes.push("assumed the folder you gave is the one being watched");
     }
   } else if (source.kind === "folder" || source.kind === "drop-folder") {
     const root = source.root ?? (parts.length > 1 ? parts[0] : null);
@@ -165,7 +179,13 @@ export function replayPath(base, source) {
       path = join(b, parts.slice(1));
     } else {
       path = join(b, parts);
-      if (root && b !== "") notes.push(`assumed the folder you gave contains '${root}'`);
+      if (root && b !== "") {
+        exact = false;
+        notes.push(`assumed the folder you gave contains '${root}'`);
+      } else if (!root && b !== "") {
+        exact = false;
+        notes.push("assumed directly in that folder");
+      }
     }
   } else if (source.kind === "file") {
     path = join(b, parts.slice(-1));

@@ -176,11 +176,71 @@ export interface Timeline {
   hits: (number | null)[];
 }
 
+/** The five kinds src/highlights.mjs picks, in the order a merged highlight lists them (its KINDS). */
+export type HighlightKind = "biggest-punish" | "fastest-stock" | "team-punish" | "one-v-two" | "comeback";
+
+/**
+ * What a highlight's card says, as src/highlights.mjs gives it per kind (numbers and player indices only):
+ * biggest-punish and team-punish: damage, hits; biggest-punish also startPercent, endPercent, killed, killer;
+ * team-punish partners, tookStock, finisher; both ko, who ended the stock where the punish did ("opponent", "teammate"
+ * -- the victim's own partner --, "self-destruct", or null where it ended none). fastest-stock: seconds, canAct, killer.
+ * one-v-two: aloneFrames, seconds, damageDealt, partnerOut. comeback: deficit, lowFrame, ending.
+ */
+export interface HighlightFacts {
+  damage?: number;
+  hits?: number;
+  startPercent?: number;
+  endPercent?: number;
+  killed?: boolean;
+  killer?: number | null;
+  ko?: "opponent" | "teammate" | "self-destruct" | null;
+  partners?: { player: number; damage: number }[];
+  tookStock?: boolean;
+  finisher?: number | null;
+  seconds?: number;
+  canAct?: number;
+  aloneFrames?: number;
+  damageDealt?: number;
+  partnerOut?: boolean;
+  deficit?: number;
+  lowFrame?: number | null;
+  ending?: "stocks" | "time";
+}
+
+/**
+ * One highlight of a game, src/highlights.mjs's gameHighlights: `by` the players the moment is theirs, `on` its victim
+ * (null for a comeback), `punish` and `kill` the page's own keys (Punish.key, Kill.key), `score` the kind's own measure,
+ * `clips` the frames to watch, [from, to] each. `parts` only on a merged card: the single-kind highlights it joined,
+ * the first giving every other field.
+ */
+export interface Highlight {
+  key: string;
+  kinds: HighlightKind[];
+  by: number[];
+  on: number | null;
+  punish: string | null;
+  kill: string | null;
+  score: number;
+  facts: HighlightFacts;
+  clips: [number, number][];
+  parts?: Highlight[];
+}
+
+/** A night's pick, src/highlights.mjs's nightHighlights: a highlight with its game's key and index among the games read. */
+export interface NightHighlight extends Highlight {
+  gameKey: string;
+  gameIndex: number;
+}
+
 export interface GameReport {
   /** What a session pools of this game, set by the worker from src/session.mjs (not by buildReport). */
   session?: SessionGame;
   /** Each player's percent through the game and every hit's attacker, set by the worker from src/timeline.mjs. */
   timeline?: Timeline;
+  /** The game's highlights, set by the worker from src/highlights.mjs's gameHighlights (not by buildReport). */
+  highlights?: Highlight[];
+  /** The in-game clock at each highlight clip's start, keyed by frame (buildReport.ts's highlightClocks), set by the worker. */
+  highlightClocks?: Record<string, string>;
   fileName: string;
   stage: string;
   /** ISO time the game started, from the replay's metadata. */

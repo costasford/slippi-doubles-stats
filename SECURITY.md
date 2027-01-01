@@ -11,7 +11,10 @@ kept as your history across nights, in this browser's IndexedDB (database `sds-h
 player's name, connect code, character and team, the stage, the night, the counts the session adds up, and each KO's
 killer, victim and move -- never
 the replay itself; "Forget history" removes it (`web/src/lib/history.ts`). Nothing is kept for a visitor who marks
-nobody. No cookies, and no replay, are kept. Its source, `web/src`, makes no network
+nobody. Since 1 Jan 2027, a visitor who saves a highlight for Slippi's playback Dolphin is asked once for their replay
+folder's full path, kept in local storage (key `sds-dolphin`, with the Melee ISO's path if given) so the next save need
+not ask, and removed by "Forget this folder" (`web/src/lib/dolphinSetup.ts`); it goes only into the files that visitor
+saves, which is why the dialog says such a path often holds the computer's user name. No cookies, and no replay, are kept. Its source, `web/src`, makes no network
 request of its own: the only requests are the browser loading the page's own files from GitHub Pages. GitHub, which
 hosts the page, sees those requests as it sees any visit.
 

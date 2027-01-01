@@ -151,14 +151,29 @@ function elapsed(frame: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-export function buildReport(fileName: string, settings: RawSettings, metadata: RawMetadata | null, stats: RawStats, lCancelRecorded: boolean, computeMs: number): GameReport {
-  const isTeams = !!settings.isTeams;
-  // The in-game clock: frame 0 is when the game's timer starts; before it the timer stands still.
-  const clock = (frame: number): string => {
+/** The in-game clock: frame 0 is when the game's timer starts; before it the timer stands still. */
+export function clockOf(settings: Pick<RawSettings, "timerType" | "startingTimerSeconds">): (frame: number) => string {
+  return (frame: number): string => {
     if (settings.timerType == null || settings.timerType === TimerType.NONE) return elapsed(frame);
     const exact = frameToGameTimer(Math.max(0, frame), { timerType: settings.timerType, startingTimerSeconds: settings.startingTimerSeconds });
     return exact === "Infinite" || exact === "Unknown" ? elapsed(frame) : shortClock(exact);
   };
+}
+
+/**
+ * The clock at each highlight clip's start, keyed by frame, for the page's highlight cards: every clip of every part, so
+ * that a night's merged card (src/highlights.mjs, nightHighlights), whose clips start where one of its parts' does,
+ * finds its clock here too.
+ */
+export function highlightClocks(highlights: GameReport["highlights"], clock: (frame: number) => string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const h of highlights ?? []) for (const p of [h, ...(h.parts ?? [])]) for (const [from] of p.clips) out[from] = clock(from);
+  return out;
+}
+
+export function buildReport(fileName: string, settings: RawSettings, metadata: RawMetadata | null, stats: RawStats, lCancelRecorded: boolean, computeMs: number): GameReport {
+  const isTeams = !!settings.isTeams;
+  const clock = clockOf(settings);
 
   const players: Player[] = settings.players.map((p) => {
     const names = metadata?.players?.[String(p.playerIndex)]?.names;

@@ -12,6 +12,7 @@ import { computeDoublesStats } from "../../src/computeDoublesStats.mjs";
 import { readStateFlags, readItemCopies } from "../../src/replayFlags.mjs";
 import { sessionGame } from "../../src/session.mjs";
 import { gameTimeline } from "../../src/timeline.mjs";
+import { gameHighlights } from "../../src/highlights.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const assets = path.join(here, "../dist/assets");
@@ -86,6 +87,18 @@ for (const { name, file } of replays) {
   check(JSON.stringify(report.session) === JSON.stringify(sessionGame(stats, slippiGame.getSettings(), slippiGame.getMetadata() ?? null)), `${name}: the session row`);
   // The game's timeline (src/timeline.mjs), as src/ gives it.
   check(JSON.stringify(report.timeline) === JSON.stringify(gameTimeline(slippiGame.getFrames(), slippiGame.getSettings(), stats)), `${name}: the timeline`);
+  // The game's highlights (src/highlights.mjs), as src/ gives them; every punish and kill key one names is a row the
+  // page shows (its "Show" scrolls to it), and every clip's start has its clock (the card prints it).
+  const direct = gameHighlights(slippiGame.getFrames(), slippiGame.getSettings(), stats, gameTimeline(slippiGame.getFrames(), slippiGame.getSettings(), stats));
+  check(JSON.stringify(report.highlights) === JSON.stringify(direct), `${name}: the highlights`);
+  const killKeys = new Set(report.kills.map((k) => k.key));
+  const punishKeys = new Set(report.punishes.map((p) => p.key));
+  for (const h of report.highlights ?? [])
+    for (const p of [h, ...(h.parts ?? [])]) {
+      check(p.punish == null || punishKeys.has(p.punish), `${name}: highlight ${p.key}'s punish ${p.punish} is not a row`);
+      check(p.kill == null || killKeys.has(p.kill), `${name}: highlight ${p.key}'s kill ${p.kill} is not a row`);
+      for (const [from] of p.clips) check(typeof report.highlightClocks?.[from] === "string", `${name}: highlight ${p.key}'s clip at ${from} has no clock`);
+    }
   check(report.kills.length === stats.knockouts.length, `${name}: kill count`);
   stats.knockouts.forEach((k, i) => check(report.kills[i]?.victim === k.victimIndex && report.kills[i]?.killer === k.killerIndex && report.kills[i]?.frame === k.frame && report.kills[i]?.moveId === (k.moveId ?? null) && JSON.stringify(report.kills[i]?.moveLabel ?? null) === JSON.stringify(k.moveLabel ?? null), `${name}: kill ${i}`));
   check(report.punishes.length === stats.conversions.length, `${name}: punish count`);
@@ -111,7 +124,7 @@ for (const { name, file } of replays) {
     check(p?.moves.length === c.moves.length, `${name}: punish ${c.playerIndex}:${c.startFrame} entry count`);
     c.moves.forEach((m, i) => check(p?.moves[i]?.moveId === (m.moveId ?? null) && JSON.stringify(p?.moves[i]?.moveLabel ?? null) === JSON.stringify(m.moveLabel ?? null), `${name}: punish ${c.playerIndex}:${c.startFrame} entry ${i}`));
   }
-  console.log(`${name}: ${report.stats.length} players, ${report.kills.length} kills, ${report.punishes.length} punishes, ${labelled} labelled hits compared, ${Math.round(report.computeMs)} ms`);
+  console.log(`${name}: ${report.stats.length} players, ${report.kills.length} kills, ${report.punishes.length} punishes, ${report.highlights?.length ?? 0} highlights, ${labelled} labelled hits compared, ${Math.round(report.computeMs)} ms`);
 }
 console.log(failures ? `${failures} check(s) failed` : "every check passed");
 process.exitCode = failures ? 1 : 0;

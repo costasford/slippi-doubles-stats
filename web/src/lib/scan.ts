@@ -53,7 +53,11 @@ export function playedAt(file: File): Date {
 
 /** The night a game belongs to: its date, a game before 6 am counted with the evening before. As YYYY-MM-DD. */
 export function nightOf(date: Date): string {
-  const shifted = new Date(date.getTime() - 6 * 3600 * 1000);
+  // The 6 a.m. line by the wall clock: a game before 6 local is the calendar day before's, taken by the date's own parts
+  // (new Date(y, m, d - 1)), not by taking 6 real hours off, which on a clock-change day is 5 or 7 on the wall and put
+  // 05:30 on 1 Nov 2026 (US fall back) on 1 Nov, and 06:30 on 14 Mar 2027 (spring forward) on 13 Mar (the review of 1 Jan
+  // 2027, run with TZ=America/Los_Angeles).
+  const night = date.getHours() < 6 ? new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1) : date;
   const p = (n: number) => String(n).padStart(2, "0");
-  return `${shifted.getFullYear()}-${p(shifted.getMonth() + 1)}-${p(shifted.getDate())}`;
+  return `${night.getFullYear()}-${p(night.getMonth() + 1)}-${p(night.getDate())}`;
 }

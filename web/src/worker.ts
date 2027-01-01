@@ -5,7 +5,8 @@ import { SlippiGame, type FramesType } from "@slippi/slippi-js";
 import { statsFromReplay } from "@sds/statsFromReplay.mjs";
 import { sessionGame } from "@sds/session.mjs";
 import { gameTimeline } from "@sds/timeline.mjs";
-import { buildReport, type RawStats } from "./buildReport";
+import { gameHighlights } from "@sds/highlights.mjs";
+import { buildReport, clockOf, highlightClocks, type RawStats } from "./buildReport";
 import type { AnalyzeRequest, AnalyzeResponse, GameReport, ReplayHead, ScanRequest, ScanResponse } from "./report";
 
 const post = (message: AnalyzeResponse) => (self as unknown as { postMessage(message: AnalyzeResponse): void }).postMessage(message);
@@ -50,7 +51,21 @@ self.onmessage = (event: MessageEvent<AnalyzeRequest | ScanRequest>) => {
     // What a session pools of this game (src/session.mjs), sent with the report: the game itself is dropped here.
     report.session = sessionGame(stats, settings, game.getMetadata() ?? null) as GameReport["session"];
     // Each player's percent through the game and every hit's attacker (src/timeline.mjs), for the game's timeline chart.
-    report.timeline = gameTimeline(game.getFrames(), settings as never, stats as never) as GameReport["timeline"];
+    const frames = game.getFrames();
+    report.timeline = gameTimeline(frames, settings as never, stats as never) as GameReport["timeline"];
+    // The game's highlights (src/highlights.mjs), picked by plain rules off the stats and the timeline, and the clock at
+    // each clip's start, which the page cannot work out itself (the clock needs the game's timer settings). In a try of
+    // their own: a throw in the highlight rules costs the game its highlights, not its stats (the review of 1 Jan 2027;
+    // the census of 437 replays had no throw, so this guards an input it did not meet).
+    try {
+      report.highlights = gameHighlights(frames, settings as never, stats as never, report.timeline as never) as GameReport["highlights"];
+      report.highlightClocks = highlightClocks(report.highlights, clockOf(settings as never));
+    } catch (error) {
+      // Logged, so a failure of the rules is findable rather than looking like a game with no highlights.
+      console.warn("highlights skipped:", error);
+      report.highlights = [];
+      report.highlightClocks = {};
+    }
     post({ id, ok: true, report });
   } catch (error) {
     post({ id, ok: false, error: error instanceof Error ? error.message : String(error) });

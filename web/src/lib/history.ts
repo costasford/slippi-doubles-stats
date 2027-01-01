@@ -1,3 +1,4 @@
+import { nightOf } from "./scan";
 import { sessionTotals } from "@sds/session.mjs";
 import { sessionSets } from "@sds/sets.mjs";
 import type { GameReport, GameSet, SessionGame, SessionTotals } from "../report";
@@ -107,9 +108,7 @@ export function nightOfGame(fileName: string, startAt: string | null): string | 
     date = new Date(y, mo - 1, d, h, mi, s);
   } else if (startAt) date = new Date(startAt);
   if (!date || Number.isNaN(date.getTime())) return null;
-  const shifted = new Date(date.getTime() - 6 * 3600 * 1000);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${shifted.getFullYear()}-${p(shifted.getMonth() + 1)}-${p(shifted.getDate())}`;
+  return nightOf(date);
 }
 
 /** A night, YYYY-MM-DD, in words: "Tue, 19 Oct 2026" in the visitor's locale. */

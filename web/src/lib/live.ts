@@ -1,4 +1,5 @@
 import { nightOf } from "./scan";
+import { setSource } from "./replayPaths";
 
 // A live session: the owner's pick of 31 Dec 2026 from the page's feature plan (.cache/debug/improvements/
 // features-2026-12-31.md, item 8). The visitor picks their Slippi folder once; the page reads tonight's games already in
@@ -99,6 +100,8 @@ export function watchFolder(dir: FileSystemDirectoryHandle, onReplays: (files: F
       given.add(path);
       fresh.push({ path, file });
     }
+    // Each file's path inside the watched folder, for a Dolphin clip file (lib/replayPaths.ts).
+    for (const f of fresh) setSource(f.file, { kind: "watch", rel: f.path, root: dir.name });
     if (fresh.length && !stopped) onReplays(fresh.sort((a, b) => a.path.localeCompare(b.path)).map((f) => f.file));
   };
   const tick = () => {

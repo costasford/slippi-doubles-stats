@@ -1367,3 +1367,205 @@ details.more summary {
   margin: 0;
   color: var(--kill);
 }
+
+/* Highlights (Highlights.tsx, 1 Jan 2027): a game's strip under its header, the night's panel first in the session. */
+.hl-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hl-card {
+  /* The containing block of the buttons' screen-reader text (.visually-hidden, absolutely placed). */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg);
+}
+
+.hl-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.hl-fact,
+.hl-when {
+  margin: 0;
+}
+
+.hl-fact .player-tag {
+  vertical-align: baseline;
+}
+
+.hl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.hl-panel-actions {
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+/* The samples' saves, and a "Save all" with nothing on the visitor's computer: aria-disabled, not disabled, so that Tab
+   still reaches the button and its note (the review of 1 Jan 2027); a click does nothing. */
+.hl-save:disabled,
+.hl-save[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hl-note {
+  flex-basis: 100%;
+}
+
+/* The Dolphin dialog (DolphinDialog.tsx): a native modal, no wider than a phone's screen. */
+.dolphin-dialog {
+  width: min(680px, calc(100vw - 20px));
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.dolphin-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog-body {
+  padding: 16px 18px;
+}
+
+/* The dialog's status line is on the page before it has text (so that a Forget is announced); empty, it takes no room. */
+.dialog-status:empty {
+  margin: 0;
+}
+
+.dialog-body h2:focus {
+  outline: none;
+}
+
+.dialog-body h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dialog-body p {
+  margin: 0 0 10px;
+}
+
+.field {
+  display: block;
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.path-input {
+  width: 100%;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.path-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.path-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.path-list li {
+  margin: 4px 0;
+}
+
+.path-list code,
+.command code,
+.file-name {
+  overflow-wrap: anywhere;
+}
+
+.path-list code {
+  font-size: 0.85rem;
+}
+
+.tag.exact {
+  color: var(--win);
+  border-color: var(--win);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 14px 0 4px;
+}
+
+.dialog-actions button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.dialog-actions button.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+details.howto {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+details.howto summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.command {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+}
+
+.howto-notes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.howto-notes li {
+  margin: 2px 0;
+}
+
+.hl-nowrap {
+  white-space: nowrap;
+}

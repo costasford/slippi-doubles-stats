@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { Direction, GameReport, Kill } from "../report";
 import { DASH, truncPercent } from "../lib/format";
 import { playerMap } from "../lib/players";
@@ -47,9 +47,17 @@ function KillMove({ kill, doubles }: { kill: Kill; doubles: boolean }) {
   );
 }
 
-export function KillsTable({ report, onShowPunish }: { report: GameReport; onShowPunish: (key: string) => void }) {
+export function KillsTable({ report, onShowPunish, highlight = null, showSeq = 0 }: { report: GameReport; onShowPunish: (key: string) => void; highlight?: string | null; showSeq?: number }) {
   // Unique per game: every game is on the one page now, so a fixed id would repeat.
   const headingId = useId();
+  // The KO a highlight card's "Show" points at, scrolled to and focused as PunishesList does a punish's row.
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!highlight) return;
+    const row = sectionRef.current?.querySelector<HTMLElement>(`[data-kill="${CSS.escape(highlight)}"]`);
+    row?.scrollIntoView({ behavior: "smooth", block: "center" });
+    row?.focus({ preventScroll: true });
+  }, [highlight, showSeq]);
   const players = playerMap(report);
   // The killer's teammates' share of the damage in the punish that ended in the KO: the game credits the KO to the last
   // hit alone, and in doubles the player who owned the punish did not land the kill on one kill in three (README.md,
@@ -67,7 +75,7 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
   };
 
   return (
-    <section className="panel" aria-labelledby={headingId}>
+    <section ref={sectionRef} className="panel" aria-labelledby={headingId}>
       <h3 id={headingId} className="section-heading">Kills</h3>
       {report.kills.length === 0 ? (
         <p className="muted">Nobody was KO'd.</p>
@@ -95,7 +103,7 @@ export function KillsTable({ report, onShowPunish }: { report: GameReport; onSho
             </thead>
             <tbody>
               {report.kills.map((kill) => (
-                <tr key={kill.key}>
+                <tr key={kill.key} data-kill={kill.key} className={kill.key === highlight ? "highlight" : undefined} tabIndex={-1}>
                   <td className="time">{kill.clock}</td>
                   <td>
                     <PlayerTag player={players.get(kill.victim)} />

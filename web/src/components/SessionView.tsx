@@ -1,7 +1,8 @@
-import type { GameReport, SessionTotals } from "../report";
+import type { GameReport, Highlight, SessionTotals } from "../report";
 import { DASH, countWithShare, fixed, ratioPercent } from "../lib/format";
 import { Hint } from "./Hint";
 import { SetsPanel } from "./SetsPanel";
+import { HighlightsPanel, type HighlightGame } from "./Highlights";
 
 /**
  * Every game read, pooled per player by src/session.mjs's sessionTotals(): the page only joins its rows to names and
@@ -14,6 +15,8 @@ export function SessionView({
   me = new Set(),
   gameNumber = (i) => i + 1,
   onOpenGame = () => {},
+  highlightGames,
+  onShowHighlight = () => {},
 }: {
   totals: SessionTotals;
   reports: GameReport[];
@@ -22,6 +25,11 @@ export function SessionView({
   /** A game's number as its tab names it, by its index in `reports`. */
   gameNumber?: (index: number) => number;
   onOpenGame?: (index: number) => void;
+  /** The games as the page shows them (names hidden where they are), in `reports`' order, with where each came from: the
+   * night's highlights are picked over them. */
+  highlightGames?: HighlightGame[];
+  /** A night card's "Show": the game by its index in `reports`, and the highlight. */
+  onShowHighlight?: (index: number, highlight: Highlight) => void;
 }) {
   // A code's name and characters, read off the games it played in: the latest game's name, every character played.
   const who = new Map<string, { name: string; characters: string[] }>();
@@ -55,6 +63,8 @@ export function SessionView({
           </p>
         )}
       </header>
+
+      {highlightGames && <HighlightsPanel games={highlightGames} onShow={onShowHighlight} />}
 
       {totals.players.length > 0 ? (
         <section className="panel" aria-labelledby="session-players">

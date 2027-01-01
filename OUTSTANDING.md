@@ -32588,6 +32588,38 @@ from frame -123, stopped at 1:44 = (6118 + 123) / 60 s and 3:06 = (11065 + 123) 
 clip Dolphin shows "Waiting for game..." and stays open; a missing path shows the same, no error. Not seen: a clip's
 exact first frame (each start had passed before a screenshot caught it).
 
+**The page** (built by workflow wf_9a367de5-420, reviewed by two agents told to break it, one for correctness and privacy,
+one for accessibility and the flow; fixed by wf_e3aebd95-274 and re-checked by the same two; the last residue fixed by
+hand; `.cache/debug/highlights/page/review.txt`, `recheck.txt`). Each game's highlights sit under its header and the
+night's first in the session view, each card with the moment in plain words, the clock where its clip starts, "Show"
+(to the punish or KO row) and "Save for Dolphin"; "Save all" saves the night. The worker adds `gameHighlights`' output
+to the report unchanged (`check-build.mjs` compares it) in a try of its own, so a throw costs a game its highlights, not
+its stats. Where a replay came from is kept for each file as it arrives (`web/src/lib/replayPaths.ts`: a drop, either
+picker, a watched folder, the samples), and the dialog builds each full path from it and the folder the visitor gives,
+listing every one as exact or assumed before saving. **What the reviews changed:**
+- ~~a path rebuilt under a folder whose name is not the picked folder's was marked exact~~ -- with a folder kept from
+  one month's pick, the next month's clips were written to a path that does not exist without asking (run in the
+  review: `...\2026-12\2027-01\y.slp`), and Dolphin shows nothing for a wrong path (the check above). Every assumption
+  now makes a path not exact (`replayPath`; a test sweeps six folders by six sources), and a save with any guess opens
+  the dialog with the guess said; the dialog's hint no longer offers the parent folder, which made every save a guess;
+- an ISO path typed before the first save was lost, and Enter in its field saved the file;
+- the guess warning reached no screen reader, Forget dropped focus out of the dialog, the samples' save was skipped by
+  Tab, every save button had one name, and the name split the visible words;
+- counts of sample games counted highlights; a second save of one file got the browser's "(1)" while the shown command
+  named the old file (now `-2`, `-3` within a visit); the night file was named by the first game on the page;
+- with names hidden the dialog showed the folder (often the user name) and each replay's file name (now "…" and
+  "(replay N)"); with storage refused it still said the folder was kept;
+- "Checked on Windows" overstated the check above, which played a file from the command-line tool, not from the page;
+- the biggest punish's figures did not add up (the victim's partner's hits are left out of the damage, not the
+  percents; the card now says "(N% from others)");
+- `nightOf` drew the 6 a.m. line 6 real hours back, an hour off on clock-change days: now by the wall clock (swept every
+  15 minutes from 1 Mar 2026 to 15 Apr 2027 in eight time zones, 0 wrong; the old rule 12 wrong in Los Angeles).
+Left as judged: a path with a character outside the Basic Multilingual Plane stays exact with a warning that Dolphin on
+Windows may not open it (nothing is assumed). **Not checked:** a file saved from the page played in Dolphin, Firefox, a
+real phone, a real OS drag-drop. Checks at commit: 138 tests, regression 3× MATCH, `check-build`, the smoke test 7 of 7
+in Chromium and 6 with 1 skipped (the watched folder, Chromium only) in WebKit, the accessibility audit clean on the
+page and the dialog, light and dark.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan

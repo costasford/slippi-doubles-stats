@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { AnalyzeResponse, GameReport, SessionGame, SessionTotals } from "./report";
+import { setSource, sourceOf, type ReplaySource } from "./lib/replayPaths";
+import type { AnalyzeResponse, GameReport, Highlight, SessionGame, SessionTotals } from "./report";
 import { sessionTotals } from "@sds/session.mjs";
 import { SessionView } from "./components/SessionView";
 import { AnalysisQueue } from "./lib/queue";
@@ -15,6 +16,7 @@ import { FolderPicker } from "./components/FolderPicker";
 import type { ReplayHead } from "./report";
 import { forgetHistory, historyGameOf, isStale, loadHistory, saveHistory, yourHistory, type HistoryGame } from "./lib/history";
 import { HistoryView } from "./components/HistoryView";
+import { DolphinProvider } from "./components/DolphinDialog";
 
 // A drop of more replays than this is scanned and offered for choosing (FolderPicker) before any is read: a Slippi
 // folder holds every game ever played on the machine, often thousands. Fewer are read straight away, as before.
@@ -36,6 +38,8 @@ const SAMPLES = ["Game_20261019T190110.slp", "Game_20261019T190533.slp", "Game_2
 interface Entry {
   id: number;
   fileName: string;
+  /** Where the replay came from (lib/replayPaths.ts), for a Dolphin clip file. */
+  source: ReplaySource;
   status: "queued" | "reading" | "done" | "error";
   report?: GameReport;
   error?: string;
@@ -48,7 +52,10 @@ export function App() {
   // tabs stay pinned at the top, a click scrolls to that game, and the tab of the game in view is lit. `active` is the
   // slot in view; `jump` the slot a tab was clicked for, and how many clicks, so a second click on it scrolls again.
   const [active, setActive] = useState<string | null>(null);
-  const [jump, setJump] = useState<{ slot: string; seq: number } | null>(null);
+  // noScroll: a jump that only draws its game, for a night highlight's "Show", which scrolls to the row itself.
+  const [jump, setJump] = useState<{ slot: string; seq: number; noScroll?: boolean } | null>(null);
+  // A night highlight's "Show": the game it is in, the highlight, and how many times one was asked.
+  const [showRequest, setShowRequest] = useState<{ id: number; highlight: Highlight; seq: number } | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const [skipped, setSkipped] = useState<string[]>([]);
   // Names, codes and file names hidden, for a screenshot or a paste: nothing is stored, so it resets on reload.
@@ -103,7 +110,7 @@ export function App() {
   const scanSeq = useRef(0);
   const analyse = useCallback((replays: File[]) => {
     const added = replays.map((file) => ({ id: nextId.current++, file }));
-    setEntries((list) => [...list, ...added.map(({ id, file }): Entry => ({ id, fileName: file.name, status: "queued" }))]);
+    setEntries((list) => [...list, ...added.map(({ id, file }): Entry => ({ id, fileName: file.name, source: sourceOf(file), status: "queued" }))]);
     queue.current?.add(added);
   }, []);
   const addFiles = useCallback((files: File[]) => {
@@ -133,7 +140,9 @@ export function App() {
         SAMPLES.map(async (name) => {
           const response = await fetch(`${import.meta.env.BASE_URL}samples/${name}`);
           if (!response.ok) throw new Error(`${name}: ${response.status}`);
-          return new File([await response.blob()], name);
+          const file = new File([await response.blob()], name);
+          setSource(file, { kind: "sample", rel: name, root: null });
+          return file;
         }),
       );
       addFiles(files);
@@ -240,6 +249,7 @@ export function App() {
     const frame = requestAnimationFrame(() => {
       const el = document.getElementById(jump.slot);
       if (!el) return;
+      if (jump.noScroll) return setActive(jump.slot);
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navHeight() - 8, behavior: "smooth" });
       setActive(jump.slot);
     });
@@ -283,6 +293,7 @@ export function App() {
 
   return (
     <MeContext.Provider value={meContext}>
+    <DolphinProvider hideNames={hideNames}>
     <div className="app">
       <header className="app-header">
         <h1>Slippi Doubles Stats</h1>
@@ -444,6 +455,12 @@ export function App() {
             me={me}
             gameNumber={(i) => entries.indexOf(doneWithSession[i]) + 1}
             onOpenGame={(i) => goTo(doneWithSession[i].id)}
+            highlightGames={doneWithSession.map((e) => ({ report: shown(e)!, source: e.source, number: entries.indexOf(e) + 1 }))}
+            onShowHighlight={(i, highlight) => {
+              const e = doneWithSession[i];
+              setJump((j) => ({ slot: slotOf(e.id), seq: (j?.seq ?? 0) + 1, noScroll: true }));
+              setShowRequest((r) => ({ id: e.id, highlight, seq: (r?.seq ?? 0) + 1 }));
+            }}
           />
         </section>
       )}
@@ -452,7 +469,7 @@ export function App() {
           // pushes it down the page (seen with the samples: the game above drawn as the scroll ended, the target 7,000
           // px below where the scroll stopped).
           <LazySection key={e.id} id={slotOf(e.id)} force={i <= jumpIndex}>
-            {() => <GameView report={shown(e)!} />}
+            {() => <GameView report={shown(e)!} source={e.source} request={showRequest?.id === e.id ? showRequest : null} gameNumber={entries.indexOf(e) + 1} />}
           </LazySection>
       ))}
       {showHistory && (
@@ -483,6 +500,7 @@ export function App() {
         </p>
       </footer>
     </div>
+    </DolphinProvider>
     </MeContext.Provider>
   );
 }
