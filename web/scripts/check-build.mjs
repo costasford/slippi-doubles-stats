@@ -11,6 +11,7 @@ import { SlippiGame } from "@slippi/slippi-js/node";
 import { computeDoublesStats } from "../../src/computeDoublesStats.mjs";
 import { readStateFlags, readItemCopies } from "../../src/replayFlags.mjs";
 import { sessionGame } from "../../src/session.mjs";
+import { gameTimeline } from "../../src/timeline.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const assets = path.join(here, "../dist/assets");
@@ -83,6 +84,8 @@ for (const { name, file } of replays) {
   check(JSON.stringify(report.attribution.provenance) === JSON.stringify(stats.resolution.provenance), `${name}: the hits' provenance`);
   // What the session view pools of the game (src/session.mjs), as src/ gives it.
   check(JSON.stringify(report.session) === JSON.stringify(sessionGame(stats, slippiGame.getSettings(), slippiGame.getMetadata() ?? null)), `${name}: the session row`);
+  // The game's timeline (src/timeline.mjs), as src/ gives it.
+  check(JSON.stringify(report.timeline) === JSON.stringify(gameTimeline(slippiGame.getFrames(), slippiGame.getSettings(), stats)), `${name}: the timeline`);
   check(report.kills.length === stats.knockouts.length, `${name}: kill count`);
   stats.knockouts.forEach((k, i) => check(report.kills[i]?.victim === k.victimIndex && report.kills[i]?.killer === k.killerIndex && report.kills[i]?.frame === k.frame && report.kills[i]?.moveId === (k.moveId ?? null) && JSON.stringify(report.kills[i]?.moveLabel ?? null) === JSON.stringify(k.moveLabel ?? null), `${name}: kill ${i}`));
   check(report.punishes.length === stats.conversions.length, `${name}: punish count`);

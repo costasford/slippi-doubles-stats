@@ -299,7 +299,7 @@ export function App() {
       {/* What a screen reader announces: a read's start and its end, not every game of it. A live region that is always
           there, holding the message alone -- the bars below hold buttons, which a status region would read out each time,
           and appear with their text already in them, which a screen reader may not announce at all (31 Dec 2026). */}
-      <p className="visually-hidden" role="status">
+      <p id="announcement" className="visually-hidden" role="status">
         {announcement}
       </p>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />

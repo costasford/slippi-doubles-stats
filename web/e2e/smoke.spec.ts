@@ -18,7 +18,7 @@ test("a doubles replay is read and its report shown, with no error in the page",
   // The file picker, not the folder one.
   await page.locator('input[type="file"]:not([webkitdirectory])').setInputFiles([fixture("doubles.slp"), fixture("pummel.slp")]);
 
-  await expect(page.getByRole("status")).toContainText("Read 2 replays", { timeout: 90_000 });
+  await expect(page.locator("#announcement")).toContainText("Read 2 replays", { timeout: 90_000 });
   // Every game is on the one page under a pinned tab bar (the owner's choice of 27 Dec 2026): a tab scrolls to its
   // game, which comes to rest just under the bar, and lights up.
   const doublesTab = page.locator(".game-tab", { hasText: "doubles.slp" });
@@ -54,15 +54,31 @@ test("the sample games are fetched, read and pooled, under made-up names", async
 
   await page.goto("/");
   await page.getByRole("button", { name: "Try three sample games" }).click();
-  await expect(page.getByRole("status")).toContainText("Read 3 replays", { timeout: 90_000 });
+  await expect(page.locator("#announcement")).toContainText("Read 3 replays", { timeout: 90_000 });
   await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(3);
   // What a screen reader gets (31 Dec 2026): the status holds the message alone, focus is not left on the page's top once
   // the button that started the read is gone, one main landmark, and each game named by its heading.
-  await expect(page.getByRole("status")).toHaveText("Read 3 replays");
+  await expect(page.locator("#announcement")).toHaveText("Read 3 replays");
   await expect(page.locator(".queue-bar")).toBeFocused();
   await expect(page.getByRole("main")).toHaveCount(1);
   await expect(page.getByRole("article", { name: /^Battlefield · 4:14/ })).toHaveCount(1);
   await expect(page.getByRole("columnheader", { name: "Openings / kill", exact: true })).toHaveCount(1);
+  // The first game's timeline (TimelineChart, 31 Dec 2026): its layers drawn, a KO mark for each of the 15 stocks lost
+  // (three players out, one three down), its table a row a stock, 16, and Enter on a hit opening that hit's punish.
+  const timeline = page.getByRole("article", { name: /^Battlefield · 4:14/ }).locator("section.timeline");
+  await expect(timeline.locator("path.layer").first()).toBeVisible();
+  await expect(timeline.locator("g.ko")).toHaveCount(15);
+  const chart = timeline.getByRole("img");
+  // The pointer off the chart first: a hover sets the readout too, and the keys step on from wherever it left it.
+  await page.mouse.move(0, 0);
+  await chart.focus();
+  await chart.press("ArrowRight");
+  await expect(timeline.getByRole("status")).toContainText(/^Demo 2, \d:\d\d: .* on stock 1, hit by /);
+  await chart.press("Enter");
+  await expect(page.locator("tr.highlight")).toHaveCount(1);
+  await timeline.getByRole("button", { name: "Show as a table" }).click();
+  await expect(timeline.locator("table tbody tr")).toHaveCount(16);
+  await timeline.getByRole("button", { name: "Show the chart" }).click();
   // A jump to the last game stays put: a game above it drawn after the scroll would push it down the page.
   const tabs = page.locator(".game-tab:not(.session-tab)");
   await tabs.nth(2).click();
@@ -114,7 +130,7 @@ test("a big drop is scanned and its games chosen by night and player before any 
   await picker.getByRole("button", { name: "latest", exact: true }).click();
   await read.click();
   await expect(picker).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText("Read 7 replays", { timeout: 110_000 });
+  await expect(page.locator("#announcement")).toContainText("Read 7 replays", { timeout: 110_000 });
   await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(7);
   expect(errors).toEqual([]);
 });
@@ -129,7 +145,7 @@ test("marking yourself keeps your games as history, which a reload shows and For
 
   await page.goto("/");
   await page.getByRole("button", { name: "Try three sample games" }).click();
-  await expect(page.getByRole("status")).toContainText("Read 3 replays", { timeout: 90_000 });
+  await expect(page.locator("#announcement")).toContainText("Read 3 replays", { timeout: 90_000 });
   await expect(page.locator(".history")).toHaveCount(0);
   await page.locator(".game-tab:not(.session-tab)").first().click();
   await page.locator("tr", { hasText: "DEMO#2" }).locator("button.me-toggle").first().click();
@@ -219,7 +235,7 @@ test("marking yourself keeps your games as history, which a reload shows and For
   await expect(history.getByRole("heading", { name: /Your history · 1 night · 3 games/ })).toBeVisible();
   await expect(history.locator("#history-finishes")).toHaveCount(0);
   await page.getByRole("button", { name: "Try three sample games" }).click();
-  await expect(page.getByRole("status")).toContainText("Read 3 replays", { timeout: 90_000 });
+  await expect(page.locator("#announcement")).toContainText("Read 3 replays", { timeout: 90_000 });
   await expect.poll(withKills).toBe(3);
   await expect(finishes.locator("thead th").first()).toContainText("Your kills 9");
   await expect(history.getByRole("heading", { name: /Your history · 1 night · 3 games/ })).toBeVisible();

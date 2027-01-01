@@ -41,6 +41,10 @@ export class DoublesConversionComputer {
   resolvedHitCount = 0;
   // Every answer by the rule that gave it, a hit nobody dealt included (src/provenance.mjs reads it).
   methodCounts = {};
+  // Every hit a punish counts, in order: its frame, victim, attacker (null where nobody is named) and the damage its move
+  // entry takes for it -- the entries' own figures, hit by hit, for the page's game timeline (31 Dec 2026). Recorded
+  // beside the entries; nothing reads it back.
+  punishHits = [];
 
   setup(settings) {
     this.settings = settings;
@@ -52,6 +56,7 @@ export class DoublesConversionComputer {
     this.unresolvedHitCount = 0;
     this.resolvedHitCount = 0;
     this.methodCounts = {};
+    this.punishHits = [];
     this.playerIndices.forEach((victimIndex) => {
       this.state.set(victimIndex, {
         conversion: undefined,
@@ -336,7 +341,9 @@ function handleDoublesConversionCompute(frames, state, victimIndex, playerIndice
         // A player's move takes the hit's own part: in doubles, the frame's damage less what nobody dealt on it -- the
         // glass's point, a fighter's own move's damage, a Kong Karry breakout's 10 -- which the game books to no
         // attacker (src/magnifyingGlass.mjs, dealtMoveDamage; hitDamage). A move with nobody behind it keeps the lot.
-        state.move.damage += attributed && playerIndices.length > 2 && dealtMoveDamage() ? hitDamage(victimFrame, prevVictimFrame) : damageTaken;
+        const part = attributed && playerIndices.length > 2 && dealtMoveDamage() ? hitDamage(victimFrame, prevVictimFrame) : damageTaken;
+        state.move.damage += part;
+        computer.punishHits.push({ frame: currentFrameNumber, victimIndex, playerIndex: state.move.playerIndex, damage: part });
       }
       if (attributed) {
         const prevAttackerFrame = prevFrame ? prevFrame.players[attributed.index]?.post : undefined;

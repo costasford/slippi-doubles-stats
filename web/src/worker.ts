@@ -4,6 +4,7 @@
 import { SlippiGame, type FramesType } from "@slippi/slippi-js";
 import { statsFromReplay } from "@sds/statsFromReplay.mjs";
 import { sessionGame } from "@sds/session.mjs";
+import { gameTimeline } from "@sds/timeline.mjs";
 import { buildReport, type RawStats } from "./buildReport";
 import type { AnalyzeRequest, AnalyzeResponse, GameReport, ReplayHead, ScanRequest, ScanResponse } from "./report";
 
@@ -48,6 +49,8 @@ self.onmessage = (event: MessageEvent<AnalyzeRequest | ScanRequest>) => {
     const report = buildReport(fileName, settings as never, (game.getMetadata() ?? null) as never, stats, lCancelRecorded, performance.now() - started);
     // What a session pools of this game (src/session.mjs), sent with the report: the game itself is dropped here.
     report.session = sessionGame(stats, settings, game.getMetadata() ?? null) as GameReport["session"];
+    // Each player's percent through the game and every hit's attacker (src/timeline.mjs), for the game's timeline chart.
+    report.timeline = gameTimeline(game.getFrames(), settings as never, stats as never) as GameReport["timeline"];
     post({ id, ok: true, report });
   } catch (error) {
     post({ id, ok: false, error: error instanceof Error ? error.message : String(error) });

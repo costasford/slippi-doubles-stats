@@ -91,7 +91,7 @@ written up in). Read the row there before describing or changing a mechanic, and
 | a freeze count and an item's owner rebuilt for a replay too old to record them | `src/rebuiltFields.mjs`; measured with `scripts/count-rebuild.mjs` |
 | kill credit, death direction, a KO's and a punish entry's move and label | `src/doublesKnockouts.mjs` |
 | conversions and combos, a punish's opener | `src/doubles{Conversion,Combo}Computer.mjs`, `src/punishOpener.mjs`, `src/doublesOverall.mjs` |
-| who hit whom, teamwork, hit provenance, the session view, 2v1s, the one entry point | `src/hitMatrix.mjs`, `src/teamwork.mjs`, `src/provenance.mjs`, `src/session.mjs`, `src/outnumbered.mjs`, `src/statsFromReplay.mjs` |
+| who hit whom, a game's timeline, teamwork, hit provenance, the session view, 2v1s, the one entry point | `src/hitMatrix.mjs`, `src/timeline.mjs`, `src/teamwork.mjs`, `src/provenance.mjs`, `src/session.mjs`, `src/outnumbered.mjs`, `src/statsFromReplay.mjs` |
 | the web page (worker, report, views, the folder scan and picker, the history across nights, the build check, the smoke test) | `web/` (`web/README.md`) |
 | a fighter's hitbox slots run frame by frame (Ness's lingering slot 0) | `src/lingeringHitbox.mjs` |
 | the disc readers: hitboxes, subaction scripts, ftCommonData, fighter attributes, item scripts, throw releases, item throws, reflection, stages | `scripts/extract-hitboxes.mjs`, `scripts/build-framedata-disc.mjs`, `scripts/dump-subaction.mjs`, `scripts/read-*.mjs` |
@@ -293,7 +293,7 @@ tried twice.
 
 ## Before committing
 
-`npm test` (90 tests since 31 Dec 2026, the last five the frame cache's column copy's, `test/frame-columns.test.mjs`;
+`npm test` (91 tests since 31 Dec 2026: five the frame cache's column copy's, `test/frame-columns.test.mjs`, and the last the timeline's, `test/timeline.test.mjs`;
 the count's history is in `git log -p CLAUDE.md`) and `node scripts/regression-test.mjs` (514 comparisons against
 upstream singles behaviour since 9 Nov 2026, every conversion's and combo's move entry's `moveId` among them; 225
 before). Both must pass. A change to the page: `cd web && npm run build && node scripts/check-build.mjs && npm run smoke`.

@@ -32384,6 +32384,30 @@ reading them, all 53,157 answers the same and the seven files byte for byte; the
 morning's 211 s, its output the same but a process id in Node's warning; `validate-precision.mjs` over 0-80 again the
 same, 11,934 and 388. A fifth unit test writes an entry as a harness does, reads it three times and rewrites it.
 
+### A game's timeline — built
+
+(31 Dec 2026, the first of the owner's three picks from the page's feature plan,
+`.cache/debug/improvements/features-2026-12-31.md`). Each game now shows every player's percent through the game,
+stock by stock, the stack built up in layers by who dealt it: each opponent in their own colour, a teammate's hits and
+damage nobody dealt in greys, each KO marked; hover or the arrow keys read a moment, a click or Enter opens the punish
+covering it, and "Show as a table" lists every stock with who dealt its damage (`web/src/components/TimelineChart.tsx`).
+Its data is `gameTimeline` (`src/timeline.mjs`): each player's percent and stocks where either changes, and every hit
+the report already credits with its frame, victim, attacker and damage -- the punish hits, which the conversion
+computer now keeps as it sums a move's damage (`punishHits`, returned by `computeDoublesStats`; the same `part` that
+goes into `state.move.damage`, so no figure changes), and the flinchless hits. Nothing new is attributed: a layer is
+those hits summed. *Checked* (`test/timeline.test.mjs`, and the scratch probes `.cache/debug/timeline-rises.mjs` and
+`timeline-try.mjs`): over the fixture `slp/doubles.slp` every one of its 123 hits equals the rise in its victim's
+percent on its frame, to 0.01, and each victim's punish hits sum to the conversions' move damage exactly; over the fixture
+and the three samples, the rises no hit accounts for are the magnifying glass's ticks (12 of 135 on the fixture, 2-5 a
+sample game), drawn as nobody's. It adds 3.7-7.2 kB to a game's report. Between a stock's loss and the respawn the replay
+keeps the old percent while the stock count has dropped; the chart leaves that stretch empty. On the first sample game
+the 15 KO marks are its 15 stocks lost and the table its 16 stocks. The colours (blue/orange for the first team shown,
+aqua/yellow for the second) are the dataviz palette's, each team's pair passing its validator's checks in both modes; a
+victim's row holds only its two opponents in colour, so no four-way separation is needed, and three light steps under
+3:1 on white are why the legend names every player and the table exists. The browser test reads the first game's
+timeline (its layers, 15 KO marks, a key step's readout, Enter highlighting a punish, the table's 16 rows), in Chromium
+and WebKit; the accessibility audit (`.cache/debug/a11y/audit.mjs`) finds nothing in either mode.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

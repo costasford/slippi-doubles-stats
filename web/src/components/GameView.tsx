@@ -8,6 +8,7 @@ import { HitMatrix } from "./HitMatrix";
 import { TeamworkTable } from "./TeamworkTable";
 import { KillsTable } from "./KillsTable";
 import { PunishesList } from "./PunishesList";
+import { TimelineChart } from "./TimelineChart";
 import { resultText, stocksLeft } from "../lib/result";
 import { shareText } from "../lib/shareText";
 import { CopyButton } from "./CopyButton";
@@ -99,6 +100,7 @@ export function GameView({ report }: { report: GameReport }) {
         </p>
       </header>
       <StatsTable report={report} />
+      <TimelineChart report={report} onShowPunish={show} />
       <HitMatrix report={report} />
       <TeamworkTable report={report} />
       <KillsTable report={report} onShowPunish={show} />

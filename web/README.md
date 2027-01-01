@@ -47,6 +47,11 @@ fixtures too.
 Every game read is on the one page, the session first, under a tab bar pinned at the top: a tab scrolls to its
 game and the tab of the game in view is lit; a game is drawn only as you scroll near it (`src/components/LazySection.tsx`).
 
+Each game's timeline (`src/components/TimelineChart.tsx`, from `../src/timeline.mjs`) draws every player's percent
+through the game, stock by stock, in layers by who dealt it -- each opponent in their own colour, a teammate's hits and
+damage nobody dealt in greys -- with each KO marked. Hover or the arrow keys read a moment; a click or Enter opens the
+punish covering it; "Show as a table" lists every stock and who dealt its damage.
+
 In a teams game of two teams of two, the stats table's "2v1" rows give each player's stretches fighting both
 opponents alone while their partner was out -- from the partner's stock loss until they can act again on the
 respawn platform -- with the damage dealt and taken in them and how each ended (`../src/outnumbered.mjs`).

@@ -135,6 +135,9 @@ export function computeDoublesStats(game, { flags = null, itemCopies = null } = 
     combos,
     knockouts,
     flinchlessHits,
+    // Every hit the punishes count, one by one (frame, victim, attacker, damage), beside the flinchless ones: what the page's
+    // game timeline colours a victim's percent by.
+    punishHits: conversionComputer.punishHits,
     actionCounts,
     overall,
     gameComplete: gameEnd != null,

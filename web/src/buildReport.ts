@@ -258,6 +258,7 @@ export function buildReport(fileName: string, settings: RawSettings, metadata: R
         startFrame: c.startFrame,
         startClock: clock(c.startFrame),
         endClock: c.endFrame != null ? clock(c.endFrame) : null,
+        endFrame: c.endFrame ?? null,
         startPercent: c.startPercent,
         endPercent: c.endPercent ?? c.currentPercent,
         moves: punishMoves,

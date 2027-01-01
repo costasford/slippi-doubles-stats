@@ -135,6 +135,8 @@ export interface Punish {
   startClock: string;
   /** Null where the game ended mid-punish. */
   endClock: string | null;
+  /** The frame it ended on; null where the game ended mid-punish. */
+  endFrame: number | null;
   startPercent: number;
   endPercent: number;
   moves: PunishMove[];
@@ -163,9 +165,21 @@ export interface GameResult {
   lrasBy: number | null;
 }
 
+/** src/timeline.mjs's gameTimeline: flat arrays, kept small. */
+export interface Timeline {
+  firstFrame: number;
+  lastFrame: number;
+  /** points: [frame, percent, stocks, ...], one triple where a player's percent or stocks change; null with no post. */
+  players: { index: number; points: (number | null)[] }[];
+  /** [frame, victim, attacker, damage, ...] in frame order; attacker null where nobody is named. */
+  hits: (number | null)[];
+}
+
 export interface GameReport {
   /** What a session pools of this game, set by the worker from src/session.mjs (not by buildReport). */
   session?: SessionGame;
+  /** Each player's percent through the game and every hit's attacker, set by the worker from src/timeline.mjs. */
+  timeline?: Timeline;
   fileName: string;
   stage: string;
   /** ISO time the game started, from the replay's metadata. */
