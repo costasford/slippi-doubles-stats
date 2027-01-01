@@ -32,10 +32,10 @@ export interface HistoryGame {
 
 /**
  * A kept game saved before 31 Dec 2026's "How you kill and die" has no KOs (and one saved before that day's insights no
- * teamplay): reading it again rebuilds it and replaces it, so re-reading a folder fills the old games in (found by
+ * teamplay, and one saved before 1 Jan 2027's duo card no partner openings): reading it again rebuilds it and replaces it, so re-reading a folder fills the old games in (found by
  * review, 31 Dec 2026: before, a kept game was never saved again, and the section could never count it).
  */
-export const isStale = (g: HistoryGame): boolean => !g.kills;
+export const isStale = (g: HistoryGame): boolean => !g.kills || g.session.players.some((p) => p.teamplay != null && p.teamplay.partnerOpenings == null);
 
 const DB = "sds-history";
 const STORE = "games";
@@ -185,6 +185,98 @@ export interface PartnerRow {
   games: number;
   wins: number;
   lastNight: string;
+  duo: Duo;
+}
+
+/** A 2v1 side of the duo card: how often one of the pair was left alone, and how those ended (src/outnumbered.mjs). */
+export interface DuoTwoVOne {
+  count: number;
+  partnerBack: number;
+  tookStock: number;
+  lostStock: number;
+}
+
+/**
+ * The visitor and one partner over every game they played on one team (1 Jan 2027, the owner's "duo card"): their record
+ * and kills together, and from src/teamwork.mjs each one's part in the other's openings and the kills each finished on a
+ * stock the other had done more of the damage to, and from src/outnumbered.mjs each one's 2v1s. The teamwork figures are
+ * counted over `figured` games, those kept with the partner openings (a game kept before 1 Jan 2027 has none until it is
+ * read again); the rest over every game.
+ */
+export interface Duo {
+  games: number;
+  wins: number;
+  kills: number;
+  deaths: number;
+  figured: number;
+  /** The partner's openings, how many the visitor landed a hit in, and the damage the visitor added in them; and the same the other way. */
+  theirOpenings: number;
+  youJoined: number;
+  youAdded: number;
+  yourOpenings: number;
+  theyJoined: number;
+  theyAdded: number;
+  /** The visitor's kills on a stock the partner had done more of the damage to, and the partner's on one the visitor had. */
+  youFinished: number;
+  theyFinished: number;
+  yourTwoVOne: DuoTwoVOne;
+  theirTwoVOne: DuoTwoVOne;
+  /** The partner's characters in the games played together, not every game they were in. */
+  characters: string[];
+}
+
+const noTwoVOne = (): DuoTwoVOne => ({ count: 0, partnerBack: 0, tookStock: 0, lostStock: 0 });
+const emptyDuo = (): Duo => ({ games: 0, wins: 0, kills: 0, deaths: 0, figured: 0, theirOpenings: 0, youJoined: 0, youAdded: 0, yourOpenings: 0, theyJoined: 0, theyAdded: 0, youFinished: 0, theyFinished: 0, yourTwoVOne: noTwoVOne(), theirTwoVOne: noTwoVOne(), characters: [] });
+
+/**
+ * Every partner's duo, by code, from the visitor's games. The partner is the one the Partners table pairs the visitor with
+ * (src/session.mjs's pairings over asYou): the other coded player on a team of exactly two, a second marked code
+ * included (found by review, 1 Jan 2027: a marked teammate's card read 0 games under a row of 3, and a team of three
+ * counted a third player's openings as the partner's).
+ */
+export function duosOf(games: HistoryGame[], me: ReadonlySet<string>): Map<string, Duo> {
+  const duos = new Map<string, Duo>();
+  for (const g of games) {
+    const you = youIn(g.session, me);
+    if (!you || you.teamId == null) continue;
+    const team = g.session.players.filter((p) => p.teamId === you.teamId);
+    const partner = team.length === 2 ? team.find((p) => p !== you && p.code) : undefined;
+    if (!partner) continue;
+    let d = duos.get(partner.code!);
+    if (!d) {
+      d = emptyDuo();
+      duos.set(partner.code!, d);
+    }
+    d.games++;
+    if (you.won) d.wins++;
+    const character = g.players.find((q) => q.playerIndex === partner.playerIndex)?.characterShort;
+    if (character && !d.characters.includes(character)) d.characters.push(character);
+    d.kills += you.kos + partner.kos;
+    d.deaths += you.deaths + partner.deaths;
+    const [a, b] = [you.teamplay, partner.teamplay];
+    if (a?.partnerOpenings != null && b?.partnerOpenings != null) {
+      d.figured++;
+      d.theirOpenings += a.partnerOpenings;
+      d.youJoined += a.partnerOpeningsJoined ?? 0;
+      d.youAdded += a.damageOnPartnerOpenings ?? 0;
+      d.yourOpenings += b.partnerOpenings;
+      d.theyJoined += b.partnerOpeningsJoined ?? 0;
+      d.theyAdded += b.damageOnPartnerOpenings ?? 0;
+      d.youFinished += a.killsOnPartnerDamage;
+      d.theyFinished += b.killsOnPartnerDamage;
+    }
+    for (const [row, side] of [
+      [you.twoVOne, d.yourTwoVOne],
+      [partner.twoVOne, d.theirTwoVOne],
+    ] as const) {
+      if (!row) continue;
+      side.count += row.count;
+      side.partnerBack += row.partnerBack;
+      side.tookStock += row.tookStock;
+      side.lostStock += row.lostStock;
+    }
+  }
+  return duos;
 }
 
 /** The visitor's record over the games that share one thing: a stage, their character, an opposing team or character. */
@@ -266,6 +358,7 @@ export function yourHistory(games: HistoryGame[], me: ReadonlySet<string>): Your
     nights.push({ night, games: totals.games, you, partners, sets: setRecord(list.map((g) => g.session), me) });
   }
   const all = sessionTotals(mine.map((g) => asYou(g.session, me))) as SessionTotals;
+  const duos = duosOf(mine, me);
   const characterOf = (g: HistoryGame, p: SessionGame["players"][number]) =>
     (g.players.find((q) => q.playerIndex === p.playerIndex) ?? (p.code ? g.players.find((q) => q.code === p.code) : undefined))?.characterShort;
   const opponentsOf = (g: HistoryGame) => {
@@ -292,7 +385,7 @@ export function yourHistory(games: HistoryGame[], me: ReadonlySet<string>): Your
     nights,
     overall: all.players.find((p) => p.code === YOU) ?? null,
     sets: nights.reduce((sum, n) => ({ won: sum.won + n.sets.won, lost: sum.lost + n.sets.lost, level: sum.level + n.sets.level, rotating: sum.rotating + n.sets.rotating }), { won: 0, lost: 0, level: 0, rotating: 0 }),
-    partners: partnersIn(all).map((p) => ({ code: p.code, games: p.games, wins: p.wins, lastNight: lastNight.get(p.code) ?? "" })),
+    partners: partnersIn(all).map((p) => ({ code: p.code, games: p.games, wins: p.wins, lastNight: lastNight.get(p.code) ?? "", duo: duos.get(p.code) ?? emptyDuo() })),
     who,
   };
 }

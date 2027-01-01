@@ -32494,6 +32494,39 @@ stops it; the night was recomputed at each look, so a game started before 6 a.m.
 before and was never read, where now it is fixed when watching begins; and watching again, or watching a folder already
 dropped, read tonight's games a second time, where now a game already on the page is passed over (by file name).
 
+### The duo card — built
+
+*1 Jan 2027, the owner's pick of the features plan's "Duo card" (`.cache/debug/improvements/features-2026-12-31.md`).*
+The history's Partners table opens, for each partner, the visitor and that partner over every game they played on one
+team: their record, kills and deaths together, from `src/teamwork.mjs` each one's share of the other's openings joined
+(`partnerOpeningsJoined` of `partnerOpenings`) and the damage added there (`damageOnPartnerOpenings`), the kills each
+finished on a stock the other had done more of the damage to (`killsOnPartnerDamage`, both ways), and from
+`src/outnumbered.mjs` each one's 2v1s and how they ended; with a PNG of it, drawn by the night image's code
+(`web/src/lib/nightImage.ts`), names hidden as the page hides them. Nothing is computed anew: the three opening figures
+were in every game's report and are now also kept with a saved game (`src/session.mjs`'s `TEAMPLAY_KEYS`); a game saved
+before has none, is counted only in the record, kills and 2v1s with a note saying how many, and is rebuilt when read again
+(`isStale`). Checked on the three samples, DEMO#2 marked: the card's every figure for both partners equals the same
+worked straight from each game's teamwork and 2v1 rows without the page's pooling (`.cache/debug/duo/expect.mjs`) --
+with DEMO#4, 0–2, 13 / 16, DEMO#2 in 16 of DEMO#4's 75 openings adding 175%, DEMO#4 in 11 of 33 adding 110%, 7 and 0 kills
+on the other's damage, 2v1s 6 and 9. The browser test asserts those figures and the image, in Chromium and WebKit; the
+accessibility audit, with every card open, finds nothing in either mode; screenshots at desktop and phone width
+(`.cache/debug/duo/`).
+
+*Reviewed before it was committed* (workflow wf_39178296-269: three reviewers -- the figures, the page, the image -- each
+one's findings put to a verifier told to refute them; scratch in `.cache/debug/review-duo/`). Eight held and were fixed:
+the partner was chosen apart from the Partners table's pairing, so a teammate who was also a marked code got a card of 0
+games under a row of 3, and a team of three counted a third player's openings as the partner's -- `duosOf` now takes the
+other coded player on a team of exactly two, as the pairing does, both cases re-run on the reviewer's harness
+(`check.ts`: 3 games, 3–0; the 3v1 left out); the image dropped the note that the teamwork figures cover fewer games,
+and cut every label carrying the partner's name -- it now draws a short note and labels without the name; the file
+name dropped every non-ASCII letter (`\p{L}\p{N}` now); "you finished 7 of Demo 4's" read as a fraction (now "kills on 7
+stocks Demo 4 had done more of the damage to"), and the note's English was unclear; the 2v1 endings did not add up where
+one ran to the game's end (now said); the card's characters were the partner's in every game, against the visitor too
+(now the games together); a failed save's error came back on reopening; and the browser test checked substrings of the
+whole card, so swapping the two sides would have passed (each value is now read off its own line). Four were refuted,
+among them "175% added" read as a share: Melee's damage is percent, and the stats table shows the same field so. In
+WebKit one run in three of the browser tests had one failure, the next two passing in full; which test was not captured.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan

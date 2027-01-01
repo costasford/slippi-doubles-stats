@@ -184,6 +184,28 @@ test("marking yourself keeps your games as history, which a reload shows and For
   // The night's sets, DEMO#2 marked: one, the partners rotated, so no set won or lost.
   await expect(history.locator(".nights-table tbody tr").first()).toContainText("1 rotating");
   await expect(history.locator(".history-overall")).toContainText("Sets won–lost0–0 1 rotating");
+  // A partner's duo card (1 Jan 2027), DEMO#2 marked: with DEMO#4 over two games, the figures worked straight from each
+  // game's teamwork and 2v1 rows (.cache/debug/duo/expect.mjs), not through the page's own pooling.
+  const partnersPanel = history.locator("section", { has: page.locator("#history-partners") });
+  const demo4 = partnersPanel.getByRole("button", { name: "Demo 4" });
+  await demo4.click();
+  await expect(demo4).toHaveAttribute("aria-expanded", "true");
+  const duo = partnersPanel.locator(".duo-detail");
+  // Each value read off its own line, so that swapping the two sides in duosOf fails (found by review, 1 Jan 2027).
+  const line = (label: string) => duo.locator("dl > div").filter({ has: page.locator("dt", { hasText: new RegExp("^" + label + "$") }) }).locator("dd");
+  await expect(line("Record together")).toHaveText("0–2 0% of 2 games");
+  await expect(line("Kills / deaths together")).toHaveText("13 / 16");
+  await expect(line("You joined Demo 4's openings")).toHaveText("21% 16 of 75, 175% added");
+  await expect(line("Demo 4 joined yours")).toHaveText("33% 11 of 33, 110% added");
+  await expect(line("You finished their damage")).toHaveText("7 kills on 7 stocks Demo 4 had done more of the damage to");
+  await expect(line("Demo 4 finished yours")).toHaveText("0 kills on 0 stocks you had done more of the damage to");
+  await expect(line("Your 2v1s")).toHaveText("6 5 held until help was back · 0 took a stock · 1 lost a stock");
+  await expect(line("Demo 4's 2v1s")).toHaveText("9 5 held until help was back · 4 took a stock · 0 lost a stock");
+  const [duoImage] = await Promise.all([page.waitForEvent("download"), duo.getByRole("button", { name: "Save duo card as image" }).click()]);
+  expect(duoImage.suggestedFilename()).toBe("duo-demo-4.png");
+  expect(fs.readFileSync((await duoImage.path())!).subarray(1, 4).toString()).toBe("PNG");
+  await demo4.click();
+  await expect(duo).toHaveCount(0);
   // Results and matchups over the samples, DEMO#2 marked: Battlefield twice, won once; Pokémon Stadium once, lost.
   const stages = history.locator(".record-table").first();
   await expect(stages.locator("tr", { hasText: "Battlefield" })).toContainText("1–1");

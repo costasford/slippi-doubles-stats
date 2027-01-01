@@ -27,7 +27,7 @@ test("a session pools each figure by summing, a ratio by its count and total", (
     assert.equal(pooled.twoVOne.games, 2);
     // The doubled punishes and kills on a partner's damage (src/teamwork.mjs) too.
     assert.ok(p.teamplay);
-    for (const k of ["doubled", "punishedOn", "killsOnPartnerDamage", "killsSetUp"]) assert.equal(pooled.teamplay[k], 2 * p.teamplay[k]);
+    for (const k of ["doubled", "punishedOn", "killsOnPartnerDamage", "killsSetUp", "partnerOpenings", "partnerOpeningsJoined", "damageOnPartnerOpenings"]) assert.equal(pooled.teamplay[k], 2 * p.teamplay[k]);
     assert.equal(pooled.teamplay.games, 2);
     for (const [key, r] of Object.entries(p.ratios)) {
       assert.equal(pooled.ratios[key].count, 2 * r.count);

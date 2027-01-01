@@ -62,6 +62,11 @@ same four players, by connect code -- a different four, or more than 20 minutes 
 starts another -- with one score where the teams stayed the same and each pairing's where partners rotated, and each
 set's games as buttons to them. The history counts the visitor's sets won and lost, night by night and overall.
 
+The history's Partners table opens each partner's duo card (`src/lib/duoCard.ts`, from `src/lib/history.ts`'s
+`duosOf`): the record and kills together, how often each joined the other's openings and the damage they added there,
+the kills each finished on a stock the other had done more of the damage to, and each one's 2v1s -- with the card to save
+as a PNG, names hidden when the page hides them.
+
 In a teams game of two teams of two, the stats table's "2v1" rows give each player's stretches fighting both
 opponents alone while their partner was out -- from the partner's stock loss until they can act again on the
 respawn platform -- with the damage dealt and taken in them and how each ended (`../src/outnumbered.mjs`).

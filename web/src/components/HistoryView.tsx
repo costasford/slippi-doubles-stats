@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { DASH, countWithShare, fixed, ratioPercent } from "../lib/format";
-import { nightLabel, type FinishRow, type NightRow, type RecordRow, type SetRecord, type YourHistory } from "../lib/history";
-import { saveNightImage } from "../lib/nightImage";
+import { nightLabel, type FinishRow, type NightRow, type PartnerRow, type RecordRow, type SetRecord, type YourHistory } from "../lib/history";
+import { duoLines, duoNote } from "../lib/duoCard";
+import { saveDuoImage, saveNightImage } from "../lib/nightImage";
 import { historyText } from "../lib/shareText";
 import { CopyButton } from "./CopyButton";
 
@@ -235,7 +236,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
       {partners.length > 0 && (
         <section className="panel" aria-labelledby="history-partners">
           <h3 id="history-partners" className="section-heading">Partners</h3>
-          <p className="muted small">Teammates with a connect code, by games played together.</p>
+          <p className="muted small">Teammates with a connect code, by games played together. Open a partner for your duo card.</p>
           <div className="table-scroll">
             <table className="stats-table session-table">
               <thead>
@@ -249,18 +250,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
               </thead>
               <tbody>
                 {partners.map((p) => (
-                  <tr key={p.code}>
-                    <th scope="row">
-                      <span className="character">{nameOf(p.code)}</span> {!hideNames && <span className="muted small">{p.code}</span>}
-                      <div className="muted small">{who.get(p.code)?.characters.join(", ")}</div>
-                    </th>
-                    <td className="num">{p.games}</td>
-                    <td className="num">
-                      {p.wins}–{p.games - p.wins}
-                    </td>
-                    <td className="num">{pct(p.wins / p.games)}</td>
-                    <td className="num">{p.lastNight ? nightLabel(p.lastNight) : DASH}</td>
-                  </tr>
+                  <PartnerRows key={p.code} row={p} name={nameOf(p.code)} code={hideNames ? null : p.code} characters={who.get(p.code)?.characters ?? []} />
                 ))}
               </tbody>
             </table>
@@ -397,6 +387,73 @@ function RecordTable({ title, rows, label, overall }: { title: string; rows: Rec
         </button>
       )}
     </div>
+  );
+}
+
+/** A partner's row, whose name opens their duo card beneath it (lib/duoCard.ts), with the card's image to save. */
+function PartnerRows({ row, name, code, characters }: { row: PartnerRow; name: string; code: string | null; characters: string[] }) {
+  const [open, setOpen] = useState(false);
+  const [problem, setProblem] = useState("");
+  const p = row;
+  const note = duoNote(p.duo);
+  return (
+    <>
+      <tr>
+        <th scope="row">
+          <button
+            type="button"
+            className="link record-open"
+            aria-expanded={open}
+            onClick={() => {
+              setProblem("");
+              setOpen((o) => !o);
+            }}
+          >
+            <span className="character">{name}</span>
+          </button>{" "}
+          {code && <span className="muted small">{code}</span>}
+          <div className="muted small">{characters.join(", ")}</div>
+        </th>
+        <td className="num">{p.games}</td>
+        <td className="num">
+          {p.wins}–{p.games - p.wins}
+        </td>
+        <td className="num">{pct(p.wins / p.games)}</td>
+        <td className="num">{p.lastNight ? nightLabel(p.lastNight) : DASH}</td>
+      </tr>
+      {open && (
+        <tr className="record-detail duo-detail">
+          <td colSpan={5}>
+            <dl className="drill" aria-label={`You and ${name}`}>
+              {duoLines(p.duo, name).map(({ label, value, detail }) => (
+                <div key={label}>
+                  <dt className="muted small">{label}</dt>
+                  <dd>
+                    {value} {detail && <span className="muted small">{detail}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {note && <p className="muted small">{note}</p>}
+            <button
+              type="button"
+              className="link small save-image"
+              onClick={() => {
+                setProblem("");
+                saveDuoImage(p.duo, name).catch((e: unknown) => setProblem(e instanceof Error ? e.message : String(e)));
+              }}
+            >
+              Save duo card as image
+            </button>
+            {problem && (
+              <p className="watch-problem" role="alert">
+                {problem}
+              </p>
+            )}
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
 

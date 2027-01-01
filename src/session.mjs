@@ -74,7 +74,9 @@ export function sessionGame(stats, settings, metadata) {
 
 const TWO_V_ONE_KEYS = ["count", "frames", "damageDealt", "damageTaken", "tookStock", "partnerBack", "lostStock"];
 
-const TEAMPLAY_KEYS = ["doubled", "punishedOn", "killsOnPartnerDamage", "killsSetUp"];
+// The partner's openings, how many of them this player landed a hit in and the damage they added there (src/teamwork.mjs),
+// kept since 1 Jan 2027 for the history's duo card; a game kept before then has none, and pools them as 0.
+const TEAMPLAY_KEYS = ["doubled", "punishedOn", "killsOnPartnerDamage", "killsSetUp", "partnerOpenings", "partnerOpeningsJoined", "damageOnPartnerOpenings"];
 
 function teamplayOf(stats, playerIndex) {
   const row = stats.teamwork?.players.find((t) => t.playerIndex === playerIndex);
@@ -140,7 +142,7 @@ export function sessionTotals(games) {
       }
       if (p.teamplay) {
         row.teamplay ??= { ...Object.fromEntries(TEAMPLAY_KEYS.map((k) => [k, 0])), games: 0 };
-        for (const k of TEAMPLAY_KEYS) row.teamplay[k] += p.teamplay[k];
+        for (const k of TEAMPLAY_KEYS) row.teamplay[k] += p.teamplay[k] ?? 0;
         row.teamplay.games++;
       }
       row.appearances.push({ gameIndex, playerIndex: p.playerIndex });

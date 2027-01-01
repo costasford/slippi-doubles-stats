@@ -7,7 +7,8 @@
 // when the page does. Nothing is sent anywhere: the PNG goes straight to a download.
 
 import { DASH, fixed } from "./format";
-import { nightLabel, type NightRow } from "./history";
+import { duoImageNote, duoLines } from "./duoCard";
+import { nightLabel, type Duo, type NightRow } from "./history";
 
 const WIDTH = 640;
 const PAD = 28;
@@ -29,6 +30,23 @@ export function nightCard(n: NightRow, nameOf: (code: string) => string) {
       ["Punishes doubled", t?.punishedOn ? `${Math.round((t.doubled / t.punishedOn) * 100)}%` : DASH],
     ] as [string, string][],
     partners: n.partners.map(nameOf),
+    partnersLabel: "Played with",
+    note: "",
+  };
+}
+
+/** A duo's card (lib/duoCard.ts): the visitor and `partner`, as named on the page, and the partner's characters. */
+export function duoCard(d: Duo, partner: string) {
+  return {
+    title: `You & ${partner}`,
+    subtitle: `${d.games} game${d.games === 1 ? "" : "s"} together · ${d.wins}–${d.games - d.wins}`,
+    figures: duoLines(d, partner)
+      .filter((l) => l.label !== "Record together")
+      .map((l) => [l.short, l.value]) as [string, string][],
+    partners: d.characters,
+    partnersLabel: "Their characters together",
+    // The teamwork figures' games, where fewer than the subtitle's (found by review, 1 Jan 2027: the image dropped it).
+    note: duoImageNote(d),
   };
 }
 
@@ -41,7 +59,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
 }
 
 /** Draws the card onto a new canvas at the screen's pixel density (at least 2x, so it stays sharp when posted). */
-export function drawNightCard(card: ReturnType<typeof nightCard>): HTMLCanvasElement {
+export function drawNightCard(card: ReturnType<typeof nightCard> | ReturnType<typeof duoCard>): HTMLCanvasElement {
   const css = getComputedStyle(document.documentElement);
   const colour = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
   const bg = colour("--panel", "#ffffff");
@@ -53,7 +71,7 @@ export function drawNightCard(card: ReturnType<typeof nightCard>): HTMLCanvasEle
   const cols = 3;
   const rows = Math.ceil(card.figures.length / cols);
   const cellW = (WIDTH - PAD * 2) / cols;
-  const height = PAD + 30 + 26 + 24 + rows * 58 + 12 + (card.partners.length ? 44 : 0) + 30 + PAD;
+  const height = PAD + 30 + 26 + 24 + rows * 58 + 12 + (card.partners.length ? 44 : 0) + (card.note ? 24 : 0) + 30 + PAD;
 
   const scale = Math.max(2, Math.ceil(window.devicePixelRatio || 1));
   const canvas = document.createElement("canvas");
@@ -93,11 +111,18 @@ export function drawNightCard(card: ReturnType<typeof nightCard>): HTMLCanvasEle
   if (card.partners.length) {
     ctx.fillStyle = muted;
     ctx.font = `13px ${font}`;
-    ctx.fillText("Played with", PAD, y);
+    ctx.fillText(card.partnersLabel, PAD, y);
     ctx.fillStyle = text;
     ctx.font = `16px ${font}`;
     ctx.fillText(fit(ctx, card.partners.join(", "), WIDTH - PAD * 2), PAD, y + 18);
     y += 44;
+  }
+
+  if (card.note) {
+    ctx.fillStyle = muted;
+    ctx.font = `13px ${font}`;
+    ctx.fillText(fit(ctx, card.note, WIDTH - PAD * 2), PAD, y + 4);
+    y += 24;
   }
 
   ctx.fillStyle = muted;
@@ -107,14 +132,29 @@ export function drawNightCard(card: ReturnType<typeof nightCard>): HTMLCanvasEle
 }
 
 /** Draws the night's card and downloads it as night-YYYY-MM-DD.png. */
-export async function saveNightImage(n: NightRow, nameOf: (code: string) => string): Promise<void> {
-  const canvas = drawNightCard(nightCard(n, nameOf));
+export function saveNightImage(n: NightRow, nameOf: (code: string) => string): Promise<void> {
+  return saveCard(nightCard(n, nameOf), `night-${n.night}.png`);
+}
+
+/** Draws a duo's card and downloads it as duo-<partner>.png, the partner as named on the page. */
+// Letters and digits of any script kept, so an accented or Japanese tag names its own file (found by review, 1 Jan 2027:
+// an ASCII-only \w dropped them, and every all-non-ASCII tag saved as the same "duo-partner.png").
+export function duoFileName(partner: string): string {
+  return `duo-${partner.normalize("NFC").replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60) || "partner"}.png`;
+}
+
+export function saveDuoImage(d: Duo, partner: string): Promise<void> {
+  return saveCard(duoCard(d, partner), duoFileName(partner));
+}
+
+async function saveCard(card: Parameters<typeof drawNightCard>[0], fileName: string): Promise<void> {
+  const canvas = drawNightCard(card);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("This browser could not make the image.");
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `night-${n.night}.png`;
+  a.download = fileName;
   document.body.append(a);
   a.click();
   a.remove();

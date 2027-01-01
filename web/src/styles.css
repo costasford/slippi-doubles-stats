@@ -1128,6 +1128,29 @@ details.more summary {
   margin: 0;
 }
 
+/* A duo card (1 Jan 2027): longer details than a drill-down's, so wider columns, wrapping, each detail on its own line. */
+.duo-detail td {
+  white-space: normal;
+}
+
+.duo-detail .drill {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 20px;
+  margin: 4px 0 8px;
+}
+
+.duo-detail .drill dd .small {
+  display: block;
+}
+
+/* On a phone the cell spans the table's scrolling width: one column, kept inside the screen. */
+@media (max-width: 600px) {
+  .duo-detail .drill {
+    grid-template-columns: 1fr;
+    max-width: calc(100vw - 64px);
+  }
+}
+
 .save-image {
   white-space: nowrap;
 }

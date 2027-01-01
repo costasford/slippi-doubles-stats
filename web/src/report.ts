@@ -294,6 +294,10 @@ export interface SessionTeamplay {
   punishedOn: number;
   killsOnPartnerDamage: number;
   killsSetUp: number;
+  /** The partner's openings, how many this player landed a hit in, and the damage they added there; absent from a history game kept before 1 Jan 2027. */
+  partnerOpenings?: number;
+  partnerOpeningsJoined?: number;
+  damageOnPartnerOpenings?: number;
   games?: number;
 }
 /** A player's 2v1s in one game, or pooled (with `games`): src/outnumbered.mjs's row, the counts that add up. */
