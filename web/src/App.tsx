@@ -306,7 +306,8 @@ export function App() {
       </p>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />
       {/* A watched folder's games go straight to be read, however many: the night's so far are what was asked for. */}
-      <WatchBar onReplays={analyse} />
+      {/* A game already on the page (read before, or watched again) is not read twice (found by review, 31 Dec 2026). */}
+      <WatchBar onReplays={(files) => analyse(files.filter((f) => !entries.some((e) => e.fileName === f.name)))} />
       {entries.length === 0 && !picking && (
         <p className="sample-offer small">
           No replays to hand?{" "}

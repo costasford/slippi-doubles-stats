@@ -66,67 +66,56 @@ function buildRows(report: GameReport, players: Player[]): Row[] {
     const opponents = players.filter((p) => !friendlyTo(p.index)).map((p) => p.index);
     const cats: Cat[] = [...opponents, "friendly", "nobody"];
     const catIndex = (attacker: number | null) => (attacker == null ? cats.length - 1 : friendlyTo(attacker) ? cats.length - 2 : cats.indexOf(attacker));
-    const kills = report.kills.filter((k) => k.victim === player.index);
-    const points = timeline.players.find((p) => p.index === player.index)?.points ?? [];
+    const kills = report.kills.filter((k) => k.victim === player.index).sort((a, b) => a.frame - b.frame);
+    const used = new Set<number>();
+    const row = timeline.players.find((p) => p.index === player.index);
+    const points = row?.points ?? [];
+    const lives = row?.lives ?? [];
     const stocks: Stock[] = [];
     const rises: number[] = [];
-    let open: Stock | null = null;
-    let layers = cats.map(() => 0);
-    let lastStocks: number | null = null;
-    // Between a stock's loss and the respawn the replay keeps the old percent (the count drops at the death, the percent
-    // at the respawn): that stretch belongs to no stock, and is left as a gap.
-    let dead = false;
-    const close = (frame: number) => {
-      if (!open) return;
-      open.end = frame;
-      open.ko = kills.find((k) => k.frame >= open!.start && k.frame <= frame + 2) ?? null;
-      stocks.push(open);
-      open = null;
-    };
-    for (let i = 0; i < points.length; i += 3) {
-      const frame = points[i] as number;
-      const percent = points[i + 1];
-      const stockCount = points[i + 2];
-      if (percent == null) {
-        close(frame);
-        lastStocks = null;
-        dead = false;
-        continue;
-      }
-      if (open && stockCount !== lastStocks) {
-        close(frame);
-        dead = percent > 0;
-      }
-      if (dead) {
-        if (percent > 0) continue;
-        dead = false;
-      }
-      if (!open) {
-        layers = cats.map(() => 0);
-        open = { number: stocks.length + 1, start: Math.max(0, frame), end: frame, steps: [], ko: null };
-        // A stock that starts with damage on it (none should) keeps it as nobody's rather than drawing a gap.
-        if (percent > 0) layers[cats.length - 1] = percent;
-        open.steps.push({ frame: Math.max(0, frame), percent, layers: [...layers] });
-        lastStocks = stockCount;
-        continue;
-      }
-      const before = open.steps[open.steps.length - 1].percent;
-      const rise = percent - before;
-      if (rise > 0) {
-        let credited = 0;
-        for (const [attacker, damage] of hitsAt.get(`${frame}:${player.index}`) ?? []) {
-          layers[catIndex(attacker)] += damage;
-          credited += damage;
+    // Each stock is a life src/timeline.mjs read off the action states -- not the stock count, which a partner's steal
+    // also lowers -- with the percent's points inside it.
+    for (let l = 0; l < lives.length; l += 3) {
+      const [from, to, died] = [lives[l], lives[l + 1], lives[l + 2]];
+      let percent = 0;
+      let i = 0;
+      for (; i < points.length && (points[i] as number) <= from; i += 3) percent = points[i + 1] ?? percent;
+      const cats0 = cats.map(() => 0);
+      // A stock that starts with damage on it (none should) keeps it as nobody's rather than drawing a gap.
+      if (percent > 0) cats0[cats.length - 1] = percent;
+      let layers = cats0;
+      const stock: Stock = { number: stocks.length + 1, start: Math.max(0, from), end: to, steps: [{ frame: Math.max(0, from), percent, layers: [...layers] }], ko: null };
+      for (; i < points.length && (points[i] as number) <= to; i += 3) {
+        const frame = points[i] as number;
+        const next = points[i + 1];
+        if (next == null) continue;
+        const rise = next - percent;
+        if (rise > 0) {
+          let credited = 0;
+          for (const [attacker, damage] of hitsAt.get(`${frame}:${player.index}`) ?? []) {
+            layers[catIndex(attacker)] += damage;
+            credited += damage;
+          }
+          if (rise - credited > 0.005) layers[cats.length - 1] += rise - credited;
+          rises.push(frame);
         }
-        if (rise - credited > 0.005) layers[cats.length - 1] += rise - credited;
-        rises.push(frame);
+        // Keep the stack's top on the recorded percent: a heal, or a hit's rounding, scales the layers to it.
+        const total = layers.reduce((sum, v) => sum + v, 0);
+        if (total > 0 && Math.abs(total - next) > 0.005) layers = layers.map((v) => (v * next) / total);
+        percent = next;
+        stock.steps.push({ frame, percent, layers: [...layers] });
       }
-      // Keep the stack's top on the recorded percent: a heal, or a hit's rounding, scales the layers to it.
-      const total = layers.reduce((s, v) => s + v, 0);
-      if (total > 0 && Math.abs(total - percent) > 0.005) layers = layers.map((v) => (v * percent) / total);
-      open.steps.push({ frame: Math.max(0, frame), percent, layers: [...layers] });
+      // Its KO: the report's kill of this player at the death, each kill used once (the stock computer's frame is the
+      // first dying frame, one after the life's last).
+      if (died) {
+        const kill = kills.find((k, n) => !used.has(n) && k.frame >= from && k.frame <= to + 10);
+        if (kill) {
+          used.add(kills.indexOf(kill));
+          stock.ko = kill;
+        }
+      }
+      stocks.push(stock);
     }
-    close(timeline.lastFrame);
     return { player, cats, stocks, rises };
   });
 }
@@ -149,7 +138,9 @@ export function TimelineChart({ report, onShowPunish }: { report: GameReport; on
   const headingId = useId();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(720);
-  const [at, setAt] = useState<{ row: number; frame: number } | null>(null);
+  // Where the chart is being read; `keys` where the keyboard put it there, the only time the readout speaks (found by
+  // review, 31 Dec 2026: a status region that changed on every pointer move read out a stream to a mouse user).
+  const [at, setAt] = useState<{ row: number; frame: number; keys?: boolean } | null>(null);
   const [table, setTable] = useState(false);
   useEffect(() => {
     const el = box.current;
@@ -228,11 +219,11 @@ export function TimelineChart({ report, onShowPunish }: { report: GameReport; on
       if (rises.length === 0) return;
       const frame = at?.frame ?? (e.key === "ArrowRight" ? -1 : Infinity);
       const next = e.key === "ArrowRight" ? rises.find((f) => f > frame) : [...rises].reverse().find((f) => f < frame);
-      setAt({ row, frame: next ?? (e.key === "ArrowRight" ? rises[rises.length - 1] : rises[0]) });
+      setAt({ row, frame: next ?? (e.key === "ArrowRight" ? rises[rises.length - 1] : rises[0]), keys: true });
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const next = Math.min(rows.length - 1, Math.max(0, row + (e.key === "ArrowDown" ? 1 : -1)));
-      setAt({ row: next, frame: at?.frame ?? 0 });
+      setAt({ row: next, frame: at?.frame ?? 0, keys: true });
     } else if (e.key === "Enter") {
       open(at);
     } else if (e.key === "Escape") setAt(null);
@@ -254,15 +245,14 @@ export function TimelineChart({ report, onShowPunish }: { report: GameReport; on
       .filter(([, v]) => v > 0.05)
       .map(([cat, v]) => `${catName(cat)} ${pct(v)}`)
       .join(", ");
-  const readout =
-    at && spot
+  const readout = !at?.keys
+    ? ""
+    : spot
       ? `${rows[at.row].player.name}, ${secondsLabel(at.frame)}: ${pct(spot.step.percent)} on stock ${spot.stock.number}` +
         (hitsHere.length ? `, hit by ${hitsHere.map(([a, d]) => `${a == null ? "nobody" : name(a)} for ${pct(d)}`).join(" and ")}` : "") +
         (spot.step.percent > 0 ? `. This stock: ${breakdown(rows[at.row], spot.step)}` : "") +
         (spotPunish ? ". Enter shows its punish." : "")
-      : at
-        ? `${rows[at.row].player.name}, ${secondsLabel(at.frame)}: no stock in play`
-        : "";
+      : `${rows[at.row].player.name}, ${secondsLabel(at.frame)}: no stock in play`;
 
   return (
     <section className="panel timeline" aria-labelledby={headingId}>
@@ -305,7 +295,10 @@ export function TimelineChart({ report, onShowPunish }: { report: GameReport; on
             width={width}
             height={height}
             viewBox={`0 0 ${width} ${height}`}
-            role="img"
+            // An application, not an image: a screen reader in browse mode passes an image's arrow keys to its own
+            // cursor, and they never reach the chart (found by review, 31 Dec 2026).
+            role="application"
+            aria-roledescription="chart"
             aria-label={`Each player's percent through the game, stock by stock, coloured by who dealt it. Arrow keys step through the hits, up and down change player, Enter opens a hit's punish; "Show as a table" has every stock.`}
             tabIndex={0}
             onKeyDown={onKey}

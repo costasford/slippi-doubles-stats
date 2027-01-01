@@ -44,7 +44,8 @@ export function SetsPanel({
       </div>
       <ol className="sets-list">
         {shown.map((set, n) => {
-          const you = set.codes.find((c) => me.has(c));
+          const yours = set.codes.filter((c) => me.has(c));
+          const you = yours.length === 1 ? yours[0] : undefined;
           const youWins = set.players.find((p) => p.code === you)?.wins ?? 0;
           const fixed = set.fixed ? ordered(set.pairings[0]) : null;
           return (
@@ -110,7 +111,7 @@ export function SetsPanel({
       </ol>
       {lone > 0 && (
         <p className="muted small">
-          {lone} game{lone === 1 ? "" : "s"} had no game by the same four just before or after, so {lone === 1 ? "is" : "are"} in no set.
+          {lone} game{lone === 1 ? "" : "s"} had no game by the same four within 20 minutes before or after, so {lone === 1 ? "is" : "are"} in no set.
         </p>
       )}
     </section>

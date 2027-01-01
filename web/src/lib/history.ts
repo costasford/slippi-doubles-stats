@@ -163,7 +163,9 @@ export interface SetRecord {
 export function setRecord(games: SessionGame[], me: ReadonlySet<string>): SetRecord {
   const record = { won: 0, lost: 0, level: 0, rotating: 0 };
   for (const set of sessionSets(games) as GameSet[]) {
-    const you = set.codes.find((c) => me.has(c));
+    const yours = set.codes.filter((c) => me.has(c));
+    // Two marked codes in one set (a code marked by mistake) leave it nobody's: which side is the visitor is not known.
+    const you = yours.length === 1 ? yours[0] : undefined;
     if (set.games.length < 2 || !you) continue;
     if (!set.fixed) {
       record.rotating++;

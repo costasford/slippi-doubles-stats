@@ -32399,14 +32399,30 @@ those hits summed. *Checked* (`test/timeline.test.mjs`, and the scratch probes `
 `timeline-try.mjs`): over the fixture `slp/doubles.slp` every one of its 123 hits equals the rise in its victim's
 percent on its frame, to 0.01, and each victim's punish hits sum to the conversions' move damage exactly; over the fixture
 and the three samples, the rises no hit accounts for are the magnifying glass's ticks (12 of 135 on the fixture, 2-5 a
-sample game), drawn as nobody's. It adds 3.7-7.2 kB to a game's report. Between a stock's loss and the respawn the replay
-keeps the old percent while the stock count has dropped; the chart leaves that stretch empty. On the first sample game
+sample game), drawn as nobody's. It adds 3.7-7.2 kB to a game's report. ~~Between a stock's loss and the respawn the replay
+keeps the old percent while the stock count has dropped; the chart leaves that stretch empty.~~ *Superseded the same
+day, below: the chart read its stocks off the stock count, which was wrong.* On the first sample game
 the 15 KO marks are its 15 stocks lost and the table its 16 stocks. The colours (blue/orange for the first team shown,
 aqua/yellow for the second) are the dataviz palette's, each team's pair passing its validator's checks in both modes; a
 victim's row holds only its two opponents in colour, so no four-way separation is needed, and three light steps under
 3:1 on white are why the legend names every player and the table exists. The browser test reads the first game's
 timeline (its layers, 15 KO marks, a key step's readout, Enter highlighting a punish, the table's 16 rows), in Chromium
 and WebKit; the accessibility audit (`.cache/debug/a11y/audit.mjs`) finds nothing in either mode.
+
+*Found by review, the same day* (a review agent's read of the three features, its scratch in
+`.cache/debug/review-features/`). The chart took a stock's end from a drop in the stock count and its respawn from the
+percent returning to 0, and both are wrong in doubles: a living player's count drops when their partner, out, takes a
+stock from them, and a death at 0% leaves the percent where it was. Over 61 games spread through `D:/Slippi/doubles`
+(`pick.txt`, the chart's code copied into `tl-check.mjs`, `tl-out.json`), 15 games lost a KO mark, 7 put one KO on two
+stocks, and 28 steals cut the giver's stock short; the layers always summed to the percent. `gameTimeline` now gives
+each player's lives off the action states -- from their first frame, or the first after a death or an absence, to their
+last frame before a dying state (slippi-js's `isDead` range, 0x0-0xa) or the game's end -- and the chart draws a stock
+per life, each KO used once. Checked over the same 61 games, 244 player rows (`lives-check.mjs`): every life ending in a
+dying state ends the frame before one of the stock computer's deaths and every death has one, 0 rows differing; the
+review's two cases read right (a giver's third stock runs through the steal at f8641 to its KO at f9070; after a death at
+0% at f6436 the next stock starts at the respawn, f6496, and the last, which lived, carries no KO); a unit test keeps it on
+the fixture (95 tests). The same review: the chart's role is now `application`, so a screen reader in browse mode lets
+its arrow keys through, and its readout speaks only on a keyboard step, not on every pointer move.
 
 
 ### Sets — built
@@ -32434,7 +32450,9 @@ rotating pairings scored apart, a new four and a long break each starting a set,
 nobody's, order by start, a duplicate counted once, a game that cannot be in a set breaking none); the browser test
 reads the samples' one set (games 1 and 2, four minutes apart, partners swapped; game 3 27 minutes later in none), opens
 game 2 from its button, and with DEMO#2 marked finds the night's "1 rotating"; in Chromium and WebKit; the accessibility
-audit finds nothing. The fixed-teams layout is not in the samples and was not seen on screen.
+audit finds nothing. The fixed-teams layout is not in the samples and was not seen on screen. *The review the same day
+found no fault in the sets; two marked codes in one set (a code marked by mistake) now leave it nobody's in the set
+record rather than the first code's side, and the note under the panel says the 20 minutes.*
 
 ### A live session — built
 
@@ -32445,8 +32463,9 @@ the folder is remembered in this browser, and the next visit offers "Watch “<f
 permission). Only Chrome and Edge have the picker; elsewhere the button is not shown and the drop stays. A replay is
 finished when its raw element's length is set: Slippi writes 0 there while the game is in progress and fills it in at
 the end (slippi-wiki `SPEC.md` at 3c3a0b6, "The `raw` Element"); it is the four bytes at offset 11, big-endian, checked
-on the first sample game (9,607,654 bytes of raw data in a 9,608,040-byte file). Tonight is the 6 a.m. night of
-`web/src/lib/scan.ts`, by Slippi's file name, else by the file's last change; a month's folder ("2026-12") before
+on the first sample game (9,607,654 bytes of raw data in a 9,608,040-byte file). ~~Tonight is the 6 a.m. night of
+`web/src/lib/scan.ts`~~ *The night is the 6 a.m. night of `web/src/lib/scan.ts` at which watching began, and any later
+one (the review's fix, below)*, by Slippi's file name, else by the file's last change; a month's folder ("2026-12") before
 tonight's month is not walked. A hidden tab's timers are slowed by the browser -- by Chrome's own notes about once a
 minute after five minutes hidden, not measured here -- so a game may be read up to a minute after it ends while Melee is in
 front. *Checked:* the browser test (Chromium; the picker cannot be driven by a test, so it is stood in for by the origin's
@@ -32454,6 +32473,13 @@ private folder, a real directory handle) puts tonight's finished game, tonight's
 older night's game in the folder, finds one game read, finishes the second and finds two, and finds "Watch “Slippi”
 again" after Stop watching; the other tests pass in Chromium and WebKit, the accessibility audit finds nothing. Not
 tried: a real Slippi folder while Slippi writes a game, and the wait in a hidden tab.
+
+*Found by review, the same day.* Three faults, each fixed: one file's error -- a replay changed between `getFile` and the
+read throws in Chromium (the review confirmed that of a changed file, `snapshot.cjs`), as does one moved since the walk --
+stopped the watching for good, where now that file is looked at again next time and only the folder's own walk failing
+stops it; the night was recomputed at each look, so a game started before 6 a.m. and finished after fell into the night
+before and was never read, where now it is fixed when watching begins; and watching again, or watching a folder already
+dropped, read tonight's games a second time, where now a game already on the page is passed over (by file name).
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 

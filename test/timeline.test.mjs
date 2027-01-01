@@ -36,3 +36,22 @@ test("a game timeline's hits are the percent's rises, and the punish hits are th
     assert.ok(Math.abs(hits - moves) < 1e-9);
   }
 });
+
+// A player's lives are read off the action states, not the stock count, which a partner's steal also lowers (the
+// review of 31 Dec 2026): each life that ends in a dying state ends the frame before one of the stock computer's deaths,
+// and every death has one. Checked so over the review's 61 games, 244 player rows (.cache/debug/review-features/
+// lives-check.mjs); here on the fixture.
+test("a game timeline's lives end at the stock computer's deaths", () => {
+  const { game, settings, stats } = statsFromReplay("slp/doubles.slp", SlippiGame);
+  const t = gameTimeline(game.getFrames(), settings, stats);
+  for (const p of t.players) {
+    const deaths = stats.stocks.filter((s) => s.playerIndex === p.index && s.endFrame != null).map((s) => s.endFrame).sort((a, b) => a - b);
+    const died = [];
+    for (let i = 0; i < p.lives.length; i += 3) {
+      assert.ok(p.lives[i] <= p.lives[i + 1], "a life starts before it ends");
+      if (i > 0) assert.ok(p.lives[i] > p.lives[i - 2], "lives in order, apart");
+      if (p.lives[i + 2]) died.push(p.lives[i + 1] + 1);
+    }
+    assert.deepEqual(died, deaths, `player ${p.index}`);
+  }
+});

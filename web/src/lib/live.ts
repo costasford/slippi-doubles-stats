@@ -59,17 +59,20 @@ export interface Watcher {
 }
 
 /**
- * Watch `dir`: every WATCH_MS, the finished replays of tonight (the night it is when they are looked at, by Slippi's file
- * name, else by the file's last change) not yet given are passed to `onReplays`, in path order. A replay still being
- * written is looked at again next time. `onError` is told once if the folder can no longer be read, and watching stops.
+ * Watch `dir`: every WATCH_MS, the finished replays of the night watching began or later (by Slippi's file name, else by
+ * the file's last change) not yet given are passed to `onReplays`, in path order. A replay still being written, or one
+ * that could not be read this time, is looked at again next time. `onError` is told once if the folder itself can no
+ * longer be walked, and watching stops.
  */
 export function watchFolder(dir: FileSystemDirectoryHandle, onReplays: (files: File[]) => void, onError: (message: string) => void): Watcher {
   const given = new Set<string>();
   const old = new Set<string>();
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // The night watching began, fixed: recomputed at each look, a game started before 6 a.m. and finished after fell into
+  // the night before and was never read (found by review, 31 Dec 2026). A later night's games are read too.
+  const night = nightOf(new Date());
   const look = async () => {
-    const night = nightOf(new Date());
     const fresh: { path: string; file: File }[] = [];
     for await (const { path, name, handle } of replaysIn(dir as DirectoryHandle, night)) {
       if (given.has(path) || old.has(path)) continue;
@@ -78,12 +81,21 @@ export function watchFolder(dir: FileSystemDirectoryHandle, onReplays: (files: F
         old.add(path);
         continue;
       }
-      const file = await handle.getFile();
-      if ((byName ?? nightOf(new Date(file.lastModified))) < night) {
-        old.add(path);
+      // One file's error is that file's, looked at again next time: Slippi writes a replay all through its game, and a
+      // file changed between getFile and the read throws (NotReadableError in Chromium), as does one moved or deleted
+      // since the walk (found by review, 31 Dec 2026: before, any such error stopped the watching for good). Only the
+      // folder's own walk failing stops it.
+      let file: File;
+      try {
+        file = await handle.getFile();
+        if ((byName ?? nightOf(new Date(file.lastModified))) < night) {
+          old.add(path);
+          continue;
+        }
+        if (!(await isFinished(file))) continue;
+      } catch {
         continue;
       }
-      if (!(await isFinished(file))) continue;
       given.add(path);
       fresh.push({ path, file });
     }

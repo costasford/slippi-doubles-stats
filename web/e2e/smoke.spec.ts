@@ -68,7 +68,7 @@ test("the sample games are fetched, read and pooled, under made-up names", async
   const timeline = page.getByRole("article", { name: /^Battlefield · 4:14/ }).locator("section.timeline");
   await expect(timeline.locator("path.layer").first()).toBeVisible();
   await expect(timeline.locator("g.ko")).toHaveCount(15);
-  const chart = timeline.getByRole("img");
+  const chart = timeline.getByRole("application");
   // The pointer off the chart first: a hover sets the readout too, and the keys step on from wherever it left it.
   await page.mouse.move(0, 0);
   await chart.focus();
@@ -85,7 +85,7 @@ test("the sample games are fetched, read and pooled, under made-up names", async
   await expect(sets.locator(".sets-list > li")).toHaveCount(1);
   await expect(sets).toContainText("2 games · rotating partners");
   await expect(sets).toContainText("Games won: Demo 3: 2 · Demo 1: 1 · Demo 2: 1 · Demo 4: 0");
-  await expect(sets).toContainText("1 game had no game by the same four just before or after");
+  await expect(sets).toContainText("1 game had no game by the same four within 20 minutes before or after");
   await sets.getByRole("button", { name: "Open game 2, Battlefield" }).click();
   await expect(page.locator(".game-tab:not(.session-tab)").nth(1)).toHaveClass(/selected/);
   // A jump to the last game stays put: a game above it drawn after the scroll would push it down the page.

@@ -170,7 +170,8 @@ export interface Timeline {
   firstFrame: number;
   lastFrame: number;
   /** points: [frame, percent, stocks, ...], one triple where a player's percent or stocks change; null with no post. */
-  players: { index: number; points: (number | null)[] }[];
+  /** points: [frame, percent, stocks, ...]; lives: [start, end, died, ...], each stretch in play (src/timeline.mjs). */
+  players: { index: number; points: (number | null)[]; lives: number[] }[];
   /** [frame, victim, attacker, damage, ...] in frame order; attacker null where nobody is named. */
   hits: (number | null)[];
 }

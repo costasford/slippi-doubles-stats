@@ -293,7 +293,7 @@ tried twice.
 
 ## Before committing
 
-`npm test` (94 tests since 31 Dec 2026: five the frame cache's column copy's, `test/frame-columns.test.mjs`, one the timeline's, `test/timeline.test.mjs`, and three the sets', `test/sets.test.mjs`;
+`npm test` (95 tests since 31 Dec 2026: five the frame cache's column copy's, `test/frame-columns.test.mjs`, two the timeline's, `test/timeline.test.mjs`, and three the sets', `test/sets.test.mjs`;
 the count's history is in `git log -p CLAUDE.md`) and `node scripts/regression-test.mjs` (514 comparisons against
 upstream singles behaviour since 9 Nov 2026, every conversion's and combo's move entry's `moveId` among them; 225
 before). Both must pass. A change to the page: `cd web && npm run build && node scripts/check-build.mjs && npm run smoke`.
