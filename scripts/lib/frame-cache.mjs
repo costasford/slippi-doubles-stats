@@ -25,6 +25,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import v8 from "node:v8";
+import util from "node:util";
+import { encode as encodeColumns, decode as decodeColumns, COLUMNS_VERSION } from "./frame-columns.mjs";
 import { readStateFlags, readHurtboxStates, readCharacterBytes, readStageId, readPreFrames, readItemMisc, readItemDamage, finalItemsOn, readItemCopies } from "../../src/replayFlags.mjs";
 import { attachFrameReads, readFrameReads, parsedFrameReads } from "../../src/frameReads.mjs";
 
@@ -174,17 +176,24 @@ export function extract(game, file = null) {
   return out;
 }
 
-export function read(dir, file) {
-  let cached;
-  try {
-    cached = v8.deserialize(fs.readFileSync(entryPath(dir, file)));
-  } catch {
-    return null;
-  }
-  if (cached?.version !== VERSION) return null;
-  // readFrameReads' readings, each but the stage kept beside the entry after its first scan (loadBeside); the stage
-  // off the Game Start each time.
-  attachFrameReads(cached.frames, cached.settings?.players, {
+// The entry as columns (scripts/lib/frame-columns.mjs), kept beside it since 31 Dec 2026: read in place of the entry,
+// it is a third of the time and a quarter of the size, and decodes to the same objects. Made from the entry on its first
+// read, and only where it reads the same (makeColumns). SDS_NO_FRAME_COLUMNS=1 reads the entries alone, to time the two.
+function columnsPath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".cols.v8");
+}
+
+const sameEntry = (a, b) => util.isDeepStrictEqual(a, b) && JSON.stringify(a) === JSON.stringify(b);
+// Two reads the same to every rule: deeply equal, and the frames in the same order, which the harnesses walk. A post's key
+// order is not compared: an entry written by older code carries the readings extract attached then, in that code's order
+// (a second-set entry has hurtboxCollisionState after crouchedAtHit, a fresh parse before), and nothing in src/ walks a
+// post's keys -- checked 31 Dec 2026, the only walks in scripts/ (count-rebuild.mjs) gathering field names into sets.
+const sameRead = (a, b) => util.isDeepStrictEqual(a, b) && Object.keys(a.frames).join() === Object.keys(b.frames).join();
+
+// readFrameReads' readings, each but the stage kept beside the entry after its first scan (loadBeside); the stage off the
+// Game Start each time.
+function readingsFor(dir, file) {
+  return {
     flags: loadFlags(dir, file),
     hurtbox: loadHurtbox(dir, file),
     characters: loadCharacters(dir, file),
@@ -193,7 +202,70 @@ export function read(dir, file) {
     itemDamage: loadItemDamage(dir, file),
     itemCopies: finalItemsOn() ? loadItemCopies(dir, file) : null,
     stageId: readStageId(file),
-  });
+  };
+}
+
+// An entry's own fields, as extract picks them: one written since extract attached the file's readings carries those
+// on its posts too, and read attaches them again either way.
+function ownFields(entry) {
+  const frames = {};
+  for (const key of Object.keys(entry.frames)) {
+    const f = entry.frames[key];
+    const players = {}, followers = {};
+    for (const i of Object.keys(f.players)) players[i] = { post: pick(f.players[i].post, POST_FIELDS) };
+    for (const i of Object.keys(f.followers)) followers[i] = { post: pick(f.followers[i].post, POST_FIELDS) };
+    frames[key] = { frame: f.frame, players, followers, items: f.items.map((item) => pick(item, ITEM_FIELDS)) };
+  }
+  return { version: entry.version, settings: entry.settings, frames };
+}
+
+// The column copy, made on an entry's first read: written only where its own fields decode exactly, key order and all,
+// and the entry read from it, readings attached, is the same to every rule as the entry read as it always was (sameRead). Where it is not, or the columns cannot keep a value, a marker is
+// written in its place, so the entry is read as before without trying again.
+function makeColumns(dir, file, buffer, read) {
+  let made = encodeColumns(ownFields(v8.deserialize(buffer)), sameEntry);
+  if (made) {
+    const fromCopy = decodeColumns(made);
+    attachFrameReads(fromCopy.frames, fromCopy.settings?.players, readingsFor(dir, file));
+    if (!sameRead(fromCopy, read)) made = null;
+  }
+  try {
+    const target = columnsPath(dir, file);
+    const temp = `${target}.${process.pid}.tmp`;
+    fs.writeFileSync(temp, v8.serialize(made ?? { columnsVersion: COLUMNS_VERSION, version: VERSION, refused: true }));
+    fs.renameSync(temp, target);
+  } catch {
+    // A read-only cache still answers off the entry.
+  }
+}
+
+export function read(dir, file) {
+  const columns = process.env.SDS_NO_FRAME_COLUMNS !== "1";
+  let kept = null;
+  if (columns) {
+    try {
+      kept = v8.deserialize(fs.readFileSync(columnsPath(dir, file)));
+    } catch {
+      // Not made yet: read the entry, and make it.
+    }
+    // A copy of an entry older than this VERSION is passed over, so the entry is read and the copy made again.
+    if (kept?.columnsVersion !== COLUMNS_VERSION || kept.version !== VERSION) kept = null;
+  }
+  if (kept && !kept.refused) {
+    const entry = decodeColumns(kept);
+    attachFrameReads(entry.frames, entry.settings?.players, readingsFor(dir, file));
+    return entry;
+  }
+  let buffer, cached;
+  try {
+    buffer = fs.readFileSync(entryPath(dir, file));
+    cached = v8.deserialize(buffer);
+  } catch {
+    return null;
+  }
+  if (cached?.version !== VERSION) return null;
+  attachFrameReads(cached.frames, cached.settings?.players, readingsFor(dir, file));
+  if (columns && !kept) makeColumns(dir, file, buffer, cached);
   return cached;
 }
 
@@ -203,4 +275,6 @@ export function write(dir, file, data) {
   const temp = `${target}.${process.pid}.tmp`;
   fs.writeFileSync(temp, v8.serialize(data));
   fs.renameSync(temp, target);
+  // A column copy of the entry this replaces would read in its place: removed, and made again on the next read.
+  fs.rmSync(columnsPath(dir, file), { force: true });
 }

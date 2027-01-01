@@ -105,7 +105,9 @@ written up in). Read the row there before describing or changing a mechanic, and
   22 Oct 2026, the resolver having grown. About 19 minutes at four workers on 21 Nov 2026, 1,116 s
   (`.cache/cw-on-main.txt`), not timed at six since; six took 989 s on 13 Nov 2026, `.cache/full-e1d.txt`.
   On 31 Dec 2026 at six workers: 1,847 s with Node's own process.env and 1,191 s, about 20 minutes, with the plain copy
-  the harnesses now make, `scripts/lib/plain-env.mjs`, every answer the same; `.cache/debug/speed/full/`.)
+  the harnesses now make, `scripts/lib/plain-env.mjs`, every answer the same; `.cache/debug/speed/full/`. With the frame
+  cache's column copies, the same day: 786 s, about 13 minutes, the first run making them 3,161 s once;
+  `.cache/debug/slimcache/full/`.)
 - `node scripts/validate-precision.mjs D:/Slippi/doubles --from A --limit B --workers 6` — the older replays,
   scored against `lastHitBy`. `--workers` shards it as `measure.mjs` shards its harness and writes the same files and
   lines one process writes (checked byte for byte over replays 0-600, 22 Oct 2026); six workers take 0-600 from 283 s
@@ -136,7 +138,11 @@ written up in). Read the row there before describing or changing a mechanic, and
 - **Where a run's time goes** (measured 22 Oct 2026 with scratch profiles): about 70% loading the frame cache — a
   replay's entry is 15-17 MB, read off the disk in about 50 ms and rebuilt by `v8.deserialize` in 210-280 ms — and about
   30% the resolver, about 107 ms a replay with the record masked. About six loads at once saturate this 12-core, 16 GB
-  machine, so more workers, or the two harnesses side by side, buy nothing.
+  machine, so more workers, or the two harnesses side by side, buy nothing. *Since 31 Dec 2026 each entry has a column
+  copy beside it (`scripts/lib/frame-columns.mjs`, `<entry>.cols.v8`, about 3.2 MB), read in its place and decoded to the
+  same objects; made on an entry's first read, about a second a game, and only where it decodes deeply equal to it.
+  `SDS_NO_FRAME_COLUMNS=1` reads the entries alone. Every harness reads them, the main collection's 17.4 GB; the second
+  set's were made the same day (its `measure.mjs` 93 s to 69 s, the stale probe over it 211 s to 112 s).*
 - **Timing the page** (9 Nov 2026, `OUTSTANDING.md` 7a, "A punish's move entries against the record, built", its
   cost): build the worker once per tree (`.cache/debug/stale-speed/vite.src.config.ts`, `@sds` pointed at that tree's
   src), and time the builds in ABBA order on a machine checked quiet. This machine slows run by run as it heats (eight
@@ -287,7 +293,7 @@ tried twice.
 
 ## Before committing
 
-`npm test` (85 tests since 31 Dec 2026, the last the teamwork test of a player's doubled punishes and kills on a partner's damage;
+`npm test` (90 tests since 31 Dec 2026, the last five the frame cache's column copy's, `test/frame-columns.test.mjs`;
 the count's history is in `git log -p CLAUDE.md`) and `node scripts/regression-test.mjs` (514 comparisons against
 upstream singles behaviour since 9 Nov 2026, every conversion's and combo's move entry's `moveId` among them; 225
 before). Both must pass. A change to the page: `cd web && npm run build && node scripts/check-build.mjs && npm run smoke`.

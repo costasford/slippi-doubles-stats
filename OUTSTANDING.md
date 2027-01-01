@@ -32347,6 +32347,43 @@ The accessibility audit of the earlier pass stays clean in light and dark (34 he
 test checks the status's text, the focus, the landmark, a game's name and a header cell's name, in Chromium and WebKit.
 Still not done: listening to it in NVDA, Narrator or VoiceOver.
 
+**The frame cache read as columns**, the same day (`.cache/debug/slimcache/`). With the environment copy in, loading the
+frame cache was most of a harness game's time again: over walks 1744-1755, 338 ms a game for the whole cached read, of
+which 47 ms reading a 15.4 MB entry and 151 ms `v8.deserialize` rebuilding its objects (`time-load.mjs`), and a game
+about 0.5 s on one worker (50 games in 26 s, `w1.txt`). Each entry now has a copy beside it, `<entry>.cols.v8`
+(`scripts/lib/frame-columns.mjs`): the same values as one typed array a field -- Float32 where every value of the column
+survives it, else Float64; a field a post or item lacks as NaN, which no kept field holds; a speeds key there with no
+value, as replays before the speeds were recorded give all five, as a bit of its own -- and `decode` builds the same
+objects again, keys in the same order. `encode` decodes what it made and refuses unless the result is deeply equal to
+the entry and serialises to the same JSON, so a copy that would read differently is never written; `read` makes it on
+an entry's first read and reads it thereafter (`SDS_NO_FRAME_COLUMNS=1` reads the entries alone). Over 12 entries, 19.2
+MB against 4.5 MB and 406 ms against 158 ms to read (`proto.mjs`); over the main collection's 5,362, 17.4 GB in all.
+The first version refused every older replay, whose speeds keys hold no value -- safe, and no speed-up there -- until
+the bit was added; a unit test keeps it (`test/frame-columns.test.mjs`, four tests). Every answer is the same:
+`measure.mjs` over walks 1743-1843 making the copies, reading them and without them, 17,716 of 17,716 each;
+`validate-precision.mjs` over 0-80 the three ways, 11,934 and 388 off its gate, all the same; and the whole main
+collection at six workers (`full/`, one tree), the run that made the copies 3,161 s and the run that read them 786 s,
+against 1,191 s for this morning's plain-env arm, all 208,513 answers the same and the seven output files byte for byte.
+The precision harness gains less (over 0-80, 40 s against 45 s), its time less the loading. Every harness reads the one
+cache, keyed by the replay file, so the older replays' four ranges and the `--records` run read the main collection's
+copies already made; the rebuild count reads its own slim copies and is untouched. `write` removes an entry's copy when
+it rewrites the entry, and a copy of an older `VERSION` is passed over, so a version bump cannot leave a copy shadowing
+its entry.
+
+*The second set, the same day* (`new/`): its 297 entries carry the file's readings on their posts, as `extract` attaches
+them before a harness writes an entry (the main collection's, written by older code, do not), and the encoder, which
+knows only the cache's own fields, refused every one -- safe, and worse than no gain, since each read tried again.
+`read` now encodes an entry's own fields (`ownFields`, picked as `extract` picks them), checks that the entry read from
+the copy, readings attached, is the entry read as before, and writes a marker where it is not, so a refused entry is never
+tried twice. That check first refused all 297 again: the two reads were deeply equal, but a post's keys came in another
+order, an older code's attach order in the entry (`hurtboxCollisionState` after `crouchedAtHit`) against a fresh parse's in
+the copy. Nothing in `src/` walks a post's keys (searched: the only walks, in `count-rebuild.mjs`, gather field names
+into sets), so the check after the readings go on is deep equality and the frames' order (`sameRead`), the encode of the
+own fields keeping its exact one. Over the set at six workers: 93 s read from the entries, 288 s making the copies, 69 s
+reading them, all 53,157 answers the same and the seven files byte for byte; the stale probe over it 112 s against this
+morning's 211 s, its output the same but a process id in Node's warning; `validate-precision.mjs` over 0-80 again the
+same, 11,934 and 388. A fifth unit test writes an entry as a harness does, reads it three times and rewrites it.
+
 
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
