@@ -44,6 +44,11 @@ player's name and code replaced with a made-up one ("Demo 1" to "Demo 4", DEMO#1
 cleared by `../scripts/anonymise-replay.mjs`, every stat the same as the original's. `npm run check` reads them as
 fixtures too.
 
+"Watch a folder" (`src/components/WatchBar.tsx`, `src/lib/live.ts`), in Chrome and Edge, reads tonight's games in the
+Slippi folder picked, then each new one as soon as Slippi finishes writing it -- a replay in progress has its raw
+length at 0 -- checking every 4 seconds (less often in a hidden tab, as the browser slows its timers). The folder is
+remembered for "Watch “<folder>” again"; it is only read.
+
 Every game read is on the one page, the session first, under a tab bar pinned at the top: a tab scrolls to its
 game and the tab of the game in view is lit; a game is drawn only as you scroll near it (`src/components/LazySection.tsx`).
 

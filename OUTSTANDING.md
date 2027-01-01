@@ -32436,6 +32436,25 @@ reads the samples' one set (games 1 and 2, four minutes apart, partners swapped;
 game 2 from its button, and with DEMO#2 marked finds the night's "1 rotating"; in Chromium and WebKit; the accessibility
 audit finds nothing. The fixed-teams layout is not in the samples and was not seen on screen.
 
+### A live session — built
+
+(31 Dec 2026, the third of the owner's three picks from the page's feature plan.) "Watch a folder" (`web/src/components/
+WatchBar.tsx`, `web/src/lib/live.ts`) asks for the Slippi folder with the File System Access API's directory picker,
+reads tonight's games already in it, then looks every 4 s and reads each new game as soon as Slippi has finished it;
+the folder is remembered in this browser, and the next visit offers "Watch “<folder>” again" (the browser asks again for
+permission). Only Chrome and Edge have the picker; elsewhere the button is not shown and the drop stays. A replay is
+finished when its raw element's length is set: Slippi writes 0 there while the game is in progress and fills it in at
+the end (slippi-wiki `SPEC.md` at 3c3a0b6, "The `raw` Element"); it is the four bytes at offset 11, big-endian, checked
+on the first sample game (9,607,654 bytes of raw data in a 9,608,040-byte file). Tonight is the 6 a.m. night of
+`web/src/lib/scan.ts`, by Slippi's file name, else by the file's last change; a month's folder ("2026-12") before
+tonight's month is not walked. A hidden tab's timers are slowed by the browser -- by Chrome's own notes about once a
+minute after five minutes hidden, not measured here -- so a game may be read up to a minute after it ends while Melee is in
+front. *Checked:* the browser test (Chromium; the picker cannot be driven by a test, so it is stood in for by the origin's
+private folder, a real directory handle) puts tonight's finished game, tonight's game with its raw length zeroed and an
+older night's game in the folder, finds one game read, finishes the second and finds two, and finds "Watch “Slippi”
+again" after Stop watching; the other tests pass in Chromium and WebKit, the accessibility audit finds nothing. Not
+tried: a real Slippi folder while Slippi writes a game, and the wait in a hidden tab.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan

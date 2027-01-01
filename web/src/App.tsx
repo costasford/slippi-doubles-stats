@@ -4,6 +4,7 @@ import { sessionTotals } from "@sds/session.mjs";
 import { SessionView } from "./components/SessionView";
 import { AnalysisQueue } from "./lib/queue";
 import { DropZone } from "./components/DropZone";
+import { WatchBar } from "./components/WatchBar";
 import { GameView } from "./components/GameView";
 import { LazySection } from "./components/LazySection";
 import { resultText } from "./lib/result";
@@ -304,6 +305,8 @@ export function App() {
         {announcement}
       </p>
       <DropZone onFiles={addFiles} compact={entries.length > 0} />
+      {/* A watched folder's games go straight to be read, however many: the night's so far are what was asked for. */}
+      <WatchBar onReplays={analyse} />
       {entries.length === 0 && !picking && (
         <p className="sample-offer small">
           No replays to hand?{" "}

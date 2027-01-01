@@ -92,7 +92,7 @@ written up in). Read the row there before describing or changing a mechanic, and
 | kill credit, death direction, a KO's and a punish entry's move and label | `src/doublesKnockouts.mjs` |
 | conversions and combos, a punish's opener | `src/doubles{Conversion,Combo}Computer.mjs`, `src/punishOpener.mjs`, `src/doublesOverall.mjs` |
 | who hit whom, a game's timeline, teamwork, hit provenance, the session view, sets, 2v1s, the one entry point | `src/hitMatrix.mjs`, `src/timeline.mjs`, `src/sets.mjs`, `src/teamwork.mjs`, `src/provenance.mjs`, `src/session.mjs`, `src/outnumbered.mjs`, `src/statsFromReplay.mjs` |
-| the web page (worker, report, views, the folder scan and picker, the history across nights, the build check, the smoke test) | `web/` (`web/README.md`) |
+| the web page (worker, report, views, the folder scan and picker, a watched folder, the history across nights, the build check, the smoke test) | `web/` (`web/README.md`) |
 | a fighter's hitbox slots run frame by frame (Ness's lingering slot 0) | `src/lingeringHitbox.mjs` |
 | the disc readers: hitboxes, subaction scripts, ftCommonData, fighter attributes, item scripts, throw releases, item throws, reflection, stages | `scripts/extract-hitboxes.mjs`, `scripts/build-framedata-disc.mjs`, `scripts/dump-subaction.mjs`, `scripts/read-*.mjs` |
 | where a fighter's parts and boxes are on a frame (a tool, read by no rule) | `scripts/lib/geometry.mjs`, `scripts/lib/disc.mjs` |

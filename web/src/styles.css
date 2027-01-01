@@ -1308,3 +1308,39 @@ details.more summary {
   padding: 1px 6px;
   font-variant-numeric: tabular-nums;
 }
+
+/* A live session (WatchBar.tsx). */
+.watch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0 12px;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--win);
+  flex: none;
+  animation: live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
+
+.watch-problem {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--kill);
+}

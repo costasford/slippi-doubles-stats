@@ -260,3 +260,54 @@ test("marking yourself keeps your games as history, which a reload shows and For
   await expect(page.locator(".history")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// A live session (WatchBar, src/lib/live.ts, 31 Dec 2026, the owner's pick): a watched folder's games of tonight are
+// read, a game still being written (its raw length 0, as Slippi leaves it until the game ends) is waited for, and an
+// older night's is passed over. The directory picker is Chrome's and Edge's and cannot be driven by a test: it is stood
+// in for by the origin's private folder, a real directory handle the page reads the same way.
+test("a watched folder's games of tonight are read, a game still being written once it is finished", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "the directory picker is Chrome's and Edge's alone");
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.addInitScript(() => {
+    (window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker = async () =>
+      (await navigator.storage.getDirectory()).getDirectoryHandle("Slippi", { create: true });
+  });
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory();
+    await root.removeEntry("Slippi", { recursive: true }).catch(() => {});
+    const dir = await root.getDirectoryHandle("Slippi", { create: true });
+    const bytes = async (name: string) => new Uint8Array(await (await fetch(new URL(`samples/${name}`, document.baseURI))).arrayBuffer());
+    const put = async (name: string, data: Uint8Array) => {
+      const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
+      await writable.write(data);
+      await writable.close();
+    };
+    // Slippi's own name for a game started `minutesAgo` minutes ago, in local time.
+    const named = (minutesAgo: number) => {
+      const d = new Date(Date.now() - minutesAgo * 60_000);
+      const p = (n: number) => String(n).padStart(2, "0");
+      return `Game_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.slp`;
+    };
+    await put(named(5), await bytes("Game_20261019T190110.slp"));
+    const second = await bytes("Game_20261019T190533.slp");
+    const writing = second.slice();
+    writing.set([0, 0, 0, 0], 11);
+    const inProgress = named(0);
+    await put(inProgress, writing);
+    await put("Game_20261019T193213.slp", await bytes("Game_20261019T193213.slp"));
+    (window as unknown as { finish: () => Promise<void> }).finish = () => put(inProgress, second);
+  });
+  await page.getByRole("button", { name: "Watch a folder" }).click();
+  await expect(page.getByText("Watching Slippi")).toBeVisible();
+  await expect(page.locator("#announcement")).toHaveText("Read 1 replay", { timeout: 60_000 });
+  await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(1);
+  await page.evaluate(() => (window as unknown as { finish: () => Promise<void> }).finish());
+  await expect(page.locator(".game-tab:not(.session-tab)")).toHaveCount(2, { timeout: 30_000 });
+  await expect(page.locator("#announcement")).toHaveText("Read 2 replays", { timeout: 60_000 });
+  await page.getByRole("button", { name: "Stop watching" }).click();
+  await expect(page.getByRole("button", { name: "Watch “Slippi” again" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
