@@ -79,6 +79,15 @@ test("the sample games are fetched, read and pooled, under made-up names", async
   await timeline.getByRole("button", { name: "Show as a table" }).click();
   await expect(timeline.locator("table tbody tr")).toHaveCount(16);
   await timeline.getByRole("button", { name: "Show the chart" }).click();
+  // The session's sets (SetsPanel, src/sets.mjs, 31 Dec 2026): the first two samples, four minutes apart, the partners
+  // swapped, are one set; the third, 27 minutes later, is in none; a set's game button opens that game.
+  const sets = page.locator("section.sets");
+  await expect(sets.locator(".sets-list > li")).toHaveCount(1);
+  await expect(sets).toContainText("2 games · rotating partners");
+  await expect(sets).toContainText("Games won: Demo 3: 2 · Demo 1: 1 · Demo 2: 1 · Demo 4: 0");
+  await expect(sets).toContainText("1 game had no game by the same four just before or after");
+  await sets.getByRole("button", { name: "Open game 2, Battlefield" }).click();
+  await expect(page.locator(".game-tab:not(.session-tab)").nth(1)).toHaveClass(/selected/);
   // A jump to the last game stays put: a game above it drawn after the scroll would push it down the page.
   const tabs = page.locator(".game-tab:not(.session-tab)");
   await tabs.nth(2).click();
@@ -172,6 +181,9 @@ test("marking yourself keeps your games as history, which a reload shows and For
   await page.reload();
   await expect(history.getByRole("heading", { name: /Your history · 1 night · 3 games/ })).toBeVisible();
   await expect(history.locator("#history-partners")).toBeVisible();
+  // The night's sets, DEMO#2 marked: one, the partners rotated, so no set won or lost.
+  await expect(history.locator(".nights-table tbody tr").first()).toContainText("1 rotating");
+  await expect(history.locator(".history-overall")).toContainText("Sets won–lost0–0 1 rotating");
   // Results and matchups over the samples, DEMO#2 marked: Battlefield twice, won once; Pokémon Stadium once, lost.
   const stages = history.locator(".record-table").first();
   await expect(stages.locator("tr", { hasText: "Battlefield" })).toContainText("1–1");

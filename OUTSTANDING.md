@@ -32409,6 +32409,33 @@ timeline (its layers, 15 KO marks, a key step's readout, Enter highlighting a pu
 and WebKit; the accessibility audit (`.cache/debug/a11y/audit.mjs`) finds nothing in either mode.
 
 
+### Sets — built
+
+(31 Dec 2026, the second of the owner's three picks from the page's feature plan.) A set is a run of games with the
+same four players, matched by connect code, in the order played (`sessionSets`, `src/sets.mjs`): a different four, or
+a game starting more than 20 minutes after the last one started, begins another; a game that is not two teams of two
+with every player coded is in no set and breaks none, since the kept history holds only the visitor's teams games. The
+plan had a set as games with the same two teams; measured first, over the owner's collections
+(`.cache/debug/sets/gaps.mjs`, output `gaps.txt`), that is the smaller half: in `D:/Slippi/doubles`, of 4,919
+consecutive pairs of games by the same four, 3,374 kept the teams and 1,545 swapped partners, and of its 362 runs of the
+same four, 203 kept one pair of teams throughout, 26 played two pairings and 133 all three; in `D:/Slippi/2026-10`, 98
+kept and 175 swapped, 16 of its 23 runs playing all three. So a set holds either, and says which. The break: 4,920 pairs by
+the same four started a median 175 s apart, 319 s at the 99th percentile, and 4 more than 15 minutes apart -- the same 4
+at 20 and at 30 minutes, 2 over an hour -- so any threshold from 15 to 30 minutes splits the same pairs; 20 it is. The
+second set's 273 pairs were all under 310 s.
+
+The session view's "Sets" panel (`web/src/components/SetsPanel.tsx`) lists each set of two games or more: its times and
+games, one score where the teams stayed the same ("you won the set" where the visitor played) and each pairing's where
+partners rotated, with each player's games won, and its games as buttons to each game; games in no set are counted
+under it. The history counts the visitor's sets night by night and overall (`setRecord`, `web/src/lib/history.ts`):
+same-teams sets won, lost or level on games, and rotating sets apart, as no side wins those ("Sets won–lost", a tile and
+a nights column). *Checked:* three unit tests (`test/sets.test.mjs`: a fixed set's score and each player's wins,
+rotating pairings scored apart, a new four and a long break each starting a set, a game without a winner counted and
+nobody's, order by start, a duplicate counted once, a game that cannot be in a set breaking none); the browser test
+reads the samples' one set (games 1 and 2, four minutes apart, partners swapped; game 3 27 minutes later in none), opens
+game 2 from its button, and with DEMO#2 marked finds the night's "1 rotating"; in Chromium and WebKit; the accessibility
+audit finds nothing. The fixed-teams layout is not in the samples and was not seen on screen.
+
 ### Peels, censused: a teammate's hit on a punisher ends the punish about a tenth more often — read, not built
 
 (5 Dec 2026, item 5 of the improvements plan's "Research and accuracy", under the owner's "keep building the plan

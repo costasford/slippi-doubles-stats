@@ -52,6 +52,11 @@ through the game, stock by stock, in layers by who dealt it -- each opponent in 
 damage nobody dealt in greys -- with each KO marked. Hover or the arrow keys read a moment; a click or Enter opens the
 punish covering it; "Show as a table" lists every stock and who dealt its damage.
 
+The session view's "Sets" (`src/components/SetsPanel.tsx`, from `../src/sets.mjs`) groups the games into runs with the
+same four players, by connect code -- a different four, or more than 20 minutes from one game's start to the next,
+starts another -- with one score where the teams stayed the same and each pairing's where partners rotated, and each
+set's games as buttons to them. The history counts the visitor's sets won and lost, night by night and overall.
+
 In a teams game of two teams of two, the stats table's "2v1" rows give each player's stretches fighting both
 opponents alone while their partner was out -- from the partner's stock loss until they can act again on the
 respawn platform -- with the damage dealt and taken in them and how each ended (`../src/outnumbered.mjs`).

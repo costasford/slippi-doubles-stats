@@ -309,6 +309,18 @@ export interface SessionTwoVOne {
 export type SessionRatioKey = "openingConversion" | "openingsPerKill" | "damagePerOpening" | "neutralWins" | "counterHits" | "beneficialTrades";
 
 /** sessionTotals()'s answer over the games read. */
+/** One set as src/sets.mjs gives it: a run of games with the same four, in the order played. */
+export interface GameSet {
+  /** Indices into the games given, in the order played. */
+  games: number[];
+  codes: string[];
+  start: string;
+  end: string;
+  /** One pair of teams throughout. */
+  fixed: boolean;
+  pairings: { teams: string[][]; games: number; wins: number[] }[];
+  players: { code: string; wins: number }[];
+}
 export interface SessionTotals {
   games: number;
   duplicates: number;

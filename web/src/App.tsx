@@ -164,7 +164,8 @@ export function App() {
   };
   const label = (e: Entry) => (hideNames ? `Game ${entries.indexOf(e) + 1}` : e.fileName);
   // Every game read, in the order of its tab, pooled by src/session.mjs once there are two.
-  const doneReports = useMemo(() => entries.filter((e) => e.status === "done" && e.report?.session).map((e) => e.report!), [entries]);
+  const doneWithSession = useMemo(() => entries.filter((e) => e.status === "done" && e.report?.session), [entries]);
+  const doneReports = useMemo(() => doneWithSession.map((e) => e.report!), [doneWithSession]);
   const session = useMemo(() => (doneReports.length >= 2 ? (sessionTotals(doneReports.map((r) => r.session as SessionGame)) as SessionTotals) : null), [doneReports]);
   // A game read with the visitor marked is kept in their history; marking them after reading keeps the games read.
   useEffect(() => {
@@ -432,7 +433,14 @@ export function App() {
       )}
       {session && (
         <section id={slotOf("session")} className="game-slot">
-          <SessionView totals={session} reports={doneReports} hideNames={hideNames} me={me} />
+          <SessionView
+            totals={session}
+            reports={doneReports}
+            hideNames={hideNames}
+            me={me}
+            gameNumber={(i) => entries.indexOf(doneWithSession[i]) + 1}
+            onOpenGame={(i) => goTo(doneWithSession[i].id)}
+          />
         </section>
       )}
       {doneEntries.map((e, i) => (

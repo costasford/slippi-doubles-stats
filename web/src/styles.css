@@ -1247,3 +1247,64 @@ details.more summary {
   pointer-events: none;
   box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
 }
+
+/* The session's sets (SetsPanel.tsx). */
+.sets-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.sets-list > li {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.sets-list > li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.sets-list p {
+  margin: 0 0 4px;
+}
+
+.set-score {
+  font-size: 1.05em;
+}
+
+.set-winner {
+  font-weight: 600;
+}
+
+.set-pairings {
+  width: auto;
+  border-collapse: collapse;
+  margin: 2px 0 6px;
+}
+
+.set-pairings th {
+  font-weight: normal;
+  text-align: left;
+  padding: 2px 16px 2px 0;
+}
+
+.set-pairings td {
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.set-games {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.set-game {
+  min-width: 2em;
+  padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
+}

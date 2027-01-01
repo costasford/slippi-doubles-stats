@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { DASH, countWithShare, fixed, ratioPercent } from "../lib/format";
-import { nightLabel, type FinishRow, type NightRow, type RecordRow, type YourHistory } from "../lib/history";
+import { nightLabel, type FinishRow, type NightRow, type RecordRow, type SetRecord, type YourHistory } from "../lib/history";
 import { saveNightImage } from "../lib/nightImage";
 import { historyText } from "../lib/shareText";
 import { CopyButton } from "./CopyButton";
@@ -54,7 +54,7 @@ function standout<T extends { games: number; wins: number }>(rows: T[], worst = 
 const FIRST_ROWS = 30;
 
 export function HistoryView({ history, hideNames, stored, onForget }: { history: YourHistory; hideNames: boolean; stored: boolean; onForget: () => void }) {
-  const { nights, overall, partners, who, results, finishes } = history;
+  const { nights, overall, partners, who, results, finishes, sets } = history;
   const [measureKey, setMeasureKey] = useState("win");
   const [allRows, setAllRows] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -127,6 +127,9 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
             <Tile label="Kills / deaths" value={`${overall.kos} / ${overall.deaths}`} />
             <Tile label="Damage per opening" value={fixed(overall.ratios.damagePerOpening.ratio)} />
             <Tile label="Openings per kill" value={fixed(overall.ratios.openingsPerKill.ratio)} />
+            {sets.won + sets.lost + sets.level + sets.rotating > 0 && (
+              <Tile label="Sets won–lost" value={`${sets.won}–${sets.lost}`} detail={setsDetail(sets)} />
+            )}
           </dl>
           {highlights.length > 0 && (
             <p className="highlights small" title={`Counted among those with ${HIGHLIGHT_GAMES} games or more.`}>
@@ -170,6 +173,7 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
                 <th scope="col">Night</th>
                 <th scope="col" className="num">Games</th>
                 <th scope="col" className="num">Won–lost</th>
+                <th scope="col" className="num">Sets won–lost</th>
                 <th scope="col" className="num">Kills</th>
                 <th scope="col" className="num">Deaths</th>
                 <th scope="col" className="num">Damage / opening</th>
@@ -191,6 +195,10 @@ export function HistoryView({ history, hideNames, stored, onForget }: { history:
                   <td className="num">{n.games}</td>
                   <td className="num">
                     {n.you.wins}–{n.you.games - n.you.wins}
+                  </td>
+                  <td className="num">
+                    {n.sets.won + n.sets.lost + n.sets.level > 0 ? `${n.sets.won}–${n.sets.lost}` : n.sets.rotating ? "" : DASH}
+                    {setsDetail(n.sets) && <span className="muted small"> {setsDetail(n.sets)}</span>}
                   </td>
                   <td className="num">{n.you.kos}</td>
                   <td className="num">{n.you.deaths}</td>
@@ -443,6 +451,11 @@ function Drill({ you, overall }: { you: YouRow; overall: YouRow | null }) {
       ))}
     </dl>
   );
+}
+
+/** A set record's level sets and rotating-partner sets, which won–lost leaves out: "1 level · 2 rotating", or "". */
+function setsDetail(s: SetRecord): string {
+  return [s.level ? `${s.level} level` : "", s.rotating ? `${s.rotating} rotating` : ""].filter(Boolean).join(" · ");
 }
 
 function Tile({ label, value, detail }: { label: string; value: string; detail?: string }) {

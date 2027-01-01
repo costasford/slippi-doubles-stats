@@ -1,5 +1,6 @@
 import { sessionTotals } from "@sds/session.mjs";
-import type { GameReport, SessionGame, SessionTotals } from "../report";
+import { sessionSets } from "@sds/sets.mjs";
+import type { GameReport, GameSet, SessionGame, SessionTotals } from "../report";
 
 // History across nights: the owner's pick of 31 Dec 2026 ("push and build history across nights"), after being told
 // the page would keep a summary of each night read, in this browser only, with a Forget button (OUTSTANDING.md 7a,
@@ -145,6 +146,36 @@ export interface NightRow {
   games: number;
   you: Row;
   partners: string[];
+  sets: SetRecord;
+}
+
+/**
+ * The visitor's sets (src/sets.mjs) of two games or more: those with the same teams throughout won, lost or level on
+ * games, and those where partners rotated counted apart, as no side wins those.
+ */
+export interface SetRecord {
+  won: number;
+  lost: number;
+  level: number;
+  rotating: number;
+}
+
+export function setRecord(games: SessionGame[], me: ReadonlySet<string>): SetRecord {
+  const record = { won: 0, lost: 0, level: 0, rotating: 0 };
+  for (const set of sessionSets(games) as GameSet[]) {
+    const you = set.codes.find((c) => me.has(c));
+    if (set.games.length < 2 || !you) continue;
+    if (!set.fixed) {
+      record.rotating++;
+      continue;
+    }
+    const { teams, wins } = set.pairings[0];
+    const side = teams[0].includes(you) ? 0 : 1;
+    if (wins[side] > wins[1 - side]) record.won++;
+    else if (wins[side] < wins[1 - side]) record.lost++;
+    else record.level++;
+  }
+  return record;
 }
 
 export interface PartnerRow {
@@ -182,6 +213,8 @@ export interface Finishes {
 export interface YourHistory {
   nights: NightRow[];
   overall: Row | null;
+  /** Every night's sets added up. */
+  sets: SetRecord;
   partners: PartnerRow[];
   /** Results and matchups: an opposing team is its two codes joined by "+", kept only where both have one. */
   results: { stages: RecordRow[]; characters: RecordRow[]; againstTeams: RecordRow[]; againstCharacters: RecordRow[] };
@@ -228,7 +261,7 @@ export function yourHistory(games: HistoryGame[], me: ReadonlySet<string>): Your
     if (!you) continue;
     const partners = partnersIn(totals).map((p) => p.code);
     for (const code of partners) lastNight.set(code, night);
-    nights.push({ night, games: totals.games, you, partners });
+    nights.push({ night, games: totals.games, you, partners, sets: setRecord(list.map((g) => g.session), me) });
   }
   const all = sessionTotals(mine.map((g) => asYou(g.session, me))) as SessionTotals;
   const characterOf = (g: HistoryGame, p: SessionGame["players"][number]) =>
@@ -256,6 +289,7 @@ export function yourHistory(games: HistoryGame[], me: ReadonlySet<string>): Your
     results,
     nights,
     overall: all.players.find((p) => p.code === YOU) ?? null,
+    sets: nights.reduce((sum, n) => ({ won: sum.won + n.sets.won, lost: sum.lost + n.sets.lost, level: sum.level + n.sets.level, rotating: sum.rotating + n.sets.rotating }), { won: 0, lost: 0, level: 0, rotating: 0 }),
     partners: partnersIn(all).map((p) => ({ code: p.code, games: p.games, wins: p.wins, lastNight: lastNight.get(p.code) ?? "" })),
     who,
   };

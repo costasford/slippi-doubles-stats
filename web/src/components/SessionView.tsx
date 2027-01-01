@@ -1,12 +1,28 @@
 import type { GameReport, SessionTotals } from "../report";
 import { DASH, countWithShare, fixed, ratioPercent } from "../lib/format";
 import { Hint } from "./Hint";
+import { SetsPanel } from "./SetsPanel";
 
 /**
  * Every game read, pooled per player by src/session.mjs's sessionTotals(): the page only joins its rows to names and
  * characters. `reports` is the list sessionTotals was given, in the same order, so a row's appearances index into it.
  */
-export function SessionView({ totals, reports, hideNames = false, me = new Set() }: { totals: SessionTotals; reports: GameReport[]; hideNames?: boolean; me?: ReadonlySet<string> }) {
+export function SessionView({
+  totals,
+  reports,
+  hideNames = false,
+  me = new Set(),
+  gameNumber = (i) => i + 1,
+  onOpenGame = () => {},
+}: {
+  totals: SessionTotals;
+  reports: GameReport[];
+  hideNames?: boolean;
+  me?: ReadonlySet<string>;
+  /** A game's number as its tab names it, by its index in `reports`. */
+  gameNumber?: (index: number) => number;
+  onOpenGame?: (index: number) => void;
+}) {
   // A code's name and characters, read off the games it played in: the latest game's name, every character played.
   const who = new Map<string, { name: string; characters: string[] }>();
   for (const row of totals.players) {
@@ -118,6 +134,8 @@ export function SessionView({ totals, reports, hideNames = false, me = new Set()
       ) : (
         <p className="muted">No player in these games has a connect code, so none can be matched across them.</p>
       )}
+
+      <SetsPanel reports={reports} nameOf={nameOf} me={me} gameNumber={gameNumber} onOpenGame={onOpenGame} />
 
       {totals.pairings.length > 0 && (
         <section className="panel" aria-labelledby="session-pairings">
