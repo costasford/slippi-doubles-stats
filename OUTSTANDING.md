@@ -32615,7 +32615,11 @@ listing every one as exact or assumed before saving. **What the reviews changed:
 - `nightOf` drew the 6 a.m. line 6 real hours back, an hour off on clock-change days: now by the wall clock (swept every
   15 minutes from 1 Mar 2026 to 15 Apr 2027 in eight time zones, 0 wrong; the old rule 12 wrong in Los Angeles).
 Left as judged: a path with a character outside the Basic Multilingual Plane stays exact with a warning that Dolphin on
-Windows may not open it (nothing is assumed). **Not checked:** a file saved from the page played in Dolphin, Firefox, a
+Windows may not open it (nothing is assumed). **Not checked:** ~~a file saved from the page played in Dolphin~~ *(covered after the commit, 1 Jan 2027: the page's
+"Save all" over the three games of the Dolphin check above, read through the folder picker, saved a file equal entry for
+entry -- paths, frames, order -- to the queue the command-line tool wrote and Dolphin played; `.cache/debug/highlights/
+dolphin-check/page-vs-cli.mjs`, `page-vs-cli.txt`; its paths marked assumed, as the folder given was the parent of the
+picked one, rightly)*, Firefox, a
 real phone, a real OS drag-drop. Checks at commit: 138 tests, regression 3× MATCH, `check-build`, the smoke test 7 of 7
 in Chromium and 6 with 1 skipped (the watched folder, Chromium only) in WebKit, the accessibility audit clean on the
 page and the dialog, light and dark.

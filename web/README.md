@@ -100,8 +100,8 @@ guess, the warning tied to the field and the Save button and the list's counts r
 every path exact, a save downloads at once and shows the paths, with "Change folder". The file holds only `mode` and, per clip, `path`, `startFrame` and `endFrame`. "How to open it" gives a
 command to copy (Slippi Launcher cannot open the file) -- `"%APPDATA%\Slippi Launcher\playback\Slippi Dolphin.exe" -i
 "%USERPROFILE%\Downloads\<file>" -b -e "<Melee ISO>"` -- tried once on Windows, in Slippi's playback Dolphin 3.5.2, with a
-file made the same way by the command-line tool (`OUTSTANDING.md`, "Highlights and Dolphin clips — built"); a file saved
-from the page has not been played yet, and a Mac or Linux not tried. No program is offered for download. The sample
+file made by the command-line tool, which the page's "Save all" over the same three games matched entry for entry
+(`OUTSTANDING.md`, "Highlights and Dolphin clips — built"); a Mac or Linux not tried. No program is offered for download. The sample
 games keep their cards, but their save does nothing (`aria-disabled`, so Tab still reaches it and its note): they are
 not on the visitor's computer, and "Save all" counts only the clips the file will hold, saying how many sample games it
 leaves out.

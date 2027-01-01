@@ -524,8 +524,8 @@ function HowToOpen({ fileName, open = false, iso, onIso, isoKept, hideNames }: {
           If it shows only “Waiting for game...”, the clips are done, or a path is wrong: paste a path from the list into Explorer&apos;s address bar to check it.
         </li>
         <li>
-          Tried once on Windows, in Slippi&apos;s playback Dolphin 3.5.2, with a file made the same way by this project&apos;s command-line tool. A file saved from this page has
-          not been played yet.
+          Tried once on Windows, in Slippi&apos;s playback Dolphin 3.5.2, with a file made by this project&apos;s command-line tool; this page saves the same file for the same
+          games.
         </li>
         <li>Untested on a Mac or Linux: the playback Dolphin in Slippi Launcher&apos;s folder there may take the same options, but the command above is for Windows.</li>
       </ul>
