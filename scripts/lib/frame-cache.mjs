@@ -133,6 +133,18 @@ function loadItemCopies(dir, file) {
   return loadBeside(itemCopiesPath(dir, file), () => readItemCopies(file));
 }
 
+// The Game Start's stage (src/replayFlags.mjs, readStageId) the same way, since 1 Jan 2027: read off the replay on every
+// load it cost a seek on the replays' disk -- D: here, a hard disk -- about 15 ms a game, 910 ms of a 15.2 s profile of 60
+// games (.cache/debug/prof/), the largest single cost after the column decode. Kept as { stageId }, null where the file
+// has none.
+function stagePath(dir, file) {
+  return entryPath(dir, file).replace(/\.v8$/, ".stage.v8");
+}
+
+function loadStage(dir, file) {
+  return loadBeside(stagePath(dir, file), () => ({ stageId: readStageId(file) })).stageId;
+}
+
 function loadBeside(target, scan) {
   try {
     return v8.deserialize(fs.readFileSync(target));
@@ -190,8 +202,7 @@ const sameEntry = (a, b) => util.isDeepStrictEqual(a, b) && JSON.stringify(a) ==
 // post's keys -- checked 31 Dec 2026, the only walks in scripts/ (count-rebuild.mjs) gathering field names into sets.
 const sameRead = (a, b) => util.isDeepStrictEqual(a, b) && Object.keys(a.frames).join() === Object.keys(b.frames).join();
 
-// readFrameReads' readings, each but the stage kept beside the entry after its first scan (loadBeside); the stage off the
-// Game Start each time.
+// readFrameReads' readings, each kept beside the entry after its first scan (loadBeside); the stage too since 1 Jan 2027.
 function readingsFor(dir, file) {
   return {
     flags: loadFlags(dir, file),
@@ -201,7 +212,7 @@ function readingsFor(dir, file) {
     itemMisc: loadItemMisc(dir, file),
     itemDamage: loadItemDamage(dir, file),
     itemCopies: finalItemsOn() ? loadItemCopies(dir, file) : null,
-    stageId: readStageId(file),
+    stageId: loadStage(dir, file),
   };
 }
 

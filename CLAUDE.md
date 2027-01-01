@@ -141,7 +141,7 @@ written up in). Read the row there before describing or changing a mechanic, and
   machine, so more workers, or the two harnesses side by side, buy nothing. *Since 31 Dec 2026 each entry has a column
   copy beside it (`scripts/lib/frame-columns.mjs`, `<entry>.cols.v8`, about 3.2 MB), read in its place and decoded to the
   same objects; made on an entry's first read, about a second a game, and only where it decodes deeply equal to it.
-  `SDS_NO_FRAME_COLUMNS=1` reads the entries alone. Every harness reads them, the main collection's 17.4 GB; the second
+  `SDS_NO_FRAME_COLUMNS=1` reads the entries alone. Where the rest goes, profiled 1 Jan 2027: `OUTSTANDING.md` 7, "Where a harness run's time goes with the columns in". Every harness reads them, the main collection's 17.4 GB; the second
   set's were made the same day (its `measure.mjs` 93 s to 69 s, the stale probe over it 211 s to 112 s).*
 - **Timing the page** (9 Nov 2026, `OUTSTANDING.md` 7a, "A punish's move entries against the record, built", its
   cost): build the worker once per tree (`.cache/debug/stale-speed/vite.src.config.ts`, `@sds` pointed at that tree's

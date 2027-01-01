@@ -32370,6 +32370,19 @@ copies already made; the rebuild count reads its own slim copies and is untouche
 it rewrites the entry, and a copy of an older `VERSION` is passed over, so a version bump cannot leave a copy shadowing
 its entry.
 
+**Where a harness run's time goes with the columns in** (1 Jan 2027, `.cache/debug/prof/`): a CPU profile of one process
+over walks 1743-1802, 60 games in 15.2 s. Loading is still about 45% -- file reads 14%, the column decode 15% (`readPost`
+9%), garbage collection 8% -- and the rules about 45%, the stale queue, knockback, the disc lookups, the resolver and the
+raw-byte readings 5-9% each. Two things were taken. The stage, the one reading not kept beside the entry, was read off
+the replay on every load -- D: here is a hard disk, C: (the cache) an SSD -- 910 ms of the 15.2 s; it is now kept beside
+the entry (`.stage.v8`) like the other seven. And `getSmashCharge`, asked of every frame a smash could charge on, 908 ms,
+now keeps each answer by character, state and game-charge. Over the 60 games every answer the same (10,104), 21.1 s to
+20.4 s warm (four runs each, ABBA); over the main collection at six workers every answer the same (208,513) and every
+output file byte for byte, 786 s to 775 s, the first pass making the stage files 821 s -- a difference inside this
+machine's drift, so what it buys is that a warm run no longer reads the replays' disk, not a measured saving. What is
+left is spread thin: nothing else above 6%, and the largest, the decode and the crouch reading on every post
+(`attachCrouchAtHit`, 4%), would change what a rule can read if cut to the hit frames.
+
 *The second set, the same day* (`new/`): its 297 entries carry the file's readings on their posts, as `extract` attaches
 them before a harness writes an entry (the main collection's, written by older code, do not), and the encoder, which
 knows only the cache's own fields, refused every one -- safe, and worse than no gain, since each read tried again.

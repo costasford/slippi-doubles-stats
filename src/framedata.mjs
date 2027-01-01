@@ -952,7 +952,18 @@ export function smashChargeScale(charge, charged) {
   const f32 = Math.fround;
   return f32(f32(f32(charge.multiplier - 1) * f32(charged / charge.chargeFrames)) + 1);
 }
+// Each answer kept by character, state and game-charge (1 Jan 2027): the same question is asked of every frame a smash
+// could be charging on, and the search below took 908 ms of a 15.2 s profile of 60 games (.cache/debug/prof/). The
+// answer is frozen; every caller only reads it.
+const smashChargeKept = new Map();
 export function getSmashCharge(characterName, actionStateId) {
+  const key = `${characterName}|${actionStateId}|${gameCharge() ? 1 : 0}`;
+  if (smashChargeKept.has(key)) return smashChargeKept.get(key);
+  const found = findSmashCharge(characterName, actionStateId);
+  smashChargeKept.set(key, found && Object.freeze(found));
+  return found;
+}
+function findSmashCharge(characterName, actionStateId) {
   if (DISC_DISABLED) return null;
   const moves = movesFor(characterName);
   if (!moves) return null;
