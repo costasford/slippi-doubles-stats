@@ -32450,7 +32450,7 @@ rotating pairings scored apart, a new four and a long break each starting a set,
 nobody's, order by start, a duplicate counted once, a game that cannot be in a set breaking none); the browser test
 reads the samples' one set (games 1 and 2, four minutes apart, partners swapped; game 3 27 minutes later in none), opens
 game 2 from its button, and with DEMO#2 marked finds the night's "1 rotating"; in Chromium and WebKit; the accessibility
-audit finds nothing. The fixed-teams layout is not in the samples and was not seen on screen. *The review the same day
+audit finds nothing. ~~The fixed-teams layout is not in the samples and was not seen on screen.~~ *Seen the same day on four games of one same-teams run of `D:/Slippi/2026-10` (14 Oct 2026, read locally, names hidden): "Set 1 · 4 games · same teams", the score 4–0, "you won the set" with a player marked, and the history's nights row "Sets won–lost 1–0" (`.cache/debug/sets/fixed-*.png`).* *The review the same day
 found no fault in the sets; two marked codes in one set (a code marked by mistake) now leave it nobody's in the set
 record rather than the first code's side, and the note under the panel says the 20 minutes.*
 
